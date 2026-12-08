@@ -89,8 +89,10 @@ const AR: Record<SkillGraphCopyKey, string> = {
   cancel: 'إلغاء',
   deleteSkill: 'حذف',
   noSkills: 'لا توجد مهارات في هذا الموضوع بعد.',
-  needsFirst: 'مطلوب قبلها: {n, plural, zero {لا شيء} one {مهارة واحدة} two {مهارتان} few {# مهارات} many {# مهارة} other {# مهارة}}',
-  leadsTo: 'تؤدي إلى: {n, plural, zero {لا شيء} one {مهارة واحدة} two {مهارتان} few {# مهارات} many {# مهارة} other {# مهارة}}',
+  needsFirst:
+    'مطلوب قبلها: {n, plural, zero {لا شيء} one {مهارة واحدة} two {مهارتان} few {# مهارات} many {# مهارة} other {# مهارة}}',
+  leadsTo:
+    'تؤدي إلى: {n, plural, zero {لا شيء} one {مهارة واحدة} two {مهارتان} few {# مهارات} many {# مهارة} other {# مهارة}}',
   links: 'الروابط',
   linkFrom: 'مطلوبة أولًا',
   linkTo: 'مطلوبة بعدها',

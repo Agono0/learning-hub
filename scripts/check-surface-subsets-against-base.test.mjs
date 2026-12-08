@@ -37,7 +37,10 @@ test('an unrelated component under apps/web is not a surface', () => {
   const surface = new RegExp(patternOf(gate, 'SURFACE'))
   assert.equal(surface.test('apps/web/src/components/TransportPanel.tsx'), false)
   assert.equal(surface.test('apps/web/app/ink/page.tsx'), false)
-  assert.equal(surface.test('apps/web/src/ui/lane-catalogs/subsets/app-ink--l6-learning-capture.ts'), false)
+  assert.equal(
+    surface.test('apps/web/src/ui/lane-catalogs/subsets/app-ink--l6-learning-capture.ts'),
+    false,
+  )
 })
 
 test('a manifest module under apps/web is a surface', () => {
@@ -65,7 +68,8 @@ const LANE_B = 'm1-state-messages'
 const KEY_A = 'ui.kit.cognitive-load.title'
 const KEY_B = 'm1.operator.workspaceUnreadable'
 
-const manifest = (lanes) => `/** Lane manifest for the demo surface. */\nexport const DEMO_LANES = [${lanes.map((l) => `'${l}'`).join(', ')}]\n`
+const manifest = (lanes) =>
+  `/** Lane manifest for the demo surface. */\nexport const DEMO_LANES = [${lanes.map((l) => `'${l}'`).join(', ')}]\n`
 const PANEL = `export function DemoPanel({ t }: { t: (key: string) => string }) {\n  return (\n    <p>\n      {t('${KEY_A}')}\n      {t('${KEY_B}')}\n    </p>\n  )\n}\n`
 
 const runScript = (root, args) => {
@@ -91,9 +95,13 @@ function plantedSurfaceRepo() {
   for (const file of ['ts-extensionless.mjs', 'i18n-key-args.mjs']) {
     cpSync(join(repo, 'scripts/lib', file), join(root, 'scripts/lib', file))
   }
-  cpSync(join(repo, 'packages/core/src/i18n/catalogs'), join(root, 'packages/core/src/i18n/catalogs'), {
-    recursive: true,
-  })
+  cpSync(
+    join(repo, 'packages/core/src/i18n/catalogs'),
+    join(root, 'packages/core/src/i18n/catalogs'),
+    {
+      recursive: true,
+    },
+  )
   mkdirSync(join(root, 'apps/web/src/demo'), { recursive: true })
   writeFileSync(join(root, 'apps/web/src/demo/demo-lanes.ts'), manifest([LANE_A]))
   writeFileSync(join(root, 'apps/web/src/demo/DemoPanel.tsx'), PANEL)
@@ -123,8 +131,15 @@ test('a manifest that adds a lane without its subset is refused, and both sides 
 
   const { status, output } = runGate(root, base)
   assert.equal(status, 1, `a stale subset has to be a refusal, got ${status}:\n${output}`)
-  assert.match(output, /surface subsets: FAIL - this branch changes 1 surface file\(s\) and leaves 1 subset\(s\) stale/)
-  assert.match(output, /changed: apps\/web\/src\/demo\/demo-lanes\.ts/, 'the changed surface is named')
+  assert.match(
+    output,
+    /surface subsets: FAIL - this branch changes 1 surface file\(s\) and leaves 1 subset\(s\) stale/,
+  )
+  assert.match(
+    output,
+    /changed: apps\/web\/src\/demo\/demo-lanes\.ts/,
+    'the changed surface is named',
+  )
   assert.match(
     output,
     new RegExp(`stale:   apps/web/src/ui/lane-catalogs/subsets/src-demo--${LANE_B}\\.ts`),
@@ -143,7 +158,10 @@ test('a manifest change with the regenerated subset passes', () => {
 
   const { status, output } = runGate(root, base)
   assert.equal(status, 0, `a branch that regenerated is not refused, got ${status}:\n${output}`)
-  assert.match(output, /surface subsets: ok - 1 surface file\(s\) touched against [0-9a-f]{9}, and every subset is current/)
+  assert.match(
+    output,
+    /surface subsets: ok - 1 surface file\(s\) touched against [0-9a-f]{9}, and every subset is current/,
+  )
 })
 
 /**
@@ -153,10 +171,14 @@ test('a manifest change with the regenerated subset passes', () => {
  * read as "every subset is current" and exited 0.
  */
 const gitIn = (root, ...args) =>
-  execFileSync('git', ['-c', 'user.name=fixture', '-c', 'user.email=fixture@example.com', ...args], {
-    cwd: root,
-    encoding: 'utf8',
-  }).trim()
+  execFileSync(
+    'git',
+    ['-c', 'user.name=fixture', '-c', 'user.email=fixture@example.com', ...args],
+    {
+      cwd: root,
+      encoding: 'utf8',
+    },
+  ).trim()
 
 const fixtureRepo = () => {
   const root = mkdtempSync(join(tmpdir(), 'subset-base-'))
@@ -168,11 +190,15 @@ const fixtureRepo = () => {
 }
 
 const runWithoutBase = (root) => {
-  const result = spawnSync(process.execPath, [join(here, 'check-surface-subsets-against-base.mjs')], {
-    cwd: root,
-    encoding: 'utf8',
-    env: { ...process.env, LH_GATE_ROOT: root },
-  })
+  const result = spawnSync(
+    process.execPath,
+    [join(here, 'check-surface-subsets-against-base.mjs')],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, LH_GATE_ROOT: root },
+    },
+  )
   return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
 }
 
@@ -187,7 +213,10 @@ test('with no --base it judges the branch against the merge base with origin/mai
   const root = fixtureRepo()
   gitIn(root, 'update-ref', 'refs/remotes/origin/main', gitIn(root, 'rev-parse', 'HEAD'))
   mkdirSync(join(root, 'apps/web/src/ui/lane-catalogs'), { recursive: true })
-  writeFileSync(join(root, 'apps/web/src/ui/lane-catalogs/s1-lanes.ts'), 'export const LANES = []\n')
+  writeFileSync(
+    join(root, 'apps/web/src/ui/lane-catalogs/s1-lanes.ts'),
+    'export const LANES = []\n',
+  )
   mkdirSync(join(root, 'scripts'), { recursive: true })
   // A generator that dies without naming a stale subset. Reaching this message at all means the base
   // was resolved: without one the gate stops three lines earlier.
@@ -205,7 +234,10 @@ test('a generator that is not there is exit 2, not a pass', () => {
   const root = fixtureRepo()
   gitIn(root, 'update-ref', 'refs/remotes/origin/main', gitIn(root, 'rev-parse', 'HEAD'))
   mkdirSync(join(root, 'apps/web/src/ui/lane-catalogs'), { recursive: true })
-  writeFileSync(join(root, 'apps/web/src/ui/lane-catalogs/s1-lanes.ts'), 'export const LANES = []\n')
+  writeFileSync(
+    join(root, 'apps/web/src/ui/lane-catalogs/s1-lanes.ts'),
+    'export const LANES = []\n',
+  )
   gitIn(root, 'add', '.')
   gitIn(root, 'commit', '-q', '-m', 'a surface, and no generator to regenerate it')
 
@@ -218,7 +250,10 @@ test('a surface touched against a resolved base with a generator that reports no
   const root = fixtureRepo()
   gitIn(root, 'update-ref', 'refs/remotes/origin/main', gitIn(root, 'rev-parse', 'HEAD'))
   mkdirSync(join(root, 'apps/web/src/ui/lane-catalogs'), { recursive: true })
-  writeFileSync(join(root, 'apps/web/src/ui/lane-catalogs/s1-lanes.ts'), 'export const LANES = []\n')
+  writeFileSync(
+    join(root, 'apps/web/src/ui/lane-catalogs/s1-lanes.ts'),
+    'export const LANES = []\n',
+  )
   mkdirSync(join(root, 'scripts'), { recursive: true })
   writeFileSync(join(root, 'scripts/gen-surface-catalogs.mjs'), 'process.exit(0)\n')
   gitIn(root, 'add', '.')

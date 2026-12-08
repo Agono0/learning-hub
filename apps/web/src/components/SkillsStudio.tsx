@@ -148,9 +148,7 @@ export function SkillsStudio() {
       return cards.length
     },
     onSuccess: (count) => {
-      setCardSaveStatus(
-        t('s4m.skills.40', { n: count }),
-      )
+      setCardSaveStatus(t('s4m.skills.40', { n: count }))
       setTimeout(() => setCardSaveStatus(null), 4000)
     },
   })
@@ -530,7 +528,11 @@ export function SkillsStudio() {
                       ) : (
                         <Copy className="h-3.5 w-3.5 me-1" />
                       )}
-                      {copied ? t('s4m.skills.32') : copyFailed ? t('s4m.skills.33') : t('s4m.skills.34')}
+                      {copied
+                        ? t('s4m.skills.32')
+                        : copyFailed
+                          ? t('s4m.skills.33')
+                          : t('s4m.skills.34')}
                     </Button>
                   </div>
                 </div>
@@ -682,7 +684,11 @@ export function SkillsStudio() {
                       ) : (
                         <Copy className="h-3.5 w-3.5 me-1" />
                       )}
-                      {copied ? t('s4m.skills.32') : copyFailed ? t('s4m.skills.33') : t('s4m.skills.38')}
+                      {copied
+                        ? t('s4m.skills.32')
+                        : copyFailed
+                          ? t('s4m.skills.33')
+                          : t('s4m.skills.38')}
                     </Button>
                     <Button variant="primary" onClick={handleDownloadSkillMd}>
                       <Download className="h-3.5 w-3.5 me-1" />

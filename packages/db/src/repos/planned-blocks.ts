@@ -330,9 +330,7 @@ export interface PlanImportApplied {
  * imported from (null when the app placed it). The import needs both halves: the UID decides
  * update-versus-add, and the slot decides whether an item from a file would double-book a block.
  */
-export function listPlanImportExisting(
-  opts: { db?: LearningHubDB } = {},
-): {
+export function listPlanImportExisting(opts: { db?: LearningHubDB } = {}): {
   uid: string | null
   day: string
   startMinute: number | null

@@ -57,7 +57,10 @@ export const NO_VERDICT = new Set(['NO-START', 'NO-TOOL'])
  * command that clears it.
  */
 export const NEVER_INHERITED = new Map([
-  ['check:surface-catalogs', 'regenerate with `node scripts/gen-surface-catalogs.mjs` and commit the output'],
+  [
+    'check:surface-catalogs',
+    'regenerate with `node scripts/gen-surface-catalogs.mjs` and commit the output',
+  ],
 ])
 
 /**
@@ -216,7 +219,12 @@ function main() {
   const head = readVerdicts(opt('--head'))
   const base = readVerdicts(opt('--base'))
   const baseSha = opt('--base-sha')
-  const result = compare({ head, base, baseSha, ledger: readLedger(opt('--ledger') ?? join(ROOT, 'inherited-reds.json')) })
+  const result = compare({
+    head,
+    base,
+    baseSha,
+    ledger: readLedger(opt('--ledger') ?? join(ROOT, 'inherited-reds.json')),
+  })
   const text = renderVerdict(result, baseSha)
   console.log(text)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`)

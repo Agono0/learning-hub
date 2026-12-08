@@ -174,9 +174,7 @@ export function SystemDynamicsStudio() {
               </span>
               <span className="text-xs text-tertiary">{t('s4m.systemdynamics.01')}</span>
             </div>
-            <h1 className="text-xl font-bold text-strong mt-1">
-              {t('s4m.systemdynamics.40')}
-            </h1>
+            <h1 className="text-xl font-bold text-strong mt-1">{t('s4m.systemdynamics.40')}</h1>
           </div>
 
           <div className="flex items-center gap-2">
@@ -186,9 +184,7 @@ export function SystemDynamicsStudio() {
           </div>
         </div>
 
-        <p className="text-xs text-secondary leading-relaxed">
-          {t('s4m.systemdynamics.49')}
-        </p>
+        <p className="text-xs text-secondary leading-relaxed">{t('s4m.systemdynamics.49')}</p>
       </Panel>
 
       {/* Scenario Selector Ribbon */}
@@ -446,7 +442,10 @@ export function SystemDynamicsStudio() {
                   <p className="text-xs text-secondary">{loop.explanation}</p>
                   {loop.delayDescription && (
                     <div className="text-11 text-status-warning-text dark:text-amber-400 font-medium">
-                      {t('s4m.systemdynamics.53', { desc: loop.delayDescription, steps: loop.delaySteps ?? 0 })}
+                      {t('s4m.systemdynamics.53', {
+                        desc: loop.delayDescription,
+                        steps: loop.delaySteps ?? 0,
+                      })}
                     </div>
                   )}
                 </div>
@@ -465,18 +464,10 @@ export function SystemDynamicsStudio() {
                   className="w-full rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2 text-xs text-strong"
                 >
                   <option value="limits_to_growth">{t('s4m.systemdynamics.20')}</option>
-                  <option value="fixes_that_fail">
-                    {t('s4m.systemdynamics.21')}
-                  </option>
-                  <option value="shifting_the_burden">
-                    {t('s4m.systemdynamics.22')}
-                  </option>
-                  <option value="tragedy_of_the_commons">
-                    {t('s4m.systemdynamics.23')}
-                  </option>
-                  <option value="eroding_goals">
-                    {t('s4m.systemdynamics.24')}
-                  </option>
+                  <option value="fixes_that_fail">{t('s4m.systemdynamics.21')}</option>
+                  <option value="shifting_the_burden">{t('s4m.systemdynamics.22')}</option>
+                  <option value="tragedy_of_the_commons">{t('s4m.systemdynamics.23')}</option>
+                  <option value="eroding_goals">{t('s4m.systemdynamics.24')}</option>
                   <option value="escalation">{t('s4m.systemdynamics.25')}</option>
                 </select>
               </div>
@@ -499,12 +490,8 @@ export function SystemDynamicsStudio() {
                   }
                   className="w-full rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-2 text-xs text-strong"
                 >
-                  <option value="overshoot_and_collapse">
-                    {t('s4m.systemdynamics.27')}
-                  </option>
-                  <option value="s_shaped_growth">
-                    {t('s4m.systemdynamics.28')}
-                  </option>
+                  <option value="overshoot_and_collapse">{t('s4m.systemdynamics.27')}</option>
+                  <option value="s_shaped_growth">{t('s4m.systemdynamics.28')}</option>
                   <option value="damped_oscillation">{t('s4m.systemdynamics.29')}</option>
                   <option value="exponential_growth">{t('s4m.systemdynamics.30')}</option>
                   <option value="asymptotic_stability">{t('s4m.systemdynamics.31')}</option>
@@ -532,9 +519,7 @@ export function SystemDynamicsStudio() {
                   <Activity className="h-4 w-4 text-cyan-500" />
                   {t('s4m.systemdynamics.55', { dt: activeScenario.defaultDt })}
                 </h3>
-                <span className="text-xs text-tertiary">
-                  {t('s4m.systemdynamics.56')}
-                </span>
+                <span className="text-xs text-tertiary">{t('s4m.systemdynamics.56')}</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -580,9 +565,7 @@ export function SystemDynamicsStudio() {
                   onChange={(e) => setSimulationSteps(parseInt(e.target.value, 10))}
                   className="w-full"
                 />
-                <span className="text-11 text-tertiary">
-                  {t('s4m.systemdynamics.33')}
-                </span>
+                <span className="text-11 text-tertiary">{t('s4m.systemdynamics.33')}</span>
               </div>
             </div>
 
@@ -678,11 +661,10 @@ export function SystemDynamicsStudio() {
                 <div>
                   <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                     <Sparkles className="h-4 w-4 text-cyan-500" />
-                    {t('s4m.systemdynamics.44')} ({fsrsDeck.cards.length} {t('s4m.systemdynamics.45')})
+                    {t('s4m.systemdynamics.44')} ({fsrsDeck.cards.length}{' '}
+                    {t('s4m.systemdynamics.45')})
                   </h3>
-                  <span className="text-xs text-tertiary">
-                    {t('s4m.systemdynamics.46')}
-                  </span>
+                  <span className="text-xs text-tertiary">{t('s4m.systemdynamics.46')}</span>
                 </div>
               </div>
 

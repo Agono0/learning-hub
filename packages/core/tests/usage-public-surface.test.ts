@@ -25,12 +25,12 @@ describe('@learning-hub/core/usage public surface', () => {
     // Called, not inspected: the sentence the route renders, and the two ends of the visibility
     // rule - at or past the limit is never shown, and a dismissal for this member and cycle hides it.
     expect(warningSentence('cards_monthly', 810, 1000, 0.81)).toContain('81%')
-    expect(warningVisibleFor({ limitKey: 'cards_monthly', threshold: 0.8 }, [], 'm1', '2026-12')).toBe(
-      true,
-    )
-    expect(warningVisibleFor({ limitKey: 'cards_monthly', threshold: 1 }, [], 'm1', '2026-12')).toBe(
-      false,
-    )
+    expect(
+      warningVisibleFor({ limitKey: 'cards_monthly', threshold: 0.8 }, [], 'm1', '2026-12'),
+    ).toBe(true)
+    expect(
+      warningVisibleFor({ limitKey: 'cards_monthly', threshold: 1 }, [], 'm1', '2026-12'),
+    ).toBe(false)
     expect(
       warningVisibleFor(
         { limitKey: 'cards_monthly', threshold: 0.8 },

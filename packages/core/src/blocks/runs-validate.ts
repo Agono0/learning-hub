@@ -27,7 +27,12 @@ const MAX_HREF = 4096
 const MAX_LANG = 35
 
 const BOOLEAN_MARKS = ['b', 'i', 'u', 's', 'code', 'sup', 'sub'] as const
-const STRING_MARKS: Record<string, number> = { color: MAX_COLOR, bg: MAX_COLOR, href: MAX_HREF, lang: MAX_LANG }
+const STRING_MARKS: Record<string, number> = {
+  color: MAX_COLOR,
+  bg: MAX_COLOR,
+  href: MAX_HREF,
+  lang: MAX_LANG,
+}
 const MARK_KEYS = new Set<string>([...BOOLEAN_MARKS, ...Object.keys(STRING_MARKS)])
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -63,16 +68,21 @@ function parseMarks(value: unknown): Marks | null | false {
 }
 
 /** The eight kinds, each with its required fields and its optional ones. */
-const REF_KINDS: Record<string, { required: string[]; optional: string[]; trueFields?: string[] }> = {
-  page: { required: [], optional: ['pageId', 'title', 'alias', 'heading', 'blockId', 'embed'], trueFields: ['embed'] },
-  block: { required: ['blockId'], optional: ['pageId'] },
-  date: { required: ['iso'], optional: ['end'] },
-  person: { required: ['userId'], optional: ['name'] },
-  equation: { required: ['tex'], optional: [] },
-  reminder: { required: ['iso'], optional: [] },
-  emoji: { required: ['char'], optional: ['shortcode'] },
-  footnote: { required: ['id'], optional: [] },
-}
+const REF_KINDS: Record<string, { required: string[]; optional: string[]; trueFields?: string[] }> =
+  {
+    page: {
+      required: [],
+      optional: ['pageId', 'title', 'alias', 'heading', 'blockId', 'embed'],
+      trueFields: ['embed'],
+    },
+    block: { required: ['blockId'], optional: ['pageId'] },
+    date: { required: ['iso'], optional: ['end'] },
+    person: { required: ['userId'], optional: ['name'] },
+    equation: { required: ['tex'], optional: [] },
+    reminder: { required: ['iso'], optional: [] },
+    emoji: { required: ['char'], optional: ['shortcode'] },
+    footnote: { required: ['id'], optional: [] },
+  }
 
 function parseRef(value: unknown): InlineRef | null | false {
   if (!isRecord(value)) return false

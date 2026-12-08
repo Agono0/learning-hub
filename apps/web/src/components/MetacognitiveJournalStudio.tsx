@@ -181,23 +181,31 @@ export function MetacognitiveJournalStudio({
       {weeklyStats && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="panel-inset p-3">
-            <span className="text-10 uppercase font-semibold text-faint">{t('s4m.metacognitivejournal.stats.reviews')}</span>
+            <span className="text-10 uppercase font-semibold text-faint">
+              {t('s4m.metacognitivejournal.stats.reviews')}
+            </span>
             <div className="text-xl font-bold text-strong mt-0.5">{weeklyStats.totalReviews}</div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-10 uppercase font-semibold text-faint">{t('s4m.metacognitivejournal.stats.focus')}</span>
+            <span className="text-10 uppercase font-semibold text-faint">
+              {t('s4m.metacognitivejournal.stats.focus')}
+            </span>
             <div className="text-xl font-bold text-strong mt-0.5">
               {weeklyStats.totalFocusMinutes}m
             </div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-10 uppercase font-semibold text-faint">{t('s4m.metacognitivejournal.stats.streaks')}</span>
+            <span className="text-10 uppercase font-semibold text-faint">
+              {t('s4m.metacognitivejournal.stats.streaks')}
+            </span>
             <div className="text-xl font-bold text-strong mt-0.5">
               {t('s4m.metacognitivejournal.stats.checkins', { count: weeklyStats.habitsDone })}
             </div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-10 uppercase font-semibold text-faint">{t('s4m.metacognitivejournal.stats.mood')}</span>
+            <span className="text-10 uppercase font-semibold text-faint">
+              {t('s4m.metacognitivejournal.stats.mood')}
+            </span>
             <div className="text-xl font-bold text-strong mt-0.5">
               {weeklyStats.moodAvg ? `${weeklyStats.moodAvg}/5` : '—'}
             </div>
@@ -216,9 +224,7 @@ export function MetacognitiveJournalStudio({
           }
         >
           <div className="space-y-4">
-            <p className="text-xs text-faint">
-              {t('s4m.metacognitivejournal.gibbs.intro')}
-            </p>
+            <p className="text-xs text-faint">{t('s4m.metacognitivejournal.gibbs.intro')}</p>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
@@ -307,9 +313,7 @@ export function MetacognitiveJournalStudio({
           }
         >
           <div className="space-y-4">
-            <p className="text-xs text-faint">
-              {t('s4m.metacognitivejournal.friction.intro')}
-            </p>
+            <p className="text-xs text-faint">{t('s4m.metacognitivejournal.friction.intro')}</p>
 
             <div className="space-y-3">
               <div className="space-y-1">
@@ -397,9 +401,7 @@ export function MetacognitiveJournalStudio({
           }
         >
           <div className="space-y-4">
-            <p className="text-xs text-faint">
-              {t('s4m.metacognitivejournal.jol.intro')}
-            </p>
+            <p className="text-xs text-faint">{t('s4m.metacognitivejournal.jol.intro')}</p>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="panel p-4 space-y-3">
@@ -448,7 +450,9 @@ export function MetacognitiveJournalStudio({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Brain className="h-5 w-5 text-indigo-400" />
-                  <span className="text-sm font-bold text-strong">{t('s4m.metacognitivejournal.jol.verdict')}</span>
+                  <span className="text-sm font-bold text-strong">
+                    {t('s4m.metacognitivejournal.jol.verdict')}
+                  </span>
                 </div>
 
                 <Badge
@@ -497,9 +501,7 @@ export function MetacognitiveJournalStudio({
         }
       >
         <div className="space-y-3">
-          <p className="text-xs text-faint">
-            {t('s4m.metacognitivejournal.card.intro')}
-          </p>
+          <p className="text-xs text-faint">{t('s4m.metacognitivejournal.card.intro')}</p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
@@ -516,7 +518,9 @@ export function MetacognitiveJournalStudio({
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-secondary">{t('s4m.metacognitivejournal.card.rule')}</label>
+              <label className="text-xs font-semibold text-secondary">
+                {t('s4m.metacognitivejournal.card.rule')}
+              </label>
               <input
                 type="text"
                 className="input w-full text-xs"

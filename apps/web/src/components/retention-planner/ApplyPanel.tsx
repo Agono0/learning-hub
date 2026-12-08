@@ -185,8 +185,7 @@ export function ApplyPanel({
           {/* `{' '}` on purpose: JSX drops whitespace that sits on a line of its own, so the label
               and the value ran together as "Global retention now:90%" in both catalogs (the Arabic
               one ends with its own colon and needs the same space). */}
-          {t('l6.retention.apply.globalNow')}{' '}
-          <strong>{now === null ? 'unknown' : pct(now)}</strong>
+          {t('l6.retention.apply.globalNow')} <strong>{now === null ? 'unknown' : pct(now)}</strong>
         </p>
       )}
       {candidate !== null && now !== null && Math.abs(now - baseline) > 1e-9 ? (

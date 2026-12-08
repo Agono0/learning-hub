@@ -1285,15 +1285,19 @@ export const en: Record<string, string> = {
   's4m.dualprocess.47': 'Antidote & Resolution:',
   's4m.dualprocess.48': 'Croskerry Rule:',
   's4m.dualprocess.49': 'Kahneman · Stanovich · Croskerry',
-  's4m.dualprocess.50': 'Mandatory metacognitive gates designed to interrupt automatic System 1 closure, audit search satisficing, and force cognitive decoupling.',
+  's4m.dualprocess.50':
+    'Mandatory metacognitive gates designed to interrupt automatic System 1 closure, audit search satisficing, and force cognitive decoupling.',
   's4m.dualprocess.51': 'Halt all execution. Interrogate: “What else could this presentation be?”',
-  's4m.dualprocess.52': 'Default System 1 ignores anomalies that contradict the favored theory. Click to investigate and audit each critical diagnostic anomaly:',
-  's4m.dualprocess.53': 'Having applied Cognitive Forcing and investigated contradictory anomalies, commit your final calibrated System 2 diagnosis.',
-  's4m.dualprocess.54': 'Retain Croskerry forcing functions and Popperian falsification rules in long-term memory using FSRS-6 spaced retrieval.',
+  's4m.dualprocess.52':
+    'Default System 1 ignores anomalies that contradict the favored theory. Click to investigate and audit each critical diagnostic anomaly:',
+  's4m.dualprocess.53':
+    'Having applied Cognitive Forcing and investigated contradictory anomalies, commit your final calibrated System 2 diagnosis.',
+  's4m.dualprocess.54':
+    'Retain Croskerry forcing functions and Popperian falsification rules in long-term memory using FSRS-6 spaced retrieval.',
   's4m.dualprocess.55': 'Spaced Repetition Cognitive Forcing Cards',
   's4m.dualprocess.56': 'generated',
   's4m.dualprocess.57': 's remaining',
-  's4m.dualprocess.58': 
+  's4m.dualprocess.58':
     'Deconstruct heuristic System 1 traps, engage algorithmic cognitive decoupling, and execute structured Cognitive Forcing Functions (CFFs).',
   's4m.dualprocess.59': 'Latency logged:',
   's4m.dualprocess.60': 'Initial Gut Confidence Level: {n}',
@@ -1363,20 +1367,28 @@ export const en: Record<string, string> = {
   's4m.ontologicalshift.47': 'SCIENTIFIC SHIFT:',
   's4m.ontologicalshift.48': 'Michelene Chi · Stella Vosniadou · Andrea diSessa',
   's4m.ontologicalshift.49': 'Conceptual Change & Emergence Engine',
-  's4m.ontologicalshift.50': 'Reassign robust science misconceptions from intuitive Direct-Process / Matter schemas to decentralized Emergent-System models through Posner accommodation and attribute refutation.',
+  's4m.ontologicalshift.50':
+    'Reassign robust science misconceptions from intuitive Direct-Process / Matter schemas to decentralized Emergent-System models through Posner accommodation and attribute refutation.',
   's4m.ontologicalshift.51': '3. Posner Refutation',
   's4m.ontologicalshift.52': 'Anomalies & P-Prims',
-  's4m.ontologicalshift.53': 'A radical ontological category shift moves the concept from the “Direct Process” or “Matter” branch into the “Emergent Process” branch.',
-  's4m.ontologicalshift.54': 'Agent-commanded, intentional, sequential pipeline where an actor intentionally produces a proportional effect on a recipient.',
-  's4m.ontologicalshift.55': 'Decentralized, simultaneous interactions between uniform, leaderless components producing statistical macro-patterns.',
-  's4m.ontologicalshift.56': 'Notice: grafting scientific terms onto a direct-agent schema creates a flawed hybrid. You must completely abandon the assumption of a central commanding agent!',
-  's4m.ontologicalshift.57': 'Micro: Stochastic independent components · Macro: Statistical steady-state pattern',
+  's4m.ontologicalshift.53':
+    'A radical ontological category shift moves the concept from the “Direct Process” or “Matter” branch into the “Emergent Process” branch.',
+  's4m.ontologicalshift.54':
+    'Agent-commanded, intentional, sequential pipeline where an actor intentionally produces a proportional effect on a recipient.',
+  's4m.ontologicalshift.55':
+    'Decentralized, simultaneous interactions between uniform, leaderless components producing statistical macro-patterns.',
+  's4m.ontologicalshift.56':
+    'Notice: grafting scientific terms onto a direct-agent schema creates a flawed hybrid. You must completely abandon the assumption of a central commanding agent!',
+  's4m.ontologicalshift.57':
+    'Micro: Stochastic independent components · Macro: Statistical steady-state pattern',
   's4m.ontologicalshift.58': 'Dissatisfaction · Intelligibility · Plausibility · Fruitfulness',
-  's4m.ontologicalshift.59': 'Conceptual accommodation occurs when learners experience dissatisfaction with their naive model after confronting undeniable empirical anomalies.',
+  's4m.ontologicalshift.59':
+    'Conceptual accommodation occurs when learners experience dissatisfaction with their naive model after confronting undeniable empirical anomalies.',
   's4m.ontologicalshift.60': 'Spaced Retrieval Cards',
   's4m.ontologicalshift.61': 'generated',
-  's4m.ontologicalshift.62': 'Commit Chi’s 6 ontological contrast rules and Posner refutations to long-term memory using FSRS-6 spaced repetition.',
-  's4m.ontologicalshift.63': 
+  's4m.ontologicalshift.62':
+    'Commit Chi’s 6 ontological contrast rules and Posner refutations to long-term memory using FSRS-6 spaced repetition.',
+  's4m.ontologicalshift.63':
     'Substances, fluids, or localized material objects (e.g. caloric heat fluid, electricity fuel, ink particles marching to breathe).',
   's4m.ontologicalshift.64': 'Dissatisfaction triggered (+25%)',
   's4m.ontologicalshift.65': 'Click to inspect refutation',
@@ -1423,7 +1435,7 @@ export const en: Record<string, string> = {
   's4m.adaptiveexam.25': 'Neuroscience & Synaptic Plasticity CAT',
   's4m.adaptiveexam.26': 'Distributed Consensus & Fault Tolerance CAT',
   's4m.adaptiveexam.27': 'Cognitive Architecture & Memory Systems CAT',
-  's4m.adaptiveexam.28': 
+  's4m.adaptiveexam.28':
     'Unlike static quizzes, questions adapt to your latent ability (θ) in real time using 3-Parameter Logistic IRT. Every incorrect response is routed into a Successive Relearning verification buffer.',
   's4m.adaptiveexam.29': 'SEM ≤ {n} or SPRT',
   's4m.adaptiveexam.30': 'Bloom: {level}',
@@ -1435,7 +1447,8 @@ export const en: Record<string, string> = {
   's4m.adaptiveexam.36': 'Pending Items: {pending} | Consecutive Streaks: {done}/{target}',
   's4m.adaptiveexam.37': 'Difficulty b = {b}',
   's4m.adaptiveexam.38': 'Exported {n} targeted remediation cards to your deck!',
-  's4m.adaptiveexam.methodNote': 'Computerized Adaptive Testing & Successive Relearning Remediation (Rawson & Dunlosky 2011)',
+  's4m.adaptiveexam.methodNote':
+    'Computerized Adaptive Testing & Successive Relearning Remediation (Rawson & Dunlosky 2011)',
   's4m.adaptiveexam.correctRecall': 'Correct Recall (+1 Streak)',
   's4m.schemadistillation.01': 'Schema Domain:',
   's4m.schemadistillation.02': 'Reset Schema to Default',
@@ -1463,11 +1476,16 @@ export const en: Record<string, string> = {
   's4m.schemadistillation.23': 'Download Schema Cards (JSON)',
   's4m.schemadistillation.24': 'Prompt:',
   's4m.schemadistillation.25': 'Propositional Link:',
-  's4m.schemadistillation.26': 'Select any concept node to inspect its subsumption links and scientific propositions.',
-  's4m.schemadistillation.27': 'Detects circular tautologies, inverted hierarchical subsumptions, isolated concept islands, and vacuous linkers. Repairing anomalies restores cognitive soundness and elevates the Meaningful Learning Index.',
-  's4m.schemadistillation.28': 'Your concept map exhibits strict hierarchical consistency, zero circular tautologies, and scientifically substantive propositions.',
-  's4m.schemadistillation.29': 'Exports propositions into bidirectional conceptual flashcards and integrative cross-link clozes for long-term retention.',
-  's4m.schemadistillation.30': 'Please select source concept, target concept, and type a linking phrase.',
+  's4m.schemadistillation.26':
+    'Select any concept node to inspect its subsumption links and scientific propositions.',
+  's4m.schemadistillation.27':
+    'Detects circular tautologies, inverted hierarchical subsumptions, isolated concept islands, and vacuous linkers. Repairing anomalies restores cognitive soundness and elevates the Meaningful Learning Index.',
+  's4m.schemadistillation.28':
+    'Your concept map exhibits strict hierarchical consistency, zero circular tautologies, and scientifically substantive propositions.',
+  's4m.schemadistillation.29':
+    'Exports propositions into bidirectional conceptual flashcards and integrative cross-link clozes for long-term retention.',
+  's4m.schemadistillation.30':
+    'Please select source concept, target concept, and type a linking phrase.',
   's4m.schemadistillation.31': 'Unmute audio feedback',
   's4m.schemadistillation.32': 'Mute audio feedback',
   's4m.schemadistillation.33': 'Unmute Earcons',
@@ -1478,11 +1496,12 @@ export const en: Record<string, string> = {
   's4m.schemadistillation.38': '→ Outbound',
   's4m.schemadistillation.39': '← Inbound',
   's4m.schemadistillation.40': 'Synthesize Proposition with {name}',
-  's4m.schemadistillation.41': 
+  's4m.schemadistillation.41':
     'Construct meaningful propositions connecting concepts via precise mechanistic linking verbs. Avoid vacuous words (',
   's4m.schemadistillation.42': ') that fail to generate deep schema acquisition.',
   's4m.schemadistillation.43': '"is", "has", "related to"',
-  's4m.schemadistillation.44': 'e.g. \'imposes hard capacity constraints upon\', \'is formally guaranteed by\'...',
+  's4m.schemadistillation.44':
+    "e.g. 'imposes hard capacity constraints upon', 'is formally guaranteed by'...",
   's4m.schemadistillation.45': 'Severity: {level}',
   's4m.schemadistillation.46': 'Diff: {diff}/10 • Stab: {stab}d',
   's4m.schemadistillation.level': 'Level',
@@ -1532,7 +1551,7 @@ export const en: Record<string, string> = {
   's4m.skills.44': 'Metacognition',
   's4m.skills.45': 'Architecture',
   's4m.skills.46': '{n} Deliberate Practice Flashcards Synthesized',
-  's4m.skills.47': 
+  's4m.skills.47':
     'Zero violations detected. Code satisfies all 18 hard engineering rules of AGENTS.md (no raw fetch, runtime neutrality, Rule 7 grading invariants, and untrusted markdown sanitization).',
   's4m.skills.48': '{n} Hard Invariant Violation(s) Found:',
   's4m.threshold.01': 'Oscillation index',
@@ -1566,20 +1585,27 @@ export const en: Record<string, string> = {
   's4m.threshold.25': 'Pedagogical Diagnostic Notes:',
   's4m.threshold.26': 'Mean drift of the confidence-to-performance gap across',
   's4m.threshold.27': 'attempts. 0.00 is settled, 1.00 is turbulent.',
-  's4m.threshold.28': 'Mastering this single portal unblocks comprehension across the following advanced curriculum domains:',
-  's4m.threshold.29': 'Novices survive standard exams by mimicking textbook formulas. Altering the boundary conditions exposes whether their understanding is ritualized or truly transformed.',
+  's4m.threshold.28':
+    'Mastering this single portal unblocks comprehension across the following advanced curriculum domains:',
+  's4m.threshold.29':
+    'Novices survive standard exams by mimicking textbook formulas. Altering the boundary conditions exposes whether their understanding is ritualized or truly transformed.',
   's4m.threshold.30': 'No active probes for this concept yet. Select {first} or {second}.',
   's4m.threshold.31': 'Liminal Space Trajectory & Cognitive Oscillation Tracker',
-  's4m.threshold.32': 'The suspended state of being stuck in the doorway between intuitive common sense and discipline mastery.',
-  's4m.threshold.33': 'Everyday naive intuition. Unaware of the portal. Relies on common-sense metaphors that will soon break under formal stress.',
-  's4m.threshold.34': 'Stuck in the portal. High cognitive oscillation between old intuitions and formal rules. Vulnerable to ritualized mimicry.',
-  's4m.threshold.35': 'Portal crossed. The concept becomes an instinctive lens for perceiving the entire discipline. Shift is permanent and irreversible.',
+  's4m.threshold.32':
+    'The suspended state of being stuck in the doorway between intuitive common sense and discipline mastery.',
+  's4m.threshold.33':
+    'Everyday naive intuition. Unaware of the portal. Relies on common-sense metaphors that will soon break under formal stress.',
+  's4m.threshold.34':
+    'Stuck in the portal. High cognitive oscillation between old intuitions and formal rules. Vulnerable to ritualized mimicry.',
+  's4m.threshold.35':
+    'Portal crossed. The concept becomes an instinctive lens for perceiving the entire discipline. Shift is permanent and irreversible.',
   's4m.threshold.36': 'Disciplinal Threshold Gateways & Troublesome Knowledge',
   's4m.threshold.37': 'Benchmark Gateways (Meyer & Land)',
   's4m.threshold.38': 'Mimicry vs Integration Probes',
   's4m.threshold.39': 'Liminal Space Trajectory',
   's4m.threshold.40': 'Downstream Gateway Multiplier',
-  's4m.threshold.41': 'Meyer & Land (2003, 2005): Transformative portals that reorganize a learner’s worldview.',
+  's4m.threshold.41':
+    'Meyer & Land (2003, 2005): Transformative portals that reorganize a learner’s worldview.',
   's4m.threshold.42': 'TSI:',
   's4m.threshold.43': 'Troublesome Nature: {name}',
   's4m.threshold.note.phase': 'Liminal Phase',
@@ -1757,7 +1783,8 @@ export const en: Record<string, string> = {
   's4m.embodiedlearning.43': 'Fade',
   's4m.embodiedlearning.44': 'Enact',
   's4m.embodiedlearning.loading': 'Loading…',
-  's4m.embodiedlearning.gestureInstruction': 'Explain the concept aloud while gesturing, then record what you said and what your hands showed, one pair per line, separated by a pipe: said | showed.',
+  's4m.embodiedlearning.gestureInstruction':
+    'Explain the concept aloud while gesturing, then record what you said and what your hands showed, one pair per line, separated by a pipe: said | showed.',
   's4m.modelinquiry.01': 'Model-Based Inquiry & Gedankenexperiment Studio',
   's4m.modelinquiry.02': 'Gedankenexperiment Simulation Workbench',
   's4m.modelinquiry.03': 'Scenario:',
@@ -1813,11 +1840,11 @@ export const en: Record<string, string> = {
   's4m.modelinquiry.46': 'Cards',
   's4m.modelinquiry.47':
     'Cards anchored to identified thought experiment contradictions, boundary cases, and bridging analogs.',
-  's4m.modelinquiry.48': 
+  's4m.modelinquiry.48':
     'Grounded in Clement (2008), Nersessian (2002), and Johnson-Laird (1983). Construct, perturb, and evolve explanatory mental models.',
   's4m.modelinquiry.49': 'Target: {name}',
   's4m.modelinquiry.50': 'Folk Intuition Barrier: “{name}”',
-  's4m.modelinquiry.51': 
+  's4m.modelinquiry.51':
     'Perturb variables to their mathematical limits ($m \\to 0$, $v \\to c$, $\\mu \\to 0$) to isolate causal invariants (Clement 2008).',
   's4m.modelinquiry.52': 'Unit: {unit}',
   's4m.modelinquiry.53': 'Intuitive Expectation: “{name}”',
@@ -1879,13 +1906,12 @@ export const en: Record<string, string> = {
     'Anchored to Stock/Flow Discrepancies, Loop Polarities & Leverage Points',
   's4m.systemdynamics.47': 'Simulating Model...',
   's4m.systemdynamics.48': 'Evaluate Systems Model',
-  's4m.systemdynamics.49': 
+  's4m.systemdynamics.49':
     'Human intuition systematically fails in dynamic non-linear systems: people confuse accumulations (stocks) with rates (flows), ignore material and informational delays, and attribute systemic collapse to linear external shocks rather than internal feedback archetypes. This studio develops structural systems literacy through explicit stock-flow mapping, causal loop diagramming, and Euler numerical simulation.',
   's4m.systemdynamics.50': 'Unit: {unit} · Baseline Initial Value: {value}',
   's4m.systemdynamics.51': 'Rate: {rate} {unit}',
   's4m.systemdynamics.52': 'Next: Causal Loops & Delays',
-  's4m.systemdynamics.53':
-    'Latent Lag: {desc} ({steps, plural, one {# step} other {# steps}})',
+  's4m.systemdynamics.53': 'Latent Lag: {desc} ({steps, plural, one {# step} other {# steps}})',
   's4m.systemdynamics.54': 'Next: Run Euler Dynamic Simulation',
   's4m.systemdynamics.55': 'Deterministic Euler Numerical Integration (dt = {dt})',
   's4m.systemdynamics.56': 'Stock(t + dt) = Stock(t) + dt × (Inflows - Outflows)',
@@ -1895,10 +1921,13 @@ export const en: Record<string, string> = {
   's4m.systemdynamics.60': 'Next: Consolidate Leverage Points & FSRS Deck',
   's4m.systemdynamics.61': 'Evaluating Telemetry...',
   's4m.systemdynamics.62': 'Compute Full Systemic Evaluation',
-  's4m.systemdynamics.stockDefinition': 'A {term} is an accumulation that integrates over time (e.g. water in a tub, carbon in the atmosphere, money in a vault).',
-  's4m.systemdynamics.flowDefinition': 'A {term} is a rate that changes a stock instantaneously per unit time (e.g. water from a faucet, emissions per year).',
+  's4m.systemdynamics.stockDefinition':
+    'A {term} is an accumulation that integrates over time (e.g. water in a tub, carbon in the atmosphere, money in a vault).',
+  's4m.systemdynamics.flowDefinition':
+    'A {term} is a rate that changes a stock instantaneously per unit time (e.g. water from a faucet, emissions per year).',
   's4m.systemdynamics.classifyEach': 'Classify each system element:',
-  's4m.systemdynamics.leveragePrompt': 'Formulate your systemic leverage proposal. Donella Meadows demonstrated that pushing parameters (tax rates, subsidy dollars) is low leverage (Rank 12-10); restructuring feedback loops, information channels, and system rules (Rank 6-4) yields exponential transformational leverage.',
+  's4m.systemdynamics.leveragePrompt':
+    'Formulate your systemic leverage proposal. Donella Meadows demonstrated that pushing parameters (tax rates, subsidy dollars) is low leverage (Rank 12-10); restructuring feedback loops, information channels, and system rules (Rank 6-4) yields exponential transformational leverage.',
   's4m.metacognitivejournal.01':
     'This reflection was not saved. Your answers are still here, so you can save again.',
   's4m.knownspace.01': 'Select Domain:',
@@ -1931,7 +1960,8 @@ export const en: Record<string, string> = {
   's4m.knownspace.28': 'Direct Prerequisites:',
   's4m.knownspace.29': 'Slip / Guess:',
   's4m.knownspace.30': 'Well-Graded Learning Space Lattices',
-  's4m.knownspace.31': '{total, plural, one {# valid state} other {# valid states}} • Closed under union & intersection',
+  's4m.knownspace.31':
+    '{total, plural, one {# valid state} other {# valid states}} • Closed under union & intersection',
   's4m.knownspace.32': 'Well-Graded: True',
   's4m.knownspace.33': 'State ID',
   's4m.knownspace.34': 'Level |K|',
@@ -1940,7 +1970,8 @@ export const en: Record<string, string> = {
   's4m.knownspace.37': 'Status',
   's4m.knownspace.38': 'Current Diagnosed State',
   's4m.knownspace.39': 'Available',
-  's4m.knownspace.40': 'Calibrated FSRS-6 Review Deck ({total, plural, one {# card} other {# cards}})',
+  's4m.knownspace.40':
+    'Calibrated FSRS-6 Review Deck ({total, plural, one {# card} other {# cards}})',
   's4m.knownspace.41':
     'Initial stability S₀ & difficulty D₀ calculated from prerequisite depth & fringe position',
   's4m.knownspace.42': 'Export Deck',
@@ -1966,7 +1997,8 @@ export const en: Record<string, string> = {
   's4m.successiverelearning.11': 'State',
   's4m.successiverelearning.12': 'Pedagogical Remediation Directive:',
   's4m.successiverelearning.13': 'Zero High-Attrition Outliers Detected',
-  's4m.successiverelearning.14': 'All items in this cohort reached criterion within normal trial variance.',
+  's4m.successiverelearning.14':
+    'All items in this cohort reached criterion within normal trial variance.',
   's4m.successiverelearning.15': 'Copy Deck JSON',
   's4m.successiverelearning.16': 'Answer:',
   's4m.successiverelearning.17': 'Session reset to initial acquisition state.',
@@ -1977,19 +2009,19 @@ export const en: Record<string, string> = {
   's4m.successiverelearning.22': 'Target Criterion: {n} consecutive correct',
   's4m.successiverelearning.23': '• Trials this session: {n}',
   's4m.successiverelearning.24': 'Mnemonic Anchor: {cue}',
-  's4m.successiverelearning.25': 
+  's4m.successiverelearning.25':
     'Every target concept has been verified to the required acquisition criterion of {n} correct recalls. Advance to schedule the next distributed relearning session.',
   's4m.successiverelearning.26': 'Advance to Next Relearning Wave',
-  's4m.successiverelearning.27': 
+  's4m.successiverelearning.27':
     'Quantifies the reduction in trials required to relearn material across spaced waves: Savings = ((T₁ - Tₙ) / T₁) × {scale}%.',
   's4m.successiverelearning.28': 'Completed',
   's4m.successiverelearning.29': 'Active Now',
   's4m.successiverelearning.30': 'Projected',
-  's4m.successiverelearning.31': 
+  's4m.successiverelearning.31':
     'Items requiring disproportionate trials to reach criterion are flagged with targeted cognitive remediation anchors.',
   's4m.successiverelearning.32': 'Item ID: {id}',
   's4m.successiverelearning.33': 'FSRS-6 Calibrated Spaced Repetition Cards ({n} Cards)',
-  's4m.successiverelearning.34': 
+  's4m.successiverelearning.34':
     'Stability S₀ and Difficulty D calibrated directly from empirical successive relearning trials.',
   's4m.successiverelearning.35': 'Stability S₀: {stab}d • Diff: {diff}',
   's4m.successiverelearning.36': 'Criterion met! “{name}” dropped out of active session.',
@@ -2041,7 +2073,8 @@ export const en: Record<string, string> = {
   's4m.sleepconsolidation.08': 'Ambient Noise',
   's4m.sleepconsolidation.09': 'Pink Noise (1/f Spectral)',
   's4m.sleepconsolidation.10': 'Mute Background',
-  's4m.sleepconsolidation.11': 'Place phone on bedside table face-down or dimmed. Audio keeps running.',
+  's4m.sleepconsolidation.11':
+    'Place phone on bedside table face-down or dimmed. Audio keeps running.',
   's4m.sleepconsolidation.12': 'Wake Up & Exit Night Mode',
   's4m.sleepconsolidation.13': 'Activate TMR Night Consolidation',
   's4m.sleepconsolidation.14': 'Disable Red-Shift (Blue Light Filter)',
@@ -2050,7 +2083,7 @@ export const en: Record<string, string> = {
   's4m.sleepconsolidation.17': '+{pct}% Predicted Synaptic Gain',
   's4m.sleepconsolidation.18': '0h (Sleep Onset)',
   's4m.sleepconsolidation.19': 'Queued Earcons for Replay ({n} Cards)',
-  's4m.sleepconsolidation.20': 
+  's4m.sleepconsolidation.20':
     'Rasch & Born (2007, 2013) nocturnal earcon consolidation without conscious waking effort.',
   's4m.sleepconsolidation.21': 'Playing earcon',
   's4m.sleepconsolidation.22': 'Preview earcon',
@@ -2058,7 +2091,7 @@ export const en: Record<string, string> = {
   's4m.sleepconsolidation.24': '{hz} Hz Delta Modulation',
   's4m.sleepconsolidation.25': '{n} dBA target (not measured)',
   's4m.sleepconsolidation.26': 'Night Session Active • Replayed {n} cues safely',
-  's4m.sleepconsolidation.27': 
+  's4m.sleepconsolidation.27':
     'No recent cards queued. Review items in the regular review session to mint nocturnal earcons.',
   's4m.sleepconsolidation.28': 'Whisper Volume Ceiling',
   's4m.sleepconsolidation.29':
@@ -2102,7 +2135,8 @@ export const en: Record<string, string> = {
   's4m.peerinstruction.option': 'Option {label}',
   's4m.peerinstruction.step2.yourVote': 'Your Vote',
   's4m.peerinstruction.step2.protocol': 'Mazur Pedagogical Protocol:',
-  's4m.peerinstruction.step2.protocolBody': 'Because between 30% and 70% of the class answered correctly, direct lecture is withheld. You are now paired with a peer who holds an opposing perspective. Discuss your reasoning and convince them of your mental model.',
+  's4m.peerinstruction.step2.protocolBody':
+    'Because between 30% and 70% of the class answered correctly, direct lecture is withheld. You are now paired with a peer who holds an opposing perspective. Discuss your reasoning and convince them of your mental model.',
   's4m.peerinstruction.peer.title': 'Your Discussion Partner',
   's4m.peerinstruction.peer.switch': 'Switch discussion partner',
   's4m.peerinstruction.peer.advocating': 'Advocating Option {label} (Confidence: {confidence}/5)',
@@ -2114,8 +2148,10 @@ export const en: Record<string, string> = {
   's4m.peerinstruction.synthesis.intro':
     'Reflect on whether your peer’s argument challenged your initial intuition.',
   's4m.peerinstruction.synthesis.insight': 'Michelle Smith et al. (Science 2009) Insight:',
-  's4m.peerinstruction.synthesis.body': 'In classroom trials across thousands of students, paired peer discussion resulted in correct mental model restructuring in over 85% of conflicting pairs, even when neither student was initially certain of the answer.',
-  's4m.peerinstruction.synthesis.ack': 'I have deliberated with my peer, critically evaluated their heuristic, and am ready to cast my revote.',
+  's4m.peerinstruction.synthesis.body':
+    'In classroom trials across thousands of students, paired peer discussion resulted in correct mental model restructuring in over 85% of conflicting pairs, even when neither student was initially certain of the answer.',
+  's4m.peerinstruction.synthesis.ack':
+    'I have deliberated with my peer, critically evaluated their heuristic, and am ready to cast my revote.',
   's4m.peerinstruction.synthesis.next': 'Proceed to Post-Discussion Revote (Q1′)',
   's4m.peerinstruction.step3.kicker': 'Step 3: Individual Revote (Q1′)',
   's4m.peerinstruction.step3.title': 'Post-Discussion Revote & Canonical Synthesis',
@@ -2170,24 +2206,29 @@ export const en: Record<string, string> = {
   's4m.workedexample.step.targetPlaceholder': 'Enter target (e.g. "{target}")...',
   's4m.workedexample.step.locked': 'Step locked until Step {step} is verified.',
   's4m.workedexample.complete.title': 'Derivation Successfully Mastered!',
-  's4m.workedexample.complete.body': 'You progressed through the Renkl-Atkinson scaffolding continuum, internalized the governing theoretical invariants, and maintained working memory capacity balance.',
+  's4m.workedexample.complete.body':
+    'You progressed through the Renkl-Atkinson scaffolding continuum, internalized the governing theoretical invariants, and maintained working memory capacity balance.',
   's4m.workedexample.complete.next': 'Proceed to Self-Explanation Lab',
   's4m.workedexample.complete.exportAll': 'Export All Steps to FSRS Deck',
   's4m.workedexample.explanation.title': 'Chi et al. (1989) Principle-Based Self-Explanation',
-  's4m.workedexample.explanation.body': 'Self-explaining worked examples stimulates germane cognitive load by forcing the active generation of domain inferences, linking surface mathematical moves to deep structural invariants.',
+  's4m.workedexample.explanation.body':
+    'Self-explaining worked examples stimulates germane cognitive load by forcing the active generation of domain inferences, linking surface mathematical moves to deep structural invariants.',
   's4m.workedexample.explanation.prompt': 'Prompt #{number} ({type})',
   's4m.workedexample.explanation.target': 'Target: Step {step}',
   's4m.workedexample.explanation.rubric': 'Required Rubric Coverage:',
-  's4m.workedexample.explanation.placeholder': 'Type your deep principle-based explanation here (e.g. articulate why the Pigeonhole Principle or Bellman Principle of Optimality guarantees this transition)...',
+  's4m.workedexample.explanation.placeholder':
+    'Type your deep principle-based explanation here (e.g. articulate why the Pigeonhole Principle or Bellman Principle of Optimality guarantees this transition)...',
   's4m.workedexample.explanation.pending': 'Evaluating…',
   's4m.workedexample.explanation.evaluate': 'Evaluate Self-Explanation',
   's4m.workedexample.explanation.rigor': 'Rigor Score: {score}%',
   's4m.workedexample.explanation.coverage': 'Keyword Coverage: {score}%',
   's4m.workedexample.explanation.exemplar': 'Canonical Exemplar Comparison:',
   's4m.workedexample.erroneous.title': 'Große & Renkl (2007) Erroneous Example Diagnostic Lab',
-  's4m.workedexample.erroneous.body': 'Research demonstrates that debugging incorrect examples combined with correct examples fosters deep conceptual schemas and inoculates against negative transfer.',
+  's4m.workedexample.erroneous.body':
+    'Research demonstrates that debugging incorrect examples combined with correct examples fosters deep conceptual schemas and inoculates against negative transfer.',
   's4m.workedexample.erroneous.case': 'Flawed Case #{number}',
-  's4m.workedexample.erroneous.intro': 'A flawed proof variant was introduced. Pinpoint the flawed step and classify the root misconception:',
+  's4m.workedexample.erroneous.intro':
+    'A flawed proof variant was introduced. Pinpoint the flawed step and classify the root misconception:',
   's4m.workedexample.erroneous.whichStep': 'Which step contains the flaw?',
   's4m.workedexample.erroneous.stepButton': 'Step {step}',
   's4m.workedexample.erroneous.category': 'Misconception Category:',
@@ -2205,7 +2246,8 @@ export const en: Record<string, string> = {
   's4m.workedexample.erroneous.verdictGood': 'Category & Step Spot-On',
   's4m.workedexample.erroneous.verdictAdjust': 'Diagnosis Needed Adjustment',
   's4m.workedexample.deck.title': 'FSRS v5 Spaced Repetition Flashcard Bridge',
-  's4m.workedexample.deck.body': 'Export each faded step into high-yield active recall flashcards. Cards feature sub-goal chunking, theoretical justifications, and custom tags for long-term retention.',
+  's4m.workedexample.deck.body':
+    'Export each faded step into high-yield active recall flashcards. Cards feature sub-goal chunking, theoretical justifications, and custom tags for long-term retention.',
   's4m.workedexample.deck.stepBadge': 'Step {step} • {subgoal}',
   's4m.workedexample.deck.diff': 'Diff: {difficulty}/10',
   's4m.workedexample.deck.front': 'Card Front:',
@@ -2231,10 +2273,12 @@ export const en: Record<string, string> = {
   's4m.apprenticeship.trace.correction': 'Metacognitive Self-Correction & Boundary Guard',
   's4m.apprenticeship.trace.quoted': '"{note}"',
   's4m.apprenticeship.articulation.title': 'Collins-Brown Method 4: Articulation',
-  's4m.apprenticeship.articulation.body': 'Verbalize and isolate the implicit heuristics witnessed during expert modeling. Choosing the deep diagnostic rationale unlocks permanent tacit principles in your mastery ledger.',
+  's4m.apprenticeship.articulation.body':
+    'Verbalize and isolate the implicit heuristics witnessed during expert modeling. Choosing the deep diagnostic rationale unlocks permanent tacit principles in your mastery ledger.',
   's4m.apprenticeship.articulation.scaffold': 'Free-Form Articulation Scaffold:',
   's4m.apprenticeship.reflection.title': 'Collins-Brown Method 5: Reflection',
-  's4m.apprenticeship.reflection.body': 'Compare your mental models directly against those of the expert. Notice the shift from operational procedural execution to invariant structural reasoning.',
+  's4m.apprenticeship.reflection.body':
+    'Compare your mental models directly against those of the expert. Notice the shift from operational procedural execution to invariant structural reasoning.',
   's4m.apprenticeship.reflection.aspect': 'Reflection: {aspect}',
   's4m.apprenticeship.reflection.completed': 'Completed',
   's4m.apprenticeship.reflection.mark': 'Mark Reflected',
@@ -2247,7 +2291,8 @@ export const en: Record<string, string> = {
   's4m.apprenticeship.deck.unlockedBadge': 'Unlocked',
   's4m.apprenticeship.deck.lockedBadge': 'Locked',
   's4m.apprenticeship.deck.title': 'FSRS-6 Tacit Heuristic Flashcards ({count} Cards)',
-  's4m.apprenticeship.deck.body': 'Spaced repetition prompts engineered to consolidate expert tacit models into durable long-term schemas.',
+  's4m.apprenticeship.deck.body':
+    'Spaced repetition prompts engineered to consolidate expert tacit models into durable long-term schemas.',
   's4m.apprenticeship.deck.copy': 'Copy Deck JSON',
   's4m.apprenticeship.deck.multiplier': 'S₀ Multiplier: {factor}x',
   's4m.apprenticeship.deck.front': 'Front Prompt:',
@@ -2258,8 +2303,10 @@ export const en: Record<string, string> = {
   's4m.analogy.base.entities': 'Base Entities → Map to Target:',
   's4m.analogy.target.badge': 'Target Goal: {domain}',
   's4m.analogy.target.entities': 'Target Domain Entities:',
-  's4m.analogy.predicates.body': 'True analogies preserve systems of relational predicates (causal results, threshold boundaries) rather than isolated objects.',
-  's4m.analogy.predicates.placeholder': 'State the underlying principle in abstract terms (e.g., \'Subdivide a large force into multiple sub-threshold fractions so they do not destroy the intervening medium, and synchronize them to converge on the target\')...',
+  's4m.analogy.predicates.body':
+    'True analogies preserve systems of relational predicates (causal results, threshold boundaries) rather than isolated objects.',
+  's4m.analogy.predicates.placeholder':
+    "State the underlying principle in abstract terms (e.g., 'Subdivide a large force into multiple sub-threshold fractions so they do not destroy the intervening medium, and synchronize them to converge on the target')...",
   's4m.analogy.confidence.prompt': 'How confident are you in this mapping?',
   's4m.analogy.evaluation.title': 'Gentner Evaluation:',
   's4m.analogy.evaluation.systematicity': 'Systematicity: {score}/100',
@@ -2268,7 +2315,8 @@ export const en: Record<string, string> = {
   's4m.analogy.evaluation.canonical': 'Canonical Solution:',
   's4m.analogy.convergence.title':
     'Multi-Analog Convergence Schema Synthesis (Gick & Holyoak 1983)',
-  's4m.analogy.convergence.body': 'When learners examine only ONE analog, spontaneous transfer occurs in only 30% of cases. When comparing TWO diverse analogs, spontaneous transfer surges to over 80% as superficial narratives drop away and the abstract relational schema crystallizes.',
+  's4m.analogy.convergence.body':
+    'When learners examine only ONE analog, spontaneous transfer occurs in only 30% of cases. When comparing TWO diverse analogs, spontaneous transfer surges to over 80% as superficial narratives drop away and the abstract relational schema crystallizes.',
   's4m.analogy.convergence.base1': 'Base 1: {domain}',
   's4m.analogy.convergence.base2': 'Base 2: {domain}',
   's4m.analogy.convergence.target': 'Target: {domain}',
@@ -2278,15 +2326,18 @@ export const en: Record<string, string> = {
   's4m.analogy.schema.solution': 'Abstract Solution:',
   's4m.analogy.schema.invariant': 'Mathematical Invariant:',
   's4m.analogy.decoy.title': 'False Analogy Decoy Inspector (Novick 1988 Negative Transfer)',
-  's4m.analogy.decoy.body': 'Novices frequently fall for surface traps (e.g. matching words like \'stomach\', \'doctor\', \'tissue\') even when the relational causal structure is completely broken. Inspect the negative transfer trap below:',
+  's4m.analogy.decoy.body':
+    "Novices frequently fall for surface traps (e.g. matching words like 'stomach', 'doctor', 'tissue') even when the relational causal structure is completely broken. Inspect the negative transfer trap below:",
   's4m.analogy.decoy.badge': 'Negative Transfer Trap: {domain}',
   's4m.analogy.decoy.surface': 'Surface Vocabulary That Triggers False Matching:',
   's4m.analogy.decoy.breaks': 'Why Relational Mapping Breaks Down:',
   's4m.analogy.decoy.trap': 'Novice Cognitive Trap:',
   's4m.analogy.deck.tab': 'FSRS Schema Deck ({count})',
-  's4m.analogy.deck.body': 'Cross-domain flashcards created from structure-mapping sessions. Memory stability is multiplied by your Gentner Systematicity score.',
+  's4m.analogy.deck.body':
+    'Cross-domain flashcards created from structure-mapping sessions. Memory stability is multiplied by your Gentner Systematicity score.',
   's4m.analogy.deck.empty': 'No Evaluated Suites Yet',
-  's4m.analogy.deck.emptyBody': 'Perform structure mapping in the Isomorphic Mapping stage to synthesize cross-domain transfer flashcards with elevated initial memory stability.',
+  's4m.analogy.deck.emptyBody':
+    'Perform structure mapping in the Isomorphic Mapping stage to synthesize cross-domain transfer flashcards with elevated initial memory stability.',
   's4m.analogy.deck.stability': 'Stability: {days} days',
   's4m.analogy.deck.front': 'Front Prompt:',
   's4m.analogy.deck.back': 'Back Solution:',
@@ -2297,14 +2348,16 @@ export const en: Record<string, string> = {
   's4m.selfexplanation.derivation': 'Derivation:',
   's4m.selfexplanation.namePrinciple': 'Name the Governing Principle or Invariant:',
   's4m.selfexplanation.generative': 'Generative Self-Explanation (Why is this step valid?):',
-  's4m.selfexplanation.placeholder': 'Explain the causal mechanics: Because [axiom/invariant], this guarantees that [sub-goal consequence]...',
+  's4m.selfexplanation.placeholder':
+    'Explain the causal mechanics: Because [axiom/invariant], this guarantees that [sub-goal consequence]...',
   's4m.selfexplanation.clear': 'Clear',
   's4m.selfexplanation.evaluate': 'Evaluate Justification',
   's4m.selfexplanation.canonicalGrounding': 'Canonical Expert Principle Grounding:',
   's4m.selfexplanation.subGoal': 'Mechanistic Sub-Goal (Catrambone 1998):',
   's4m.selfexplanation.gaps': 'Identified Reasoning Gaps:',
   's4m.selfexplanation.primer.title': 'Self-Explanation Primer',
-  's4m.selfexplanation.primer.body': 'Select the governing rule and explain why this step holds. Merely rereading the formula creates an illusion of competence; articulating the underlying axiom builds durable schemas.',
+  's4m.selfexplanation.primer.body':
+    'Select the governing rule and explain why this step holds. Merely rereading the formula creates an illusion of competence; articulating the underlying axiom builds durable schemas.',
   's4m.selfexplanation.theorem': 'Full Theorem Statement',
   's4m.selfexplanation.renkl': 'Alexander Renkl (2002) Schema Inversion Test',
   's4m.selfexplanation.boundaryTest':
@@ -2312,7 +2365,8 @@ export const en: Record<string, string> = {
   's4m.selfexplanation.mutation': 'Counterfactual Mutation Premise:',
   's4m.selfexplanation.failure': 'Catastrophic Failure Consequence',
   's4m.selfexplanation.invariant': 'Required Invariant',
-  's4m.selfexplanation.inversionNote': 'Inversion testing forces recognition of necessary and sufficient conditions, preventing shallow pattern matching.',
+  's4m.selfexplanation.inversionNote':
+    'Inversion testing forces recognition of necessary and sufficient conditions, preventing shallow pattern matching.',
   's4m.selfexplanation.chain': 'Derivation Chain: {title}',
   's4m.selfexplanation.chainNote':
     'Complete sequential progression from axioms to final theorem proof.',
@@ -2323,7 +2377,8 @@ export const en: Record<string, string> = {
   's4m.selfexplanation.copyJson': 'Copy JSON',
   's4m.selfexplanation.export': 'Export to Review Engine',
   's4m.selfexplanation.empty.title': 'No Explanation Cards Yet',
-  's4m.selfexplanation.empty.body': 'Complete derivation steps and self-explanations in the Derivation Workbench. Each evaluated step synthesizes both a Rule-Naming and a Boundary Inversion card!',
+  's4m.selfexplanation.empty.body':
+    'Complete derivation steps and self-explanations in the Derivation Workbench. Each evaluated step synthesizes both a Rule-Naming and a Boundary Inversion card!',
   's4m.selfexplanation.card.initialS': 'Initial S: {days}d',
   's4m.selfexplanation.card.front': 'Front Stimulus',
   's4m.selfexplanation.card.back': 'Back Explanation',
@@ -2341,23 +2396,28 @@ export const en: Record<string, string> = {
   's4m.interleaving.hint': 'Discrimination hint:',
   's4m.interleaving.complete.title': 'Session Complete',
   's4m.interleaving.accuracy': '{value} discrimination accuracy',
-  's4m.interleaving.complete.body': 'Remember: practice-phase accuracy underestimates long-term retention under interleaving (Rohrer & Taylor 2007). Export the deck below so FSRS can schedule the identify-the-invariant cards, then drill another shuffled pass.',
+  's4m.interleaving.complete.body':
+    'Remember: practice-phase accuracy underestimates long-term retention under interleaving (Rohrer & Taylor 2007). Export the deck below so FSRS can schedule the identify-the-invariant cards, then drill another shuffled pass.',
   's4m.interleaving.restart':
     '{mode, select, interleaved {Restart shuffled pass} other {Restart blocked pass}}',
   's4m.interleaving.switchShuffled': 'Switch to shuffled',
   's4m.interleaving.reviewDeck': 'Review FSRS deck',
   's4m.interleaving.matrix.title': 'Category Contrast Matrix (Carvalho & Goldstone 2014)',
-  's4m.interleaving.matrix.body': 'Each cell contrasts two problem categories. Surface distance — how different the stories look; structural distance — how different the solution invariants are. High contrast utility = look-alike problems that solve differently: exactly the pairs shuffled practice must force together.',
+  's4m.interleaving.matrix.body':
+    'Each cell contrasts two problem categories. Surface distance — how different the stories look; structural distance — how different the solution invariants are. High contrast utility = look-alike problems that solve differently: exactly the pairs shuffled practice must force together.',
   's4m.interleaving.table.pair': 'Pair',
   's4m.interleaving.table.surface': 'Surface',
   's4m.interleaving.table.structure': 'Structure',
   's4m.interleaving.table.utility': 'Contrast Utility',
-  's4m.interleaving.deck.title': '{count, plural, one {FSRS Identify-the-Invariant Deck (# card)} other {FSRS Identify-the-Invariant Deck (# cards)}}',
+  's4m.interleaving.deck.title':
+    '{count, plural, one {FSRS Identify-the-Invariant Deck (# card)} other {FSRS Identify-the-Invariant Deck (# cards)}}',
   's4m.interleaving.deck.copy': 'Copy deck',
   's4m.interleaving.deck.export': 'Export to FSRS',
-  's4m.interleaving.deck.body': 'One card per problem: the front is the surface story, the back names the deep structural invariant, its discrimination hint and the surface lure. Suggested initial stability scales with each category\'s maximum contrast utility — well-contrasted pairs produce more durable schema induction.',
+  's4m.interleaving.deck.body':
+    "One card per problem: the front is the surface story, the back names the deep structural invariant, its discrimination hint and the surface lure. Suggested initial stability scales with each category's maximum contrast utility — well-contrasted pairs produce more durable schema induction.",
   's4m.interleaving.showInvariant': 'Show invariant',
-  's4m.interleaving.howTo': 'How to use this studio: pick the category by asking “what kind of computation does the structure demand?” — never “what does the story mention?” Every surface family here (pool pipes, railway, office machines) appears under all four deep structures, so the story alone can never tell you the answer.',
+  's4m.interleaving.howTo':
+    'How to use this studio: pick the category by asking “what kind of computation does the structure demand?” — never “what does the story mention?” Every surface family here (pool pipes, railway, office machines) appears under all four deep structures, so the story alone can never tell you the answer.',
   's4m.metacognitivejournal.tab.gibbs': 'Gibbs Reflective Cycle',
   's4m.metacognitivejournal.tab.friction': 'Cognitive Friction Audit',
   's4m.metacognitivejournal.tab.jol': 'JOL Calibration Radar',
@@ -2371,29 +2431,37 @@ export const en: Record<string, string> = {
   's4m.metacognitivejournal.gibbs.intro':
     'Transform passive experience into active insight across 6 guided stages.',
   's4m.metacognitivejournal.friction.title': 'Cognitive Friction Audit & Habit Loop Dismantling',
-  's4m.metacognitivejournal.friction.intro': 'Pinpoint the exact moment cognitive friction or distraction occurred and establish a micro-intervention.',
+  's4m.metacognitivejournal.friction.intro':
+    'Pinpoint the exact moment cognitive friction or distraction occurred and establish a micro-intervention.',
   's4m.metacognitivejournal.friction.trigger': 'Friction Trigger Point',
   's4m.metacognitivejournal.friction.bottleneck': 'Cognitive Bottleneck',
   's4m.metacognitivejournal.friction.arousal': 'Emotional Arousal State',
   's4m.metacognitivejournal.friction.micro': 'Micro-Intervention (2-Minute Rule)',
   's4m.metacognitivejournal.friction.anchor': 'Accountability Anchor',
   's4m.metacognitivejournal.jol.title': 'Judgment of Learning (JOL) Calibration Radar',
-  's4m.metacognitivejournal.jol.intro': 'Calibrate your subjective confidence against objective performance (Dunlosky & Metcalfe 2009).',
+  's4m.metacognitivejournal.jol.intro':
+    'Calibrate your subjective confidence against objective performance (Dunlosky & Metcalfe 2009).',
   's4m.metacognitivejournal.jol.predicted': 'Predicted Score / Subjective Confidence',
   's4m.metacognitivejournal.jol.actual': 'Actual Objective Score',
   's4m.metacognitivejournal.jol.verdict': 'Calibration Verdict',
   's4m.metacognitivejournal.card.title': 'Convert Reflection to Spaced Action Flashcard',
-  's4m.metacognitivejournal.card.intro': 'Immortalize your metacognitive breakthrough by turning it into an active recall card in your deck.',
+  's4m.metacognitivejournal.card.intro':
+    'Immortalize your metacognitive breakthrough by turning it into an active recall card in your deck.',
   's4m.metacognitivejournal.card.trap': 'Identified Cognitive Trap',
   's4m.metacognitivejournal.card.rule': 'Committed Action Rule',
   's4m.metacognitivejournal.card.create': 'Create Flashcard',
   's4m.coursepath.title': 'Course path',
-  's4m.coursepath.subtitle': 'See what to study next in a course and a plan that fits your deadline.',
+  's4m.coursepath.subtitle':
+    'See what to study next in a course and a plan that fits your deadline.',
   's4m.coursepath.parse.title': 'This course could not be read',
-  's4m.coursepath.parse.more': '{count, plural, one {# more problem not shown.} other {# more problems not shown.}}',
-  's4m.coursepath.levelsNote': 'Levels are your own estimate, not measured mastery. Only Solid counts as knowing a skill: a lesson stays "better later" until the skills it builds on are Solid, and New or Learning do not unlock it.',
-  's4m.coursepath.unlocker.train': '{name}: {count, plural, one {# later lesson depends on it} other {# later lessons depend on it}}, about {minutes} min to train.',
-  's4m.coursepath.unlocker.noLesson': '{name}: {count, plural, one {# later lesson depends on it} other {# later lessons depend on it}}, but no lesson left in this course teaches it.',
+  's4m.coursepath.parse.more':
+    '{count, plural, one {# more problem not shown.} other {# more problems not shown.}}',
+  's4m.coursepath.levelsNote':
+    'Levels are your own estimate, not measured mastery. Only Solid counts as knowing a skill: a lesson stays "better later" until the skills it builds on are Solid, and New or Learning do not unlock it.',
+  's4m.coursepath.unlocker.train':
+    '{name}: {count, plural, one {# later lesson depends on it} other {# later lessons depend on it}}, about {minutes} min to train.',
+  's4m.coursepath.unlocker.noLesson':
+    '{name}: {count, plural, one {# later lesson depends on it} other {# later lessons depend on it}}, but no lesson left in this course teaches it.',
   's4m.coursepath.minutes': '{minutes} min',
   's4m.coursepath.lesson.needs': 'Needs {skills} first.',
   's4m.coursepath.lesson.startWith': ' Start with {skills}.',
@@ -2408,17 +2476,23 @@ export const en: Record<string, string> = {
   's4m.coursepath.level.solid': 'Solid',
   's4m.coursepath.plan.empty': 'No plan yet',
   's4m.coursepath.plan.fits.title': 'This fits before the deadline',
-  's4m.coursepath.plan.fits.body': '{minutes} minutes of lessons across {days, plural, one {# study day} other {# study days}}, with {reviews, plural, one {# review} other {# reviews}} scheduled.',
+  's4m.coursepath.plan.fits.body':
+    '{minutes} minutes of lessons across {days, plural, one {# study day} other {# study days}}, with {reviews, plural, one {# review} other {# reviews}} scheduled.',
   's4m.coursepath.plan.noReviews.title': 'Lessons fit, but only without reviews',
-  's4m.coursepath.plan.noReviews.body': 'No review slots are scheduled. This plan finishes the lessons; it does not mean you will remember them. Add study time or a later day to make room for reviews.',
+  's4m.coursepath.plan.noReviews.body':
+    'No review slots are scheduled. This plan finishes the lessons; it does not mean you will remember them. Add study time or a later day to make room for reviews.',
   's4m.coursepath.plan.noFit.title': 'This does not fit before the deadline',
-  's4m.coursepath.plan.noFit.body': '{minutes} minutes are left over. Add study time, move the deadline, or drop lessons.',
+  's4m.coursepath.plan.noFit.body':
+    '{minutes} minutes are left over. Add study time, move the deadline, or drop lessons.',
   's4m.coursepath.plan.unmet.title': 'Some prerequisites are not covered by this course',
-  's4m.coursepath.plan.unmet.item': '{lesson} builds on {prerequisite}, which is not Solid yet and no remaining lesson teaches it.',
+  's4m.coursepath.plan.unmet.item':
+    '{lesson} builds on {prerequisite}, which is not Solid yet and no remaining lesson teaches it.',
   's4m.coursepath.plan.unmet.more': '{count, plural, one {and # more} other {and # more}}',
   's4m.coursepath.plan.unmet.order': '{lesson} could not be ordered after its prerequisites.',
-  's4m.coursepath.plan.reviewCounts': '{overdue, plural, one {# review} other {# reviews}} had no room and {after, plural, one {# falls} other {# fall}} after your last study day.',
-  's4m.coursepath.plan.defaults': '{count, plural, one {# lesson has no time estimate and counts as 20 minutes.} other {# lessons have no time estimate and count as 20 minutes.}}',
+  's4m.coursepath.plan.reviewCounts':
+    '{overdue, plural, one {# review} other {# reviews}} had no room and {after, plural, one {# falls} other {# fall}} after your last study day.',
+  's4m.coursepath.plan.defaults':
+    '{count, plural, one {# lesson has no time estimate and counts as 20 minutes.} other {# lessons have no time estimate and count as 20 minutes.}}',
   's4m.coursepath.plan.reviewPrefix': 'Review: ',
   's4m.coursepath.plan.entryMeta': ' · {minutes} min',
   's4m.coursepath.plan.continues': ' (continues)',
@@ -2427,16 +2501,20 @@ export const en: Record<string, string> = {
   's4m.coursepath.unreadable.title': 'Saved course path data could not be read',
   's4m.coursepath.unreadable.body': 'Your changes will not be saved until you reset.',
   's4m.coursepath.unreadable.reset': 'Reset saved data',
-  's4m.coursepath.saveFailed': 'Could not save in this browser. The page still works until you leave it.',
+  's4m.coursepath.saveFailed':
+    'Could not save in this browser. The page still works until you leave it.',
   's4m.coursepath.course.panel': 'Course',
   's4m.coursepath.course.fileLabel': 'Course file (JSON, YAML or Markdown)',
   's4m.coursepath.course.loadExample': 'Load example course',
   's4m.coursepath.course.clear': 'Clear',
-  's4m.coursepath.course.storageNote': 'Everything stays in this browser. Skill levels and done lessons are what you enter here.',
+  's4m.coursepath.course.storageNote':
+    'Everything stays in this browser. Skill levels and done lessons are what you enter here.',
   's4m.coursepath.confirm.clear.title': 'Clear the course, the levels and the done lessons?',
   's4m.coursepath.confirm.example.title': 'Load the example over the levels you set?',
-  's4m.coursepath.confirm.clear.body': 'This removes everything you typed on this page from this browser, and it cannot be undone.',
-  's4m.coursepath.confirm.example.body': 'The example course replaces the source and resets every skill level and done lesson.',
+  's4m.coursepath.confirm.clear.body':
+    'This removes everything you typed on this page from this browser, and it cannot be undone.',
+  's4m.coursepath.confirm.example.body':
+    'The example course replaces the source and resets every skill level and done lesson.',
   's4m.coursepath.confirm.keep': 'Keep what I have',
   's4m.coursepath.confirm.clear.do': 'Clear it',
   's4m.coursepath.confirm.example.do': 'Load the example',
@@ -2462,20 +2540,25 @@ export const en: Record<string, string> = {
   's4m.coursepath.weekday.5': 'Fri',
   's4m.coursepath.weekday.6': 'Sat',
   's4m.feynman.title': 'Feynman Teach-Back & Socratic Studio',
-  's4m.feynman.subtitle': 'Rozenblit-Keil (2002) IOED Diagnostic · Flesch-Kincaid Readability Analysis',
+  's4m.feynman.subtitle':
+    'Rozenblit-Keil (2002) IOED Diagnostic · Flesch-Kincaid Readability Analysis',
   's4m.feynman.aligned': 'Audience Aligned',
   's4m.feynman.needsSimplification': 'Simplification Needed',
   's4m.feynman.audience.tenYearOld': '10-Year-Old Child',
   's4m.feynman.audience.highSchool': 'Curious Teenager',
   's4m.feynman.audience.layperson': 'Intelligent Colleague',
   's4m.feynman.concept.label': 'Target Concept to Explain',
-  's4m.feynman.concept.placeholder': 'e.g. Hebbian Learning, Proof by Induction, Docker Containers...',
+  's4m.feynman.concept.placeholder':
+    'e.g. Hebbian Learning, Proof by Induction, Docker Containers...',
   's4m.feynman.confidence.label': 'Pre-Study Confidence',
-  's4m.feynman.confidence.aria': '{count, plural, one {# star confidence} other {# stars confidence}}',
+  's4m.feynman.confidence.aria':
+    '{count, plural, one {# star confidence} other {# stars confidence}}',
   's4m.feynman.confidence.title': '{count, plural, one {# star} other {# stars}}',
   's4m.feynman.explain.label': 'Your Teach-Back Explanation (Explain to a {audience}):',
-  's4m.feynman.explain.placeholder': 'Imagine you are talking to a student. How does it work? Why? Use analogies and simple language...',
-  's4m.feynman.counts': '{words, plural, one {# word} other {# words}} · {sentences, plural, one {# sentence} other {# sentences}}',
+  's4m.feynman.explain.placeholder':
+    'Imagine you are talking to a student. How does it work? Why? Use analogies and simple language...',
+  's4m.feynman.counts':
+    '{words, plural, one {# word} other {# words}} · {sentences, plural, one {# sentence} other {# sentences}}',
   's4m.feynman.readingEase.label': 'Reading Ease',
   's4m.feynman.readingEase.per100': '/ 100',
   's4m.feynman.readingEase.target': 'Target: >={minEase} ({audience})',
@@ -2490,9 +2573,11 @@ export const en: Record<string, string> = {
   's4m.feynman.ioed.zero': 'Zero Gap',
   's4m.feynman.ioed.exposed': 'Fluency illusion exposed',
   's4m.feynman.ioed.mastered': 'Genuinely mastered',
-  's4m.feynman.jargon.title': 'Detected Complex Vocabulary / Jargon ({count, plural, one {# term} other {# terms}}):',
+  's4m.feynman.jargon.title':
+    'Detected Complex Vocabulary / Jargon ({count, plural, one {# term} other {# terms}}):',
   's4m.feynman.jargon.density': '{percent}% density',
-  's4m.feynman.jargon.tip': 'Tip: Replace these polysyllabic words with tangible physical comparisons to pass the child test.',
+  's4m.feynman.jargon.tip':
+    'Tip: Replace these polysyllabic words with tangible physical comparisons to pass the child test.',
   's4m.feynman.socratic.title': 'Socratic Follow-Up Inquiries ({count})',
   's4m.feynman.socratic.hint': 'Novice peer interrogations to expose hidden assumptions',
   's4m.feynman.socratic.addressed': 'Addressed',
@@ -2500,14 +2585,16 @@ export const en: Record<string, string> = {
   's4m.feynman.socratic.placeholder': 'Type your brief clarification...',
   's4m.feynman.gaps.title': 'Automatic Gap-Cards ({count})',
   's4m.feynman.gaps.hint': 'Extracted from missing causal links and unexplained jargon',
-  's4m.feynman.gaps.deckError': 'Could not load your decks, so saving is disabled rather than guessing one.',
+  's4m.feynman.gaps.deckError':
+    'Could not load your decks, so saving is disabled rather than guessing one.',
   's4m.feynman.gaps.retry': 'Retry',
   's4m.feynman.gaps.saveAll': 'Save All Gap Cards',
   's4m.feynman.card.front': 'Front (Cue)',
   's4m.feynman.card.back': 'Back (Canon)',
   's4m.feynman.card.saved': 'Saved',
   's4m.feynman.card.add': 'Add Card',
-  's4m.collaborative.provenance': 'King (1997, 1999) · Weinberger & Fischer (2006) · Berkowitz & Gibbs (1983)',
+  's4m.collaborative.provenance':
+    'King (1997, 1999) · Weinberger & Fischer (2006) · Berkowitz & Gibbs (1983)',
   's4m.collaborative.dilemma.title': 'Central Collaborative Dilemma',
   's4m.collaborative.dilemma.evidence': 'Key Evidence:',
   's4m.collaborative.dilemma.vulnerability': 'Vulnerability:',
@@ -2524,17 +2611,20 @@ export const en: Record<string, string> = {
   's4m.collaborative.next.transfer': 'Proceed to Far Transfer',
   's4m.collaborative.transfer.title': 'Individual Far Transfer & Internalization',
   's4m.collaborative.transfer.promptTitle': 'Transfer Prompt: Novel Domain Generalization',
-  's4m.collaborative.transfer.question': 'How does the reconciled principle from "{title}" govern an analogous complex adaptive system under severe disturbance or edge scale?',
+  's4m.collaborative.transfer.question':
+    'How does the reconciled principle from "{title}" govern an analogous complex adaptive system under severe disturbance or edge scale?',
   's4m.collaborative.transfer.submit': 'Submit Transfer & Lock In',
   's4m.collaborative.deck.title': 'Calibrated FSRS-6 Collaborative Dialectic Deck',
   's4m.collaborative.deck.generate': 'Generate FSRS Cards',
   's4m.collaborative.deck.name': 'Deck: {title}',
-  's4m.collaborative.deck.count': '{count, plural, one {# calibrated card generated} other {# calibrated cards generated}}',
+  's4m.collaborative.deck.count':
+    '{count, plural, one {# calibrated card generated} other {# calibrated cards generated}}',
   's4m.readiness.exam.panel': 'Your exam',
   's4m.readiness.exam.saved': 'Saved exam',
   's4m.readiness.exam.choose': 'Choose an exam date…',
   's4m.readiness.exam.anyDate': 'Or any date',
-  's4m.readiness.exam.note': 'A date counts through the end of that day. Scenarios are hypothetical: they show what a plan could do, not what will happen.',
+  's4m.readiness.exam.note':
+    'A date counts through the end of that day. Scenarios are hypothetical: they show what a plan could do, not what will happen.',
   's4m.readiness.scenario.label': 'Review scenario',
   's4m.readiness.scenario.perDay': 'Cards per day',
   's4m.readiness.scenario.target': 'Target recall (%)',
@@ -2543,24 +2633,34 @@ export const en: Record<string, string> = {
   's4m.readiness.plan.capacity': 'Review at most N cards a day',
   's4m.readiness.plan.none': 'Stop reviewing today',
   's4m.readiness.empty.title': 'Pick an exam date',
-  's4m.readiness.empty.body': 'Choose a saved exam or any date to see how much you are likely to recall on that day.',
+  's4m.readiness.empty.body':
+    'Choose a saved exam or any date to see how much you are likely to recall on that day.',
   's4m.readiness.loading': 'Working it out…',
   's4m.readiness.badge.expired': 'Date has passed',
   's4m.readiness.badge.daysLeft': '{count, plural, one {# day left} other {# days left}}',
-  's4m.readiness.noCards': 'You have not studied any of these cards yet, so there is nothing to forecast.',
+  's4m.readiness.noCards':
+    'You have not studied any of these cards yet, so there is nothing to forecast.',
   's4m.readiness.table.decks': 'By deck, weakest first',
   's4m.readiness.table.skills': 'By skill, weakest first',
   's4m.readiness.gains.panel': 'Where a review helps most',
-  's4m.readiness.gains.summary': 'The model estimates that if you reviewed the best {budget, plural, one {# card} other {# cards}} today and remembered each one, average recall on {date} would move from {before} to {after}.',
-  's4m.readiness.gains.unreachable': 'Under the same assumption, {target} on {date} is not reachable with one review per card today.',
-  's4m.readiness.gains.alreadyThere': 'The model already estimates {target} or more on {date} if you stop.',
-  's4m.readiness.gains.needed': 'Under the same assumption, the model estimates about {count, plural, one {# review} other {# reviews}} today would be needed to reach {target} on {date}.',
-  's4m.readiness.gains.note': 'An estimate, not a promise. It assumes each card is reviewed once today and answered correctly.',
+  's4m.readiness.gains.summary':
+    'The model estimates that if you reviewed the best {budget, plural, one {# card} other {# cards}} today and remembered each one, average recall on {date} would move from {before} to {after}.',
+  's4m.readiness.gains.unreachable':
+    'Under the same assumption, {target} on {date} is not reachable with one review per card today.',
+  's4m.readiness.gains.alreadyThere':
+    'The model already estimates {target} or more on {date} if you stop.',
+  's4m.readiness.gains.needed':
+    'Under the same assumption, the model estimates about {count, plural, one {# review} other {# reviews}} today would be needed to reach {target} on {date}.',
+  's4m.readiness.gains.note':
+    'An estimate, not a promise. It assumes each card is reviewed once today and answered correctly.',
   's4m.readiness.gains.card': 'Card #{id}',
-  's4m.readiness.gains.advice': 'This list is advice only. The button opens your normal review queue, which does not follow this list or its order.',
+  's4m.readiness.gains.advice':
+    'This list is advice only. The button opens your normal review queue, which does not follow this list or its order.',
   's4m.readiness.gains.open': 'Open the review queue',
-  's4m.complexproblemsolving.collapse.title': 'Systemic Catastrophic Collapse in Decision Cycle #{cycle}',
-  's4m.complexproblemsolving.collapse.reason': 'A critical safety variable breached its operational limits.',
+  's4m.complexproblemsolving.collapse.title':
+    'Systemic Catastrophic Collapse in Decision Cycle #{cycle}',
+  's4m.complexproblemsolving.collapse.reason':
+    'A critical safety variable breached its operational limits.',
   's4m.complexproblemsolving.failure.mode': 'Canonical Failure Mode: ',
   's4m.complexproblemsolving.vars.title': 'System State Variables & Safety Envelopes',
   's4m.complexproblemsolving.vars.cycle': 'Cycle #{cycle}',
@@ -2574,18 +2674,23 @@ export const en: Record<string, string> = {
   's4m.complexproblemsolving.policy.direct': 'Direct: {delta}',
   's4m.complexproblemsolving.policy.cost': 'Cost: {points} pts',
   's4m.complexproblemsolving.policy.cascades': 'Delayed Cascades ({count}):',
-  's4m.complexproblemsolving.policy.cascadeItem': '• In +{cycles, plural, one {# cycle} other {# cycles}}: {description}',
+  's4m.complexproblemsolving.policy.cascadeItem':
+    '• In +{cycles, plural, one {# cycle} other {# cycles}}: {description}',
   's4m.complexproblemsolving.delays.title': 'Active Delayed Side-Effects Queue',
-  's4m.complexproblemsolving.delays.matures': 'Matures in {count, plural, one {# cycle} other {# cycles}}',
+  's4m.complexproblemsolving.delays.matures':
+    'Matures in {count, plural, one {# cycle} other {# cycles}}',
   's4m.complexproblemsolving.delays.delta': 'Delta: {delta}',
   's4m.complexproblemsolving.feedback.title': 'Cycle Feedback Log',
   's4m.inquiry.trial.execute': 'Execute Simulation Trial #{number}',
   's4m.inquiry.trial.number': 'Trial #{number}',
-  's4m.inquiry.trial.confounded': 'Confounded ({count, plural, one {# variable altered} other {# variables altered}})',
+  's4m.inquiry.trial.confounded':
+    'Confounded ({count, plural, one {# variable altered} other {# variables altered}})',
   's4m.inquiry.cards.title': 'Calibrated FSRS-6 Review Cards ({count})',
-  's4m.inquiry.cards.note': 'Initial stability and difficulty scaled by Scientific Discovery Index ({index} SDI)',
+  's4m.inquiry.cards.note':
+    'Initial stability and difficulty scaled by Scientific Discovery Index ({index} SDI)',
   's4m.inquiry.cards.export': 'Export to Spaced Repetition',
-  's4m.inquiry.cards.exportNote': 'Not available yet: nothing here reaches the review decks, so this stays off rather than claiming a sync.',
+  's4m.inquiry.cards.exportNote':
+    'Not available yet: nothing here reaches the review decks, so this stays off rather than claiming a sync.',
   's4m.inquiry.card.front': 'Front:',
   's4m.inquiry.card.back': 'Back:',
   's4m.inquiry.card.stability': 'Stability: {days}d',
@@ -2596,9 +2701,11 @@ export const en: Record<string, string> = {
   's4m.reprfluency.challenges.title': 'Cross-Modal Translation Isomorphisms ({done}/{total})',
   's4m.reprfluency.challenge.number': 'Challenge #{number}:',
   's4m.reprfluency.challenge.deft': 'DeFT: {mode}',
-  's4m.reprfluency.deck.title': 'Spaced Repetition Translation Cards ({count, plural, one {# generated} other {# generated}})',
+  's4m.reprfluency.deck.title':
+    'Spaced Repetition Translation Cards ({count, plural, one {# generated} other {# generated}})',
   's4m.reprfluency.card.number': 'Card #{number}',
-  's4m.constellation.subtitle': 'Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal',
+  's4m.constellation.subtitle':
+    'Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal',
   's4m.constellation.physics.live': 'Physics live',
   's4m.constellation.physics.paused': 'Physics paused',
   's4m.constellation.physics.tuneTitle': 'Configure Physics Parameters',
@@ -2618,13 +2725,15 @@ export const en: Record<string, string> = {
   's4m.cognitiveload.grade.hard': 'Hard (2)',
   's4m.cognitiveload.grade.good': 'Good (3)',
   's4m.cognitiveload.grade.easy': 'Easy (4)',
-  's4m.reciprocal.passage.meta': 'Discipline: {discipline} • Difficulty: {difficulty} • {count, plural, one {# word} other {# words}}',
+  's4m.reciprocal.passage.meta':
+    'Discipline: {discipline} • Difficulty: {difficulty} • {count, plural, one {# word} other {# words}}',
   's4m.reciprocal.badge.active': 'Active',
   's4m.reciprocal.stem.target': 'Target: {target}',
   's4m.reciprocal.misc.misconception': 'Misconception: "{text}"',
   's4m.reciprocal.misc.clarification': 'Clarification: ',
   's4m.reciprocal.misc.evidence': 'Evidence: ',
-  's4m.reciprocal.misc.draft': 'Regarding the misconception that "{text}", the text clarifies that {clarification} because {evidence}.',
+  's4m.reciprocal.misc.draft':
+    'Regarding the misconception that "{text}", the text clarifies that {clarification} because {evidence}.',
   's4m.reciprocal.turn.icap': 'ICAP: {level}',
   's4m.reciprocal.turn.score': 'Score: {score}',
 }

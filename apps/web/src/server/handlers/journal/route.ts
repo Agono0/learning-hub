@@ -75,9 +75,7 @@ export const POST = withRoute(async (req: Request) => {
         error: message,
         code: messageId,
         messageId,
-        ...(windowError === 'future'
-          ? {}
-          : { params: { days: JOURNAL_BACKDATE_WINDOW_DAYS } }),
+        ...(windowError === 'future' ? {} : { params: { days: JOURNAL_BACKDATE_WINDOW_DAYS } }),
       },
       { status: 400 },
     )

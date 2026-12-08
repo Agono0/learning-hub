@@ -8,10 +8,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import {
-  untestedMaterialItemSchema,
-  untestedMaterialResponseSchema,
-} from '../src/retrieval'
+import { untestedMaterialItemSchema, untestedMaterialResponseSchema } from '../src/retrieval'
 
 const oracleItem = z.object({
   kind: z.enum(['source', 'note']),
@@ -69,9 +66,9 @@ type IssueLike = { path: readonly PropertyKey[]; message: string }
 type Answer = { success: true; data: unknown } | { success: false; issues: IssueLike[] }
 
 interface SchemaLike {
-  safeParse(raw: unknown):
-    | { success: true; data: unknown }
-    | { success: false; error: { issues: readonly IssueLike[] } }
+  safeParse(
+    raw: unknown,
+  ): { success: true; data: unknown } | { success: false; error: { issues: readonly IssueLike[] } }
 }
 
 interface ValidatorLike extends SchemaLike {
@@ -104,7 +101,12 @@ const compare = (
 }
 
 compare('untestedMaterialItemSchema', oracleItem, untestedMaterialItemSchema, ITEM_CASES)
-compare('untestedMaterialResponseSchema', oracleResponse, untestedMaterialResponseSchema, RESPONSE_CASES)
+compare(
+  'untestedMaterialResponseSchema',
+  oracleResponse,
+  untestedMaterialResponseSchema,
+  RESPONSE_CASES,
+)
 
 describe('parse answers the oracle data', () => {
   it('both validators, every valid case', () => {
@@ -116,7 +118,11 @@ describe('parse answers the oracle data', () => {
       for (const { label, input } of cases) {
         const expected = oracle.safeParse(input)
         if (!expected.success) continue
-        expect({ name, label, data: ours.parse(input) }).toEqual({ name, label, data: expected.data })
+        expect({ name, label, data: ours.parse(input) }).toEqual({
+          name,
+          label,
+          data: expected.data,
+        })
       }
     }
   })

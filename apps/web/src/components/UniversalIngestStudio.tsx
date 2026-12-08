@@ -292,10 +292,26 @@ export function UniversalIngestStudio() {
         value={media}
         onChange={handleMediaChange}
         items={[
-          { key: 'youtube', label: t('studios.ingest.format.youtube'), icon: <Video className="h-4 w-4" /> },
-          { key: 'pdf', label: t('studios.ingest.format.pdf'), icon: <FileText className="h-4 w-4" /> },
-          { key: 'code', label: t('studios.ingest.format.code'), icon: <Code2 className="h-4 w-4" /> },
-          { key: 'notes', label: t('studios.ingest.format.notes'), icon: <BookOpen className="h-4 w-4" /> },
+          {
+            key: 'youtube',
+            label: t('studios.ingest.format.youtube'),
+            icon: <Video className="h-4 w-4" />,
+          },
+          {
+            key: 'pdf',
+            label: t('studios.ingest.format.pdf'),
+            icon: <FileText className="h-4 w-4" />,
+          },
+          {
+            key: 'code',
+            label: t('studios.ingest.format.code'),
+            icon: <Code2 className="h-4 w-4" />,
+          },
+          {
+            key: 'notes',
+            label: t('studios.ingest.format.notes'),
+            icon: <BookOpen className="h-4 w-4" />,
+          },
         ]}
       />
 

@@ -49,14 +49,15 @@ test('the subpath the gate asks for is not a finding', () => {
 })
 
 test('a comment that names a barrel is prose, not an import', () => {
-  assert.deepEqual(barrelImports('// a dynamic `import(\'@learning-hub/db\')` is followed\n'), [])
+  assert.deepEqual(barrelImports("// a dynamic `import('@learning-hub/db')` is followed\n"), [])
   assert.deepEqual(barrelImports(" * from '@learning-hub/core' used to be imported here\n"), [])
 })
 
 test('findings names the file, the line and which barrel, and reads the whole tree', () => {
   const root = tree({
     'routes/a.ts': "import { db } from '@learning-hub/db'\n",
-    'routes/nested/b.ts': "import { x } from '@learning-hub/core/x'\nconst y = await import('@learning-hub/core')\n",
+    'routes/nested/b.ts':
+      "import { x } from '@learning-hub/core/x'\nconst y = await import('@learning-hub/core')\n",
     'http.ts': "import { z } from 'zod'\n",
   })
   const found = findings(root)

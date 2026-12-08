@@ -124,7 +124,8 @@ export function WeeklyReviewCard() {
   // list (a proxy, a partial deploy, a handler answering `{}`) is a failed read, not a week with
   // nothing in it. Reading `.sessions` off `{}` threw before the failure branch below could run.
   const sessionsShapeFailed =
-    sessions.data !== undefined && !Array.isArray((sessions.data as { sessions?: unknown }).sessions)
+    sessions.data !== undefined &&
+    !Array.isArray((sessions.data as { sessions?: unknown }).sessions)
 
   const weekSessions = useMemo(
     () =>

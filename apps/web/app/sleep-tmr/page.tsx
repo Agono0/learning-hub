@@ -16,7 +16,12 @@ import React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Moon, ShieldCheck, Sparkles, Volume2 } from 'lucide-react'
-import { earconGainForAcousticLevel, earconPartials, nextTmrCueDelayMs, type TmrEarcon } from '@learning-hub/core/circadian'
+import {
+  earconGainForAcousticLevel,
+  earconPartials,
+  nextTmrCueDelayMs,
+  type TmrEarcon,
+} from '@learning-hub/core/circadian'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { SleepConsolidationStudio } from '@/components/SleepConsolidationStudio'
@@ -236,7 +241,9 @@ export default function SleepTmrPage() {
       <div className="fixed inset-0 z-50 flex select-none flex-col items-center justify-between bg-black p-8 text-tertiary">
         <div className="space-y-2 pt-8 text-center">
           <Moon className="mx-auto h-12 w-12 animate-pulse text-indigo-400/80" />
-          <h1 className="text-xl font-medium text-strong dark:text-neutral-200">Sleep replay running</h1>
+          <h1 className="text-xl font-medium text-strong dark:text-neutral-200">
+            Sleep replay running
+          </h1>
           <p className="text-xs text-tertiary">
             Soft cues every 20–40 seconds. Keep this screen open.
           </p>
@@ -251,10 +258,7 @@ export default function SleepTmrPage() {
           ) : null}
         </div>
         <div className="w-full max-w-sm">
-          <UnsavedCuesNotice
-            count={unsavedIds.length}
-            onRetry={() => recordPlayback(unsavedIds)}
-          />
+          <UnsavedCuesNotice count={unsavedIds.length} onRetry={() => recordPlayback(unsavedIds)} />
         </div>
         <button
           type="button"

@@ -2,7 +2,14 @@
  * DOM half of the appearance applier, kept free of React so it can be tested
  * with a plain stand-in for `<html>`.
  */
-import { ROOT_ATTRIBUTES, ROOT_PROPERTIES, diffRootState, resolveRootState, type OsPreferences, type RootState } from '@learning-hub/core/settings/appearance'
+import {
+  ROOT_ATTRIBUTES,
+  ROOT_PROPERTIES,
+  diffRootState,
+  resolveRootState,
+  type OsPreferences,
+  type RootState,
+} from '@learning-hub/core/settings/appearance'
 
 /** The parts of an element the applier touches. `document.documentElement` satisfies it. */
 export interface RootLike {

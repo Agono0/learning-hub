@@ -84,25 +84,25 @@ export function ColumnsBlock({
                   <Markdown>{c.body}</Markdown>
                 ) : (
                   splitSegments(c.body).map((segment) => (
-                  <SegmentView
-                    key={segment.index}
-                    segment={segment}
-                    dir={dir}
-                    renderers={renderers}
-                    readOnly
-                    placeholder=""
-                    taskLabel={t('editor.core.task.toggle')}
-                    activate={activate}
-                    // The column body is drawn inactive, so nothing in it edits in place, but a task
-                    // checkbox writes: it rewrites that one segment of the column body and that
-                    // column's lines in the block source, and leaves every other byte alone.
-                    taskCheckboxEditable={!readOnly && setSource !== undefined}
-                    setText={(next) =>
-                      setSource?.(
-                        setColumnBody(source, i, replaceSegmentText(c.body, segment.index, next)),
-                      )
-                    }
-                  />
+                    <SegmentView
+                      key={segment.index}
+                      segment={segment}
+                      dir={dir}
+                      renderers={renderers}
+                      readOnly
+                      placeholder=""
+                      taskLabel={t('editor.core.task.toggle')}
+                      activate={activate}
+                      // The column body is drawn inactive, so nothing in it edits in place, but a task
+                      // checkbox writes: it rewrites that one segment of the column body and that
+                      // column's lines in the block source, and leaves every other byte alone.
+                      taskCheckboxEditable={!readOnly && setSource !== undefined}
+                      setText={(next) =>
+                        setSource?.(
+                          setColumnBody(source, i, replaceSegmentText(c.body, segment.index, next)),
+                        )
+                      }
+                    />
                   ))
                 )}
               </div>

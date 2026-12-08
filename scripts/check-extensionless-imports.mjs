@@ -89,7 +89,9 @@ function main() {
           knownSeen.add(relative(root, file))
           continue
         }
-        findings.push(`${relative(root, file)}: import "${m[1]}" resolves only with the ${ext} extension`)
+        findings.push(
+          `${relative(root, file)}: import "${m[1]}" resolves only with the ${ext} extension`,
+        )
       }
     }
   }
@@ -101,7 +103,8 @@ function main() {
     return 1
   }
   for (const file of KNOWN.keys()) {
-    if (!knownSeen.has(file)) console.log(`stale: ${file} is in KNOWN but no longer imports a non-default extension`)
+    if (!knownSeen.has(file))
+      console.log(`stale: ${file} is in KNOWN but no longer imports a non-default extension`)
   }
   console.log(
     `ok: ${scanned} source file(s), no extensionless import of a non-default extension${knownSeen.size ? ` (${knownSeen.size} known, listed above)` : ''}`,

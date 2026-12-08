@@ -61,7 +61,12 @@ export const GET = withRoute(async (req: Request) => {
   const now = Date.now()
   if (raw === null) {
     if (url.searchParams.get('browse') === '1') {
-      return Response.json({ ok: true, courses: listEnrolableCourses(writeScope((await courseActor(req, 'content.read')).principal)) })
+      return Response.json({
+        ok: true,
+        courses: listEnrolableCourses(
+          writeScope((await courseActor(req, 'content.read')).principal),
+        ),
+      })
     }
     return Response.json({ ok: true, courses: listLearnerCourses(LEARNER, now) })
   }

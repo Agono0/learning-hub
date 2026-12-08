@@ -130,7 +130,9 @@ function renderCorrection(
 function billingYear(timeZone?: string): number {
   if (!timeZone) return new Date().getFullYear()
   try {
-    return Number(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric' }).format(new Date()))
+    return Number(
+      new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric' }).format(new Date()),
+    )
   } catch {
     return new Date().getFullYear()
   }
@@ -358,13 +360,11 @@ export function BillingScreen() {
           <div>
             <dt className="text-secondary">{t('billing.seats')}</dt>
             <dd className="font-medium">
-              {!seats ? (
-                t('billing.usage.error')
-              ) : seats.limit === null ? (
-                t('billing.seats.unlimited', { used: seats.used })
-              ) : (
-                t('billing.seats.value', { used: seats.used, limit: seats.limit })
-              )}
+              {!seats
+                ? t('billing.usage.error')
+                : seats.limit === null
+                  ? t('billing.seats.unlimited', { used: seats.used })
+                  : t('billing.seats.value', { used: seats.used, limit: seats.limit })}
             </dd>
           </div>
           <div>

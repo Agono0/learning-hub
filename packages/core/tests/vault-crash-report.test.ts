@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  CRASH_REPORT_MAX_BYTES,
-  crashReport,
-  truncateFromMiddle,
-} from '../src/vault/crash-report'
+import { CRASH_REPORT_MAX_BYTES, crashReport, truncateFromMiddle } from '../src/vault/crash-report'
 
 describe('ENC-464 the app own crash reports', () => {
   it('rules 1, 2 and 7: no snapshot, no workspace id, and the stack goes through the crash-text rules', () => {

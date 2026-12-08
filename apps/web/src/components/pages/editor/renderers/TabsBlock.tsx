@@ -318,25 +318,25 @@ export function TabsBlock({
                   <Markdown>{tab.body}</Markdown>
                 ) : (
                   splitSegments(tab.body).map((segment) => (
-                  <SegmentView
-                    key={segment.index}
-                    segment={segment}
-                    dir={dir}
-                    renderers={renderers}
-                    readOnly
-                    placeholder=""
-                    taskLabel={t('editor.core.task.toggle')}
-                    activate={activate}
-                    // The tab body is drawn inactive, so nothing in it edits in place, but a task
-                    // checkbox writes: it rewrites that one segment of the tab body and that tab's
-                    // lines in the block source, and leaves every other byte alone.
-                    taskCheckboxEditable={!readOnly && setSource !== undefined}
-                    setText={(next) =>
-                      setSource?.(
-                        setTabBody(source, i, replaceSegmentText(tab.body, segment.index, next)),
-                      )
-                    }
-                  />
+                    <SegmentView
+                      key={segment.index}
+                      segment={segment}
+                      dir={dir}
+                      renderers={renderers}
+                      readOnly
+                      placeholder=""
+                      taskLabel={t('editor.core.task.toggle')}
+                      activate={activate}
+                      // The tab body is drawn inactive, so nothing in it edits in place, but a task
+                      // checkbox writes: it rewrites that one segment of the tab body and that tab's
+                      // lines in the block source, and leaves every other byte alone.
+                      taskCheckboxEditable={!readOnly && setSource !== undefined}
+                      setText={(next) =>
+                        setSource?.(
+                          setTabBody(source, i, replaceSegmentText(tab.body, segment.index, next)),
+                        )
+                      }
+                    />
                   ))
                 )}
               </div>

@@ -68,7 +68,9 @@ export function classifyRoute(src) {
   const code = stripComments(src)
   const marks = [...code.matchAll(/export const (GET|POST|PUT|PATCH|DELETE)\s*=/g)]
   const segments = marks.length
-    ? marks.map((m, i) => code.slice(m.index, i + 1 < marks.length ? marks[i + 1].index : code.length))
+    ? marks.map((m, i) =>
+        code.slice(m.index, i + 1 < marks.length ? marks[i + 1].index : code.length),
+      )
     : [code]
   const kinds = segments.map((seg) =>
     /allowMember:\s*true/.test(seg) || /\brequireLearner\s*\(/.test(seg) ? 'member' : 'owner',
@@ -147,7 +149,13 @@ export function relativeImports(src) {
 
 function resolveModule(fromFile, spec) {
   const base = resolve(dirname(fromFile), spec)
-  for (const cand of [base, base + '.ts', base + '.tsx', join(base, 'index.ts'), join(base, 'index.tsx')]) {
+  for (const cand of [
+    base,
+    base + '.ts',
+    base + '.tsx',
+    join(base, 'index.ts'),
+    join(base, 'index.tsx'),
+  ]) {
     if (existsSync(cand) && statSync(cand).isFile()) return cand
   }
   return null
@@ -192,7 +200,9 @@ export function evaluate({ routes, items, endpointsOf, baseline }) {
   }
   for (const api of baselineMembers) {
     if (!memberRoutes.includes(api)) {
-      failures.push(`${api} is in the baseline as member-serving but its guard no longer says so. Update the baseline.`)
+      failures.push(
+        `${api} is in the baseline as member-serving but its guard no longer says so. Update the baseline.`,
+      )
     }
   }
 
@@ -216,11 +226,14 @@ export function evaluate({ routes, items, endpointsOf, baseline }) {
       )
     }
     if ((!allOwner || item.ownerOnly) && listed) {
-      failures.push(`${item.href} is listed as a known nav mismatch but no longer is one. Remove it from the baseline.`)
+      failures.push(
+        `${item.href} is listed as a known nav mismatch but no longer is one. Remove it from the baseline.`,
+      )
     }
   }
   for (const href of Object.keys(known)) {
-    if (!items.some((i) => i.href === href)) failures.push(`${href} is in navMismatches but is not a nav destination.`)
+    if (!items.some((i) => i.href === href))
+      failures.push(`${href} is in navMismatches but is not a nav destination.`)
   }
   return { failures, memberRoutes, uncovered }
 }
@@ -251,9 +264,15 @@ function main() {
     }
     writeFileSync(
       join(root, BASELINE),
-      JSON.stringify({ ...baseline, memberServingRoutes: memberRoutes, navMismatches: known }, null, 2) + '\n',
+      JSON.stringify(
+        { ...baseline, memberServingRoutes: memberRoutes, navMismatches: known },
+        null,
+        2,
+      ) + '\n',
     )
-    console.log(`seat surface: baseline written (${memberRoutes.length} member-serving routes, ${Object.keys(known).length} known nav mismatches)`)
+    console.log(
+      `seat surface: baseline written (${memberRoutes.length} member-serving routes, ${Object.keys(known).length} known nav mismatches)`,
+    )
     return 0
   }
 
@@ -261,7 +280,10 @@ function main() {
   const uncoveredEndpoints = baseline.unverifiedEndpoints ?? []
   for (const entry of uncoveredEndpoints) {
     const api = entry.split(' ')[1]
-    if (api && !routes[api]) failures.push(`${entry} is listed as unverified but no such route exists. Update the baseline.`)
+    if (api && !routes[api])
+      failures.push(
+        `${entry} is listed as unverified but no such route exists. Update the baseline.`,
+      )
   }
   console.log(
     `seat surface: ${items.length} destinations (${withApi} with endpoints, ${Object.keys(uncovered).length} without), ` +

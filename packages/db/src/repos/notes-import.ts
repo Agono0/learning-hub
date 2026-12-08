@@ -579,7 +579,8 @@ export function rollbackImportJobInScope(
   opts: { db?: LearningHubDB; nowIso?: string } = {},
 ): RollbackResult {
   const db = opts.db ?? getDb()
-  if (!getImportJobInScope(scope, id, { db })) throw new ValidationError(`import job ${id} not found`)
+  if (!getImportJobInScope(scope, id, { db }))
+    throw new ValidationError(`import job ${id} not found`)
   return rollbackImportJob(id, opts)
 }
 

@@ -445,8 +445,7 @@ export const ar: Record<string, string> = {
   's4.el.sync.report.mergeFailed': 'فشل الدمج',
   's4.el.sync.report.refusedPayload':
     'هذه النسخة الاحتياطية ليست مما يستطيع التطبيق قراءته. لم يتغيّر شيء.',
-  's4.el.sync.report.refusedStorage':
-    'تعذّر على الجهاز كتابة البيانات المدموجة. لم يتغيّر شيء.',
+  's4.el.sync.report.refusedStorage': 'تعذّر على الجهاز كتابة البيانات المدموجة. لم يتغيّر شيء.',
   's4.el.sync.report.technical': 'تفصيل تقني',
   's4.el.sync.report.refused': 'رُفض الدمج: ⁨{error}⁩. لم يتغيّر شيء.',
   's4.el.sync.report.sep': '، ',
@@ -950,7 +949,8 @@ export const ar: Record<string, string> = {
   's4.el.metrics.value': '{value}',
 
   // ---- /elaborative-interrogation: the four refusals its own handlers raise ----
-  's4.el.interrogation.noFacts': 'لم يُعثر على حقائق بطول جملة. استخدم جملًا كاملة من {min} إلى {max} كلمة.',
+  's4.el.interrogation.noFacts':
+    'لم يُعثر على حقائق بطول جملة. استخدم جملًا كاملة من {min} إلى {max} كلمة.',
   's4.el.interrogation.extractionFailed': 'تعذّر الاستخراج. حاول مجددًا.',
   's4.el.interrogation.gradingFailed': 'تعذّر التصحيح. حاول مجددًا.',
   's4.el.interrogation.exportFailed': 'تعذّر التصدير. حاول مجددًا.',

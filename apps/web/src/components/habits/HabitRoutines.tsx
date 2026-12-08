@@ -167,7 +167,11 @@ export function HabitRoutines({ locale }: { locale: string }) {
         {routines.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-2 text-sm">
             <span>
-              {r.name} ({r.steps.map((s) => formatNumber(s.minutes, locale, undefined, currentNumerals())).join(' + ')})
+              {r.name} (
+              {r.steps
+                .map((s) => formatNumber(s.minutes, locale, undefined, currentNumerals()))
+                .join(' + ')}
+              )
             </span>
             {!active && (
               <button

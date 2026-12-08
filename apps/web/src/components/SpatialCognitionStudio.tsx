@@ -559,8 +559,7 @@ export function SpatialCognitionStudio() {
             <div className="pt-3 border-t border-neutral-200 dark:border-(--hub-border) space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span dir="auto" className="font-medium text-strong">
-                  {t('studios.spatial.step')} {kinematicStepIndex + 1}{' '}
-                  {t('studios.spatial.of')}{' '}
+                  {t('studios.spatial.step')} {kinematicStepIndex + 1} {t('studios.spatial.of')}{' '}
                   {kinematicChain.stepEvaluationSequence.length}:
                 </span>
                 <span dir="auto" className="text-secondary">
@@ -752,7 +751,9 @@ export function SpatialCognitionStudio() {
               </p>
               <div className="flex items-center gap-2 pt-1 text-11 text-secondary">
                 <Compass className="w-3 h-3 text-ac-text dark:text-indigo-400" />
-                <span dir="auto">{t('studios.spatial.referenceFrame')} {activeScenario.canonicalReferenceFrame}</span>
+                <span dir="auto">
+                  {t('studios.spatial.referenceFrame')} {activeScenario.canonicalReferenceFrame}
+                </span>
               </div>
             </div>
 

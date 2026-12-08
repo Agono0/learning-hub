@@ -200,7 +200,12 @@ export function SessionsStudio() {
         }
       />
 
-      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('sessions.pick.member')}>
+      <GlassPanel
+        as="section"
+        radius={24}
+        className="p-4 sm:p-5"
+        aria-label={t('sessions.pick.member')}
+      >
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="space-y-1">
             <span className="label block">{t('sessions.pick.workspace')}</span>

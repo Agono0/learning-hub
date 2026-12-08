@@ -107,7 +107,11 @@ async function checkOne(file, cwd, engine, problems) {
   }
   if (engine.name === 'esbuild') {
     try {
-      await engine.transform(source, { loader: loaderFor(file), sourcefile: file, logLevel: 'silent' })
+      await engine.transform(source, {
+        loader: loaderFor(file),
+        sourcefile: file,
+        logLevel: 'silent',
+      })
     } catch (error) {
       const first = error?.errors?.[0]
       problems.push({
@@ -123,7 +127,8 @@ async function checkOne(file, cwd, engine, problems) {
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, kind)
   const first = (parsed.parseDiagnostics ?? [])[0]
   if (!first) return
-  const at = typeof first.start === 'number' ? parsed.getLineAndCharacterOfPosition(first.start) : null
+  const at =
+    typeof first.start === 'number' ? parsed.getLineAndCharacterOfPosition(first.start) : null
   problems.push({
     file,
     text: ts.flattenDiagnosticMessageText(first.messageText, ' '),

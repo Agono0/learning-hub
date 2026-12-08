@@ -39,7 +39,10 @@ describe('withdraw (VTB-540 rule 1)', () => {
 
 describe('yank (VTB-540 rule 2)', () => {
   it('needs a reason the learner can read', () => {
-    expect(yank(liveRelease('1.2.0'), '   ', 1)).toMatchObject({ ok: false, code: 'reason-required' })
+    expect(yank(liveRelease('1.2.0'), '   ', 1)).toMatchObject({
+      ok: false,
+      code: 'reason-required',
+    })
     expect(yank(liveRelease('1.2.0'), 'x'.repeat(301), 1)).toMatchObject({
       ok: false,
       code: 'reason-too-long',
@@ -83,7 +86,9 @@ describe('insights (VTB-540 rule 3)', () => {
   })
 
   it('never reads a negative or broken count as activity', () => {
-    expect(creatorInsights([{ version: '1.0.0', manifestFetches: -4, downloads: NaN }])).toMatchObject({
+    expect(
+      creatorInsights([{ version: '1.0.0', manifestFetches: -4, downloads: NaN }]),
+    ).toMatchObject({
       perVersion: [{ version: '1.0.0', manifestFetches: 0, downloads: 0 }],
     })
   })

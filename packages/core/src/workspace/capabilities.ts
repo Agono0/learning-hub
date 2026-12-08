@@ -373,7 +373,8 @@ export function capabilityForDestination(path: string): CapabilityId | null {
   let matched: { prefix: string; capability: CapabilityId } | null = null
   for (const [key, capability] of Object.entries(NAV_DESTINATION_CAPABILITIES)) {
     if (!href.startsWith(key)) continue
-    if (matched === null || key.length > matched.prefix.length) matched = { prefix: key, capability }
+    if (matched === null || key.length > matched.prefix.length)
+      matched = { prefix: key, capability }
   }
   return matched === null ? null : matched.capability
 }

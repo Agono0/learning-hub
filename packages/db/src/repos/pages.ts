@@ -401,7 +401,8 @@ export function purgeStoredPageOperations(
            "operation_id" = excluded."operation_id",
            "purged_at" = excluded."purged_at"`,
       )
-      for (const page of going) mark.run(workspaceId, page.id, page.title, page.deletedRootId, purgedAt)
+      for (const page of going)
+        mark.run(workspaceId, page.id, page.title, page.deletedRootId, purgedAt)
       removePageRows(db.$client, ids)
       hashes = retireFileRows(workspaceId, fileIds, db.$client)
     })

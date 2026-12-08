@@ -98,7 +98,7 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
     columns: ['author_handle'],
     decision: 'goes-with-the-database',
     reason:
-      '`author_handle` is the pseudonym on a proposal against a channel. A proposal is a request the channel owner accepts or declines, so it grants no access, and the row sits in the owner\'s database as the owner\'s own content - the same shape as a sender on a local mail mirror, which leaves with the database.',
+      "`author_handle` is the pseudonym on a proposal against a channel. A proposal is a request the channel owner accepts or declines, so it grants no access, and the row sits in the owner's database as the owner's own content - the same shape as a sender on a local mail mirror, which leaves with the database.",
   },
   {
     table: 'community_items',
@@ -140,21 +140,21 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
     columns: ['handle'],
     decision: 'goes-with-the-database',
     reason:
-      'The same display handle as `league_players`, copied onto the achievements earned in a practice-only local league. No account is bound to it and no other person\'s object is involved.',
+      "The same display handle as `league_players`, copied onto the achievements earned in a practice-only local league. No account is bound to it and no other person's object is involved.",
   },
   {
     table: 'league_elo_events',
     columns: ['handle'],
     decision: 'goes-with-the-database',
     reason:
-      'The same display handle as `league_players`, copied onto the rating history of a practice-only local league. Nothing here binds to an account, so there is no other person\'s object to reach and the row leaves with the database.',
+      "The same display handle as `league_players`, copied onto the rating history of a practice-only local league. Nothing here binds to an account, so there is no other person's object to reach and the row leaves with the database.",
   },
   {
     table: 'league_players',
     columns: ['handle'],
     decision: 'goes-with-the-database',
     reason:
-      'Leagues are `mode: \'practice\'` only: `leagues` documents it as "local & friendly play with no ranked effects (Elo stays frozen). Ranked/shared competition is disabled until leagues bind to the online identity + worker-verified scoring." The handle is a display name typed on this device (`joinLeagueRow(slug, body.handle)`) and the scoring cursor beside it says it cannot identify who performed the activity on a shared device. The row is this database\'s own game state and grants nobody access to another person\'s object.',
+      "Leagues are `mode: 'practice'` only: `leagues` documents it as \"local & friendly play with no ranked effects (Elo stays frozen). Ranked/shared competition is disabled until leagues bind to the online identity + worker-verified scoring.\" The handle is a display name typed on this device (`joinLeagueRow(slug, body.handle)`) and the scoring cursor beside it says it cannot identify who performed the activity on a shared device. The row is this database's own game state and grants nobody access to another person's object.",
   },
   {
     table: 'library_licences',
@@ -203,7 +203,7 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
     columns: ['display_name'],
     decision: 'goes-with-the-database',
     reason:
-      'One row about this device. `PEER_IDENTITY_ID` is a singleton and `displayName` is the name this device chose for itself (`ensurePeerIdentity`, `packages/db/src/repos/peer-identity.ts`). It is not account data on someone else\'s object and it leaves with the database.',
+      "One row about this device. `PEER_IDENTITY_ID` is a singleton and `displayName` is the name this device chose for itself (`ensurePeerIdentity`, `packages/db/src/repos/peer-identity.ts`). It is not account data on someone else's object and it leaves with the database.",
   },
   {
     table: 'plan_share_invites',
@@ -238,7 +238,7 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
     columns: ['author_handle'],
     decision: 'goes-with-the-database',
     reason:
-      '`author_handle` is the channel author\'s handle copied from the manifest, so it names someone else and is not this account\'s data. The column that could name the subscriber is `subscriber_id`, and nothing in this tree writes this table - there is no insert for it in `packages` or `apps` - so there is no row of this account\'s to revoke.',
+      "`author_handle` is the channel author's handle copied from the manifest, so it names someone else and is not this account's data. The column that could name the subscriber is `subscriber_id`, and nothing in this tree writes this table - there is no insert for it in `packages` or `apps` - so there is no row of this account's to revoke.",
   },
   {
     table: 'shared_deck_log',
@@ -259,14 +259,14 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
     columns: ['display_name'],
     decision: 'goes-with-the-database',
     reason:
-      'The column is the tag\'s own label: `displayName` is `input.name` in `packages/db/src/repos/tags.ts`. It is not a person, so the column-name scan matched it and this is a false positive. Nothing in the row names an account or a person, and the row leaves with the database.',
+      "The column is the tag's own label: `displayName` is `input.name` in `packages/db/src/repos/tags.ts`. It is not a person, so the column-name scan matched it and this is a false positive. Nothing in the row names an account or a person, and the row leaves with the database.",
   },
   {
     table: 'trusted_peers',
     columns: ['display_name'],
     decision: 'goes-with-the-database',
     reason:
-      '`displayName` is the name of a device this one paired with (`packages/db/src/repos/trusted-peers.ts`), stored beside the pairing key. The row is this device\'s record of the pairing, not an account\'s reach into someone else\'s object, so it leaves with the database.',
+      "`displayName` is the name of a device this one paired with (`packages/db/src/repos/trusted-peers.ts`), stored beside the pairing key. The row is this device's record of the pairing, not an account's reach into someone else's object, so it leaves with the database.",
   },
   {
     table: 'usage_corrections',

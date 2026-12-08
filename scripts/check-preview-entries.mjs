@@ -41,7 +41,14 @@ export function relativeImports(source) {
  */
 export function resolves(fromFile, specifier, exists = existsSync) {
   const base = resolve(dirname(fromFile), specifier)
-  const candidates = [base, `${base}.ts`, `${base}.tsx`, `${base}.mjs`, join(base, 'index.ts'), join(base, 'index.tsx')]
+  const candidates = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.mjs`,
+    join(base, 'index.ts'),
+    join(base, 'index.tsx'),
+  ]
   return candidates.some((candidate) => {
     if (!exists(candidate)) return false
     try {
@@ -60,7 +67,11 @@ export function entryFiles(dir = ENTRY_DIR) {
     .map((name) => join(dir, name))
 }
 
-export function brokenImports(files, read = (path) => readFileSync(path, 'utf8'), exists = existsSync) {
+export function brokenImports(
+  files,
+  read = (path) => readFileSync(path, 'utf8'),
+  exists = existsSync,
+) {
   const broken = []
   for (const file of files) {
     for (const { specifier, line } of relativeImports(read(file))) {
@@ -73,15 +84,21 @@ export function brokenImports(files, read = (path) => readFileSync(path, 'utf8')
 function main() {
   const files = entryFiles()
   if (!files.length) {
-    console.error('preview-entries: found no entry files, which is a broken run and not a clean tree')
+    console.error(
+      'preview-entries: found no entry files, which is a broken run and not a clean tree',
+    )
     process.exit(2)
   }
   const broken = brokenImports(files)
   if (broken.length) {
     for (const { file, line, specifier } of broken) {
-      console.error(`preview-entries: ${file.slice(ROOT.length + 1)}:${line} imports ${specifier}, which does not resolve`)
+      console.error(
+        `preview-entries: ${file.slice(ROOT.length + 1)}:${line} imports ${specifier}, which does not resolve`,
+      )
     }
-    console.error(`preview-entries: ${broken.length} broken import(s) across ${files.length} entry files`)
+    console.error(
+      `preview-entries: ${broken.length} broken import(s) across ${files.length} entry files`,
+    )
     process.exit(1)
   }
   console.log(`preview-entries: ${files.length} entry files, every relative import resolves`)

@@ -197,7 +197,16 @@ export function createTranslator(
       const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
       if (hasMessageBlock(template))
         return keepOrder(
-          formatMessage(template, params, resolved, numerals, key, write, isolateValues, numberOptions),
+          formatMessage(
+            template,
+            params,
+            resolved,
+            numerals,
+            key,
+            write,
+            isolateValues,
+            numberOptions,
+          ),
         )
       // A number with its sign, percent sign or ratio is one isolated run, so the mark stays on it.
       const folded = isolateValues

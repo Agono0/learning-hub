@@ -300,12 +300,9 @@ type T = (k: string, p?: Record<string, string | number>) => string
 
 function waitText(t: T, ms: number): string {
   const p = waitParts(ms)
-  return t(
-    p.unit === 'seconds' ? 'secrets.settings.seconds' : 'secrets.settings.minutes',
-    {
-      n: p.n,
-    },
-  )
+  return t(p.unit === 'seconds' ? 'secrets.settings.seconds' : 'secrets.settings.minutes', {
+    n: p.n,
+  })
 }
 
 function CreateForm({
@@ -585,9 +582,7 @@ function Unlocked({
         <EmptyState
           icon={<ShieldAlert className="h-8 w-8" aria-hidden />}
           title={t('secrets.list.emptyTitle')}
-          action={
-            <Button onClick={() => setEditing('new')}>{t('secrets.toolbar.new')}</Button>
-          }
+          action={<Button onClick={() => setEditing('new')}>{t('secrets.toolbar.new')}</Button>}
         >
           {t('secrets.list.emptyBody')}
         </EmptyState>

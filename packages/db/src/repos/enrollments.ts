@@ -272,7 +272,10 @@ export function listLearnerCourses(
 }
 
 /** The catalogue a learner browses: published, not archived, so a draft course never appears. */
-export function listEnrolableCourses(scope: ContentScope, database?: LearningHubDB): {
+export function listEnrolableCourses(
+  scope: ContentScope,
+  database?: LearningHubDB,
+): {
   courseId: number
   title: string
   availability: EnrolmentAvailability

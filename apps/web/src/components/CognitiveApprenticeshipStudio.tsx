@@ -734,7 +734,9 @@ export function CognitiveApprenticeshipStudio() {
                         className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 space-y-1 text-xs"
                       >
                         <div className="font-semibold text-danger-text dark:text-danger-text">
-                          {t('s4m.apprenticeship.trace.alternative', { alternative: rej.alternative })}
+                          {t('s4m.apprenticeship.trace.alternative', {
+                            alternative: rej.alternative,
+                          })}
                         </div>
                         <div className="text-secondary leading-relaxed">
                           {t('s4m.apprenticeship.trace.fatal', { reason: rej.reason })}
@@ -753,7 +755,9 @@ export function CognitiveApprenticeshipStudio() {
                     {t('s4m.apprenticeship.trace.correction')}
                   </div>
                   <p className="text-tertiary leading-relaxed italic">
-                    {t('s4m.apprenticeship.trace.quoted', { note: currentTrace.metacognitiveSelfCorrection })}
+                    {t('s4m.apprenticeship.trace.quoted', {
+                      note: currentTrace.metacognitiveSelfCorrection,
+                    })}
                   </p>
                 </div>
               )}
@@ -904,7 +908,9 @@ export function CognitiveApprenticeshipStudio() {
                         onClick={() => handleToggleReflection(rc.id)}
                         className="px-2.5 py-1 text-xs"
                       >
-                        {isDone ? t('s4m.apprenticeship.reflection.completed') : t('s4m.apprenticeship.reflection.mark')}
+                        {isDone
+                          ? t('s4m.apprenticeship.reflection.completed')
+                          : t('s4m.apprenticeship.reflection.mark')}
                       </Button>
                     </div>
 
@@ -1037,7 +1043,9 @@ export function CognitiveApprenticeshipStudio() {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="font-semibold text-strong">{t('s4m.apprenticeship.deck.front')}</span>
+                    <span className="font-semibold text-strong">
+                      {t('s4m.apprenticeship.deck.front')}
+                    </span>
                     <p className="panel-inset text-secondary p-2 whitespace-pre-line font-mono text-11">
                       {card.prompt}
                     </p>

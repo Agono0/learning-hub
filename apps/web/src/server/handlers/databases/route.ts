@@ -132,7 +132,9 @@ function databaseCapability(method: string): 'row.read' | 'row.write' {
  * `audit.read`, because what it reads is the audit log and one id for one thing.
  */
 export function databaseScope(req: Request, capability?: CapabilityId): string {
-  const principal = requirePrincipal(req, { capability: capability ?? databaseCapability(req.method) })
+  const principal = requirePrincipal(req, {
+    capability: capability ?? databaseCapability(req.method),
+  })
   const parsed = entityId.safeParse(new URL(req.url).searchParams.get('workspaceId'))
   if (!parsed.success) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, parsed.data)

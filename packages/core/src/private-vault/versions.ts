@@ -460,10 +460,7 @@ export type PinRefusal = 'pin-limit' | 'missing'
 export function pinVersion(input: { versions: readonly VersionRecord[]; version: number }): {
   pinned: boolean
   refusal: PinRefusal | null
-  key:
-    | 'vaultitems.history.pinned'
-    | 'vaultitems.history.pinLimit'
-    | 'vaultitems.history.unopenable'
+  key: 'vaultitems.history.pinned' | 'vaultitems.history.pinLimit' | 'vaultitems.history.unopenable'
   /** The pin limit the copy names, from the constant the refusal uses. */
   params: { max: number }
 } {

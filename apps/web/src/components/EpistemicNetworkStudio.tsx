@@ -831,7 +831,9 @@ export function EpistemicNetworkStudio() {
                             {t('s4m.epistemicnetwork.missingConnection')} {gap.codeA} ↔ {gap.codeB}
                           </span>
                         </div>
-                        <Badge tone="warning">{t('s4m.epistemicnetwork.gap')} +{formatAppPercent(gap.gapMagnitude)}</Badge>
+                        <Badge tone="warning">
+                          {t('s4m.epistemicnetwork.gap')} +{formatAppPercent(gap.gapMagnitude)}
+                        </Badge>
                       </div>
 
                       <div className="panel-inset grid grid-cols-2 gap-4 text-11 p-2.5">

@@ -243,10 +243,7 @@ export function runAudit(
         .where(
           and(
             eq(lessonProgress.userId, actor.id),
-            inCurriculumWorkspace(
-              lessonProgress.workspaceId,
-              courseWorkspaceId(courseId, db),
-            ),
+            inCurriculumWorkspace(lessonProgress.workspaceId, courseWorkspaceId(courseId, db)),
             inArray(
               lessonProgress.lessonId,
               lessonRows.map((l) => l.id),

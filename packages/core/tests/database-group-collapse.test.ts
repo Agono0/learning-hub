@@ -29,7 +29,11 @@ function seed() {
     config: { options: [{ id: 'a', label: 'A', color: 'blue' }] },
   })
   for (const n of [10, 11])
-    s = addRow(s, { id: id(n), pageId: id(n + 100), title: `Row ${n}`, values: { [id(6)]: 'a' } }, n)
+    s = addRow(
+      s,
+      { id: id(n), pageId: id(n + 100), title: `Row ${n}`, values: { [id(6)]: 'a' } },
+      n,
+    )
   return s
 }
 
@@ -59,10 +63,7 @@ describe('group collapse state (DBS-148)', () => {
 
   it('hides the rows of a collapsed group and keeps its header', () => {
     const result = {
-      rows: [
-        { id: id(10) } as never,
-        { id: id(11) } as never,
-      ],
+      rows: [{ id: id(10) } as never, { id: id(11) } as never],
       groups: [{ key: 'a', label: 'A', rowIds: [id(10), id(11)] }],
       total: 2,
       nextOffset: null,

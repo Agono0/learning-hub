@@ -87,7 +87,10 @@ export function PlannerDayClock({
             className="absolute inset-x-0 flex items-center gap-2"
             style={{ top: `${clockPercent(hour * 60)}%` }}
           >
-            <span className="w-10 shrink-0 font-mono text-[10px] tabular-nums text-tertiary" dir="ltr">
+            <span
+              className="w-10 shrink-0 font-mono text-[10px] tabular-nums text-tertiary"
+              dir="ltr"
+            >
               {formatAppClock(hour * 60)}
             </span>
             <span className="h-px grow bg-neutral-200 dark:bg-(--hub-border)" />
@@ -121,7 +124,10 @@ export function PlannerDayClock({
               data-clock-band={band.tone}
             >
               <span className="truncate text-xs font-medium">{band.label}</span>
-              <span className="ms-auto shrink-0 font-mono text-[10px] tabular-nums text-tertiary" dir="ltr">
+              <span
+                className="ms-auto shrink-0 font-mono text-[10px] tabular-nums text-tertiary"
+                dir="ltr"
+              >
                 {formatAppClock(band.startMinute)}
               </span>
             </div>

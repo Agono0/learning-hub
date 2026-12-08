@@ -254,7 +254,10 @@ function SearchPageInner() {
           final state server-side and animates client-side only when motionOK()
           allows (reduced-motion / e-ink never see it). */}
       <MotionSurface id="search.page">
-        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle', { n: 17 })} />
+        <PageHeader
+          title={t('search.page.title')}
+          subtitle={t('search.page.subtitle', { n: 17 })}
+        />
       </MotionSurface>
 
       <JournalSearchNotice locale={locale} />

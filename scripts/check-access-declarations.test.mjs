@@ -139,7 +139,10 @@ test('a handler that declares nothing is named, and the failure carries the decl
 test('coverage names a handler with no declaration and no gate it knows', () => {
   const root = mkdtempSync(join(tmpdir(), 'access-cov-'))
   mkdirSync(join(root, 'open'), { recursive: true })
-  writeFileSync(join(root, 'open', 'route.ts'), 'export const GET = withRoute(async () => Response.json({}))\n')
+  writeFileSync(
+    join(root, 'open', 'route.ts'),
+    'export const GET = withRoute(async () => Response.json({}))\n',
+  )
   const { problems, exempted } = checkCoverage(root, [])
   assert.equal(exempted, 0)
   assert.equal(problems.length, 1, problems.join('\n'))
@@ -201,7 +204,10 @@ test('coverage accepts an exemption with a reason, and refuses one that is no lo
   mkdirSync(join(root, 'share'), { recursive: true })
   writeFileSync(
     join(root, 'share', 'route.ts'),
-    handler("{ public: true, scope: 'possession' }", 'export const GET = withRoute(async () => Response.json({}))'),
+    handler(
+      "{ public: true, scope: 'possession' }",
+      'export const GET = withRoute(async () => Response.json({}))',
+    ),
   )
   const ok = checkCoverage(root, [{ route: 'share', reason: 'possession-credential' }])
   assert.deepEqual(ok.problems, [])
@@ -216,7 +222,9 @@ test('coverage accepts an exemption with a reason, and refuses one that is no lo
   )
   const stale = checkCoverage(root, [{ route: 'share', reason: 'possession-credential' }])
   assert.ok(
-    stale.problems.some((p) => /exempts "share", but that handler calls a gate that resolves a caller/.test(p)),
+    stale.problems.some((p) =>
+      /exempts "share", but that handler calls a gate that resolves a caller/.test(p),
+    ),
     stale.problems.join('\n'),
   )
 })
@@ -226,7 +234,10 @@ test('coverage refuses a reason outside the closed set', () => {
   mkdirSync(join(root, 'open'), { recursive: true })
   writeFileSync(
     join(root, 'open', 'route.ts'),
-    handler("{ public: true, scope: 'public' }", 'export const GET = withRoute(async () => Response.json({}))'),
+    handler(
+      "{ public: true, scope: 'public' }",
+      'export const GET = withRoute(async () => Response.json({}))',
+    ),
   )
   const { problems } = checkCoverage(root, [{ route: 'open', reason: 'because' }])
   assert.equal(problems.length, 1, problems.join('\n'))
@@ -242,7 +253,10 @@ test('the declaration a failure asks for is the one the writer would write', () 
     "import { requirePrincipal } from '@/lib/auth'\n\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})\n",
   )
   mkdirSync(join(root, 'open'), { recursive: true })
-  writeFileSync(join(root, 'open', 'route.ts'), 'export const GET = withRoute(async () => Response.json({}))\n')
+  writeFileSync(
+    join(root, 'open', 'route.ts'),
+    'export const GET = withRoute(async () => Response.json({}))\n',
+  )
 
   const { written, ungated } = writeDeclarations(root, [])
   assert.deepEqual(written, ['pages'])
@@ -298,7 +312,10 @@ test('the rendered declaration is what prettier prints, at any capability count'
     scope: 'workspace-member',
     capabilities: ['content.read', 'content.edit', 'content.delete', 'sharing.invite'],
   })
-  assert.match(four, / {2}capabilities: \['content\.read', 'content\.edit', 'content\.delete', 'sharing\.invite'\],/)
+  assert.match(
+    four,
+    / {2}capabilities: \['content\.read', 'content\.edit', 'content\.delete', 'sharing\.invite'\],/,
+  )
   const six = renderDeclaration({
     public: false,
     scope: 'workspace-member',
@@ -320,7 +337,10 @@ test('a declaration above a handler that calls no gate is not believed either', 
   mkdirSync(join(root, 'open'), { recursive: true })
   writeFileSync(
     join(root, 'open', 'route.ts'),
-    handler("{ public: true, scope: 'public' }", 'export const GET = withRoute(async () => Response.json({}))'),
+    handler(
+      "{ public: true, scope: 'public' }",
+      'export const GET = withRoute(async () => Response.json({}))',
+    ),
   )
   const problems = checkTree(root)
   assert.equal(problems.length, 1, problems.join('\n'))
@@ -367,7 +387,10 @@ test('a declaration the registry carries is not a finding, and an export it does
     false,
   )
   // A module the route table does not import is the case the rule was written for.
-  assert.equal(carriedByRegistry('apps/web/src/server/handlers/orphan/route.ts', registrySrc), false)
+  assert.equal(
+    carriedByRegistry('apps/web/src/server/handlers/orphan/route.ts', registrySrc),
+    false,
+  )
   // A file outside the handler tree has no route to carry it.
   assert.equal(carriedByRegistry('scripts/thing.ts', registrySrc), false)
 })
@@ -406,7 +429,10 @@ test('a capability passed as a constant is declared as the id it names', () => {
 
   writeFileSync(
     file,
-    handler("{ public: false, scope: 'actor', capability: 'habits.read' }", gate('ROUTE_CAPABILITIES.habitsRead')),
+    handler(
+      "{ public: false, scope: 'actor', capability: 'habits.read' }",
+      gate('ROUTE_CAPABILITIES.habitsRead'),
+    ),
   )
   assert.deepEqual(checkTree(root), [])
 
@@ -414,7 +440,10 @@ test('a capability passed as a constant is declared as the id it names', () => {
   // hidden behind: the gate was there, the declaration named nothing, and nothing could tell.
   writeFileSync(
     file,
-    handler("{ public: false, scope: 'actor', capability: 'habits.write' }", gate('ROUTE_CAPABILITIES.habitsRead')),
+    handler(
+      "{ public: false, scope: 'actor', capability: 'habits.write' }",
+      gate('ROUTE_CAPABILITIES.habitsRead'),
+    ),
   )
   const problems = checkTree(root)
   assert.equal(problems.length, 1, problems.join('\n'))
@@ -433,7 +462,10 @@ test('a capability passed through a file-local constant is declared as the id it
     '})',
   ].join('\n')
 
-  writeFileSync(file, handler("{ public: false, scope: 'actor', capability: 'devices.pair' }", body))
+  writeFileSync(
+    file,
+    handler("{ public: false, scope: 'actor', capability: 'devices.pair' }", body),
+  )
   assert.deepEqual(checkTree(root), [])
 
   writeFileSync(file, handler("{ public: false, scope: 'actor' }", body))
@@ -446,20 +478,35 @@ test('a database handler declares the row capability its method asks for', () =>
   const file = join(root, 'databases', '[id]', 'route.ts')
   const methods = (...names) =>
     names
-      .map((m) => `export const ${m} = withRoute(async (req) => {\n  databaseScope(req)\n  return Response.json({})\n})`)
+      .map(
+        (m) =>
+          `export const ${m} = withRoute(async (req) => {\n  databaseScope(req)\n  return Response.json({})\n})`,
+      )
       .join('\n')
 
-  writeFileSync(file, handler("{ public: false, scope: 'workspace-member', capability: 'row.read' }", methods('GET')))
+  writeFileSync(
+    file,
+    handler("{ public: false, scope: 'workspace-member', capability: 'row.read' }", methods('GET')),
+  )
   assert.deepEqual(checkTree(root), [])
 
   writeFileSync(
     file,
-    handler("{ public: false, scope: 'workspace-member', capabilities: ['row.read', 'row.write'] }", methods('GET', 'POST')),
+    handler(
+      "{ public: false, scope: 'workspace-member', capabilities: ['row.read', 'row.write'] }",
+      methods('GET', 'POST'),
+    ),
   )
   assert.deepEqual(checkTree(root), [])
 
   // The method decides, so a POST that only reads needs a write key until the route says otherwise.
-  writeFileSync(file, handler("{ public: false, scope: 'workspace-member', capability: 'row.write' }", methods('POST')))
+  writeFileSync(
+    file,
+    handler(
+      "{ public: false, scope: 'workspace-member', capability: 'row.write' }",
+      methods('POST'),
+    ),
+  )
   assert.deepEqual(checkTree(root), [])
 
   // A call that names the capability is the route's own decision, and it wins over the method.

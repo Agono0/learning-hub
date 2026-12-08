@@ -119,6 +119,8 @@ describe('a seat carries its role capabilities', () => {
       principalLookup({ db }).seatCapabilities('actor-nobody-000000000000010', workspaceId),
     ).toEqual([])
     // A key with no workspace at all can only ever be the owner's, and it is not.
-    expect(principalLookup({ db }).seatCapabilities('actor-nobody-000000000000010', null)).toEqual([])
+    expect(principalLookup({ db }).seatCapabilities('actor-nobody-000000000000010', null)).toEqual(
+      [],
+    )
   })
 })

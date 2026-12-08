@@ -92,6 +92,10 @@ export const PUT = withRoute(async (req: Request) => {
   return Response.json({
     ok: true,
     goal: saved.goal,
-    progress: dailyGoalProgress({ goal: saved.goal, done, cap: deckCap(deckId, principal.workspaceId) }),
+    progress: dailyGoalProgress({
+      goal: saved.goal,
+      done,
+      cap: deckCap(deckId, principal.workspaceId),
+    }),
   })
 })

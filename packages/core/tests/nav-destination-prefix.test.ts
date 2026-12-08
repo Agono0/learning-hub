@@ -63,7 +63,13 @@ describe('destinationVisible', () => {
   })
 
   it('keeps the study surfaces and the personal settings for that seat', () => {
-    for (const href of ['/review', '/decks', '/planner', '/settings/account', '/settings/shortcuts'])
+    for (const href of [
+      '/review',
+      '/decks',
+      '/planner',
+      '/settings/account',
+      '/settings/shortcuts',
+    ])
       expect(destinationVisible(editor, href)).toBe(true)
   })
 

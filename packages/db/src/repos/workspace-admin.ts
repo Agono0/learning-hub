@@ -493,7 +493,10 @@ export function listWorkspacesForAdmin(
     .all()
 }
 
-/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */ export function listMembers(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+) {
   const db = opts.db ?? getDb()
   const members = db
     .select()
@@ -2074,7 +2077,10 @@ export function ensureMemberWithHandle(
       .select({ id: workspaceMembers.id })
       .from(workspaceMembers)
       .where(
-        and(eq(workspaceMembers.workspaceId, input.workspaceId), eq(workspaceMembers.handle, handle)),
+        and(
+          eq(workspaceMembers.workspaceId, input.workspaceId),
+          eq(workspaceMembers.handle, handle),
+        ),
       )
       .all()
     if (taken.some((row) => row.id !== existing?.id)) throw new HandleTakenError(handle)
@@ -2443,7 +2449,10 @@ export function ensurePlanShareGuestRole(
     .select({ id: workspaceRoles.id })
     .from(workspaceRoles)
     .where(
-      and(eq(workspaceRoles.workspaceId, workspaceId), eq(workspaceRoles.name, PLAN_SHARE_GUEST_ROLE)),
+      and(
+        eq(workspaceRoles.workspaceId, workspaceId),
+        eq(workspaceRoles.name, PLAN_SHARE_GUEST_ROLE),
+      ),
     )
     .get()
   if (existing) return existing.id

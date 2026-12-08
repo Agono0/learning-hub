@@ -85,7 +85,9 @@ describe('migration 762 sources.word_count', () => {
     const raw = oldInstall()
     sourcesWordCountMigration.up(createMigrationContext(raw as never))
     const filled = rows(raw)
-    expect(filled.map((row) => row.word_count)).toEqual(filled.map((row) => countWords(row.content)))
+    expect(filled.map((row) => row.word_count)).toEqual(
+      filled.map((row) => countWords(row.content)),
+    )
     // The second run is the one that catches a backfill that adds to the stored value instead of
     // writing it: the row it already counted would come out at twice the length.
     sourcesWordCountMigration.up(createMigrationContext(raw as never))

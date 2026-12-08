@@ -51,7 +51,11 @@ export function RetentionPlannerStudio() {
             onChange={(e) => setBudget(e.target.value)}
             error={budgetOk ? undefined : t('rp.budgetInvalid')}
           />
-          <SelectField label={t('rp.horizon')} value={horizon} onChange={(e) => setHorizon(e.target.value)}>
+          <SelectField
+            label={t('rp.horizon')}
+            value={horizon}
+            onChange={(e) => setHorizon(e.target.value)}
+          >
             {HORIZONS.map((h) => (
               <option key={h} value={h}>
                 {t('rp.horizonDays', { h })}

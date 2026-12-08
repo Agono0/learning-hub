@@ -7,8 +7,16 @@
  */
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { loadInstalls, serializeInstalls, type StoredInstall } from '@learning-hub/core/template-package'
-import { loadDrafts, type StoredDraft, type StoredRelease } from '@learning-hub/core/template-editor'
+import {
+  loadInstalls,
+  serializeInstalls,
+  type StoredInstall,
+} from '@learning-hub/core/template-package'
+import {
+  loadDrafts,
+  type StoredDraft,
+  type StoredRelease,
+} from '@learning-hub/core/template-editor'
 import { useStoredSetting } from '@/lib/settings-store'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -40,7 +48,11 @@ export default function TemplateUpdatesPage() {
 
   if (installs === null) {
     return (
-      <div className="mx-auto max-w-3xl p-4" role="status" aria-label={t('template.updates.loading')}>
+      <div
+        className="mx-auto max-w-3xl p-4"
+        role="status"
+        aria-label={t('template.updates.loading')}
+      >
         <div className="h-24 animate-pulse rounded-2xl bg-neutral-50 dark:bg-(--hub-panel-2)" />
       </div>
     )

@@ -54,13 +54,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   const [dailyBacklogCap, setDailyBacklogCap] = useState<number>(30)
   const [feedback, setFeedback] = useState<string | null>(null)
 
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useQuery<WorkloadResponse>({
+  const { data, isLoading, isError, error, refetch } = useQuery<WorkloadResponse>({
     queryKey: queryKeys.workload.forDeck(deckId),
     queryFn: () => {
       const qs = new URLSearchParams({ days: '30' })
@@ -248,7 +242,8 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
 
             <div className="pt-2">
               <label className="text-xs text-faint block mb-1">
-                Max Daily Cap: <span className="font-semibold text-strong dark:text-neutral-200">{maxPerDay}</span>{' '}
+                Max Daily Cap:{' '}
+                <span className="font-semibold text-strong dark:text-neutral-200">{maxPerDay}</span>{' '}
                 reviews
               </label>
               <input
@@ -286,7 +281,10 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
             <div>
               <label className="text-xs text-faint block mb-1">
                 Daily Catch-Up Cap:{' '}
-                <span className="font-semibold text-strong dark:text-neutral-200">{dailyBacklogCap}</span> cards/day
+                <span className="font-semibold text-strong dark:text-neutral-200">
+                  {dailyBacklogCap}
+                </span>{' '}
+                cards/day
               </label>
               <input
                 type="range"

@@ -107,7 +107,8 @@ export const ALLOWED_UNDER_AA = {
   'indigo-600/20': 'an accent wash; white on it is a wash over the page, not a fill',
   'indigo-600/30': 'an accent wash; white on it is a wash over the page, not a fill',
   'indigo-600/50': 'an accent wash; white on it is a wash over the page, not a fill',
-  'indigo-600/90': '5.12:1 over the light page at 90% alpha, one step off opaque indigo-600 (6.29:1)',
+  'indigo-600/90':
+    '5.12:1 over the light page at 90% alpha, one step off opaque indigo-600 (6.29:1)',
 }
 
 /** Hues that paint a dark scrim rather than a brand fill, so a wash of one is the glass idiom. */
@@ -131,9 +132,11 @@ export function utility(token) {
 /** True when the class list sets text large enough for the 3.0:1 threshold. */
 export function isLargeText(classList) {
   const tokens = classList.split(/\s+/).filter(Boolean)
-  return tokens.some((token) => LARGE_TEXT.test(utility(token))) ||
+  return (
+    tokens.some((token) => LARGE_TEXT.test(utility(token))) ||
     (tokens.some((token) => LARGE_BOLD.test(utility(token))) &&
       tokens.some((token) => utility(token) === 'font-bold'))
+  )
 }
 
 /**
@@ -167,7 +170,12 @@ export function findingsIn(classList) {
       continue
     }
     if (ratio.light < threshold || ratio.dark < threshold) {
-      found.push({ token: utility(token), kind: 'ink-under-aa', light: ratio.light, dark: ratio.dark })
+      found.push({
+        token: utility(token),
+        kind: 'ink-under-aa',
+        light: ratio.light,
+        dark: ratio.dark,
+      })
     }
   }
   return found
@@ -189,7 +197,13 @@ function classStrings(attribute, ts) {
 
 /** Findings in one file's source: `[{ line, token, kind, light, dark, element }]`. */
 export function scanSource(text, fileName, ts) {
-  const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const source = ts.createSourceFile(
+    fileName,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  )
   const found = []
   const walk = (node) => {
     if (ts.isJsxAttribute(node) && node.name.getText() === 'className' && node.initializer) {
@@ -210,7 +224,11 @@ export function scanSource(text, fileName, ts) {
 
 /** Every tracked file this gate owns. */
 export function ownedFiles(cwd = process.cwd()) {
-  const out = execFileSync('git', ['ls-files', '-z'], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
+  const out = execFileSync('git', ['ls-files', '-z'], {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 64 << 20,
+  })
   return out
     .split('\0')
     .filter((path) => path && ROOTS.some((root) => path.startsWith(root)))

@@ -282,19 +282,32 @@ export function getExamAttempts(
  * to name, and a position is honest about that.
  */
 function reviewLookup(
-  row: { workspaceId: number | null; bankId: number | null; bankVersion: number | null; results: number[] },
+  row: {
+    workspaceId: number | null
+    bankId: number | null
+    bankVersion: number | null
+    results: number[]
+  },
   courseId: number,
   db: LearningHubDB,
-): { ids: (string | null)[]; unitOf: (key: string) => string | null; inBank: (key: string) => boolean } {
+): {
+  ids: (string | null)[]
+  unitOf: (key: string) => string | null
+  inBank: (key: string) => boolean
+} {
   const graded = (items: BankItem[] | null): BankItem[] => (items ? examEligible(items) : [])
   const snapshot =
     row.bankId !== null && row.bankVersion !== null
-      ? graded(examItemsAtVersion({ workspaceId: row.workspaceId }, row.bankId, row.bankVersion, db))
+      ? graded(
+          examItemsAtVersion({ workspaceId: row.workspaceId }, row.bankId, row.bankVersion, db),
+        )
       : []
   if (snapshot.length === 0) {
-    const current = (db.select().from(courses).where(eq(courses.id, courseId)).all()[0]?.spec as
-      | LhcfCourse
-      | null)?.finalExam?.exercises.length ?? 0
+    const current =
+      (
+        db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+          ?.spec as LhcfCourse | null
+      )?.finalExam?.exercises.length ?? 0
     const ids = row.results.map((_, i) => (i < current ? `q${i + 1}` : null))
     return { ids, unitOf: () => null, inBank: (key) => ids.includes(key) }
   }
@@ -307,7 +320,8 @@ function reviewLookup(
   // "Removed" means the current exam no longer holds the item, so membership is read from the
   // course's pin now; an attempt whose course has no pin left is measured against its own snapshot.
   const current = graded(
-    examItemsForCourse({ workspaceId: courseWorkspaceId(courseId, db) }, courseId, db)?.items ?? null,
+    examItemsForCourse({ workspaceId: courseWorkspaceId(courseId, db) }, courseId, db)?.items ??
+      null,
   )
   const inBank = new Set((current.length > 0 ? current : snapshot).map((i) => i.key))
   return {

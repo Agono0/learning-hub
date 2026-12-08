@@ -98,8 +98,7 @@ export const en: Record<string, string> = {
   'secrets.limits.heading': 'What this cannot promise',
   'secrets.limits.1':
     'It protects notes at rest on this device, not a device that is already compromised.',
-  'secrets.limits.2':
-    'If you forget the passphrase the notes are gone. Nobody can recover them.',
+  'secrets.limits.2': 'If you forget the passphrase the notes are gone. Nobody can recover them.',
   'secrets.limits.3':
     'The wait after wrong tries lives on this device. A copy of your stored secrets can be guessed at without it, so a short passphrase is weak.',
   'secrets.limits.4': 'The number of notes and when they changed are not hidden.',

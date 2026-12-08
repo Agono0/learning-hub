@@ -644,9 +644,7 @@ export function MemoryPalace3DStudio({
           </div>
           <div>
             <h2 className="text-sm font-bold text-white tracking-tight">{palaceTitle}</h2>
-            <p className="text-11 text-faint">
-              {t('s4m.memorypalace.25')}
-            </p>
+            <p className="text-11 text-faint">{t('s4m.memorypalace.25')}</p>
           </div>
         </div>
 
@@ -805,7 +803,11 @@ export function MemoryPalace3DStudio({
         {isTourActive && (
           <div className="absolute top-4 start-4 z-20 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 backdrop-blur-md text-xs text-slate-300">
             <Compass className="h-3.5 w-3.5 text-status-info-text animate-spin" />
-            <MetricText label={t('s4m.memorypalace.11')} value={Math.round(tourProgress * 100)} unit="%" />
+            <MetricText
+              label={t('s4m.memorypalace.11')}
+              value={Math.round(tourProgress * 100)}
+              unit="%"
+            />
             <span className="text-tertiary">|</span>
             <button
               type="button"

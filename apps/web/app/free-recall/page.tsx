@@ -270,10 +270,7 @@ export default function FreeRecallPage() {
       ) : null}
 
       {phase === 'edit' && passage.trim().length === 0 ? (
-        <EmptyState
-          icon={<Brain className="h-6 w-6" />}
-          title={t('s4.el.freeRecall.emptyTitle')}
-        />
+        <EmptyState icon={<Brain className="h-6 w-6" />} title={t('s4.el.freeRecall.emptyTitle')} />
       ) : null}
     </div>
   )

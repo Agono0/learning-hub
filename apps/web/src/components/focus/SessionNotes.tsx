@@ -12,7 +12,11 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { highlightRanges, REFLECTION_AUTODISMISS_SECONDS, NOTE_UNDO_SECONDS } from '@learning-hub/core/focus/session-notes'
+import {
+  highlightRanges,
+  REFLECTION_AUTODISMISS_SECONDS,
+  NOTE_UNDO_SECONDS,
+} from '@learning-hub/core/focus/session-notes'
 import { NOTE_MAX_CHARS } from '@learning-hub/core/focus/session-notes'
 import {
   deleteOffline,
@@ -414,7 +418,12 @@ export function SessionNotePanel({
   }
 
   return (
-    <GlassPanel as="section" radius={18} className="w-full max-w-xl p-3" aria-label={t('focus.notes.panel')}>
+    <GlassPanel
+      as="section"
+      radius={18}
+      className="w-full max-w-xl p-3"
+      aria-label={t('focus.notes.panel')}
+    >
       {sharedOn && (
         <p className="mb-2 text-xs text-tertiary">{t('focus.notesList.sharedNotice')}</p>
       )}

@@ -220,4 +220,3 @@ export function statusCounts(state: ReviewState): Record<ReviewStatus, number> {
   for (const entry of state.entries) tally[entry.status] += 1
   return tally
 }
-

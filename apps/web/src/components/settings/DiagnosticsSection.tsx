@@ -9,7 +9,11 @@
 import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Download, Trash2 } from 'lucide-react'
-import { buildDiagnosticsBundle, findContentLeaks, previewBundle } from '@learning-hub/core/diagnostics/bundle'
+import {
+  buildDiagnosticsBundle,
+  findContentLeaks,
+  previewBundle,
+} from '@learning-hub/core/diagnostics/bundle'
 import type { DiagnosticsInput } from '@learning-hub/core/diagnostics/bundle'
 import { appLog, type DiagnosticsLog, type LogEntry } from '@/lib/log'
 import { APP_VERSION } from '@/lib/updates'

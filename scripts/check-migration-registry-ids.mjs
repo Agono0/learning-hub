@@ -130,7 +130,8 @@ export function checkRegistryIds(files) {
 /** Read the registry and the directory, and report what could not be answered and what is wrong. */
 export function check({ root }) {
   const registry = checkRegistry({ root })
-  if (registry.problems.length) return { ok: false, problems: registry.problems, findings: [], checked: 0 }
+  if (registry.problems.length)
+    return { ok: false, problems: registry.problems, findings: [], checked: 0 }
   const registered = new Set(registry.entries.map((entry) => entry.id))
   const { files, problems } = registryFiles({ root, registered })
   if (problems.length) return { ok: false, problems, findings: [], checked: files.length }
@@ -145,12 +146,16 @@ function main() {
   const result = check({ root })
   if (result.problems.length) {
     for (const problem of result.problems) console.error(`migration registry ids: ${problem}`)
-    console.error('migration registry ids: the registry could not be read, which is a failure, not a skip')
+    console.error(
+      'migration registry ids: the registry could not be read, which is a failure, not a skip',
+    )
     process.exit(1)
   }
   if (!result.ok) {
     for (const finding of result.findings) console.error(`migration registry ids: ${finding}`)
-    console.error(`migration registry ids: FAIL (${result.findings.length} problem(s) in ${result.checked} file(s))`)
+    console.error(
+      `migration registry ids: FAIL (${result.findings.length} problem(s) in ${result.checked} file(s))`,
+    )
     process.exit(1)
   }
   console.log(`migration registry ids: ${result.checked} file(s), no id problem`)

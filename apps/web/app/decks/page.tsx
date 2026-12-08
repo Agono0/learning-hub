@@ -1237,16 +1237,20 @@ function CardEditorModal({
         source: source || null,
       }
       return existing
-        ? apiSend<{ ok?: boolean; error?: string; code?: string; issues?: string[]; lint?: LintResult[] }>(
-            `/api/cards/${existing.id}`,
-            'PATCH',
-            payload,
-          )
-        : apiSend<{ ok?: boolean; error?: string; code?: string; issues?: string[]; lint?: LintResult[] }>(
-            '/api/cards',
-            'POST',
-            payload,
-          )
+        ? apiSend<{
+            ok?: boolean
+            error?: string
+            code?: string
+            issues?: string[]
+            lint?: LintResult[]
+          }>(`/api/cards/${existing.id}`, 'PATCH', payload)
+        : apiSend<{
+            ok?: boolean
+            error?: string
+            code?: string
+            issues?: string[]
+            lint?: LintResult[]
+          }>('/api/cards', 'POST', payload)
     },
     onSuccess: (data) => {
       if (data.ok) {
@@ -1761,15 +1765,16 @@ function OcclusionEditor({
         error?: string
         code?: string
         limitMb?: number
-      }>(
-        '/api/images',
-        form,
-      )
+      }>('/api/images', form)
       if (data.ok && data.id) {
         setDraft({ occlusion: { imageId: data.id, rects: [] } })
       } else {
         const key = refusalKeyForCode(data.code, DECK_REFUSAL_KEYS)
-        setUploadError(key ? t(key, data.limitMb === undefined ? {} : { limitMb: data.limitMb }) : t('l7.decks.error.upload'))
+        setUploadError(
+          key
+            ? t(key, data.limitMb === undefined ? {} : { limitMb: data.limitMb })
+            : t('l7.decks.error.upload'),
+        )
       }
     } catch (e) {
       // The refusal the server named ("that image is larger than 8 MB") is worth more than a
@@ -1940,10 +1945,7 @@ function BasicImageAttach({
         error?: string
         code?: string
         limitMb?: number
-      }>(
-        '/api/images',
-        form,
-      )
+      }>('/api/images', form)
       if (data.ok && data.id) onChange(data.id)
       else {
         const key = refusalKeyForCode(data.code, DECK_REFUSAL_KEYS)
@@ -2180,14 +2182,16 @@ function AiGenerateModal({
 
   const generate = useMutation({
     mutationFn: () =>
-      apiSend<{ ok?: boolean; cards?: number[]; error?: string; code?: string; needsSetup?: boolean }>(
-        '/api/ai/generate',
-        'POST',
-        {
-          kind: 'cloze',
-          payload: { text, deckId },
-        },
-      ),
+      apiSend<{
+        ok?: boolean
+        cards?: number[]
+        error?: string
+        code?: string
+        needsSetup?: boolean
+      }>('/api/ai/generate', 'POST', {
+        kind: 'cloze',
+        payload: { text, deckId },
+      }),
     onSuccess: (data) => {
       setLimitError(null)
       if (data.ok && data.cards) {

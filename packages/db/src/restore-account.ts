@@ -49,10 +49,7 @@ export interface AccountAuditRow {
 
 /** Why a restore did not run at all. Each one is a sentence the operator can act on. */
 export type AccountRestoreRefusal =
-  | 'bad-ref'
-  | 'no-audit'
-  | 'backup-after-deletion'
-  | 'no-account-data'
+  'bad-ref' | 'no-audit' | 'backup-after-deletion' | 'no-account-data'
 
 export interface RestoredTableLine {
   readonly table: string
@@ -110,7 +107,8 @@ export function readAccountAudit(
         ORDER BY at DESC
         LIMIT 1`,
     )
-    .get(ref) as { ref: string; at: string; backupGeneration: string; countsJson: string } | undefined
+    .get(ref) as
+    { ref: string; at: string; backupGeneration: string; countsJson: string } | undefined
   if (!row) return null
   let counts: Record<string, number> = {}
   try {
@@ -205,7 +203,14 @@ export function planAccountRestore(input: {
     const rows = rowsFor(tables[entry.table], entry.key, ref)
     if (entry.action === 'delete') {
       if (rows.length === 0) notInBackup.push(entry.table)
-      else restored.push({ table: entry.table, key: entry.key, rows: rows.length, skipped: 0, failed: 0 })
+      else
+        restored.push({
+          table: entry.table,
+          key: entry.key,
+          rows: rows.length,
+          skipped: 0,
+          failed: 0,
+        })
       continue
     }
     if (entry.action === 'anonymise' && rows.length > 0) {
@@ -237,7 +242,7 @@ export function planAccountRestore(input: {
       notInBackup,
       refused: 'no-account-data',
       refusal:
-        'That backup holds no row this account owned in any table the deletion removed. Either it predates the account or it is not this install\'s backup.',
+        "That backup holds no row this account owned in any table the deletion removed. Either it predates the account or it is not this install's backup.",
     }
   }
   notes.push(
@@ -271,14 +276,12 @@ export function planAccountRestore(input: {
  * A second run of the same restore finds every row already there: the inserts are `OR IGNORE`, so a
  * restore that ran twice cannot duplicate a row or move a person's data to a second id.
  */
-export function restoreAccountFromBackup(
-  input: {
-    readonly ref: string
-    readonly bundle: unknown
-    readonly raw?: RawSqliteHandle
-    readonly dryRun?: boolean
-  },
-): AccountRestoreReport {
+export function restoreAccountFromBackup(input: {
+  readonly ref: string
+  readonly bundle: unknown
+  readonly raw?: RawSqliteHandle
+  readonly dryRun?: boolean
+}): AccountRestoreReport {
   const raw = input.raw ?? getRawDb()
   const bundle = asBundle(input.bundle)
   const audit = readAccountAudit(input.ref, raw)

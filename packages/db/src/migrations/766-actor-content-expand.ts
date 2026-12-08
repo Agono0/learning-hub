@@ -90,7 +90,11 @@ export const actorContentExpandMigration: Migration = {
       // A table built before the column existed cannot carry the index that keys on it.
       if (!index.needs.every((column) => ctx.hasColumn(index.table, column))) continue
       ctx.raw.prepare(`DROP INDEX IF EXISTS "${index.drop}"`).run()
-      ctx.raw.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS "${index.name}" ON "${index.table}" (${index.columns}) WHERE ${index.where}`).run()
+      ctx.raw
+        .prepare(
+          `CREATE UNIQUE INDEX IF NOT EXISTS "${index.name}" ON "${index.table}" (${index.columns}) WHERE ${index.where}`,
+        )
+        .run()
     }
     if (!ctx.hasTable('workspaces')) return
     const workspaces = ctx.raw.prepare('SELECT id FROM workspaces').all() as { id: string }[]

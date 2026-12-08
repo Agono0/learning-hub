@@ -148,7 +148,13 @@ export function checkHygiene(
     })
   }
   drift.sort((a, b) => b.hits - a.hits || a.file.localeCompare(b.file))
-  return { files: files.length, baseline, violations, drift, quarantined: quarantine.entries.length }
+  return {
+    files: files.length,
+    baseline,
+    violations,
+    drift,
+    quarantined: quarantine.entries.length,
+  }
 }
 
 function main(argv) {

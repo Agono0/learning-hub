@@ -11,15 +11,33 @@ const oracle = z.object({
 })
 
 const cases: { name: string; input: unknown }[] = [
-  { name: 'a complete input', input: { conceptId: 'tc_derivatives', probeResponses: { p1: 'a', p2: 'b' }, baseMastery: 0.4 } },
-  { name: 'an input with no conceptId, which fills the default', input: { probeResponses: {}, baseMastery: 0 } },
-  { name: 'an input with no probe responses', input: { conceptId: 'tc_derivatives', probeResponses: {}, baseMastery: 1 } },
-  { name: 'an input with an unknown top-level key', input: { probeResponses: { p1: 'a' }, baseMastery: 0.5, extra: true } },
-  { name: 'an input whose probe response is a number', input: { probeResponses: { p1: 7 }, baseMastery: 0.5 } },
+  {
+    name: 'a complete input',
+    input: { conceptId: 'tc_derivatives', probeResponses: { p1: 'a', p2: 'b' }, baseMastery: 0.4 },
+  },
+  {
+    name: 'an input with no conceptId, which fills the default',
+    input: { probeResponses: {}, baseMastery: 0 },
+  },
+  {
+    name: 'an input with no probe responses',
+    input: { conceptId: 'tc_derivatives', probeResponses: {}, baseMastery: 1 },
+  },
+  {
+    name: 'an input with an unknown top-level key',
+    input: { probeResponses: { p1: 'a' }, baseMastery: 0.5, extra: true },
+  },
+  {
+    name: 'an input whose probe response is a number',
+    input: { probeResponses: { p1: 7 }, baseMastery: 0.5 },
+  },
   { name: 'an input with no probeResponses key', input: { baseMastery: 0.5 } },
   { name: 'an input with mastery above one', input: { probeResponses: {}, baseMastery: 1.5 } },
   { name: 'an input with mastery below zero', input: { probeResponses: {}, baseMastery: -0.1 } },
-  { name: 'an input with a non-string conceptId', input: { conceptId: 3, probeResponses: {}, baseMastery: 0.5 } },
+  {
+    name: 'an input with a non-string conceptId',
+    input: { conceptId: 3, probeResponses: {}, baseMastery: 0.5 },
+  },
   { name: 'an input that is not an object', input: 'tc_derivatives' },
 ]
 
@@ -42,9 +60,9 @@ describe('liminalEvaluateInputSchema against the zod schema it replaced', () => 
   })
 
   it('fills the concept id rather than dropping it', () => {
-    expect(liminalEvaluateInputSchema.parse({ probeResponses: {}, baseMastery: 0.2 }).conceptId).toBe(
-      'tc_pointers_memory',
-    )
+    expect(
+      liminalEvaluateInputSchema.parse({ probeResponses: {}, baseMastery: 0.2 }).conceptId,
+    ).toBe('tc_pointers_memory')
     expect(() => liminalEvaluateInputSchema.parse({ probeResponses: {}, baseMastery: 2 })).toThrow()
   })
 })

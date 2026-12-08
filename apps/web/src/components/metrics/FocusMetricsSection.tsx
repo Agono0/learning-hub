@@ -123,7 +123,9 @@ export function FocusMetricsSection() {
             <div
               className="flex h-24 items-end gap-1"
               role="img"
-              aria-label={t('s60.section.focusedMinutes', { count: (data?.series?.length ?? 0) || 7 })}
+              aria-label={t('s60.section.focusedMinutes', {
+                count: (data?.series?.length ?? 0) || 7,
+              })}
             >
               {(data?.series ?? []).map((p) => (
                 <div key={p.date} className="flex flex-1 flex-col items-center gap-1">

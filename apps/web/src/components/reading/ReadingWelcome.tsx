@@ -263,7 +263,11 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
           </button>
         </div>
         {keepFailed ? (
-          <div role="alert" data-testid="welcome-keep-failed" className="mt-2 flex flex-wrap items-center gap-2">
+          <div
+            role="alert"
+            data-testid="welcome-keep-failed"
+            className="mt-2 flex flex-wrap items-center gap-2"
+          >
             <p className="text-sm text-danger-text">{t('wlc.sample.keepFailed')}</p>
             <button
               type="button"

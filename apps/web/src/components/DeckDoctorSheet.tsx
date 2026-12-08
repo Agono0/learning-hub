@@ -373,7 +373,9 @@ export function DeckDoctorSheet({
                 diagnosis.generationSuggestions.length === 0) && (
                 <div className="flex flex-col items-center justify-center py-6 text-center text-faint">
                   <CheckCircle2 className="mb-2 h-8 w-8 text-status-success-text" />
-                  <div className="font-semibold text-strong dark:text-neutral-200">Deck in pristine health!</div>
+                  <div className="font-semibold text-strong dark:text-neutral-200">
+                    Deck in pristine health!
+                  </div>
                   <div className="text-xs text-tertiary">
                     No interference risks, leeches, or formulation violations found.
                   </div>

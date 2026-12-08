@@ -998,7 +998,11 @@ export function filteredSourceFiles(base, root = ROOT) {
   try {
     const git = (args) => {
       try {
-        return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+        return execFileSync('git', args, {
+          cwd: root,
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+        })
       } catch {
         return null
       }
@@ -1006,7 +1010,10 @@ export function filteredSourceFiles(base, root = ROOT) {
     // The working tree counts as part of the change, the same way `changedSourceLines` reads it: a
     // branch whose only in-scope-looking edit is uncommitted is still a branch that asked this gate
     // about a file it does not read.
-    const names = [git(['diff', '--name-only', `${base}...HEAD`, '--', ...SOURCE_DIRS]), git(['diff', '--name-only', 'HEAD', '--', ...SOURCE_DIRS])]
+    const names = [
+      git(['diff', '--name-only', `${base}...HEAD`, '--', ...SOURCE_DIRS]),
+      git(['diff', '--name-only', 'HEAD', '--', ...SOURCE_DIRS]),
+    ]
     return names
       .filter((text) => text !== null)
       .flatMap((text) => text.split('\n'))

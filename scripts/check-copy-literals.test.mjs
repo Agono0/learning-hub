@@ -572,7 +572,10 @@ test('on a clean checkout whose base is HEAD, the run compares the commit HEAD j
   git('commit', '-q', '-m', 'two')
 
   const resolved = resolveRange('HEAD', { root: dir })
-  assert.match(resolved.note ?? '', /resolves to HEAD and the working tree is clean, so this run compares the commit HEAD just received/)
+  assert.match(
+    resolved.note ?? '',
+    /resolves to HEAD and the working tree is clean, so this run compares the commit HEAD just received/,
+  )
   assert.equal(uncomparableRange(resolved.range, dir), null, 'the fallback range is comparable')
   assert.deepEqual(
     [...changedTestLines(resolved.base, dir, resolved.range).get('packages/core/tests/a.test.ts')],

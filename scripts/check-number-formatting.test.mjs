@@ -42,11 +42,17 @@ test('flags a core formatNumber call that stops before the numerals argument', (
     { rule: 'formatnumber-arity', count: 1 },
   ])
   assert.deepEqual(
-    scanText(imp + 'const s = formatNumber(n, locale, { maximumFractionDigits: 1 })', 'apps/web/src/x.tsx'),
+    scanText(
+      imp + 'const s = formatNumber(n, locale, { maximumFractionDigits: 1 })',
+      'apps/web/src/x.tsx',
+    ),
     [{ rule: 'formatnumber-arity', count: 1 }],
   )
   assert.deepEqual(
-    scanText(imp + 'const s = formatNumber(n, locale, undefined, currentNumerals())', 'apps/web/src/x.tsx'),
+    scanText(
+      imp + 'const s = formatNumber(n, locale, undefined, currentNumerals())',
+      'apps/web/src/x.tsx',
+    ),
     [],
   )
 })

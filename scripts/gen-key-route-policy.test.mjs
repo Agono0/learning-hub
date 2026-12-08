@@ -46,7 +46,7 @@ test('a capability named in a same-file helper is the route capability', () => {
   assert.equal(
     measure(
       'named',
-      'function sameFileHelper(req: Request) {\n  return requirePrincipal(req, { capability: \'content.edit\' })\n}',
+      "function sameFileHelper(req: Request) {\n  return requirePrincipal(req, { capability: 'content.edit' })\n}",
     ),
     'capability:content.edit',
   )
@@ -54,7 +54,10 @@ test('a capability named in a same-file helper is the route capability', () => {
 
 test('the same handler with the capability removed is identity-only, as it was', () => {
   assert.equal(
-    measure('unnamed', 'function sameFileHelper(req: Request) {\n  return requirePrincipal(req)\n}'),
+    measure(
+      'unnamed',
+      'function sameFileHelper(req: Request) {\n  return requirePrincipal(req)\n}',
+    ),
     'refuse',
   )
 })
@@ -78,7 +81,7 @@ test('the same-file helper keeps its call-site order beside a capability the bod
   writeFileSync(
     file,
     [
-      "export const POST = withRoute(async (req: Request) => {",
+      'export const POST = withRoute(async (req: Request) => {',
       "  requirePrincipal(req, { capability: 'content.read' })",
       '  const workspaceId = sameFileHelper(req)',
       '})',

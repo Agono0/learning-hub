@@ -162,4 +162,3 @@ export const access = {
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],
 } as const
-

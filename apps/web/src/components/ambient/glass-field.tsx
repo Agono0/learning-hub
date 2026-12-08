@@ -68,7 +68,10 @@ export function GlassField({ className }: GlassFieldProps) {
       x += dx * EASE
       y += dy * EASE
       paint()
-      if (Math.abs(dx) < SETTLED * window.innerWidth && Math.abs(dy) < SETTLED * window.innerHeight) {
+      if (
+        Math.abs(dx) < SETTLED * window.innerWidth &&
+        Math.abs(dy) < SETTLED * window.innerHeight
+      ) {
         running = false
         return
       }

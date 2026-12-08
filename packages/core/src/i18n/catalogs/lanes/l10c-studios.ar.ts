@@ -476,8 +476,7 @@ export const ar: Record<string, string> = {
   'studios.srl.adaptive': 'الاستدلال الاستراتيجي التكيفي لدورة التعلّم التالية ⁨(Zimmerman 2002)⁩:',
   'studios.srl.prompts': 'مطالبات تنظيمية فوق-معرفية لترسيخ التنظيم الذاتي المغلق كعادات تلقائية.',
   'studios.srl.resetSession': 'أعد ضبط الجلسة',
-  'studios.srl.proximalPlaceholder':
-    'صُغ هدفًا قريبًا محدّدًا وقابلًا للقياس لهذه الجلسة الدراسية...',
+  'studios.srl.proximalPlaceholder': 'صُغ هدفًا قريبًا محدّدًا وقابلًا للقياس لهذه الجلسة الدراسية...',
   'studios.srl.adaptationPlaceholder':
     'فصّل التكيّف التكتيكي الدقيق الذي ستطبّقه في مرحلة التمهيد التالية...',
 
@@ -519,7 +518,8 @@ export const ar: Record<string, string> = {
   'studios.ingest.input.youtube': 'تفريغ الفيديو (VTT أو SRT أو مقاطع موقوتة)',
   'studios.ingest.input.pdf': 'نص الورقة (تعريفات ومبرهنات ومعادلات LaTeX)',
   'studios.ingest.input.code': 'الشيفرة المصدرية (دوال وواجهات وأصناف)',
-  'studios.ingest.input.notes': 'ملاحظات ماركداون (عناوين وأسئلة وأجوبة وتعريفات غامقة وفراغات إخفاء)',
+  'studios.ingest.input.notes':
+    'ملاحظات ماركداون (عناوين وأسئلة وأجوبة وتعريفات غامقة وفراغات إخفاء)',
   'studios.ingest.save':
     '{count, plural, zero {احفظ البطاقات في المجموعة} one {احفظ بطاقة واحدة في المجموعة} two {احفظ بطاقتين في المجموعة} few {احفظ # بطاقات في المجموعة} many {احفظ # بطاقة في المجموعة} other {احفظ # بطاقة في المجموعة}}',
   'studios.ingest.savedTo':
@@ -657,7 +657,8 @@ export const ar: Record<string, string> = {
   'studios.srl.phase1.advance': 'انتقل إلى مرحلة الأداء',
   'studios.srl.phase2.title': 'مرحلة زيمرمان ٢: التنفيذ الإرادي والتحكم',
   'studios.srl.phase2.subtitle': 'نشر الاستراتيجيات آنيًا واستعادة التركيز',
-  'studios.srl.phase2.corno': 'لين كورنو (١٩٩٣) وباري زيمرمان (٢٠٠٠): التحكم الإرادي يحمي تنفيذ نوايا التعلّم من التشتت المعرفي والإجهاد الانفعالي ومآزق المهام.',
+  'studios.srl.phase2.corno':
+    'لين كورنو (١٩٩٣) وباري زيمرمان (٢٠٠٠): التحكم الإرادي يحمي تنفيذ نوايا التعلّم من التشتت المعرفي والإجهاد الانفعالي ومآزق المهام.',
   'studios.srl.phase2.friction': 'عائق الاحتكاك المستهدف:',
   'studios.srl.phase2.tactic': 'تكتيك التدخل الإرادي:',
   'studios.srl.phase2.maxim': 'حكمة التوجيه الذاتي ما وراء المعرفي:',
@@ -670,10 +671,10 @@ export const ar: Record<string, string> = {
   'studios.srl.phase3.external': 'خارجي',
   'studios.srl.phase3.expert': 'إرشاد التأمل الذاتي لدى الخبير:',
   'studios.srl.deck.copy': 'انسخ بيانات المجموعة JSON',
-  'studios.srl.deck.title': '{count, plural, zero {لا بطاقات FSRS-6 تنظيمية} one {بطاقة FSRS-6 تنظيمية واحدة} two {بطاقتان FSRS-6 تنظيميتان} few {# بطاقات FSRS-6 تنظيمية} many {# بطاقة FSRS-6 تنظيمية} other {# بطاقة FSRS-6 تنظيمية}}',
+  'studios.srl.deck.title':
+    '{count, plural, zero {لا بطاقات FSRS-6 تنظيمية} one {بطاقة FSRS-6 تنظيمية واحدة} two {بطاقتان FSRS-6 تنظيميتان} few {# بطاقات FSRS-6 تنظيمية} many {# بطاقة FSRS-6 تنظيمية} other {# بطاقة FSRS-6 تنظيمية}}',
   'studios.srl.deck.multiplier': 'مضاعف S₀: {value}×',
   'studios.srl.deck.prompt': 'مطالبة الدورة التنظيمية:',
   'studios.srl.deck.tactic': 'قاعدة التكتيك الإرادي:',
   'studios.srl.deck.attribution': 'بصيرة الإسناد:',
 }
-

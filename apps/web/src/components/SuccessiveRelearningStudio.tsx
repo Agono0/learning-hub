@@ -19,13 +19,25 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Panel } from '@/ui'
 import { SuccessiveRelearningHUD } from '@/ui/SuccessiveRelearningHUD'
-import { CALIBRATED_SUCCESSIVE_SUITES, type RelearningAuditReport, type RelearningItem, type RelearningPlan } from '@learning-hub/core/successive-relearning'
+import {
+  CALIBRATED_SUCCESSIVE_SUITES,
+  type RelearningAuditReport,
+  type RelearningItem,
+  type RelearningPlan,
+} from '@learning-hub/core/successive-relearning'
 
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
-import { advancePlanToNextSession, computeQueueState, createRelearningItem, generateRelearningAudit, recordItemTrial, relearningPlanSchema, synthesizeFSRSDeckCards } from '@learning-hub/core/successive-relearning/successive-relearning-engine.schema'
+import {
+  advancePlanToNextSession,
+  computeQueueState,
+  createRelearningItem,
+  generateRelearningAudit,
+  recordItemTrial,
+  relearningPlanSchema,
+  synthesizeFSRSDeckCards,
+} from '@learning-hub/core/successive-relearning/successive-relearning-engine.schema'
 import { useAppTranslator } from '@/lib/use-app-translator'
-
 
 type TabMode = 'recall' | 'curve' | 'attrition' | 'deck'
 
@@ -194,9 +206,7 @@ export function SuccessiveRelearningStudio() {
             <Repeat className="h-6 w-6 text-ac-text dark:text-indigo-400" />
             {t('s4m.successiverelearning.39')}
           </h2>
-          <p className="text-xs text-secondary mt-0.5">
-            {t('s4m.successiverelearning.40')}
-          </p>
+          <p className="text-xs text-secondary mt-0.5">{t('s4m.successiverelearning.40')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 max-w-full">
@@ -216,7 +226,11 @@ export function SuccessiveRelearningStudio() {
             ))}
           </select>
 
-          <Button variant="ghost" onClick={handleResetSession} title={t('s4m.successiverelearning.02')}>
+          <Button
+            variant="ghost"
+            onClick={handleResetSession}
+            title={t('s4m.successiverelearning.02')}
+          >
             <RotateCcw className="h-4 w-4" />
           </Button>
         </div>
@@ -309,7 +323,9 @@ export function SuccessiveRelearningStudio() {
                       {currentItem.sessionConsecutiveStreak} / {currentItem.acquisitionCriterion}
                     </bdi>
                   </span>
-                  <span>{t('s4m.successiverelearning.23', { n: currentItem.trialsInCurrentSession })}</span>
+                  <span>
+                    {t('s4m.successiverelearning.23', { n: currentItem.trialsInCurrentSession })}
+                  </span>
                 </div>
               </div>
 
@@ -324,7 +340,9 @@ export function SuccessiveRelearningStudio() {
                 {currentItem.mnemonicCue && (
                   <div className="flex items-center gap-1.5 text-xs text-ac-text dark:text-indigo-400 pt-1">
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>{t('s4m.successiverelearning.24', { cue: currentItem.mnemonicCue })}</span>
+                    <span>
+                      {t('s4m.successiverelearning.24', { cue: currentItem.mnemonicCue })}
+                    </span>
                   </div>
                 )}
               </div>
@@ -379,9 +397,7 @@ export function SuccessiveRelearningStudio() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-bold text-strong">
-                {t('s4m.successiverelearning.07')}
-              </h3>
+              <h3 className="text-lg font-bold text-strong">{t('s4m.successiverelearning.07')}</h3>
               <p className="text-xs text-secondary max-w-md mx-auto">
                 {t('s4m.successiverelearning.25', { n: plan.targetCriterion })}
               </p>
@@ -457,7 +473,11 @@ export function SuccessiveRelearningStudio() {
                         </td>
                         <td className="py-3 px-3">
                           <Badge tone={isPassed ? 'success' : isCurrent ? 'accent' : 'neutral'}>
-                            {isPassed ? t('s4m.successiverelearning.28') : isCurrent ? t('s4m.successiverelearning.29') : t('s4m.successiverelearning.30')}
+                            {isPassed
+                              ? t('s4m.successiverelearning.28')
+                              : isCurrent
+                                ? t('s4m.successiverelearning.29')
+                                : t('s4m.successiverelearning.30')}
                           </Badge>
                         </td>
                       </tr>
@@ -479,9 +499,7 @@ export function SuccessiveRelearningStudio() {
                 <AlertCircle className="h-4 w-4 text-status-warning-text" />
                 {t('s4m.successiverelearning.46')}
               </h3>
-              <p className="text-xs text-secondary mt-0.5">
-                {t('s4m.successiverelearning.31')}
-              </p>
+              <p className="text-xs text-secondary mt-0.5">{t('s4m.successiverelearning.31')}</p>
             </div>
 
             {auditReport.highAttritionItems.length > 0 ? (
@@ -492,7 +510,9 @@ export function SuccessiveRelearningStudio() {
                     className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 space-y-2.5 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-strong text-sm">{t('s4m.successiverelearning.32', { id: item.itemId })}</span>
+                      <span className="font-bold text-strong text-sm">
+                        {t('s4m.successiverelearning.32', { id: item.itemId })}
+                      </span>
                       <Badge tone="warning">
                         {item.trialsToCriterion} trials ({item.baselineRatio}× baseline)
                       </Badge>
@@ -527,9 +547,7 @@ export function SuccessiveRelearningStudio() {
                 <History className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 {t('s4m.successiverelearning.33', { n: synthesizedCards.length })}
               </h3>
-              <p className="text-xs text-secondary">
-                {t('s4m.successiverelearning.34')}
-              </p>
+              <p className="text-xs text-secondary">{t('s4m.successiverelearning.34')}</p>
             </div>
 
             <Button variant="ghost" onClick={handleCopyDeck}>
@@ -548,7 +566,10 @@ export function SuccessiveRelearningStudio() {
                   <div className="flex items-center justify-between">
                     <Badge tone="neutral">{card.conceptCluster}</Badge>
                     <span className="font-bold text-strong">
-                      {t('s4m.successiverelearning.35', { stab: card.calibratedStability, diff: card.calibratedDifficulty })}
+                      {t('s4m.successiverelearning.35', {
+                        stab: card.calibratedStability,
+                        diff: card.calibratedDifficulty,
+                      })}
                     </span>
                   </div>
                   <p className="font-medium text-strong whitespace-pre-line">{card.prompt}</p>

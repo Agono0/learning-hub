@@ -186,12 +186,7 @@ export function loadCardTiming(
     const rows = db
       .select({ cardId: revlog.cardId, timeMs: revlog.timeMs })
       .from(revlog)
-      .where(
-        and(
-          inArray(revlog.cardId, ids.slice(i, i + 500)),
-          notUndoneReview(revlog.id),
-        ),
-      )
+      .where(and(inArray(revlog.cardId, ids.slice(i, i + 500)), notUndoneReview(revlog.id)))
       .orderBy(desc(revlog.id))
       .limit(TIMING_ROW_LIMIT)
       .all()

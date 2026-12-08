@@ -59,9 +59,7 @@ export default function SkillsStudioPage() {
       <div className="rounded-2xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-6">
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-indigo-400" />
-          <h3 className="text-sm font-bold text-strong">
-            {t('s4.el.skills.foundations.title')}
-          </h3>
+          <h3 className="text-sm font-bold text-strong">{t('s4.el.skills.foundations.title')}</h3>
         </div>
         <div
           ref={foundationsRef}

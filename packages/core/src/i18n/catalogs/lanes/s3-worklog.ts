@@ -84,8 +84,3 @@ export const en: Record<string, string> = {
   'worklog.session.editRating.aria': 'Edit rating',
   'worklog.session.delete.aria': 'Delete session',
 }
-
-
-
-
-

@@ -12,8 +12,7 @@ export type MarkType = (typeof MARK_TYPES)[number]
 
 /** A mark on a run. Only `link` carries a target. */
 export type TextMark =
-  | { type: 'bold' | 'italic' | 'code' | 'highlight' }
-  | { type: 'link'; href: string }
+  { type: 'bold' | 'italic' | 'code' | 'highlight' } | { type: 'link'; href: string }
 
 export interface TextRun {
   text: string
@@ -51,8 +50,7 @@ const expected = (kind: 'array' | 'object' | 'string', v: unknown): string =>
 
 const tooBigArray = (max: number): string => `Too big: expected array to have <=${max} items`
 
-const tooBigString = (max: number): string =>
-  `Too big: expected string to have <=${max} characters`
+const tooBigString = (max: number): string => `Too big: expected string to have <=${max} characters`
 
 const tooSmallString = (min: number): string =>
   `Too small: expected string to have >=${min} characters`
@@ -171,9 +169,7 @@ function readRun(
 }
 
 /** Validate a list of runs, capped at `TEXT_LIMITS.maxRunsPerNode`. */
-export function validateTextRuns(
-  raw: unknown,
-): { data: TextRun[] } | { issues: TextRunIssue[] } {
+export function validateTextRuns(raw: unknown): { data: TextRun[] } | { issues: TextRunIssue[] } {
   if (!Array.isArray(raw)) {
     return { issues: [{ path: [], message: expected('array', raw) }] }
   }

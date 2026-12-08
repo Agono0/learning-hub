@@ -69,7 +69,9 @@ export default function AccessibilitySettingsPage() {
         return (
           <GlassPanel
             as="section"
-            key={section.group} id={`a11y-${section.group}`} aria-labelledby={`a11y-${section.group}-title`}
+            key={section.group}
+            id={`a11y-${section.group}`}
+            aria-labelledby={`a11y-${section.group}-title`}
             radius={18}
             className="p-4 scroll-mt-24 space-y-4"
           >

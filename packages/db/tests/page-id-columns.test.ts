@@ -65,7 +65,11 @@ describe('page-id columns in the schema', () => {
 
   it('lists no column that has gone', () => {
     const present = new Set(pageIdColumns().map(named))
-    const gone = [...PAGE_ID_COLUMNS_WITHOUT_FK, ...PAGE_ID_COLUMNS_INK, ...PAGE_ID_COLUMNS_UNDECIDED]
+    const gone = [
+      ...PAGE_ID_COLUMNS_WITHOUT_FK,
+      ...PAGE_ID_COLUMNS_INK,
+      ...PAGE_ID_COLUMNS_UNDECIDED,
+    ]
       .map(named)
       .filter((k) => !present.has(k))
       .sort()

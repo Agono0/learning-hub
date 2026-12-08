@@ -43,7 +43,10 @@ const MORNING = [
  * Write a registry tree. `list` is the array order; it defaults to `entries` order, so a case that
  * wants the array out of order passes it explicitly.
  */
-function build(entries, { list = entries.map((item) => item.identifier), dropImport = null, idFor = null } = {}) {
+function build(
+  entries,
+  { list = entries.map((item) => item.identifier), dropImport = null, idFor = null } = {},
+) {
   const root = mkdtempSync(join(tmpdir(), 'lh-migration-order-'))
   const dir = join(root, 'packages', 'db', 'src', 'migrations')
   mkdirSync(dir, { recursive: true })
@@ -91,7 +94,10 @@ test('the registry that shipped on 2026-12-08 fails, naming the pair', () => {
   withRoot(build(MORNING), (root) => {
     const result = run(root)
     assert.equal(result.status, 1)
-    assert.match(result.stderr, /out of order: 772 \(pagePurgeLedgerMigration, 772-page-purge-ledger\.ts\) then 762 \(sourcesWordCountMigration, 762-sources-word-count\.ts\)/)
+    assert.match(
+      result.stderr,
+      /out of order: 772 \(pagePurgeLedgerMigration, 772-page-purge-ledger\.ts\) then 762 \(sourcesWordCountMigration, 762-sources-word-count\.ts\)/,
+    )
   })
 })
 
@@ -145,8 +151,8 @@ test('comments and a trailing element without a comma do not confuse the parse',
   const root = mkdtempSync(join(tmpdir(), 'lh-migration-order-comments-'))
   const dir = join(root, 'packages', 'db', 'src', 'migrations')
   mkdirSync(dir, { recursive: true })
-  writeFileSync(join(dir, '760-a.ts'), "export const aMigration: Migration = {\n  id: 760,\n}\n")
-  writeFileSync(join(dir, '761-b.ts'), "export const bMigration: Migration = {\n  id: 761,\n}\n")
+  writeFileSync(join(dir, '760-a.ts'), 'export const aMigration: Migration = {\n  id: 760,\n}\n')
+  writeFileSync(join(dir, '761-b.ts'), 'export const bMigration: Migration = {\n  id: 761,\n}\n')
   writeFileSync(
     join(dir, 'index.ts'),
     [

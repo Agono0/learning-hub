@@ -108,7 +108,10 @@ export function LocalFilters(props: LocalFilterRowProps) {
       )}
       {props.filteredCount > 0 && (
         <span className="text-xs text-gray-500" role="status">
-          {t('graph.local.filtered-count', { count: props.filteredCount ?? 0, total: props.totalCount ?? 0 })}
+          {t('graph.local.filtered-count', {
+            count: props.filteredCount ?? 0,
+            total: props.totalCount ?? 0,
+          })}
         </span>
       )}
     </div>

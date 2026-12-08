@@ -200,7 +200,9 @@ if (writeBaseline) {
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-mount-count: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-mount-count: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))

@@ -277,7 +277,7 @@ export const mastery = table(
  */
 export const examDateReminderSettings = table('exam_date_reminder_settings', {
   /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   examDateId: integer('exam_date_id').primaryKey(),
   /** Days-before milestones the learner picked, JSON number array. */
   milestones: text('milestones', { mode: 'json' }).$type<number[]>().notNull(),
@@ -551,7 +551,7 @@ export const questionBankVersions = table(
 /** The version of a bank one course reads from. One bank per course; no row means no bank. */
 export const courseQuestionBankPins = table('course_question_bank_pins', {
   /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   courseId: integer('course_id')
     .primaryKey()
     .references(() => courses.id, { onDelete: 'cascade' }),
@@ -606,7 +606,7 @@ export const certificates = table(
 /** The optional validity period a course states for its certificate, in months (LMS-134). */
 export const courseCertificateValidity = table('course_certificate_validity', {
   /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
-    workspaceId: text('workspace_id'),
+  workspaceId: text('workspace_id'),
   courseId: integer('course_id')
     .primaryKey()
     .references(() => courses.id, { onDelete: 'cascade' }),

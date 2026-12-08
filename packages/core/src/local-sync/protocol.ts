@@ -49,9 +49,7 @@ export function normalizeWireErrorCode(
  * The frame's shape, checked by hand: exactly what the schema required, and nothing more. Extra
  * fields are ignored, so a newer peer does not break an older receiver (the schema dropped them).
  */
-function isWireErrorFrame(
-  raw: unknown,
-): raw is { type: 'error'; sessionId: string; code: string } {
+function isWireErrorFrame(raw: unknown): raw is { type: 'error'; sessionId: string; code: string } {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return false
   const frame = raw as Record<string, unknown>
   return (

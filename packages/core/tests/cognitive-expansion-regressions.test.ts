@@ -20,7 +20,16 @@ import {
   generateArchetypeLoci,
   moveAlongYaw,
 } from '../src/spatial'
-import { DEBATE_CASE_LIBRARY, assessDebateVerdict, conceptCoverage, debateCaseTranscript, generateProtegeInquiry, getDebateCase, plantedFallaciesForTurn, respondAsProtege } from '../src/dialectic'
+import {
+  DEBATE_CASE_LIBRARY,
+  assessDebateVerdict,
+  conceptCoverage,
+  debateCaseTranscript,
+  generateProtegeInquiry,
+  getDebateCase,
+  plantedFallaciesForTurn,
+  respondAsProtege,
+} from '../src/dialectic'
 
 import {
   codeFenceLanguage,
@@ -35,8 +44,6 @@ import {
 import { validateCardContent } from '../src/cards'
 import { cardAnswerText, cardFrontText } from '../src/linter'
 import { debateTurnSchema } from '../src/dialectic/dialectic.schema'
-
-
 
 // ─── circadian ──────────────────────────────────────────────────────────────
 

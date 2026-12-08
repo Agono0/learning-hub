@@ -42,7 +42,9 @@ function prefersReducedTransparency() {
 
 function supportsUrlBackdropFilter() {
   if (typeof CSS === 'undefined' || !CSS.supports) return false
-  return CSS.supports('backdrop-filter', 'url(#x)') || CSS.supports('-webkit-backdrop-filter', 'url(#x)')
+  return (
+    CSS.supports('backdrop-filter', 'url(#x)') || CSS.supports('-webkit-backdrop-filter', 'url(#x)')
+  )
 }
 
 export function GlassRimSurface({
@@ -65,7 +67,8 @@ export function GlassRimSurface({
   if (rimParam === 'blur12') frost = 12
   // `?tint=0.14` photographs the same build at a different tint, which is the lever that decides
   // whether the pane's own text stays legible over the page. Harness only; no parameter, no change.
-  const tintParam = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tint')
+  const tintParam =
+    typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('tint')
   if (tintParam !== null && Number.isFinite(Number(tintParam))) tint = Number(tintParam)
   const hideLens = rimParam === 'nobody'
   const hideLight = rimParam === 'nolight'

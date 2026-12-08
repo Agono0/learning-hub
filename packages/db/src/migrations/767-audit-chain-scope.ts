@@ -92,7 +92,8 @@ export const auditChainScopeMigration: Migration = {
 
     // Every existing row is a workspace row, and its chain key is the workspace it was written for.
     const carried = BEFORE.filter((c) => live.includes(c))
-    ctx.raw.exec(`INSERT INTO "workspace_audit_log" (${carried.map((c) => `"${c}"`).join(', ')}, "scope", "scope_key")
+    ctx.raw
+      .exec(`INSERT INTO "workspace_audit_log" (${carried.map((c) => `"${c}"`).join(', ')}, "scope", "scope_key")
       SELECT ${carried.map((c) => `"${c}"`).join(', ')}, 'workspace', "workspace_id"
       FROM "workspace_audit_log_old";`)
     ctx.raw.exec(`DROP TABLE "workspace_audit_log_old";`)

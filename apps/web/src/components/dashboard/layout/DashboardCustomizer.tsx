@@ -285,7 +285,8 @@ export function DashboardCustomizer({
   return (
     <div ref={rootRef} className="space-y-4">
       <GlassPanel
-        role="toolbar" aria-label={t('designer.layout.toolbar')}
+        role="toolbar"
+        aria-label={t('designer.layout.toolbar')}
         radius={18}
         className="p-4 flex flex-wrap items-center gap-2"
       >

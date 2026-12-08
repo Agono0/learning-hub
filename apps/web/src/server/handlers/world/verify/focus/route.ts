@@ -58,7 +58,14 @@ export const POST = withRoute(async (req: Request) => {
       reason,
     })
     return Response.json(
-      { ok: false, valid: false, coinsAwarded: 0, alreadyCredited: false, balance: getCoinBalance(userId), reason },
+      {
+        ok: false,
+        valid: false,
+        coinsAwarded: 0,
+        alreadyCredited: false,
+        balance: getCoinBalance(userId),
+        reason,
+      },
       { status },
     )
   }

@@ -215,7 +215,11 @@ exit 1
     out,
   )
   assert.match(out, /union: .*config_aborted=1 .*files_checked=0 of 3/, out)
-  assert.match(out, /never compiled anything because the compiler refused its own configuration/, out)
+  assert.match(
+    out,
+    /never compiled anything because the compiler refused its own configuration/,
+    out,
+  )
 })
 
 test('a partition that failed only on files it did not list is named apart, and the file is printed', () => {

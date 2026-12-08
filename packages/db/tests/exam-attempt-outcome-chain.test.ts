@@ -75,8 +75,16 @@ describe('an exam attempt on the learner chain', () => {
 
   it('chains a second attempt onto the first', () => {
     const c = course('Retake')
-    L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, { database: db, questionCount: 1, learner })
-    L.recordExamAttempt({ workspaceId: null }, c, [0], 0.6, { database: db, questionCount: 1, learner })
+    L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, {
+      database: db,
+      questionCount: 1,
+      learner,
+    })
+    L.recordExamAttempt({ workspaceId: null }, c, [0], 0.6, {
+      database: db,
+      questionCount: 1,
+      learner,
+    })
     const rows = chainOf(learner).filter((r) => r.target === String(c))
     expect(rows).toHaveLength(2)
     expect(rows[1]!.newValue).toMatchObject({ score: 0, passed: false })
@@ -86,7 +94,10 @@ describe('an exam attempt on the learner chain', () => {
   it('stores an attempt with no learner and writes no row, and writes nothing for a refusal', () => {
     const c = course('Anonymous')
     const before = db.select().from(S.workspaceAuditLog).all().length
-    const anonymous = L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, { database: db, questionCount: 1 })
+    const anonymous = L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, {
+      database: db,
+      questionCount: 1,
+    })
     expect(anonymous.ok).toBe(true)
     // The attempt is stored: the missing row is a missing key, not a missing attempt.
     expect(
@@ -142,7 +153,11 @@ describe('the retake rules and the delete on their chains', () => {
 
   it('records a delete and its undo on the learner chain', () => {
     const c = course('Deleting')
-    L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, { database: db, questionCount: 1, learner })
+    L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, {
+      database: db,
+      questionCount: 1,
+      learner,
+    })
     const del = E.deleteExamAttempts(c, null, learner, 5000, db)
     if (!del.ok) throw new Error('expected the delete to go through')
     const undo = E.undoDeleteExamAttempts(c, del.ids, learner, 6000, db)

@@ -64,7 +64,10 @@ export function getExamReminderSettings(
         eq(examDateReminderSettings.examDateId, examDateId),
         inArray(
           examDateReminderSettings.examDateId,
-          db.select({ id: examDates.id }).from(examDates).where(examWorkspacePredicate(opts.workspaceId)),
+          db
+            .select({ id: examDates.id })
+            .from(examDates)
+            .where(examWorkspacePredicate(opts.workspaceId)),
         ),
       ),
     )
@@ -97,9 +100,14 @@ export function saveExamReminderSettings(
     morningTime: settings.morningTime,
     updatedAt: nowIso(opts),
   }
-  if (!db.select({ id: examDates.id }).from(examDates).where(and(
-    eq(examDates.id, examDateId), examWorkspacePredicate(opts.workspaceId),
-  )).get()) return
+  if (
+    !db
+      .select({ id: examDates.id })
+      .from(examDates)
+      .where(and(eq(examDates.id, examDateId), examWorkspacePredicate(opts.workspaceId)))
+      .get()
+  )
+    return
   db.insert(examDateReminderSettings)
     .values({ examDateId, ...values })
     .onConflictDoUpdate({ target: examDateReminderSettings.examDateId, set: values })
@@ -122,7 +130,10 @@ export function listExamReminders(
         eq(examDateReminders.examDateId, examDateId),
         inArray(
           examDateReminders.examDateId,
-          db.select({ id: examDates.id }).from(examDates).where(examWorkspacePredicate(opts.workspaceId)),
+          db
+            .select({ id: examDates.id })
+            .from(examDates)
+            .where(examWorkspacePredicate(opts.workspaceId)),
         ),
       ),
     )
@@ -142,9 +153,14 @@ export function reconcileExamReminders(
   opts: ExamReminderWorkspaceOptions,
 ): { created: number; moved: number; cancelled: number } {
   const db = opts.db ?? getDb()
-  if (!db.select({ id: examDates.id }).from(examDates).where(
-    and(eq(examDates.id, target.id), examWorkspacePredicate(opts.workspaceId)),
-  ).get()) return { created: 0, moved: 0, cancelled: 0 }
+  if (
+    !db
+      .select({ id: examDates.id })
+      .from(examDates)
+      .where(and(eq(examDates.id, target.id), examWorkspacePredicate(opts.workspaceId)))
+      .get()
+  )
+    return { created: 0, moved: 0, cancelled: 0 }
   const stored: StoredReminder[] = listExamReminders(target.id, opts).map((row) => ({
     id: row.id,
     reminderKey: row.reminderKey,
@@ -226,16 +242,19 @@ export function cancelExamRemindersForWorkspace(
   const db = opts.db ?? getDb()
   return db
     .delete(examDateReminders)
-    .where(and(
-      eq(examDateReminders.examDateId, examDateId),
-      eq(examDateReminders.state, 'pending'),
-      inArray(
-        examDateReminders.examDateId,
-        db.select({ id: examDates.id }).from(examDates).where(
-          and(eq(examDates.id, examDateId), examWorkspacePredicate(opts.workspaceId)),
+    .where(
+      and(
+        eq(examDateReminders.examDateId, examDateId),
+        eq(examDateReminders.state, 'pending'),
+        inArray(
+          examDateReminders.examDateId,
+          db
+            .select({ id: examDates.id })
+            .from(examDates)
+            .where(and(eq(examDates.id, examDateId), examWorkspacePredicate(opts.workspaceId))),
         ),
       ),
-    ))
+    )
     .returning({ id: examDateReminders.id })
     .all().length
 }
@@ -253,10 +272,12 @@ export function listDueExamReminders(
   return db
     .select()
     .from(examDateReminders)
-    .where(and(
-      eq(examDateReminders.state, 'pending'),
-      inArray(examDateReminders.examDateId, workspaceDateIds),
-    ))
+    .where(
+      and(
+        eq(examDateReminders.state, 'pending'),
+        inArray(examDateReminders.examDateId, workspaceDateIds),
+      ),
+    )
     .orderBy(asc(examDateReminders.dueAt), asc(examDateReminders.id))
     .all()
     .filter((row) => Date.parse(row.dueAt) <= nowMs)
@@ -280,14 +301,19 @@ export function settleExamReminder(
     db
       .update(examDateReminders)
       .set({ state, decision, updatedAt: nowIso(opts) })
-      .where(and(
-        eq(examDateReminders.id, id),
-        eq(examDateReminders.state, 'pending'),
-        inArray(
-          examDateReminders.examDateId,
-          db.select({ id: examDates.id }).from(examDates).where(examWorkspacePredicate(opts.workspaceId)),
+      .where(
+        and(
+          eq(examDateReminders.id, id),
+          eq(examDateReminders.state, 'pending'),
+          inArray(
+            examDateReminders.examDateId,
+            db
+              .select({ id: examDates.id })
+              .from(examDates)
+              .where(examWorkspacePredicate(opts.workspaceId)),
+          ),
         ),
-      ))
+      )
       .returning({ id: examDateReminders.id })
       .all().length > 0
   )

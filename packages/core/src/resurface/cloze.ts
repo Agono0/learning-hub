@@ -69,7 +69,10 @@ export function verifyClozeAnswers(text: string, cards: ClozeCard[]): ClozeCheck
 }
 
 /** Rule 4: the sentence under the review list. */
-export function countText(check: ClozeCheck): { key: string; params: Record<string, string | number> } {
+export function countText(check: ClozeCheck): {
+  key: string
+  params: Record<string, string | number>
+} {
   return {
     key: 'l7d.resurface.clozeCount',
     params: { n: check.kept.length, m: check.dropped },

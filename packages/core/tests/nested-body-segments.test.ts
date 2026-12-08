@@ -76,7 +76,9 @@ describe('the same body inside a column', () => {
       0,
       replaceSegmentText(body, taskSegment(body).index, '- [x] a nested task'),
     )
-    expect(parseColumns(edited)?.columns[0]?.body).toBe(BODY.replace('- [ ] a nested task', '- [x] a nested task'))
+    expect(parseColumns(edited)?.columns[0]?.body).toBe(
+      BODY.replace('- [ ] a nested task', '- [x] a nested task'),
+    )
     expect(edited.split('\n').filter((line) => line.includes('"type":"column"'))).toHaveLength(2)
   })
 })
@@ -91,7 +93,9 @@ describe('the same body inside a tab', () => {
   })
 
   it('serializes what it parsed, so a body written once is written the same way again', () => {
-    const once = serializeTabs(parseTabs(setTabBody(newTabsMarkdown(2, ['One', 'Two']), 0, BODY))!.tabs)
+    const once = serializeTabs(
+      parseTabs(setTabBody(newTabsMarkdown(2, ['One', 'Two']), 0, BODY))!.tabs,
+    )
     const twice = serializeTabs(parseTabs(once)!.tabs)
     expect(twice).toBe(once)
     expect(parseTabs(twice)?.tabs[0]?.body).toBe(BODY)
@@ -105,7 +109,9 @@ describe('the same body inside a tab', () => {
       0,
       replaceSegmentText(body, taskSegment(body).index, '- [x] a nested task'),
     )
-    expect(parseTabs(edited)?.tabs[0]?.body).toBe(BODY.replace('- [ ] a nested task', '- [x] a nested task'))
+    expect(parseTabs(edited)?.tabs[0]?.body).toBe(
+      BODY.replace('- [ ] a nested task', '- [x] a nested task'),
+    )
     expect(parseTabs(edited)?.tabs[1]?.label).toBe('Two')
   })
 })

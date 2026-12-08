@@ -96,9 +96,7 @@ function check({ css, sources, appearanceSource }) {
   // A step class is only worth using if globals.css declares the token it names. Asking SCALE is not
   // enough: SCALE is the list of steps this script knows the expected rem for, so a token that was
   // dropped from the @theme block still passed, and the class painted nothing.
-  const declaredNames = new Set(
-    [...css.matchAll(/--text-(\d{1,2}):/g)].map((match) => match[1]),
-  )
+  const declaredNames = new Set([...css.matchAll(/--text-(\d{1,2}):/g)].map((match) => match[1]))
   for (const name of [...used].sort((a, b) => Number(a) - Number(b))) {
     if (!declaredNames.has(name))
       failures.push(`text-${name} has no --text-${name} token, so it paints nothing`)

@@ -138,11 +138,7 @@ export function getOrCreateDailyQuests(
     .select({ n: sql<number>`count(*)` })
     .from(revlog)
     .where(
-      and(
-        gte(revlog.reviewedAt, start),
-        lt(revlog.reviewedAt, end),
-        notUndoneReview(revlog.id),
-      ),
+      and(gte(revlog.reviewedAt, start), lt(revlog.reviewedAt, end), notUndoneReview(revlog.id)),
     )
     .all()
 

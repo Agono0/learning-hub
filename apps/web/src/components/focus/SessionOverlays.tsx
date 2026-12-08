@@ -180,7 +180,12 @@ export function WrapUpPanel({
   if (view.shortVersion) {
     // AMB-1600 rule 5: under 2 minutes there is nothing to summarize.
     return (
-      <GlassPanel as="section" radius={18} className="space-y-3 p-6 text-center" aria-label={t('focus.wrapup.title')}>
+      <GlassPanel
+        as="section"
+        radius={18}
+        className="space-y-3 p-6 text-center"
+        aria-label={t('focus.wrapup.title')}
+      >
         <p className="text-sm">{t('focus.wrapup.short')}</p>
         <button
           type="button"

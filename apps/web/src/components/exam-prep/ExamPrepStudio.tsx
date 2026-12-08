@@ -176,15 +176,11 @@ function AdvancedPrepStudio() {
           </div>
           <p className="mt-1 text-xs opacity-70">{cramWindowHint(cramWindowN)}</p>
         </fieldset>
-        <p className="mt-2 text-xs opacity-70">
-          {t('exam.prep.dateNote')}
-        </p>
+        <p className="mt-2 text-xs opacity-70">{t('exam.prep.dateNote')}</p>
       </Panel>
 
       {!chosen && (
-        <EmptyState title={t('exam.prep.empty.title')}>
-          {t('exam.prep.empty.body')}
-        </EmptyState>
+        <EmptyState title={t('exam.prep.empty.title')}>{t('exam.prep.empty.body')}</EmptyState>
       )}
       {chosen && prep.isLoading && <Callout tone="neutral">{t('exam.prep.working')}</Callout>}
       {chosen && prep.isError && (
@@ -209,9 +205,7 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
   // carries the summary and the days but not the exam date is still not a plan, and `plan.exam`
   // is sliced below, so a guard that stops at the other two fields lets the throw through.
   if (!plan || !plan.summary || !Array.isArray(plan.days) || typeof plan.exam !== 'string') {
-    return (
-      <Callout tone="danger">{t('exam.prep.buildFailed')}</Callout>
-    )
+    return <Callout tone="danger">{t('exam.prep.buildFailed')}</Callout>
   }
   const cram = cramLine(plan)
   const examDay = plan?.exam?.slice(0, 10) ?? ''
@@ -230,9 +224,7 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
             data-testid="prep-summary"
           >
             {plan.summary.seenCards === 0 ? (
-              <Callout tone="warning">
-                {t('exam.prep.nothingStudied')}
-              </Callout>
+              <Callout tone="warning">{t('exam.prep.nothingStudied')}</Callout>
             ) : plan.expired ? (
               <Callout tone="warning">{t('exam.prep.datePassed')}</Callout>
             ) : (
@@ -280,9 +272,7 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
                   </Callout>
                 )}
                 {plan.summary.capacityBound && (
-                  <Callout tone="neutral">
-                    {t('exam.prep.overLimit')}
-                  </Callout>
+                  <Callout tone="neutral">{t('exam.prep.overLimit')}</Callout>
                 )}
               </div>
             )}
@@ -300,9 +290,7 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
 
           {plan.days.length > 0 && (
             <Panel title={t('exam.prep.days.title')} data-testid="prep-days">
-              <p className="mb-2 text-xs opacity-70">
-                {t('exam.prep.days.note')}
-              </p>
+              <p className="mb-2 text-xs opacity-70">{t('exam.prep.days.note')}</p>
               <ol className="space-y-2">
                 {plan.days.map((d) => (
                   <PrepDay key={d.date} day={d} today={d.date === todayKey} />

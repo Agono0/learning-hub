@@ -12,7 +12,11 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { gradeExercise } from '@learning-hub/core/practice'
-import { courseIdForCard, lessonIdForCard, recordLessonAttempt } from '@learning-hub/db/repos/learning'
+import {
+  courseIdForCard,
+  lessonIdForCard,
+  recordLessonAttempt,
+} from '@learning-hub/db/repos/learning'
 import { executeReview } from '@learning-hub/db/review-service'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { db } from '@/lib/db'
@@ -78,7 +82,8 @@ export const POST = withRoute(async (req: Request) => {
     timeMs: body.timeMs,
   })
   const lessonId = lessonIdForCard(writeScope(principal), card.id)
-  if (lessonId !== null) recordLessonAttempt(writeScope(principal), lessonId, result.correct, principal.actorId)
+  if (lessonId !== null)
+    recordLessonAttempt(writeScope(principal), lessonId, result.correct, principal.actorId)
 
   return Response.json({
     result,

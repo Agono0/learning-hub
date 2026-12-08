@@ -124,36 +124,38 @@ export function setValidity(
   if (months !== null && !validValidityMonths(months)) {
     return { ok: false, error: { code: 'bad_period' } }
   }
-  db.$client.transaction(() => {
-    if (months === null) {
-      db.delete(courseCertificateValidity)
-        .where(
-          and(
-            eq(courseCertificateValidity.courseId, courseId),
-            inCurriculumWorkspace(
-              courseCertificateValidity.workspaceId,
-              courseWorkspaceId(courseId, db),
+  db.$client
+    .transaction(() => {
+      if (months === null) {
+        db.delete(courseCertificateValidity)
+          .where(
+            and(
+              eq(courseCertificateValidity.courseId, courseId),
+              inCurriculumWorkspace(
+                courseCertificateValidity.workspaceId,
+                courseWorkspaceId(courseId, db),
+              ),
             ),
-          ),
-        )
-        .run()
-    } else {
-      db.insert(courseCertificateValidity)
-        .values({
-          workspaceId: courseWorkspaceId(courseId, db),
-          courseId,
-          months,
-          updatedAt: now,
-          updatedBy: actor.id,
-        })
-        .onConflictDoUpdate({
-          target: courseCertificateValidity.courseId,
-          set: { months, updatedAt: now, updatedBy: actor.id },
-        })
-        .run()
-    }
-    log(db, courseId, actor, 'validity.set', now, { months })
-  }).immediate()
+          )
+          .run()
+      } else {
+        db.insert(courseCertificateValidity)
+          .values({
+            workspaceId: courseWorkspaceId(courseId, db),
+            courseId,
+            months,
+            updatedAt: now,
+            updatedBy: actor.id,
+          })
+          .onConflictDoUpdate({
+            target: courseCertificateValidity.courseId,
+            set: { months, updatedAt: now, updatedBy: actor.id },
+          })
+          .run()
+      }
+      log(db, courseId, actor, 'validity.set', now, { months })
+    })
+    .immediate()
   return { ok: true, value: { months } }
 }
 
@@ -172,7 +174,12 @@ function snapshotNow(
     .from(courses)
     .where(eq(courses.id, courseId))
     .get()
-  const overview = getCourseOverview({ workspaceId: owner?.workspaceId ?? null }, courseId, learner, db)
+  const overview = getCourseOverview(
+    { workspaceId: owner?.workspaceId ?? null },
+    courseId,
+    learner,
+    db,
+  )
   if (!overview) return null
   return {
     title: overview.course.title,
@@ -320,28 +327,30 @@ export function reissue(
   const snapshot = snapshotNow(courseId, actor.id, db, gate.ruleVersion, gate.contentVersion)
   if (!snapshot) return { ok: false, error: { code: 'unknown_course' } }
   const issuedAt = new Date(now).toISOString()
-  db.$client.transaction(() => {
-    db.insert(certificateHistory)
-      .values({
-        workspaceId: row.workspaceId ?? null,
-        certificateId: row.id,
-        code: row.code,
-        issuedAt: row.reissuedAt ?? row.issuedAt,
-        expiresAt: row.expiresAt,
-        snapshotJson: JSON.stringify(row.snapshot),
-        reason: 'reissued',
-        recordedAt: now,
+  db.$client
+    .transaction(() => {
+      db.insert(certificateHistory)
+        .values({
+          workspaceId: row.workspaceId ?? null,
+          certificateId: row.id,
+          code: row.code,
+          issuedAt: row.reissuedAt ?? row.issuedAt,
+          expiresAt: row.expiresAt,
+          snapshotJson: JSON.stringify(row.snapshot),
+          reason: 'reissued',
+          recordedAt: now,
+        })
+        .run()
+      db.update(certificates)
+        .set({ issuedAt, reissuedAt: issuedAt, snapshot })
+        .where(eq(certificates.id, row.id))
+        .run()
+      log(db, courseId, actor, 'certificate.reissued', now, {
+        contentVersion: gate.contentVersion,
+        ruleVersion: gate.ruleVersion,
       })
-      .run()
-    db.update(certificates)
-      .set({ issuedAt, reissuedAt: issuedAt, snapshot })
-      .where(eq(certificates.id, row.id))
-      .run()
-    log(db, courseId, actor, 'certificate.reissued', now, {
-      contentVersion: gate.contentVersion,
-      ruleVersion: gate.ruleVersion,
     })
-  }).immediate()
+    .immediate()
   return { ok: true, value: { code: row.code, issuedAt } }
 }
 
@@ -361,32 +370,34 @@ export function revoke(
   if (!row) return { ok: false, error: { code: 'no_certificate' } }
   if (row.state === 'revoked') return { ok: false, error: { code: 'revoked' } }
   const revokedAt = new Date(now).toISOString()
-  db.$client.transaction(() => {
-    db.update(certificates)
-      .set({
-        state: 'revoked',
-        revokedAt,
-        revokeReason: input.reason as RevokeReason,
-        revokeNote: input.note.trim().slice(0, REVOKE_NOTE_MAX),
-        revokedBy: actor.id,
+  db.$client
+    .transaction(() => {
+      db.update(certificates)
+        .set({
+          state: 'revoked',
+          revokedAt,
+          revokeReason: input.reason as RevokeReason,
+          revokeNote: input.note.trim().slice(0, REVOKE_NOTE_MAX),
+          revokedBy: actor.id,
+        })
+        .where(eq(certificates.id, row.id))
+        .run()
+      log(db, courseId, actor, 'certificate.revoked', now, { reason: input.reason })
+      // The certificate belongs to the learner, so the workspace log cannot hold it: the row is keyed
+      // to the learner and says who revoked it, which is the question a support ticket asks.
+      appendAuditEvent(db, {
+        scope: 'principal',
+        scopeKey: learner,
+        workspaceId: null,
+        actor: actor.id,
+        action: 'certificate.revoked',
+        target: String(courseId),
+        targetTitle: row.code,
+        oldValue: { state: row.state, expiresAt: row.expiresAt ?? null },
+        newValue: { state: 'revoked', reason: input.reason, revokedAt },
       })
-      .where(eq(certificates.id, row.id))
-      .run()
-    log(db, courseId, actor, 'certificate.revoked', now, { reason: input.reason })
-    // The certificate belongs to the learner, so the workspace log cannot hold it: the row is keyed
-    // to the learner and says who revoked it, which is the question a support ticket asks.
-    appendAuditEvent(db, {
-      scope: 'principal',
-      scopeKey: learner,
-      workspaceId: null,
-      actor: actor.id,
-      action: 'certificate.revoked',
-      target: String(courseId),
-      targetTitle: row.code,
-      oldValue: { state: row.state, expiresAt: row.expiresAt ?? null },
-      newValue: { state: 'revoked', reason: input.reason, revokedAt },
     })
-  }).immediate()
+    .immediate()
   return { ok: true, value: { revokedAt } }
 }
 
@@ -411,44 +422,46 @@ export function recertify(
   const issuedAt = new Date(now).toISOString()
   const expiresAt = expiryFrom(issuedAt, validityFor(courseId, db))
   let code = ''
-  db.$client.transaction(() => {
-    for (let tries = 0; tries < 8; tries++) {
-      const candidate = newCertificateCode(randoms())
-      const clash =
-        db
-          .select({ id: certificates.id })
-          .from(certificates)
-          .where(eq(certificates.code, candidate))
-          .all()[0] ||
-        db
-          .select({ id: certificateHistory.id })
-          .from(certificateHistory)
-          .where(eq(certificateHistory.code, candidate))
-          .all()[0]
-      if (!clash) {
-        code = candidate
-        break
+  db.$client
+    .transaction(() => {
+      for (let tries = 0; tries < 8; tries++) {
+        const candidate = newCertificateCode(randoms())
+        const clash =
+          db
+            .select({ id: certificates.id })
+            .from(certificates)
+            .where(eq(certificates.code, candidate))
+            .all()[0] ||
+          db
+            .select({ id: certificateHistory.id })
+            .from(certificateHistory)
+            .where(eq(certificateHistory.code, candidate))
+            .all()[0]
+        if (!clash) {
+          code = candidate
+          break
+        }
       }
-    }
-    if (!code) throw new Error('no free certificate code')
-    db.insert(certificateHistory)
-      .values({
-        workspaceId: row.workspaceId ?? null,
-        certificateId: row.id,
-        code: row.code,
-        issuedAt: row.reissuedAt ?? row.issuedAt,
-        expiresAt: row.expiresAt,
-        snapshotJson: JSON.stringify(row.snapshot),
-        reason: 'recertified',
-        recordedAt: now,
-      })
-      .run()
-    db.update(certificates)
-      .set({ code, issuedAt, reissuedAt: null, expiresAt, snapshot })
-      .where(eq(certificates.id, row.id))
-      .run()
-    log(db, courseId, actor, 'certificate.recertified', now, { previousExpired: row.expiresAt })
-  }).immediate()
+      if (!code) throw new Error('no free certificate code')
+      db.insert(certificateHistory)
+        .values({
+          workspaceId: row.workspaceId ?? null,
+          certificateId: row.id,
+          code: row.code,
+          issuedAt: row.reissuedAt ?? row.issuedAt,
+          expiresAt: row.expiresAt,
+          snapshotJson: JSON.stringify(row.snapshot),
+          reason: 'recertified',
+          recordedAt: now,
+        })
+        .run()
+      db.update(certificates)
+        .set({ code, issuedAt, reissuedAt: null, expiresAt, snapshot })
+        .where(eq(certificates.id, row.id))
+        .run()
+      log(db, courseId, actor, 'certificate.recertified', now, { previousExpired: row.expiresAt })
+    })
+    .immediate()
   return { ok: true, value: { code, expiresAt } }
 }
 
@@ -523,9 +536,11 @@ export function setHolderName(
   if (!row) return { ok: false, error: { code: 'no_certificate' } }
   const clean = name === null ? '' : name.trim().slice(0, HOLDER_NAME_MAX)
   const value = clean === '' ? null : clean
-  db.$client.transaction(() => {
-    db.update(certificates).set({ holderName: value }).where(eq(certificates.id, row.id)).run()
-    log(db, courseId, actor, 'certificate.holder_name', now, { shown: value !== null })
-  }).immediate()
+  db.$client
+    .transaction(() => {
+      db.update(certificates).set({ holderName: value }).where(eq(certificates.id, row.id)).run()
+      log(db, courseId, actor, 'certificate.holder_name', now, { shown: value !== null })
+    })
+    .immediate()
   return { ok: true, value: { holderName: value } }
 }

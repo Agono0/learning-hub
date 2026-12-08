@@ -13,7 +13,10 @@ import type { InstallSnapshot } from '@learning-hub/core/template-package/snapsh
 import type { ReleaseState } from '@learning-hub/core/template-package/release-controls'
 import type { ConflictResolution } from '@learning-hub/core/template-package/conflicts'
 
-export interface InstallPin { version: string; at: number }
+export interface InstallPin {
+  version: string
+  at: number
+}
 
 const CHECKS_KEY = 'learning-hub.template-update-checks.v1'
 export const SNAPSHOTS_KEY = 'learning-hub.template-install-snapshots.v1'

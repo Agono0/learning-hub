@@ -132,9 +132,11 @@ describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
       // (`isOmittedInBackwardFading` on Raft's third step, for one) and this test is about the rule,
       // not about that content.
       const bare = (stepIndex: number) =>
-        ({ stepIndex, isOmittedInBackwardFading: false, isOmittedInForwardFading: false }) as unknown as Parameters<
-          typeof getStepFadingStatus
-        >[0]['step']
+        ({
+          stepIndex,
+          isOmittedInBackwardFading: false,
+          isOmittedInForwardFading: false,
+        }) as unknown as Parameters<typeof getStepFadingStatus>[0]['step']
 
       const first = getStepFadingStatus({
         step: bare(1),
@@ -157,12 +159,16 @@ describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
 
     it('keeps backward and forward mirrored in Stage 2', () => {
       const bare = (stepIndex: number) =>
-        ({ stepIndex, isOmittedInBackwardFading: false, isOmittedInForwardFading: false }) as unknown as Parameters<
-          typeof getStepFadingStatus
-        >[0]['step']
+        ({
+          stepIndex,
+          isOmittedInBackwardFading: false,
+          isOmittedInForwardFading: false,
+        }) as unknown as Parameters<typeof getStepFadingStatus>[0]['step']
       const faded = (strategy: 'backward' | 'forward') =>
-        Array.from({ length: totalSteps }, (_, i) =>
-          getStepFadingStatus({ step: bare(i + 1), totalSteps, stage: 2, strategy }).isOmitted,
+        Array.from(
+          { length: totalSteps },
+          (_, i) =>
+            getStepFadingStatus({ step: bare(i + 1), totalSteps, stage: 2, strategy }).isOmitted,
         )
       expect(faded('backward')).toEqual([false, false, false, true])
       expect(faded('forward')).toEqual([true, false, false, false])
@@ -190,7 +196,12 @@ describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
       }
       // The HUD asks this instead of testing the stage itself, so a control is never offered where
       // picking between its options changes nothing.
-      expect(([1, 2, 3, 4] as const).map(strategyChangesFading)).toEqual([false, true, false, false])
+      expect(([1, 2, 3, 4] as const).map(strategyChangesFading)).toEqual([
+        false,
+        true,
+        false,
+        false,
+      ])
     })
 
     it('omits intermediate steps in Stage 3 (Forward/Intermediate Fading)', () => {

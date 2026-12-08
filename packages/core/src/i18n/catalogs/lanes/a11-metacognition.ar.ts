@@ -97,7 +97,8 @@ export const ar: Record<string, string> = {
   'mtc.studio.jol.submit': 'اكشف الخيارات واختبر الفرضية',
   'mtc.studio.options.select': 'اختر استنتاجك النظري:',
   'mtc.studio.rcj.title': 'حكم الثقة البعدي (RCJ)',
-  'mtc.studio.rcj.body': 'ما مدى ثقتك بهذه الإجابة تحديدًا؟ (الدرجات ≥ ٧٠٪ مع وقوع خطأ تُفعّل أثر التصحيح المفرط عند باترفيلد)',
+  'mtc.studio.rcj.body':
+    'ما مدى ثقتك بهذه الإجابة تحديدًا؟ (الدرجات ≥ ٧٠٪ مع وقوع خطأ تُفعّل أثر التصحيح المفرط عند باترفيلد)',
   'mtc.studio.rcj.guess': '٢٥٪ (تخمين)',
   'mtc.studio.rcj.tossup': '٥٠٪ (احتمال متساوٍ)',
   'mtc.studio.rcj.confident': '٧٥٪ (واثق)',
@@ -106,8 +107,7 @@ export const ar: Record<string, string> = {
   'mtc.studio.feedback.affirm': 'تأكيد معرفي دقيق',
   'mtc.studio.feedback.hyper': 'حدث تصحيح مفرط: خطأ تنبؤي معرفي بثقة عالية!',
   'mtc.studio.feedback.incorrect': 'حدس غير صحيح',
-  'mtc.studio.feedback.reported':
-    'الثقة المبلَّغ عنها: {confidence} | المفاجأة المعرفية: {surprise}',
+  'mtc.studio.feedback.reported': 'الثقة المبلَّغ عنها: {confidence} | المفاجأة المعرفية: {surprise}',
   'mtc.studio.feedback.canonical': 'الشرح العلمي المعتمد:',
   'mtc.studio.feedback.proof': 'الدليل التجريبي والأدلة المضادة:',
   'mtc.studio.feedback.chunking': 'اشتقاق تجزئة الهدف الفرعي (كاترامبون 1998):',
@@ -115,8 +115,10 @@ export const ar: Record<string, string> = {
   'mtc.studio.curve.title': 'منحنى معايرة بخمس سلال وتقسيم الموثوقية',
   'mtc.studio.curve.subtitle':
     'تفكيك برير عند مورفي (1973): الموثوقية (الخطأ) مقابل القدرة التمييزية',
-  'mtc.studio.curve.trialsAnalyzed': '{count, plural, zero {لا محاولات محلَّلة} one {محاولة واحدة محلَّلة} two {محاولتان محلَّلتان} few {# محاولات محلَّلة} many {# محاولة محلَّلة} other {# محاولة محلَّلة}}',
-  'mtc.studio.curve.trialCount': '{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',
+  'mtc.studio.curve.trialsAnalyzed':
+    '{count, plural, zero {لا محاولات محلَّلة} one {محاولة واحدة محلَّلة} two {محاولتان محلَّلتان} few {# محاولات محلَّلة} many {# محاولة محلَّلة} other {# محاولة محلَّلة}}',
+  'mtc.studio.curve.trialCount':
+    '{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',
   'mtc.studio.curve.meanConfidence': 'متوسط الثقة',
   'mtc.studio.curve.observedAccuracy': 'الدقة الملاحَظة',
   'mtc.studio.curve.gap': 'فجوة المعايرة:',
@@ -132,8 +134,10 @@ export const ar: Record<string, string> = {
   'mtc.studio.lab.title': 'بوتقة التشخيص بالتصحيح المفرط',
   'mtc.studio.lab.subtitle':
     'أخطاء عالية الثقة تُصحَّح عبر اندفاع الانتباه عند باترفيلد وميتكالف (2001)',
-  'mtc.studio.lab.errorCount': '{count, plural, zero {لا أخطاء عالية الثقة} one {خطأ واحد عالي الثقة} two {خطآن عاليا الثقة} few {# أخطاء عالية الثقة} many {# خطأً عالي الثقة} other {# خطأ عالي الثقة}}',
-  'mtc.studio.lab.empty': 'لم تُسجَّل أخطاء عالية الثقة بعد! أكمل مسائل البوتقة بثقة ذاتية ≥ ٧٠٪ لتفعيل تشخيصات التصحيح المفرط.',
+  'mtc.studio.lab.errorCount':
+    '{count, plural, zero {لا أخطاء عالية الثقة} one {خطأ واحد عالي الثقة} two {خطآن عاليا الثقة} few {# أخطاء عالية الثقة} many {# خطأً عالي الثقة} other {# خطأ عالي الثقة}}',
+  'mtc.studio.lab.empty':
+    'لم تُسجَّل أخطاء عالية الثقة بعد! أكمل مسائل البوتقة بثقة ذاتية ≥ ٧٠٪ لتفعيل تشخيصات التصحيح المفرط.',
   'mtc.studio.lab.confidence': 'الثقة: {value}',
   'mtc.studio.lab.chosen': 'الخطأ الحدسي المختار:',
   'mtc.studio.lab.illusion': 'الوهم الجذري:',
@@ -147,4 +151,3 @@ export const ar: Record<string, string> = {
     'لم تُولَّد بطاقات أخطاء. حلّ مسائل البوتقة لتصدير بطاقات المفاهيم الخاطئة المستهدفة.',
   'mtc.studio.deck.stability': 'الاستقرار الأولي: {days} يوم',
 }
-

@@ -89,9 +89,7 @@ export function JournalHistoryPanel() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <p className="text-xs text-secondary">
-          {t('worklog.history.panel.scope', { from, to })}
-        </p>
+        <p className="text-xs text-secondary">{t('worklog.history.panel.scope', { from, to })}</p>
       </div>
       {result.isPending ? (
         <p role="status">{t('worklog.history.panel.loading')}</p>

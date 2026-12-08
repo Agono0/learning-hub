@@ -34,11 +34,19 @@ describe('appearance settings, wave 2', () => {
   })
 
   it('dims reading images by the factor the row asks for', () => {
-    expect(resolveRootState({ imageDimming: 'soft' }, NO_OS_PREFERENCES).properties['--lh-image-dim']).toBe('0.85')
-    expect(resolveRootState({ imageDimming: 'strong' }, NO_OS_PREFERENCES).properties['--lh-image-dim']).toBe('0.7')
-    expect(resolveRootState({ imageDimming: 'off' }, NO_OS_PREFERENCES).properties['--lh-image-dim']).toBe('1')
+    expect(
+      resolveRootState({ imageDimming: 'soft' }, NO_OS_PREFERENCES).properties['--lh-image-dim'],
+    ).toBe('0.85')
+    expect(
+      resolveRootState({ imageDimming: 'strong' }, NO_OS_PREFERENCES).properties['--lh-image-dim'],
+    ).toBe('0.7')
+    expect(
+      resolveRootState({ imageDimming: 'off' }, NO_OS_PREFERENCES).properties['--lh-image-dim'],
+    ).toBe('1')
     // A stored value that is not an option is not trusted.
-    expect(resolveRootState({ imageDimming: 'max' }, NO_OS_PREFERENCES).properties['--lh-image-dim']).toBe('1')
+    expect(
+      resolveRootState({ imageDimming: 'max' }, NO_OS_PREFERENCES).properties['--lh-image-dim'],
+    ).toBe('1')
   })
 
   it('owns every property it writes, so a reset clears it', () => {

@@ -43,8 +43,7 @@ function isUnreachable(err: unknown): boolean {
  * is an edit the person made and believed was on its way, and only the caller can say so (#5036).
  */
 export type SendOutcome<T> =
-  | { queued: false; result: T }
-  | { queued: true; entry: QueuedWrite; dropped: QueuedWrite[] }
+  { queued: false; result: T } | { queued: true; entry: QueuedWrite; dropped: QueuedWrite[] }
 
 /** The call this module makes to the server; injectable so a test can fail it on purpose. */
 export type QueueTransport = (

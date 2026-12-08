@@ -112,7 +112,10 @@ export function ExamPrepWizard({
           Choose a deadline, choose the cards, then test a realistic pace. Previewing does not save
           anything. Switching planning modes resets this form.
         </p>
-        <ol className="mb-4 flex flex-wrap gap-2 text-sm" aria-label={t('exam.profiles.planProgress')}>
+        <ol
+          className="mb-4 flex flex-wrap gap-2 text-sm"
+          aria-label={t('exam.profiles.planProgress')}
+        >
           {STEPS.map((label, i) => (
             <li
               key={label}
@@ -311,7 +314,9 @@ export function ExamPrepWizard({
             </p>
             <p>
               {input.deckIds
-                .map((id) => decks.data?.decks?.find((deck) => deck.id === id)?.name ?? `Deck ${id}`)
+                .map(
+                  (id) => decks.data?.decks?.find((deck) => deck.id === id)?.name ?? `Deck ${id}`,
+                )
                 .join(', ')}
             </p>
             <p>

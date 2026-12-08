@@ -125,7 +125,8 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       // transaction as both writes.
       const next = withTransaction((tx) => {
         const db = tx as unknown as LearningHubDB
-        for (const grant of direct) removePageGrant({ pageId, principalId: grant.principalId }, { db })
+        for (const grant of direct)
+          removePageGrant({ pageId, principalId: grant.principalId }, { db })
         const written = setPageInheritance({ pageId, inherit: true }, { db })
         appendAuditEvent(db, {
           workspaceId,

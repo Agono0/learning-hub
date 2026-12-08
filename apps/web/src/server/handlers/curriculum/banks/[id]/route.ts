@@ -91,7 +91,13 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     return Response.json({ ok: true, key: res.key, version: res.version }, { status: 201 })
   }
   if (body.action === 'edit') {
-    const res = editBankItem(writeScope(actor.principal), id, body.key, body.exercise, actor.actorId)
+    const res = editBankItem(
+      writeScope(actor.principal),
+      id,
+      body.key,
+      body.exercise,
+      actor.actorId,
+    )
     if (!res.ok) throw refusal(res.error)
     return Response.json({ ok: true, version: res.version, reach: res.decision.reach })
   }

@@ -686,7 +686,8 @@ export const en: Record<string, string> = {
   'studios.srl.phase1.advance': 'Advance to Performance Phase',
   'studios.srl.phase2.title': 'Zimmerman Phase 2: Volitional Execution & Control',
   'studios.srl.phase2.subtitle': 'Real-Time Strategy Deployment & Focus Recovery',
-  'studios.srl.phase2.corno': 'Lyn Corno (1993) & Barry Zimmerman (2000): Volitional control protects the execution of learning intentions against cognitive distraction, emotional fatigue, and task impasses.',
+  'studios.srl.phase2.corno':
+    'Lyn Corno (1993) & Barry Zimmerman (2000): Volitional control protects the execution of learning intentions against cognitive distraction, emotional fatigue, and task impasses.',
   'studios.srl.phase2.friction': 'Targeted Friction Obstacle:',
   'studios.srl.phase2.tactic': 'Volitional Intervention Tactic:',
   'studios.srl.phase2.maxim': 'Metacognitive Self-Instruction Maxim:',
@@ -699,10 +700,10 @@ export const en: Record<string, string> = {
   'studios.srl.phase3.external': 'external',
   'studios.srl.phase3.expert': 'Expert Self-Reflection Guidance:',
   'studios.srl.deck.copy': 'Copy Deck JSON',
-  'studios.srl.deck.title': '{count, plural, one {FSRS-6 Regulatory Flashcard (# Card)} other {FSRS-6 Regulatory Flashcards (# Cards)}}',
+  'studios.srl.deck.title':
+    '{count, plural, one {FSRS-6 Regulatory Flashcard (# Card)} other {FSRS-6 Regulatory Flashcards (# Cards)}}',
   'studios.srl.deck.multiplier': 'S₀ Multiplier: {value}x',
   'studios.srl.deck.prompt': 'Regulatory Cycle Prompt:',
   'studios.srl.deck.tactic': 'Volitional Tactic Rule:',
   'studios.srl.deck.attribution': 'Attribution Insight:',
 }
-

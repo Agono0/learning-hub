@@ -32,9 +32,10 @@ export const GET = withRoute(async (req: Request) => {
   }
   // The rows are the caller's own (#6433): a highlight's workspace is its source's. `ids` narrows
   // that set; it cannot widen it, because the read it filters no longer reaches another workspace.
-  const rows = filterAnnotations(listAnnotations({ workspaceId: sourcesWorkspace(principal) }), filterFromUrl(url)).filter(
-    (a) => !ids || ids.has(a.id),
-  )
+  const rows = filterAnnotations(
+    listAnnotations({ workspaceId: sourcesWorkspace(principal) }),
+    filterFromUrl(url),
+  ).filter((a) => !ids || ids.has(a.id))
   const { mime, ext } = ANNOTATION_EXPORT_TYPES[format]
   return new Response(exportAnnotations(rows, format), {
     headers: {

@@ -45,7 +45,12 @@ export function requireDeckInWorkspace(deckId: number, workspaceId: string | nul
     .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   if (deck.workspaceId !== workspaceId)
-    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
 }
 
 /**
@@ -75,7 +80,12 @@ export function requireDeckRowInCallerWorkspace(
   // contract `tests/deck-scope-api.test.ts` pins for the whole deck family. Answering `wrong_workspace`
   // here would make reset-settings the one deck route with a different refusal for the same fact.
   if (workspaceId !== principal.workspaceId)
-    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
   requireSeat(principal, workspaceId)
 }
 
@@ -96,7 +106,12 @@ export function requireDeckInReadingWorkspace(deckId: number, workspaceId: strin
     .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   if (deck.workspaceId !== null && deck.workspaceId !== workspaceId)
-    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
 }
 
 /**
@@ -132,7 +147,12 @@ export function requireDeckInNamedWorkspace(deckId: number, workspaceId: string)
     .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   if (deck.workspaceId !== null && deck.workspaceId !== workspaceId)
-    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
 }
 
 /**
@@ -171,8 +191,7 @@ export function requireCardReachable(principal: Principal, cardId: number): void
     .innerJoin(decks, eq(cards.deckId, decks.id))
     .where(eq(cards.id, cardId))
     .get()
-  const missing = () =>
-    new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
+  const missing = () => new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
   if (!row) throw missing()
   if (row.workspaceId === null) {
     if (principal.workspaceId !== null) throw missing()

@@ -2,7 +2,11 @@
 
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, Circle, Globe, Lock } from 'lucide-react'
-import { bestAvailableTier, TIER_PERMISSION_LABELS, tierChecklist } from '@learning-hub/core/focus-lock/tiers'
+import {
+  bestAvailableTier,
+  TIER_PERMISSION_LABELS,
+  tierChecklist,
+} from '@learning-hub/core/focus-lock/tiers'
 import { type FocusSessionTier } from '@learning-hub/core/focus-lock'
 import { Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -119,7 +123,9 @@ export function MaxFocusPrecheck({
 
       {/* Permission audit — granted vs needed for the reachable tier (M2-32). */}
       <div className="space-y-1.5">
-        <p dir="auto" className="text-xs text-secondary">{t('focus.precheck.auditTitle')}</p>
+        <p dir="auto" className="text-xs text-secondary">
+          {t('focus.precheck.auditTitle')}
+        </p>
         {!audit ? (
           <p className="text-xs text-tertiary">{t('focus.precheck.checking')}</p>
         ) : audit.tier && checklist ? (
@@ -134,16 +140,20 @@ export function MaxFocusPrecheck({
                 ) : (
                   <Circle className="h-3.5 w-3.5 shrink-0 text-tertiary" />
                 )}
-                <span>{TIER_PERMISSION_LABELS[row.permission] ? t(`focus.precheck.perm.${row.permission}`) : row.permission}</span>
-                <span className="text-tertiary">{row.granted ? t('focus.precheck.granted') : t('focus.precheck.needed')}</span>
+                <span>
+                  {TIER_PERMISSION_LABELS[row.permission]
+                    ? t(`focus.precheck.perm.${row.permission}`)
+                    : row.permission}
+                </span>
+                <span className="text-tertiary">
+                  {row.granted ? t('focus.precheck.granted') : t('focus.precheck.needed')}
+                </span>
               </li>
             ))}
           </ul>
         ) : (
           <p className="text-xs text-tertiary">
-            {audit.platform === 'web'
-              ? t('focus.precheck.webOnly')
-              : t('focus.precheck.noTier')}
+            {audit.platform === 'web' ? t('focus.precheck.webOnly') : t('focus.precheck.noTier')}
           </p>
         )}
       </div>

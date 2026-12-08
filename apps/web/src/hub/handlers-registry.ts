@@ -794,7 +794,6 @@ import * as calendarFeedsRefreshRoute from '../server/handlers/calendar-feeds/re
 /** Request→Response function as produced by `withRoute` (context optional). */
 export type HubHandler = (req: Request, context?: unknown) => Promise<Response>
 
-
 /** HTTP methods the registry routes (HEAD is served by the GET handler). */
 export const HUB_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
 export type HubMethod = (typeof HUB_METHODS)[number]

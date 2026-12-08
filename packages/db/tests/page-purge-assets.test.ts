@@ -28,7 +28,9 @@ async function setup() {
   } = await import('../src/repos/pages')
   const { storeWorkspaceFile } = await import('../src/repos/vault')
   const { workspaceFileBlobs, workspaceFiles } = await import('../src/schema')
-  const db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'page-purge-assets-')), 'db.sqlite') })
+  const db = await initDb({
+    path: join(mkdtempSync(join(tmpdir(), 'page-purge-assets-')), 'db.sqlite'),
+  })
   const workspaceId = createPageWorkspace('Asset reclaim', db).id
   return {
     db,
@@ -55,7 +57,11 @@ function trashAndPurge(ctx: Ctx, pageId: string) {
 }
 
 const fileRow = (ctx: Ctx, id: string) =>
-  ctx.db.select().from(ctx.workspaceFiles).all().find((row) => row.id === id)
+  ctx.db
+    .select()
+    .from(ctx.workspaceFiles)
+    .all()
+    .find((row) => row.id === id)
 
 describe('a purged page takes its assets with it', () => {
   it('retires the vault file only the purged page named, and gives the bytes back', async () => {
@@ -63,7 +69,11 @@ describe('a purged page takes its assets with it', () => {
     const png = bytes(1, 2, 3)
     const file = ctx.storeWorkspaceFile(ctx.workspaceId, { name: 'chart.png', bytes: png }, ctx.db)
     const page = ctx.createStoredPage(
-      { workspaceId: ctx.workspaceId, title: 'Chart fixture', markdown: `![chart](lh-file:${file.id})` },
+      {
+        workspaceId: ctx.workspaceId,
+        title: 'Chart fixture',
+        markdown: `![chart](lh-file:${file.id})`,
+      },
       ctx.db,
     )
     expect(ctx.db.select().from(ctx.workspaceFileBlobs).all()).toHaveLength(1)
@@ -78,13 +88,25 @@ describe('a purged page takes its assets with it', () => {
 
   it('keeps a file a live page still names, and keeps its bytes', async () => {
     const ctx = await setup()
-    const file = ctx.storeWorkspaceFile(ctx.workspaceId, { name: 'chart.png', bytes: bytes(4, 5) }, ctx.db)
+    const file = ctx.storeWorkspaceFile(
+      ctx.workspaceId,
+      { name: 'chart.png', bytes: bytes(4, 5) },
+      ctx.db,
+    )
     const kept = ctx.createStoredPage(
-      { workspaceId: ctx.workspaceId, title: 'Kept fixture', markdown: `![chart](lh-file:${file.id})` },
+      {
+        workspaceId: ctx.workspaceId,
+        title: 'Kept fixture',
+        markdown: `![chart](lh-file:${file.id})`,
+      },
       ctx.db,
     )
     const purged = ctx.createStoredPage(
-      { workspaceId: ctx.workspaceId, title: 'Purged fixture', markdown: `![chart](lh-file:${file.id})` },
+      {
+        workspaceId: ctx.workspaceId,
+        title: 'Purged fixture',
+        markdown: `![chart](lh-file:${file.id})`,
+      },
       ctx.db,
     )
 
@@ -97,13 +119,25 @@ describe('a purged page takes its assets with it', () => {
 
   it('keeps a file a trashed page still names, because that page can be restored', async () => {
     const ctx = await setup()
-    const file = ctx.storeWorkspaceFile(ctx.workspaceId, { name: 'chart.png', bytes: bytes(6, 7) }, ctx.db)
+    const file = ctx.storeWorkspaceFile(
+      ctx.workspaceId,
+      { name: 'chart.png', bytes: bytes(6, 7) },
+      ctx.db,
+    )
     const restorable = ctx.createStoredPage(
-      { workspaceId: ctx.workspaceId, title: 'Restorable fixture', markdown: `![chart](lh-file:${file.id})` },
+      {
+        workspaceId: ctx.workspaceId,
+        title: 'Restorable fixture',
+        markdown: `![chart](lh-file:${file.id})`,
+      },
       ctx.db,
     )
     const purged = ctx.createStoredPage(
-      { workspaceId: ctx.workspaceId, title: 'Purged fixture', markdown: `![chart](lh-file:${file.id})` },
+      {
+        workspaceId: ctx.workspaceId,
+        title: 'Purged fixture',
+        markdown: `![chart](lh-file:${file.id})`,
+      },
       ctx.db,
     )
     ctx.changeStoredPageTree(restorable.id, ctx.workspaceId, { kind: 'trash' }, ctx.db)
@@ -116,7 +150,11 @@ describe('a purged page takes its assets with it', () => {
 
   it('leaves a vault file no page ever named alone', async () => {
     const ctx = await setup()
-    const loose = ctx.storeWorkspaceFile(ctx.workspaceId, { name: 'notes.png', bytes: bytes(8, 9) }, ctx.db)
+    const loose = ctx.storeWorkspaceFile(
+      ctx.workspaceId,
+      { name: 'notes.png', bytes: bytes(8, 9) },
+      ctx.db,
+    )
     const purged = ctx.createStoredPage(
       { workspaceId: ctx.workspaceId, title: 'Purged fixture', markdown: 'no attachments here' },
       ctx.db,
@@ -136,11 +174,19 @@ describe('a purged page takes its assets with it', () => {
     // Two rows, one content hash.
     expect(kept.hash).toBe(orphan.hash)
     ctx.createStoredPage(
-      { workspaceId: ctx.workspaceId, title: 'Kept fixture', markdown: `![one](lh-file:${kept.id})` },
+      {
+        workspaceId: ctx.workspaceId,
+        title: 'Kept fixture',
+        markdown: `![one](lh-file:${kept.id})`,
+      },
       ctx.db,
     )
     const purged = ctx.createStoredPage(
-      { workspaceId: ctx.workspaceId, title: 'Purged fixture', markdown: `![two](lh-file:${orphan.id})` },
+      {
+        workspaceId: ctx.workspaceId,
+        title: 'Purged fixture',
+        markdown: `![two](lh-file:${orphan.id})`,
+      },
       ctx.db,
     )
 
@@ -153,9 +199,17 @@ describe('a purged page takes its assets with it', () => {
 
   it('the daily sweep reclaims the same way', async () => {
     const ctx = await setup()
-    const file = ctx.storeWorkspaceFile(ctx.workspaceId, { name: 'chart.png', bytes: bytes(13, 14) }, ctx.db)
+    const file = ctx.storeWorkspaceFile(
+      ctx.workspaceId,
+      { name: 'chart.png', bytes: bytes(13, 14) },
+      ctx.db,
+    )
     const page = ctx.createStoredPage(
-      { workspaceId: ctx.workspaceId, title: 'Old fixture', markdown: `![chart](lh-file:${file.id})` },
+      {
+        workspaceId: ctx.workspaceId,
+        title: 'Old fixture',
+        markdown: `![chart](lh-file:${file.id})`,
+      },
       ctx.db,
     )
     ctx.changeStoredPageTree(page.id, ctx.workspaceId, { kind: 'trash' }, ctx.db)

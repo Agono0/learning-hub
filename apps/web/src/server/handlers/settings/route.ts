@@ -140,7 +140,10 @@ async function isWorkspaceEmpty(workspaceId: string | null): Promise<boolean> {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'settings.read' })
-  const [row, empty] = await Promise.all([getRow(), isWorkspaceEmpty(writeScope(principal).workspaceId)])
+  const [row, empty] = await Promise.all([
+    getRow(),
+    isWorkspaceEmpty(writeScope(principal).workspaceId),
+  ])
   // These three are per-actor now (migration 749): they are read through from where
   // /api/preferences keeps them, so this page and the shell cannot disagree about the theme. The
   // rest of the row - the AI key above all - stays this install's own.
@@ -213,7 +216,10 @@ export const PUT = withRoute(async (req: Request) => {
   if (body.sidebarCollapsedGroups !== undefined)
     perActor.sidebarCollapsedGroups = JSON.stringify(body.sidebarCollapsedGroups ?? [])
   if (Object.keys(perActor).length > 0) writeActorPreferences(principal.actorId, perActor)
-  const [updated, empty] = await Promise.all([getRow(), isWorkspaceEmpty(writeScope(principal).workspaceId)])
+  const [updated, empty] = await Promise.all([
+    getRow(),
+    isWorkspaceEmpty(writeScope(principal).workspaceId),
+  ])
   return Response.json({
     ok: true,
     settings: {

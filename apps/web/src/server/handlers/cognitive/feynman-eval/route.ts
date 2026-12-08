@@ -4,7 +4,10 @@
  * GET  → Return sample diagnostic evaluation report.
  * POST → Evaluate learner's explanation against Flesch-Kincaid & Rozenblit-Keil metrics.
  */
-import { evaluateFeynmanExplanation, feynmanEvaluationInputSchema } from '@learning-hub/core/feynman'
+import {
+  evaluateFeynmanExplanation,
+  feynmanEvaluationInputSchema,
+} from '@learning-hub/core/feynman'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

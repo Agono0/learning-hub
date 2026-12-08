@@ -22,7 +22,11 @@ import {
   type TelemetryFetch,
   type TransactionEvent,
 } from './transport'
-import { crashFingerprint, shouldReportCrash, CRASH_DEDUPE_WINDOW_MS } from '../platform-telemetry/index'
+import {
+  crashFingerprint,
+  shouldReportCrash,
+  CRASH_DEDUPE_WINDOW_MS,
+} from '../platform-telemetry/index'
 
 /** An id-shaped path segment becomes `:id`, so a route pattern travels and a record id does not. */
 const ID_SEGMENT = new RegExp(
@@ -48,7 +52,12 @@ export function scrubRoutePath(path: string): string {
 
 function hex(bytes: number): string {
   const out: string[] = []
-  for (let i = 0; i < bytes; i++) out.push(Math.floor(Math.random() * 256).toString(16).padStart(2, '0'))
+  for (let i = 0; i < bytes; i++)
+    out.push(
+      Math.floor(Math.random() * 256)
+        .toString(16)
+        .padStart(2, '0'),
+    )
   return out.join('')
 }
 

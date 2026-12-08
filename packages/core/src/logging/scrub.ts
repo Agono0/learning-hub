@@ -24,7 +24,8 @@ export const CRASH_REDACTION_RULES = [
  * it is redacted before the base64 rule sees it: the body of a key is base64, and leaving the
  * header behind would say exactly what was removed.
  */
-const PEM_PRIVATE_KEY = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g
+const PEM_PRIVATE_KEY =
+  /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g
 
 /**
  * Credential-shaped runs, and the floors behind them.
@@ -46,7 +47,8 @@ const KNOWN_PREFIX_TOKENS = [
   /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g,
   /\bsk-[A-Za-z0-9]{20,}\b/g,
 ]
-const MIXED_CASE_TOKEN = /\b(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*(?:[0-9][A-Za-z0-9]*){3})[A-Za-z0-9]{20,}\b/g
+const MIXED_CASE_TOKEN =
+  /\b(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*(?:[0-9][A-Za-z0-9]*){3})[A-Za-z0-9]{20,}\b/g
 const BASE32_TOKEN = /\b[A-Z2-7]{32,}\b/g
 
 /**

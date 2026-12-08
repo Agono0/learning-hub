@@ -38,7 +38,11 @@ export function yank(state: ReleaseState, reason: string, at: number): YankResul
   if (text.length === 0)
     return { ok: false, code: 'reason-required', message: 'a yank needs a reason for the learner' }
   if (text.length > REASON_MAX)
-    return { ok: false, code: 'reason-too-long', message: `a reason allows ${REASON_MAX} characters` }
+    return {
+      ok: false,
+      code: 'reason-too-long',
+      message: `a reason allows ${REASON_MAX} characters`,
+    }
   return { ok: true, state: { ...state, status: 'yanked', reason: text, at } }
 }
 

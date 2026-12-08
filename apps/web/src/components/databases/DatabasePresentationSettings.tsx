@@ -54,7 +54,10 @@ export function DatabasePresentationSettings({
         {active
           .filter((p) => p.type !== 'title')
           .map((p) => (
-            <label key={p.id} className="flex min-h-11 items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
+            <label
+              key={p.id}
+              className="flex min-h-11 items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11"
+            >
               <input
                 type="checkbox"
                 aria-label={t('database.presentation.showInline', { name: p.name })}

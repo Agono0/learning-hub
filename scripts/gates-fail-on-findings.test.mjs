@@ -86,7 +86,7 @@ const GATES = [
       (entries) => JSON.stringify({ ceiling: entries.length, entries }),
     ],
     clean: { 'apps/web/src/Ok.tsx': 'export const a = 1\n' },
-    planted: { 'apps/web/src/Bad.tsx': "const COPY = { en: {}, ar: {} }\n" },
+    planted: { 'apps/web/src/Bad.tsx': 'const COPY = { en: {}, ar: {} }\n' },
     stale: 'apps/web/src/lib/does-not-exist.tsx:COPY',
   },
   {
@@ -165,7 +165,8 @@ const GATES = [
     script: 'check-number-formatting.mjs',
     baseline: [
       'scripts/number-formatting-baseline.json',
-      (entries) => JSON.stringify(Object.fromEntries(entries.map((e) => [e, { 'direct-intl': 1 }]))),
+      (entries) =>
+        JSON.stringify(Object.fromEntries(entries.map((e) => [e, { 'direct-intl': 1 }]))),
     ],
     clean: {
       'apps/web/src/Ok.ts':
