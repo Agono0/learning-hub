@@ -35,6 +35,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { a11yInputsFor } from '../widget-settings'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function A11yPanel({
   items,
@@ -109,7 +110,7 @@ export function A11yPanel({
 
   return (
     <div dir={dir} className="flex flex-col gap-4">
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="flex-1 text-sm font-medium text-body">{t('designerPanels.a11y.title')}</h3>
           <span className="text-xs text-secondary">
@@ -161,10 +162,10 @@ export function A11yPanel({
             </p>
           )}
         </div>
-      </section>
+      </GlassPanel>
 
       {contrast && (
-        <section className="panel rounded-2xl p-4 text-xs text-secondary">
+        <GlassPanel as="section" radius={16} className="p-4 text-xs text-secondary">
           <p>
             {t('designerPanels.a11y.contrast', {
               alpha: contrast.scrim.alpha.toFixed(2),
@@ -177,10 +178,10 @@ export function A11yPanel({
           <p className="mt-1 text-tertiary">
             target {contrast.target.toFixed(1)}:1 · cover luminance {contrast.luminance.toFixed(3)}
           </p>
-        </section>
+        </GlassPanel>
       )}
 
-      <section className="panel rounded-2xl p-4">
+      <GlassPanel as="section" radius={16} className="p-4">
         <h3 className="text-sm font-medium text-body">{t('designerPanels.a11y.semantics')}</h3>
         <ul className="mt-2 flex flex-col gap-2">
           {semantics.map((entry) => (
@@ -203,7 +204,7 @@ export function A11yPanel({
             </li>
           ))}
         </ul>
-      </section>
+      </GlassPanel>
     </div>
   )
 }

@@ -21,6 +21,7 @@ import { drillMark, pickWeakestSection } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { requireDeckInNamedWorkspace } from '@/server/deck-scope'
 import { examWorkspace } from '../../exam-profiles/_shared'
 import { drillRequestSchema } from '../../exam-profiles/schema'
 
@@ -86,6 +87,10 @@ export const POST = withRoute(async (req: Request) => {
       'decks_required',
     )
   }
+
+  // A drill draws its questions from these decks, so each is checked against the sitting's
+  // workspace before the paper is assembled (#2421).
+  for (const deckId of deckIds) requireDeckInNamedWorkspace(deckId, workspaceId)
 
   const seed = body.seed ?? Math.floor(Math.random() * 2_147_483_647)
   const result = examProfilesRepo.startDrillAttempt(

@@ -78,6 +78,7 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لم تُؤرشف أي لقطة. لم يُحذف شيء.} one {تمت أرشفة لقطة واحدة. لم يُحذف شيء.} two {تمت أرشفة لقطتين. لم يُحذف شيء.} few {تمت أرشفة # لقطات. لم يُحذف شيء.} many {تمت أرشفة # لقطة. لم يُحذف شيء.} other {تمت أرشفة # لقطة. لم يُحذف شيء.}}',
   'caporg.archivedTitle': 'الأرشيف',
   'caporg.archivedEmpty': 'لا شيء في الأرشيف.',
+  'caporg.retryArchived': 'أعد محاولة تحميل الأرشيف',
   'caporg.restore': 'استعادة',
   'caporg.restored':
     '{n, plural, zero {لم تُستعد أي لقطة.} one {تمت استعادة لقطة واحدة.} two {تمت استعادة لقطتين.} few {تمت استعادة # لقطات.} many {تمت استعادة # لقطة.} other {تمت استعادة # لقطة.}}',

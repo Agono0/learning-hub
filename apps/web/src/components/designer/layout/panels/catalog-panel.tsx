@@ -29,6 +29,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function CatalogPanel({
   catalog,
@@ -88,7 +89,7 @@ export function CatalogPanel({
   return (
     <div dir={dir} className="flex flex-col gap-4">
       {empty.render === 'guidance' && (
-        <section className="panel rounded-2xl p-4">
+        <GlassPanel as="section" radius={16} className="p-4">
           <h3 className="text-sm font-medium text-body">
             {t('designerPanels.catalog.emptyTitle')}
           </h3>
@@ -114,7 +115,7 @@ export function CatalogPanel({
               ))}
             </ul>
           )}
-        </section>
+        </GlassPanel>
       )}
 
       <label className="flex items-center gap-2 rounded-xl border border-neutral-900/10 px-2.5 py-1.5 dark:border-white/10">

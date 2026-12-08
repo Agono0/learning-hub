@@ -22,7 +22,11 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // `allowMember` is the member door (#5163): without it a member session is refused as an
+  // owner-only route before `content.read` is read. A catalogue names no course - it lists every
+  // course the install holds, and the response carries no learner identifier - so there is no
+  // course role to resolve here, and the door is the whole change.
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const url = new URL(req.url)
   const filters = parseCatalogueQuery(url.search)
 

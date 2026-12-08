@@ -81,6 +81,7 @@ import { Button, Callout, TextField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { createAppTranslator } from '@/lib/app-translator'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /**
  * This lane's keys live in its own catalog file, in both locales. The index that spreads a lane
@@ -296,7 +297,7 @@ export function LongSessionStudio() {
   const longSessionNote = ended === null ? null : unusualLengthNote(ended.actualMinutes, false)
 
   return (
-    <div dir={dir} className="panel space-y-4">
+    <GlassPanel radius={18} dir={dir} className="space-y-4 p-4">
       <SectionHeader icon={Timer} title={t('c4b.long.title')} />
       <p className="text-sm text-secondary">{t('c4b.long.subtitle')}</p>
 
@@ -535,6 +536,6 @@ export function LongSessionStudio() {
           {usageTimesRecorded() === 'session-start-and-end' ? t('c4b.long.recorded') : null}
         </p>
       </div>
-    </div>
+    </GlassPanel>
   )
 }

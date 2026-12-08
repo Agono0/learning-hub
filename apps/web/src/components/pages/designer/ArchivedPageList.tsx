@@ -6,6 +6,7 @@ import type { Page } from '@learning-hub/core/pages/types'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** The day a page was archived, as the calendar day the person saw, in the shape the app stores days. */
 export function archiveDay(archivedAt: number): string {
@@ -31,7 +32,7 @@ export function ArchivedPageList({
   const [failed, setFailed] = useState(false)
   const visible = archivedPageList(pages, query)
   return (
-    <section dir={dir} className="panel space-y-3" aria-label={t('designer.archive.title')}>
+    <GlassPanel radius={18} dir={dir} className="space-y-3 p-4" aria-label={t('designer.archive.title')}>
       <h2 className="text-sm font-medium text-body">{t('designer.archive.title')}</h2>
       <p className="text-xs text-secondary">{t('designer.archive.help')}</p>
       <input
@@ -91,6 +92,6 @@ export function ArchivedPageList({
           {t('designer.archive.failed')}
         </p>
       )}
-    </section>
+    </GlassPanel>
   )
 }

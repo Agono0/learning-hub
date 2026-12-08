@@ -10,11 +10,16 @@ import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
 import { courseDeleteResponse } from '@/server/course-delete'
 import { requirePrincipal } from '@/lib/auth'
+import { courseActor } from '@/server/curriculum-identity'
+import { courseRoleOf } from '@/server/classroom'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req, { capability: 'content.read' })
+  // `courseActor` is the member door (#5163). The capability is not course-scoped, so the course
+  // named in the path decides whether the caller is on it before anything is read.
+  const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
-  const overview = id ? getCourseOverview(id, actorId) : null
+  if (id) courseRoleOf(actor, id)
+  const overview = id ? getCourseOverview(id, actor.actorId) : null
   return overview ? Response.json(overview) : notFound('course')
 })
 

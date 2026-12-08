@@ -79,6 +79,7 @@ export const MEMBERS = [
   // never been typechecked; off the barrel the same file completes at 1,102 MB. The gate is what
   // keeps the 25th route file from buying the whole surface back.
   'check:server-barrel-imports',
+  'check:web-barrel-imports',
   // A close is only as good as the commit it names: this gate reads the comment an issue close
   // rested on and checks the commit it cites is an ancestor of fetched origin/main. Landed with
   // its test and nothing calling either (#2370's class).
@@ -275,6 +276,14 @@ export const MEMBERS = [
   'test:perf-budget',
   'check:plural',
   'check:plural:test',
+  // The coverage instrument shipped with its own test and no gate: `check:plural-coverage` was in
+  // neither this list nor NOT_IN_RUNNER, and no npm script ran it, so an exemption that no longer
+  // described its string could not fail a build (#6311). It runs --strict against a baseline the
+  // instrument writes itself, because the allowlist held far more stale exemptions than a wall could
+  // pass, and a gate that cannot pass is one nobody can keep green. The ratchet fails a stale
+  // exemption the baseline does not record and prints the ones that have cleared, so the number it
+  // names can only fall.
+  'check:plural-coverage',
   'check:glossary',
   'check:glossary:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and

@@ -9,6 +9,7 @@ import { DELETE_UNDO_MS, undoShareLeft } from '@learning-hub/core/pages/delete-p
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function DeletePageUndo({
   onUndo,
@@ -34,10 +35,10 @@ export function DeletePageUndo({
   }, [onExpire])
   return (
     <div className="fixed inset-x-0 bottom-4 z-50 flex justify-center px-4" dir={dir}>
-      <div
+      <GlassPanel radius={16}
         role="status"
         aria-live="polite"
-        className="panel flex max-w-sm items-center gap-3 rounded-2xl px-3 py-2"
+        className="flex max-w-sm items-center gap-3 px-3 py-2"
       >
         <span className="text-sm text-body">{t('designer.delete.undo')}</span>
         <button
@@ -57,7 +58,7 @@ export function DeletePageUndo({
           />
         </span>
         <span className="sr-only">{String(Math.ceil((DELETE_UNDO_MS * left) / 1000))}</span>
-      </div>
+      </GlassPanel>
     </div>
   )
 }

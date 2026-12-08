@@ -177,3 +177,32 @@ test('a route whose entry names no handler module is unresolved, not a pass', ()
   assert.equal(row.verdict, 'no-body')
   assert.equal(judge([row], { rows: [] }).unresolved.length, 1)
 })
+
+test('a callee a module re-exports from another module is followed to the module that declares it', () => {
+  const t = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "import { makeThing } from '@/server/things-index'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return makeThing(req)\n})\n",
+    {
+      'apps/web/src/server/things-index.ts':
+        "export { makeThing } from '@learning-hub/db/repos/things'\n",
+      'packages/db/src/repos/things.ts': repo('makeThing'),
+    },
+  )
+  const rows = analyse({ policy, ...t })
+  assert.equal(rows[0].verdict, 'gated')
+  assert.equal(rows[0].hop, 2)
+})
+
+test('a star re-export is followed too', () => {
+  const t = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "import { makeThing } from '@/server/things-index'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return makeThing(req)\n})\n",
+    {
+      'apps/web/src/server/things-index.ts': "export * from '@learning-hub/db/repos/things'\n",
+      'packages/db/src/repos/things.ts': repo('makeThing'),
+    },
+  )
+  const rows = analyse({ policy, ...t })
+  assert.equal(rows[0].verdict, 'gated')
+  assert.equal(rows[0].hop, 2)
+})

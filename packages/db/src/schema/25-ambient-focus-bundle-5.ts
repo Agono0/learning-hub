@@ -131,9 +131,9 @@ export const databaseProperties = table(
       .notNull()
       .references(() => databases.id),
     name: text('name').notNull(),
-    type: text('type').$type<import('@learning-hub/core/databases/index').PropertyType>().notNull(),
+    type: text('type').$type<import('@learning-hub/core/databases/types').PropertyType>().notNull(),
     config: text('config', { mode: 'json' })
-      .$type<import('@learning-hub/core/databases/index').PropertyConfig>()
+      .$type<import('@learning-hub/core/databases/types').PropertyConfig>()
       .notNull(),
     position: text('position').notNull(),
     deletedAt: integer('deleted_at'),
@@ -165,7 +165,7 @@ export const databaseValues = table(
       .notNull()
       .references(() => databaseProperties.id),
     value: text('value', { mode: 'json' })
-      .$type<import('@learning-hub/core/databases/index').CellValue>()
+      .$type<import('@learning-hub/core/databases/types').CellValue>()
       .notNull(),
   },
   (t) => [primaryKey({ columns: [t.rowId, t.propertyId] })],
@@ -190,10 +190,10 @@ export const databaseViews = table(
       .references(() => databases.id),
     name: text('name').notNull(),
     layout: text('layout')
-      .$type<import('@learning-hub/core/databases/index').ViewLayout>()
+      .$type<import('@learning-hub/core/databases/types').ViewLayout>()
       .notNull(),
     config: text('config', { mode: 'json' })
-      .$type<import('@learning-hub/core/databases/index').ViewConfig>()
+      .$type<import('@learning-hub/core/databases/types').ViewConfig>()
       .notNull(),
     position: text('position').notNull(),
   },

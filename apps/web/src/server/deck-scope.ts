@@ -22,6 +22,21 @@ export function sameDeckWorkspace(workspaceId: string | null) {
   return workspaceId === null ? isNull(decks.workspaceId) : eq(decks.workspaceId, workspaceId)
 }
 
+/**
+ * The same null-safe workspace predicate as {@link sameDeckWorkspace}, over another table's column.
+ *
+ * Cards and review rows carry their own workspace column, and a route that reads them across tables
+ * needs the same rule for each. A null workspace is the install's own content, so it matches null
+ * rather than matching nothing: `eq(column, null)` compiles and never matches, which is the quiet way
+ * to lose a row.
+ */
+export function inCallerWorkspace(
+  column: Parameters<typeof isNull>[0],
+  workspaceId: string | null,
+) {
+  return workspaceId === null ? isNull(column) : eq(column, workspaceId)
+}
+
 export function requireDeckInWorkspace(deckId: number, workspaceId: string | null): void {
   const deck = db
     .select({ workspaceId: decks.workspaceId })
@@ -99,5 +114,38 @@ export function requireCardInWorkspace(cardId: number, workspaceId: string | nul
     .where(eq(cards.id, cardId))
     .get()
   if (!row || row.workspaceId !== workspaceId)
+    throw new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
+}
+
+/**
+ * A deck named by a request whose workspace is a string rather than the principal's own workspace -
+ * the exam family, where the workspace is the sitting's. An install deck (`null`) is content every
+ * workspace on the install already has, so it is admitted; another named workspace's deck is not.
+ * This is the same admission rule as `requireDeckInReadingWorkspace`, kept as its own name because
+ * the exam routes resolve their workspace through `examWorkspace` rather than through `sourcesWorkspace`.
+ */
+export function requireDeckInNamedWorkspace(deckId: number, workspaceId: string): void {
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+  if (deck.workspaceId !== null && deck.workspaceId !== workspaceId)
+    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+}
+
+/**
+ * The same check for a card in a string workspace. A card in another workspace and a card that is
+ * not there answer alike, 404 `card_not_found`, so the answer does not say which ids are real.
+ */
+export function requireCardInNamedWorkspace(cardId: number, workspaceId: string): void {
+  const row = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(cards)
+    .innerJoin(decks, eq(cards.deckId, decks.id))
+    .where(eq(cards.id, cardId))
+    .get()
+  if (!row || (row.workspaceId !== null && row.workspaceId !== workspaceId))
     throw new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
 }

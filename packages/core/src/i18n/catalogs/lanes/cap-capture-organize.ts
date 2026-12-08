@@ -74,6 +74,7 @@ export const en: Record<string, string> = {
   'caporg.archiveDone': 'Archived {n} captures. Nothing was deleted.',
   'caporg.archivedTitle': 'Archive',
   'caporg.archivedEmpty': 'Nothing archived.',
+  'caporg.retryArchived': 'Try the archive again',
   'caporg.restore': 'Restore',
   'caporg.restored': 'Restored {n} captures.',
   'caporg.linksTitle': 'Add a list of links',

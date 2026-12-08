@@ -120,7 +120,11 @@ function courseOfQuestion(questionId: string): number | null {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // `allowMember` is the member door (#5163): without it a member session is refused as an
+  // owner-only route before `content.read` is read. The course check below is what decides, and it
+  // was already here: `discussionViewer` resolves the caller's standing in this course and
+  // `inCourse` refuses anyone outside it, so opening the door does not widen who may read.
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const url = new URL(req.url)
   const rawCourse = url.searchParams.get('courseId')
   const courseId = Number(rawCourse)
