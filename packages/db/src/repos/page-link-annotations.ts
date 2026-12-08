@@ -5,7 +5,7 @@
  * line cannot live on the index row: it is stored against the link's position in the source page and
  * merged back in when the index is read.
  */
-import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 import {
   DEFAULT_LINK_TYPE,
   normalizeLinkContext,
@@ -54,8 +54,14 @@ export interface SetLinkAnnotationInput {
 }
 
 export class LinkAnnotationError extends Error {
-  constructor(readonly code: 'unknown-type') {
-    super(code === 'unknown-type' ? 'unknown link type' : code)
+  constructor(readonly code: 'unknown-type' | 'target-not-found') {
+    super(
+      code === 'unknown-type'
+        ? 'unknown link type'
+        : code === 'target-not-found'
+          ? 'the target page is not in this workspace'
+          : code,
+    )
   }
 }
 
@@ -70,6 +76,24 @@ export function setLinkAnnotation(input: SetLinkAnnotationInput): LinkAnnotation
   if (input.type !== undefined && input.type !== null) {
     type = parseLinkType(input.type)
     if (type === null) throw new LinkAnnotationError('unknown-type')
+  }
+  // The target is a page id from the request, so it is resolved against the caller's own page set
+  // before it is stored - the same rule `duplicateStoredPage` applies to its target parent. A row
+  // that records a link to a page in another workspace is a foreign id kept in the caller's data,
+  // and nothing that reads this column later would think to ask where it came from.
+  if (input.targetPageId !== undefined && input.targetPageId !== null) {
+    const target = db
+      .select({ id: workspacePages.id })
+      .from(workspacePages)
+      .where(
+        and(
+          eq(workspacePages.id, input.targetPageId),
+          eq(workspacePages.workspaceId, input.workspaceId),
+          isNull(workspacePages.deletedAt),
+        ),
+      )
+      .get()
+    if (!target) throw new LinkAnnotationError('target-not-found')
   }
   const existing = db
     .select()
