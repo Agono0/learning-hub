@@ -88,9 +88,29 @@ export interface RescheduleResult {
   /** Why nothing happened, when nothing did. */
   skippedReason: string | null
   undo: RescheduleUndo | null
-  /** One line per moved or unscheduled block for the toast, in start order. */
-  summary: string[]
+  /** One note per moved or unscheduled block, in start order. See `RescheduleNote`. */
+  summary: RescheduleNote[]
 }
+
+/**
+ * One line the caller can say about a block that moved or did not fit: the catalog key and the
+ * numbers, never the words. A clock time written into an English sentence here cannot follow the
+ * reader's language or numerals, and this module has no translator, so the sentence belongs to
+ * whoever paints it. Nothing reads these today: the planner's toast composes its own count message
+ * from `moved` and `unscheduled`. They stay because a caller that wants the detail should not have
+ * to re-derive it, and because dropping the decision here would be a decision about someone else's
+ * screen.
+ */
+export type RescheduleNote =
+  | {
+      key: 'pln.reschedule.moved'
+      taskId: number
+      /** Where the block was, in minutes from midnight. */
+      from: { startMinute: number; endMinute: number }
+      /** Where its pieces went, in minutes from midnight. */
+      to: { startMinute: number; endMinute: number }[]
+    }
+  | { key: 'pln.reschedule.unscheduled'; taskId: number; minutes: number }
 
 interface Interval {
   startMinute: number
@@ -192,11 +212,13 @@ function fixedOccupancy(
   return occ
 }
 
-function describe(m: MovedBlock): string {
-  const t = (x: number) =>
-    `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`
-  const to = m.after.map((p) => `${t(p.startMinute)}-${t(p.endMinute)}`).join(' and ')
-  return `Task ${m.taskId} moved from ${t(m.before.startMinute)}-${t(m.before.endMinute)} to ${to}`
+function noteOf(m: MovedBlock): RescheduleNote {
+  return {
+    key: 'pln.reschedule.moved',
+    taskId: m.taskId,
+    from: { startMinute: m.before.startMinute, endMinute: m.before.endMinute },
+    to: m.after.map((p) => ({ startMinute: p.startMinute, endMinute: p.endMinute })),
+  }
 }
 
 function nothing(
@@ -295,9 +317,13 @@ export function rescheduleOnConflict(
       })),
     },
     summary: [
-      ...moved.map(describe),
+      ...moved.map(noteOf),
       ...unscheduled.map(
-        (u) => `Task ${u.taskId}: ${u.minutes} minutes found no room and stay on the task list`,
+        (u): RescheduleNote => ({
+          key: 'pln.reschedule.unscheduled',
+          taskId: u.taskId,
+          minutes: u.minutes,
+        }),
       ),
     ],
   }
@@ -396,7 +422,7 @@ export function rescheduleOnEarlyFinish(
         endMinute: m.after[0]!.endMinute,
       })),
     },
-    summary: moved.map(describe),
+    summary: moved.map(noteOf),
   }
 }
 
