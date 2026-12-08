@@ -86,7 +86,7 @@ registerLaneCatalogs({
     "platform.browser.phrase.remove.server-record": "the server record",
     "platform.browser.phrase.required": "required",
     "platform.browser.phrase.shames": "names and shames",
-    "platform.browser.phrase.size": "{count}",
+    "platform.browser.phrase.size": "{count, plural, one {#} other {#}}",
     "platform.browser.phrase.source.ci-artifacts": "CI artifacts, not local builds",
     "platform.browser.phrase.stale.clear": "clear fully when it ends",
     "platform.browser.phrase.stale.survive": "survive it",
