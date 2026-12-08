@@ -378,6 +378,14 @@ export const MEMBERS = [
   'check:i18n-keys:test',
   'check:plural-coverage:test',
   'check:preview-entries:test',
+  // A gate for gates that contradict each other, as a ratchet: the pairs that can collide are
+  // recorded in scripts/cross-gate-pairs.json with a witness, and the collisions that exist today are
+  // seeded in scripts/cross-gate-baseline.json with the issue that owns them. A new collision fails,
+  // a seeded one that stops reproducing fails, and a record whose rule text has moved fails as drift.
+  // It is green on main: the pair that was live there was retired when 8455ab3f1 removed the rule that
+  // asked for lang="en", and the other collision was a duplicate import in ExamResultView.tsx.
+  'check:cross-gate-pairs',
+  'check:cross-gate-pairs:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -434,17 +442,6 @@ export const NOT_IN_RUNNER = {
     'reports and baselines, deliberately not a runner member: it compares the nullability the schema declares with the nullability an ALTER TABLE ADD COLUMN gives the same column, and the class is empty at the sha it landed at (49 added columns, all 49 agreeing, no baseline file needed). It exits 1 only on a disagreement, so wiring it into MEMBERS is one line here and one there whenever the merger wants it gating a landing',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
-  // Built, tested, and a ratchet rather than a red gate: the collisions that exist in the tree are
-  // seeded in scripts/cross-gate-baseline.json with the issue that owns them (18 files under #6778),
-  // a new one fails, and a seeded entry that stops reproducing fails so the count can only fall. It
-  // is not a runner step yet because scripts/gate-map.json is generated and no lane runs a generator:
-  // the owner refreshes the map in the follow-up that lands this, and that follow-up is also where
-  // these two entries move into MEMBERS. The gate's own test asserts the two states cannot both be
-  // true, so a half-done move fails rather than passing quietly.
-  'check:cross-gate-pairs':
-    'built and tested, seeded as a ratchet at 18 files under #6778; the generated gate map is refreshed by the owner in the follow-up that lands this, which is when it becomes a runner step',
-  'check:cross-gate-pairs:test':
-    'the gate it tests is not a runner member yet (see check:cross-gate-pairs); it runs by hand as node --test scripts/check-cross-gate-contradictions.test.mjs until then',
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/

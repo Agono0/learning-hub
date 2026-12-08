@@ -160,7 +160,7 @@ test('this repository: the pairs that remain are dormant and the run passes', ()
   assert.match(stdout, /0 seeded file\(s\), none new/)
 })
 
-test('the gate is excluded from the runner for a stated reason, not wired and not silently absent', () => {
+test('the gate is a runner member, with its test, and not also excluded', () => {
   const pkg = JSON.parse(String(readFileSync(join(repoRoot, 'package.json'), 'utf8')))
   assert.equal(pkg.scripts['check:cross-gate-pairs'], 'node scripts/check-cross-gate-contradictions.mjs')
   assert.ok(pkg.scripts['check:cross-gate-pairs:test'], 'the test needs its own script, or nothing runs it')
@@ -173,9 +173,9 @@ test('the gate is excluded from the runner for a stated reason, not wired and no
   const excluded = runner.slice(runner.indexOf('export const NOT_IN_RUNNER = {'))
 
   // The two states cannot both be true: a member, or excluded with a reason. Never a bare absence,
-  // which is the state where nobody can say whether a gate runs.
-  assert.doesNotMatch(members, /'check:cross-gate-pairs'/)
-  assert.match(excluded, /'check:cross-gate-pairs':/)
-  assert.match(excluded, /#6778/)
-  assert.match(excluded, /'check:cross-gate-pairs:test':/)
+  // which is the state where nobody can say whether a gate runs. It is a member now - the follow-up
+  // the earlier version of this test described is this commit - so it must not also be excluded.
+  assert.match(members, /'check:cross-gate-pairs'/)
+  assert.match(members, /'check:cross-gate-pairs:test'/)
+  assert.doesNotMatch(excluded, /'check:cross-gate-pairs':/)
 })

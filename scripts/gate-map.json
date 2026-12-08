@@ -75,6 +75,8 @@
         "check:copy-objects",
         "check:copy-objects:test",
         "check:core-barrel-imports",
+        "check:cross-gate-pairs",
+        "check:cross-gate-pairs:test",
         "check:deps",
         "check:direction",
         "check:dupbind",
@@ -362,6 +364,8 @@
         "check:copy-objects",
         "check:copy-objects:test",
         "check:core-barrel-imports",
+        "check:cross-gate-pairs",
+        "check:cross-gate-pairs:test",
         "check:deps",
         "check:direction",
         "check:dupbind",
@@ -709,6 +713,13 @@
       "sha256": "259cd5b5c5425db639366ae2405ef8cdd4a80be5e5ffaba755c9ed1c5b792165",
       "directScriptReferences": [
         "check:core-barrel-imports"
+      ]
+    },
+    {
+      "path": "scripts/check-cross-gate-contradictions.mjs",
+      "sha256": "9d9110fb10337d8510df9ffe4d851df58f60615630a5caee232d75ed3e7ac4d4",
+      "directScriptReferences": [
+        "check:cross-gate-pairs"
       ]
     },
     {
@@ -1631,6 +1642,30 @@
     {
       "name": "check:core-barrel-imports",
       "command": "node scripts/check-core-barrel-imports.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:cross-gate-pairs",
+      "command": "node scripts/check-cross-gate-contradictions.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:cross-gate-pairs:test",
+      "command": "node --test scripts/check-cross-gate-contradictions.test.mjs",
       "groups": [
         "members"
       ],
