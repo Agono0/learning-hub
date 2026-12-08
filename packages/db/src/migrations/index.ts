@@ -513,6 +513,7 @@ import { examPlanAcceptLearnerMigration } from './806-exam-plan-accept-learner'
 import { plannedBlockLearnerMigration } from './807-planned-block-learner'
 import { personalActivityOwnerMigration } from './808-personal-activity-owner'
 import { focusPairingsMigration } from './809-focus-pairings'
+import { focusSessionMovesMigration } from './812-focus-session-moves'
 import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
@@ -1446,6 +1447,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // import, and a learner column there would have the reconcile Map keep one learner's row and the
   // delete-by-id take the others. Recorded in docs/migrations/reserved.md.
   courseProjectStageProgressMigration,
+
+  // 812: the session a person moves to their other device (spec 08 file 29, F22). One table holding
+  // the four facts MovedSession carries - elapsed, subject, break rhythm - and no scene, sound or
+  // note, which stay on the device that made them. Keyed on the actor, since both devices in a move
+  // are one person's; the claim instant is what stops a second device taking the same move, and
+  // there is no expiry because the offer stays good. Recorded in docs/migrations/reserved.md.
+  focusSessionMovesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

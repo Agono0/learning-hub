@@ -578,6 +578,8 @@ import * as focusPairingsIdConfirm from '../server/handlers/focus/pairings/[id]/
 import * as focusPairingsIdLength from '../server/handlers/focus/pairings/[id]/length/route'
 import * as focusPairingsIdEnd from '../server/handlers/focus/pairings/[id]/end/route'
 import * as focusPairingsMembers from '../server/handlers/focus/pairings/members/route'
+import * as focusMoves from '../server/handlers/focus/moves/route'
+import * as focusMovesClaim from '../server/handlers/focus/moves/[id]/claim/route'
 import * as scenesOrder from '../server/handlers/scenes/order/route'
 import * as scenesSlots from '../server/handlers/scenes/slots/route'
 import * as ambientPresets from '../server/handlers/ambient/presets/route'
@@ -2010,6 +2012,8 @@ add('focus/pairings/[id]/confirm', focusPairingsIdConfirm)
 add('focus/pairings/[id]/length', focusPairingsIdLength)
 add('focus/pairings/[id]/end', focusPairingsIdEnd)
 add('focus/pairings/members', focusPairingsMembers)
+add('focus/moves', focusMoves)
+add('focus/moves/[id]/claim', focusMovesClaim)
 add('focus/blocklist/[id]', focusBlocklistId)
 add('focus/blocklist/check', focusBlocklistCheck)
 add('scenes/order', scenesOrder)
