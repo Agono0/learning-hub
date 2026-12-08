@@ -83,9 +83,16 @@ export function getCurrentAudioPackVersion(
   return row ? storedFrom(row, listing) : undefined
 }
 
-/** Reviews and, when accepted, stores a pack or a new version of one. */
+/**
+ * Reviews and, when accepted, stores a pack or a new version of one.
+ *
+ * `workspaceId` is the workspace publishing it, recorded on a new listing so a withdrawal can be
+ * checked against the same workspace (#7420). A new version of a listing that already exists keeps
+ * the owner that listing was created with.
+ */
 export function publishAudioPack(
   submission: PackSubmission,
+  opts: { workspaceId?: string } = {},
   db: LearningHubDB = getDb(),
 ): PublishPackResult {
   const review = reviewSubmission(submission)
@@ -173,6 +180,7 @@ export function publishAudioPack(
           state: 'available',
           createdAt: nowIso,
           updatedAt: nowIso,
+          ...(opts.workspaceId ? { workspaceId: opts.workspaceId } : {}),
         })
         .run()
     }
@@ -181,14 +189,22 @@ export function publishAudioPack(
   return { ok: true, listing, version: manifest.version, changeNote }
 }
 
-/** Withdraws a listing. A safety withdrawal is the only kind that disables an installed pack. */
+/**
+ * Withdraws a listing. A safety withdrawal is the only kind that disables an installed pack.
+ *
+ * `workspaceId` is the workspace asking. A listing belongs to the workspace that published it, so a
+ * listing from another one is answered as if it were not there - the caller learns nothing from the
+ * id, and cannot take another tenant's pack off the marketplace (#7420).
+ */
 export function withdrawAudioPack(
   packId: string,
   safety: boolean,
+  opts: { workspaceId?: string } = {},
   db: LearningHubDB = getDb(),
 ): AudioPackListingRow | undefined {
   const existing = getAudioPackListing(packId, db)
   if (!existing) return undefined
+  if (opts.workspaceId !== undefined && existing.workspaceId !== opts.workspaceId) return undefined
   const state: WithdrawalState = safety ? 'withdrawn_safety' : 'withdrawn'
   // A safety withdrawal is never downgraded to an ordinary one by a later call.
   if (existing.state === 'withdrawn_safety') return existing
