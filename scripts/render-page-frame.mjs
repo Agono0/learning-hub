@@ -43,7 +43,8 @@ function flag(argv, name, fallback) {
 
 const argv = process.argv.slice(2)
 const route = flag(argv, '--page', '/focus')
-const locales = (flag(argv, '--locale', 'ar') ?? 'ar').split(',')
+// --lang is the flag the i18n lane reached for; --locale is the same thing under its old name.
+const locales = (flag(argv, '--lang', undefined) ?? flag(argv, '--locale', 'ar') ?? 'ar').split(',')
 const width = Number(flag(argv, '--width', '360'))
 const height = Number(flag(argv, '--height', '1400'))
 const outDir = resolve(flag(argv, '--out', join(repoRoot, '.page-frames')))
