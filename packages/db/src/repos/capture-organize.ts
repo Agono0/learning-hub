@@ -499,6 +499,7 @@ export function undoBulk(
 export function createLinkCaptures(
   links: { url: string }[],
   tags: string[],
+  viewer: CaptureViewer,
   opts: Opts = {},
 ): number[] {
   const nowIso = (opts.now ?? new Date()).toISOString()
@@ -511,6 +512,7 @@ export function createLinkCaptures(
           text: l.url,
           sourceUrl: l.url,
           sourceTitle: null,
+          ownerId: viewer.actorId,
           tags,
           createdAt: new Date(Date.parse(nowIso) + i).toISOString(),
         })
@@ -523,10 +525,14 @@ export function createLinkCaptures(
 }
 
 /** The url keys of every capture that has a URL, so a pasted list can skip what is already there. */
-export function existingUrlKeys(opts: Opts = {}): string[] {
+export function existingUrlKeys(viewer: CaptureViewer, opts: Opts = {}): string[] {
   const db = opts.db ?? getDb()
   const keys = new Set<string>()
-  for (const r of db.select({ u: quickCaptures.sourceUrl }).from(quickCaptures).all()) {
+  for (const r of db
+    .select({ u: quickCaptures.sourceUrl })
+    .from(quickCaptures)
+    .where(captureViewerWhere(viewer))
+    .all()) {
     const k = urlKey(r.u)
     if (k) keys.add(k)
   }
