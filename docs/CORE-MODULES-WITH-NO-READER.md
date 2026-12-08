@@ -1,16 +1,14 @@
 # Core modules with tests and no reader, and what wiring each would take
 
-This file is the record for #8000. That issue was the count, it is closed, and the numbers and the rules behind them live here now, so a reader who finds the closed issue knows where they went.
+Companion to issue #8000. It lists every module under `packages/core/src` that a test imports and nothing else does, and sorts each one by what wiring it would actually take. When this file and the code disagree, the code wins, then fix this file in the same change.
 
-It lists every module under `packages/core/src` that a test imports and nothing else does, and sorts each one by what wiring it would actually take. When this file and the code disagree, the code wins, then fix this file in the same change.
-
-Nothing here was measured by running a script in the repository: the lists come from parsing import statements across the tree at `origin/main` (`2f6a79322`), and the rules below say exactly how, so any row can be re-derived or contradicted.
+Nothing here was measured by running a script in the repository: the lists come from parsing import statements across the tree at `origin/main` (`88166623f`), and the rules below say exactly how, so any row can be re-derived or contradicted.
 
 ## How the population was found
 
 The unreachable set is the repository's own: `scripts/module-callers-baseline.json`, 464 modules, 457 of them under `packages/core/src`. The reader test is an import graph built from the import statements in 17,193 `.ts`, `.tsx`, `.mts`, `.cts`, `.mjs`, `.cjs`, `.js` and `.jsx` files, with every file under `tests/`, `__tests__/` or named `*.test.ts(x)` excluded from the reader set. A module is counted here when one of those test files imports it and nothing else does.
 
-Of the 457 core modules in that baseline, 311 have a test and no reader, 34 have a test and something outside tests imports them, 5 more are read through a barrel (below), and the remaining 107 have no test at all and are a different question. This is a floor, not a total: a module that is not in `module-callers-baseline.json` already has a name-level path to a route or a page and is outside this list by construction, `packages/db/src` and `packages/ai-adapters/src` are not swept, and a module with neither a test nor a reader is not counted here.
+Of the 457 core modules in that baseline, 310 have a test and no reader, 34 have a test and something outside tests imports them, 5 more are read through a barrel (below), and the remaining 108 have no test at all and are a different question. This is a floor, not a total: a module that is not in `module-callers-baseline.json` already has a name-level path to a route or a page and is outside this list by construction, `packages/db/src` and `packages/ai-adapters/src` are not swept, and a module with neither a test nor a reader is not counted here.
 
 ### Every import form in the tree, and whether the graph follows it
 
@@ -46,15 +44,16 @@ These are the rows to read first, because the code exists, has tests, and nothin
 
 A barrel lets a caller reach a module by importing a name from a package path without naming the file, so an `export * from './x'` line is a route and not a reader. It is also not proof of use: a module can be re-exported by a barrel nobody consumes. The rule here is that a name has to arrive: the module's exported names are matched against every named import of every barrel that reaches it, following `export *` chains up to three levels, and a match is then confirmed by reading the barrel line and the consuming import line.
 
-120 modules in this population are re-exported from some non-test barrel. 5 have a real match:
+Six modules in this population had a name arrive that way, and each is read in production through its barrel:
 
+- `knowledge-space/closure.ts` - `knowledge-space/index.ts:17` is `export * from './closure'`, and `apps/web/src/components/knowledge-space-closure.ts:11` imports `computeStateClosure` and `computeKnowledgeSpaceBase` from `@learning-hub/core/knowledge-space`.
 - `exam-sim/index.ts` - `exam-sim.ts` is `export * from './exam-sim/index'`, and `packages/db/src/repos/exam-grading.ts:25` imports `GradingState`, `QuestionResult` and `ScoreOverride` from `@learning-hub/core/exam-sim`.
 - `platform-storage/web-fallbacks.ts` - `platform-storage.ts` and `platform-storage/index.ts` re-export it, and `apps/web/src/platform/install-pwa.ts:18` and `apps/web/src/platform/storage.ts:20` import from `@learning-hub/core/platform-storage`.
 - `watch/folder.ts` - `watch/index.ts:1` is `export * from './folder'`, and `apps/web/src/lib/watch-store.ts:27` imports `newWatch` and `removeWatch` from `@learning-hub/core/watch/index`.
 - `watch/dedupe.ts` - `watch/index.ts:4` is `export * from './dedupe'`, and `apps/web/src/components/capture/intake/WatchedFolderPanel.tsx:53` imports `dedupe` from `@learning-hub/core/watch/index`.
 - `watch/health.ts` - `watch/index.ts:5` is `export * from './health'`, and `apps/web/src/lib/watch-handle.ts:22` imports `FailureKind` from `@learning-hub/core/watch/index`.
 
-Those five are read in production through their barrel and are **not** in the lists below, and the 115 that remain are re-exported somewhere with no name arriving, so the barrel does not carry a reader to them. One consequence worth knowing before reading the graph: `packages/core/src/watch` is re-exported the same way and is live production code that `apps/web` calls, not dead code.
+Those six are **not** in the lists below. The other 117 of the 310 are re-exported by some non-test barrel with no name arriving, so the barrel does not carry a reader to any of them. One consequence worth knowing before reading the graph: `packages/core/src/watch` is re-exported the same way and is live production code that `apps/web` calls, not dead code.
 
 ## The three answers, and the rule behind each
 
@@ -90,14 +89,14 @@ A fifth thing to keep in mind: `exam-rules/transliterate.ts` returns objects and
 
 ## The counts
 
-- B, computes a record nothing stores: 216 modules, 27,593 lines.
-- C, a pure transform with no caller: 66 modules, 5,224 lines.
+- B, computes a record nothing stores: 216 modules, 27,603 lines.
+- C, a pure transform with no caller: 65 modules, 5,064 lines.
 - D, no exported function at all: 29 modules, 270 lines.
-- Total: 311 modules, 33,087 lines.
+- Total: 310 modules, 32,937 lines.
 
-**7 of those are fixtures or `test-support` modules, and they are not defects.** A fixture module imported only by tests is doing what it is for, so tests-import-it-and-nothing-else is correct there. They are listed separately below and the class proper is 304 modules and 32,198 lines.
+**7 of those are fixtures or `test-support` modules, and they are not defects.** A fixture module imported only by tests is doing what it is for, so tests-import-it-and-nothing-else is correct there. They are listed separately below and the class proper is 303 modules and 32,048 lines.
 
-**3 of the 311 are type-referenced and never called**, and they are inside the counts, not beside them: `billing/payment-links.ts`, `footnotes/notes.ts`, `observability/spec-registry.ts`.
+**3 of the 310 are type-referenced and never called**, and they are inside the counts, not beside them: `billing/payment-links.ts`, `footnotes/notes.ts`, `observability/spec-registry.ts`.
 
 ## The fourteen modules that assert a record nothing writes
 
@@ -105,7 +104,7 @@ These are the part that matters. Each returns, in its type and in the value it h
 
 - `billing/dispute.ts` - 173 lines, bucket B, claims `keepsCharge`. Owner: billing lane.
 - `billing/refund-request.ts` - 155 lines, bucket B, claims `audit`, `keepsRecord`. Owner: billing lane.
-- `billing/payment-links.ts` - 126 lines, bucket B, claims `settlesInvoice`. Owner: billing lane. Type-referenced only, by `packages/core/src/billing/refund-request.ts`.
+- `billing/payment-links.ts` - 136 lines, bucket B, claims `settlesInvoice`. Owner: billing lane. Type-referenced only, by `packages/core/src/billing/refund-request.ts`.
 - `billing/spending-cap.ts` - 114 lines, bucket B, claims `auditEntry`. Owner: billing lane.
 - `private-vault/deletion-record.ts` - 218 lines, bucket B, claims `auditProofIsTheIdAndTime`, `keepsTheLabel`. Owner: private-vault lane, #7995.
 - `private-vault/vault-export.ts` - 215 lines, bucket B, claims `keepsAPartOnlyWithItsManifestEntry`. Owner: private-vault lane, #7995.
@@ -138,9 +137,9 @@ Fixture and `test-support` modules are left out of these lists and named at the 
 - **B** (6): `exam-rules/transliterate.ts` 315L, `exam-rules/aids.ts` 182L, `exam-rules/packs.ts` 178L, `exam-rules/results.ts` 150L, `exam-rules/input-hints.ts` 73L, `exam-rules/search.ts` 46L
 - **C** (1): `exam-rules/numerals.ts` 89L
 
-### billing - 7 modules, 999 lines
+### billing - 7 modules, 1,009 lines
 
-- **B** (6): `billing/dispute.ts` 173L (claims `keepsCharge`), `billing/standing-discount.ts` 172L, `billing/refund-request.ts` 155L (claims `audit`, `keepsRecord`), `billing/promo-code.ts` 143L, `billing/payment-links.ts` 126L (claims `settlesInvoice`) (type-referenced only), `billing/spending-cap.ts` 114L (claims `auditEntry`)
+- **B** (6): `billing/dispute.ts` 173L (claims `keepsCharge`), `billing/standing-discount.ts` 172L, `billing/refund-request.ts` 155L (claims `audit`, `keepsRecord`), `billing/promo-code.ts` 143L, `billing/payment-links.ts` 136L (claims `settlesInvoice`) (type-referenced only), `billing/spending-cap.ts` 114L (claims `auditEntry`)
 - **C** (1): `billing/price-change.ts` 116L
 
 ### observability - 4 modules, 970 lines
@@ -314,10 +313,6 @@ Fixture and `test-support` modules are left out of these lists and named at the 
 ### authoring - 1 modules, 162 lines
 
 - **B** (1): `authoring/revisions.ts` 162L
-
-### knowledge-space - 1 modules, 160 lines
-
-- **C** (1): `knowledge-space/closure.ts` 160L
 
 ### history-rules - 1 modules, 155 lines
 
