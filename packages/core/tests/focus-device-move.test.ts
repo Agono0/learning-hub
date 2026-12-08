@@ -22,12 +22,14 @@ describe('what travels', () => {
       subject: 'Read',
       breakIntervalMin: 45,
       breakLengthMin: 5,
+      plannedMinutes: 50,
     })
     expect(moved).toEqual({
       elapsedSeconds: 605,
       subject: 'Read',
       breakIntervalMin: 45,
       breakLengthMin: 5,
+      plannedMinutes: 50,
     })
   })
 
@@ -119,9 +121,14 @@ describe('what the receiving device builds', () => {
       subject: 'Read',
       breakIntervalMin: 30,
       breakLengthMin: 5,
+      plannedMinutes: 50,
     })
     const now = Date.UTC(2026, 11, 8, 12, 0, 0)
-    const resumed = resumeFromMove(move, { breakIntervalMin: 45, breakLengthMin: 10 }, now)
+    const resumed = resumeFromMove(
+      move,
+      { breakIntervalMin: 45, breakLengthMin: 10, plannedMinutes: 25 },
+      now,
+    )
     // A move carries a position, not a history: one segment, and it ends at the claim.
     expect(resumed.snapshot.segments).toEqual([
       { startedAt: new Date(now - 900_000).toISOString(), endedAt: new Date(now).toISOString() },
@@ -138,23 +145,53 @@ describe('what the receiving device builds', () => {
         { breakIntervalMin: 45, breakLengthMin: 10 },
       ).note,
     )
+    // The length is the session's, not the device's: a 50-minute block does not become a 25-minute
+    // one because it moved.
+    expect(resumed.plannedMinutes).toBe(50)
   })
 
   it('is silent when the rhythms already agree, and carries no break when breaks are off', () => {
     const same = resumeFromMove(
-      movedSession({ elapsedSeconds: 60, subject: null, breakIntervalMin: 45, breakLengthMin: 5 }),
-      { breakIntervalMin: 45, breakLengthMin: 5 },
+      movedSession({
+        elapsedSeconds: 60,
+        subject: null,
+        breakIntervalMin: 45,
+        breakLengthMin: 5,
+        plannedMinutes: 40,
+      }),
+      { breakIntervalMin: 45, breakLengthMin: 5, plannedMinutes: 40 },
       Date.now(),
     )
     expect(same.note).toBeNull()
     expect(same.snapshot.nextBreakAtFocused).toBe(45 * 60)
     const off = resumeFromMove(
-      movedSession({ elapsedSeconds: 60, subject: null, breakIntervalMin: 0, breakLengthMin: null }),
-      { breakIntervalMin: 0, breakLengthMin: null },
+      movedSession({
+        elapsedSeconds: 60,
+        subject: null,
+        breakIntervalMin: 0,
+        breakLengthMin: null,
+        plannedMinutes: 40,
+      }),
+      { breakIntervalMin: 0, breakLengthMin: null, plannedMinutes: 40 },
       Date.now(),
     )
     // null, not Infinity: the snapshot is JSON on the way to storage.
     expect(off.snapshot.nextBreakAtFocused).toBeNull()
+  })
+
+  it('falls back to this device\'s length only for a move that has none to give', () => {
+    const legacy = resumeFromMove(
+      {
+        elapsedSeconds: 600,
+        subject: null,
+        breakIntervalMin: 45,
+        breakLengthMin: 5,
+        plannedMinutes: null,
+      },
+      { breakIntervalMin: 45, breakLengthMin: 5, plannedMinutes: 30 },
+      Date.now(),
+    )
+    expect(legacy.plannedMinutes).toBe(30)
   })
 
   it('carries the break note in the catalog, in both locales', () => {

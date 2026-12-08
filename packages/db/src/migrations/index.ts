@@ -516,6 +516,7 @@ import { focusPairingsMigration } from './809-focus-pairings'
 import { focusSessionMovesMigration } from './812-focus-session-moves'
 import { xpEventsOwnerMigration } from './813-xp-events-owner'
 import { streaksLearnerMigration } from './814-streaks-learner'
+import { focusSessionMovesPlannedMinutesMigration } from './815-focus-session-moves-planned-minutes'
 import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
@@ -1469,6 +1470,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // another member's current count and spending their freezes. No backfill: the one existing row is a
   // blend and nothing on it says whose day advanced it. Recorded in docs/migrations/reserved.md.
   streaksLearnerMigration,
+
+  // 815: the session's own length travels with a move (F22). One nullable `planned_minutes`, because
+  // the receiving device's draft length made a 25-minute block come back as a 50-minute one. Null only
+  // on a row published before the column; nothing writes null. Recorded in docs/migrations/reserved.md.
+  focusSessionMovesPlannedMinutesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
