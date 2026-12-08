@@ -132,7 +132,7 @@ export function stripCoAuthors(text) {
  * counts the commits left out because they merge: their message is bookkeeping, and the commits
  * they brought in are in the same list under their own messages.
  */
-export function composeSquashMessage({ number, title, commits }) {
+export function composeSquashMessage({ number, title, commits, trailingIssue = false }) {
   const parts = []
   let stripped = 0
   let merges = 0
@@ -159,11 +159,33 @@ export function composeSquashMessage({ number, title, commits }) {
   const trimmed = String(title ?? '').trim()
   const trailing = trimmed.match(/\(#?(\d+)\)$/)
   if (trailing && Number(trailing[1]) !== number) {
+    // A trailing number is usually an issue reference - "renders the singular noun (#3838)" - and
+    // issue numbers are not landings, so a subject carrying one is not claiming another pull request
+    // landed. The pull request's own number is appended after it and the subject stays honest about
+    // both. Only a number that really is a pull request is refused, and the caller settles which it
+    // is, because that question needs the API.
+    if (trailingIssue) return { title: `${trimmed} (#${number})`, body, stripped, merges }
     throw new Error(
       `the title ends with (${trailing[1]}) but this is pull request #${number}: a landing subject names the pull request it lands, and this one names another. Fix the title and land again.`,
     )
   }
   return { title: trailing ? trimmed : `${trimmed} (#${number})`, body, stripped, merges }
+}
+
+/**
+ * Whether the number a title ends with is an issue rather than a pull request. Both share one
+ * numbering space on GitHub, so the only way to tell is to ask. An unreadable answer counts as a
+ * pull request: the refusal is the safe direction, and the lane can fix a title in seconds.
+ */
+export async function trailingNumberIsIssue({ api, token, title, number }) {
+  const trailing = String(title ?? '').trim().match(/\(#?(\d+)\)$/)
+  if (!trailing || Number(trailing[1]) === number) return false
+  try {
+    const issue = await api(token, `/repos/${REPO}/issues/${trailing[1]}`)
+    return Boolean(issue) && !issue.pull_request
+  } catch {
+    return false
+  }
 }
 
 /** Throws rather than letting a trailer reach main. */
@@ -660,7 +682,8 @@ export async function land({
   const pr = await api(token, `/repos/${REPO}/pulls/${number}`)
   assertNotDraft(pr, { allowDraft })
   const commits = await api(token, `/repos/${REPO}/pulls/${number}/commits?per_page=100`)
-  const message = composeSquashMessage({ number, title: pr.title, commits })
+  const trailingIssue = await trailingNumberIsIssue({ api, token, title: pr.title, number })
+  const message = composeSquashMessage({ number, title: pr.title, commits, trailingIssue })
   assertNoTrailer(message.title, 'the title')
   assertNoTrailer(message.body, 'the body')
 
