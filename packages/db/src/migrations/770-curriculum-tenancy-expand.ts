@@ -57,7 +57,7 @@ const MIGRATION = 'curriculum-tenancy-expand'
 const copiedInto = new WeakMap<MigrationContext, string | null>()
 
 export const curriculumTenancyExpandMigration: Migration = {
-  id: 768,
+  id: 770,
   name: 'curriculum-tenancy-expand',
   up(ctx) {
     copiedInto.set(ctx, null)
@@ -81,7 +81,7 @@ export const curriculumTenancyExpandMigration: Migration = {
    * claiming a check it did not make.
    */
   verify(ctx): BackfillRun {
-    if (!copiedInto.has(ctx)) throw new Error('768: missing pre-copy capture')
+    if (!copiedInto.has(ctx)) throw new Error('770: missing pre-copy capture')
     const workspaceId = copiedInto.get(ctx) ?? null
     copiedInto.delete(ctx)
     let compared = 0

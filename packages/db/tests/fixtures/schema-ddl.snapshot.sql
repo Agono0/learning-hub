@@ -756,6 +756,7 @@ CREATE TABLE IF NOT EXISTS `certificate_audit_log` (
 );
 CREATE TABLE IF NOT EXISTS `certificate_history` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `certificate_id` integer NOT NULL,
   `code` text NOT NULL,
   `issued_at` text NOT NULL,
@@ -767,6 +768,7 @@ CREATE TABLE IF NOT EXISTS `certificate_history` (
 );
 CREATE TABLE IF NOT EXISTS `certificates` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `course_id` integer NOT NULL,
   `code` text NOT NULL,
   `issued_at` text NOT NULL,
@@ -1133,6 +1135,7 @@ CREATE TABLE IF NOT EXISTS `course_answers` (
   FOREIGN KEY (`question_id`) REFERENCES `course_questions`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `course_certificate_validity` (
+  `workspace_id` text,
   `course_id` integer PRIMARY KEY NOT NULL,
   `months` integer NOT NULL,
   `updated_at` integer NOT NULL,
@@ -1168,6 +1171,7 @@ CREATE TABLE IF NOT EXISTS `course_completion_rules` (
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `course_exam_attempts` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer NOT NULL,
   `score` real NOT NULL,
@@ -1290,6 +1294,7 @@ CREATE TABLE IF NOT EXISTS `course_prerequisites` (
   FOREIGN KEY (`requires_course_id`) REFERENCES `courses`(`id`) ON DELETE restrict
 );
 CREATE TABLE IF NOT EXISTS `course_project_stages` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer NOT NULL,
   `project_slug` text NOT NULL,
@@ -1304,6 +1309,7 @@ CREATE TABLE IF NOT EXISTS `course_project_stages` (
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `course_question_bank_pins` (
+  `workspace_id` text,
   `course_id` integer PRIMARY KEY NOT NULL,
   `bank_id` integer NOT NULL,
   `pinned_version` integer NOT NULL,
@@ -1382,6 +1388,7 @@ CREATE TABLE IF NOT EXISTS `course_teachers` (
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `course_teaching_adaptations` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer NOT NULL,
   `user_id` text NOT NULL,
@@ -1392,6 +1399,7 @@ CREATE TABLE IF NOT EXISTS `course_teaching_adaptations` (
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `courses` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `track_id` integer NOT NULL,
   `title` text NOT NULL,
@@ -1913,6 +1921,7 @@ CREATE TABLE IF NOT EXISTS `exam_certificates` (
   FOREIGN KEY (`attempt_id`) REFERENCES `exam_attempts`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `exam_date_reminder_settings` (
+  `workspace_id` text,
   `exam_date_id` integer PRIMARY KEY NOT NULL,
   `milestones` text NOT NULL,
   `morning_of` integer NOT NULL DEFAULT true,
@@ -1921,6 +1930,7 @@ CREATE TABLE IF NOT EXISTS `exam_date_reminder_settings` (
 );
 CREATE TABLE IF NOT EXISTS `exam_date_reminders` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `exam_date_id` integer NOT NULL,
   `reminder_key` text NOT NULL,
   `kind` text NOT NULL,
@@ -3363,6 +3373,7 @@ CREATE TABLE IF NOT EXISTS `learner_study_state` (
   PRIMARY KEY (`actor_id`, `surface`)
 );
 CREATE TABLE IF NOT EXISTS `lesson_progress` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `user_id` text,
   `lesson_id` integer NOT NULL,
@@ -3377,6 +3388,7 @@ CREATE TABLE IF NOT EXISTS `lesson_progress` (
   FOREIGN KEY (`lesson_id`) REFERENCES `lessons`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `lessons` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `unit_id` integer NOT NULL,
   `title` text NOT NULL,
@@ -3592,6 +3604,7 @@ CREATE TABLE IF NOT EXISTS `marketplace_moderators` (
   `note` text
 );
 CREATE TABLE IF NOT EXISTS `mastery` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `skill_id` integer NOT NULL,
   `p_known` real NOT NULL DEFAULT 0.1,
@@ -4536,6 +4549,7 @@ CREATE TABLE IF NOT EXISTS `priming_sessions` (
   `created_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `projects` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `title` text NOT NULL,
   `description` text,
@@ -4584,6 +4598,7 @@ CREATE TABLE IF NOT EXISTS `push_subscriptions` (
   `created_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `question_bank_items` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `bank_id` integer NOT NULL,
   `item_key` text NOT NULL,
@@ -4596,6 +4611,7 @@ CREATE TABLE IF NOT EXISTS `question_bank_items` (
   FOREIGN KEY (`bank_id`) REFERENCES `question_banks`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `question_bank_versions` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `bank_id` integer NOT NULL,
   `version` integer NOT NULL,
@@ -4606,6 +4622,7 @@ CREATE TABLE IF NOT EXISTS `question_bank_versions` (
   FOREIGN KEY (`bank_id`) REFERENCES `question_banks`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `question_banks` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `owner_id` text NOT NULL,
   `title` text NOT NULL,
@@ -5351,6 +5368,7 @@ CREATE TABLE IF NOT EXISTS `sites` (
   `deleted_at` integer
 );
 CREATE TABLE IF NOT EXISTS `skill_edges` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `from_skill_id` integer NOT NULL,
   `to_skill_id` integer NOT NULL,
@@ -5387,6 +5405,7 @@ CREATE TABLE IF NOT EXISTS `skill_subjects` (
   `created_at` integer NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `skills` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `name` text NOT NULL,
   `description` text,
@@ -5989,6 +6008,7 @@ CREATE TABLE IF NOT EXISTS `track_course_skips` (
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `tracks` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `slug` text,
   `title` text NOT NULL,
@@ -6138,6 +6158,7 @@ CREATE TABLE IF NOT EXISTS `tutor_windows` (
   FOREIGN KEY (`alias`) REFERENCES `tutor_profiles`(`alias`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `units` (
+  `workspace_id` text,
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer NOT NULL,
   `title` text NOT NULL,

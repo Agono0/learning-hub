@@ -1,5 +1,5 @@
 /**
- * Migration 768: the expand step of the curriculum family's tenancy (#7074).
+ * Migration 770: the expand step of the curriculum family's tenancy (#7074).
  *
  * The column is only half the change; the other half is what it does to rows that already exist. The
  * rule is 754's, unchanged: a row is filled when the install has exactly one workspace (so the answer
@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CURRICULUM_TENANCY_TABLES,
   curriculumTenancyExpandMigration,
-} from '../src/migrations/768-curriculum-tenancy-expand'
+} from '../src/migrations/770-curriculum-tenancy-expand'
 import { runMigrations } from '../src/migrations/runner'
 import type { RawSqliteHandle } from '../src/index'
 
@@ -41,12 +41,12 @@ const workspaceOf = (sqlite: Database.Database, table: string) =>
     }
   ).workspace_id
 
-describe('migration 768, the curriculum family expand step', () => {
+describe('migration 770, the curriculum family expand step', () => {
   it('adds the column to all twenty-one tables and fills it when one workspace owns them', () => {
     const { sqlite, raw } = database({ workspaces: ['ws-only'] })
     try {
       expect(runMigrations(raw, [curriculumTenancyExpandMigration]).applied).toEqual([
-        { id: 768, name: 'curriculum-tenancy-expand' },
+        { id: 770, name: 'curriculum-tenancy-expand' },
       ])
       expect(CURRICULUM_TENANCY_TABLES).toHaveLength(21)
       for (const table of CURRICULUM_TENANCY_TABLES) expect(workspaceOf(sqlite, table)).toBe('ws-only')
