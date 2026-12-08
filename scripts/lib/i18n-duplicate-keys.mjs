@@ -18,7 +18,14 @@
  * nested subset object look like. Computed names (`[x]: v`) and spreads are skipped: neither binds a
  * literal key twice.
  */
-import ts from 'typescript'
+import { loadTypeScript } from './typescript-tool.mjs'
+
+/**
+ * The compiler API, through the one door that explains a missing `typescript` in a sentence and
+ * exits 2 ("could not run") instead of throwing a module-load stack out of the gate that imported
+ * this file. A static import here made check:i18n-duplicate-keys die while node linked the graph.
+ */
+const ts = await loadTypeScript()
 
 /** The literal name a property binds, or null when the name is computed or spread. */
 function boundName(property) {
