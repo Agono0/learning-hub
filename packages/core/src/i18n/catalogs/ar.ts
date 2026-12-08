@@ -250,7 +250,8 @@ export const ar: Record<string, string> = {
   'breathing.grounding.done': 'تم',
   'focus.summary.title': 'قبل أن تبدأ',
   'focus.summary.length': 'المدة',
-  'focus.summary.minutes': 'دقيقة',
+  'focus.summary.minutes':
+    '{n, plural, zero {دقيقة} one {دقيقة} two {دقيقتين} few {دقائق} many {دقيقة} other {دقيقة}}',
   'focus.summary.scene': 'المشهد',
   'focus.summary.sceneNone': 'لا مشهد',
   'focus.summary.sound': 'الصوت',

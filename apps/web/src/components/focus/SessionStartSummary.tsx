@@ -98,7 +98,9 @@ export function SessionStartSummary({
             className="input w-20"
             aria-label={t('focus.summary.length')}
           />
-          <span className="text-tertiary">{t('focus.summary.minutes')}</span>
+          <span className="text-tertiary">
+            {t('focus.summary.minutes', { n: draft.plannedMinutes })}
+          </span>
         </label>
       </li>
     ),
