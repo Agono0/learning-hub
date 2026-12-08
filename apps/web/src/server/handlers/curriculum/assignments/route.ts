@@ -163,8 +163,8 @@ export const GET = withRoute(async (req: Request) => {
   }
   const submissionsFor = url.searchParams.get('submissionsFor')
   if (submissionsFor !== null) {
-    // Every learner's submission for the assignment is staff-only. A key whose scopes do not carry
-    // the course-staff capability is refused here (#2816).
+    // Every learner's submission for the assignment is staff-only: the caller must be staff of the
+    // assignment's course (#7580, #2816), which is asked below once the assignment is read.
     const assignmentId = Number(submissionsFor)
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
       return Response.json({ ok: false, error: 'pass submissionsFor' }, { status: 400 })

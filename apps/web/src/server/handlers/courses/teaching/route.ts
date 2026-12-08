@@ -110,7 +110,8 @@ export const GET = withRoute(async (req: Request) => {
     ok: true,
     courseId,
     ...state,
-    // Changing the course's system is the course staff capability, derived from the principal.
+    // Changing the course's system is course staff work on THIS course (#7580): the install owner,
+    // a teacher on its roster, or a live staff grant on it.
     canManage: isCourseStaff(actor, courseId),
     systems: TEACHING_SYSTEMS,
     rejected: REJECTED_APPROACHES,

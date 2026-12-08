@@ -5,7 +5,8 @@
  * The bands are progress against the course's own due dates (a learner has done as many
  * published assignments as have fallen due, or more), never a comparison between learners, so the
  * response has no rank, no grade sort and no podium. A cohort under five hides the bands. The
- * caller must be on the course's teaching roster or hold the staff capability.
+ * caller must be staff of the course - the install owner, a teacher on its roster, or a live staff
+ * grant on it - and a key must also carry the course-staff capability, which `classroomStaff` asks.
  */
 import {
   SMALL_COHORT,
