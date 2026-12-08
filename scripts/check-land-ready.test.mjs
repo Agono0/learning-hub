@@ -16,7 +16,7 @@ import { outputNamesFinding } from './lib/finding-location.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 
 /** A throwaway repo with land-ready in it, one planted generator, and a one-file change. */
-function plantedRepo(generatorSource, { toolchain = true } = {}) {
+function plantedRepo(generatorSource, { toolchain = true, checker = null, errorsBaseline = null } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'land-ready-'))
   mkdirSync(join(root, 'scripts'), { recursive: true })
   mkdirSync(join(root, 'apps/web'), { recursive: true })
@@ -34,6 +34,15 @@ function plantedRepo(generatorSource, { toolchain = true } = {}) {
     }
   }
   writeFileSync(join(root, 'scripts/gen-lane-catalogs.mjs'), generatorSource)
+  // A landing's typecheck is a separate program that resolves closures and runs tsc; a planted repo
+  // carries a stand-in that prints the report the door is written against, so these cases test the
+  // door's reading of a report rather than the compiler's opinion of a throwaway tree.
+  if (checker) writeFileSync(join(root, 'scripts/chunked-typecheck.mjs'), checker)
+  if (errorsBaseline)
+    writeFileSync(
+      join(root, 'scripts/typecheck-errors-baseline.json'),
+      JSON.stringify(errorsBaseline, null, 2),
+    )
   writeFileSync(join(root, 'apps/web/example.ts'), 'export const a = 1\n')
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
   git('init', '-q')
@@ -462,4 +471,85 @@ test('with nothing installed, a generator that cannot run is named and the run i
     /generated artifacts: ok/,
     'a run in which a generator did not run is not a measurement of the artefacts',
   )
+})
+
+const CURRENT_GENERATOR = "console.log('every lane catalog is current')\nprocess.exit(0)\n"
+
+/**
+ * The report `scripts/chunked-typecheck.mjs --json` prints, narrowed to the fields the door reads.
+ * The errors carry a line, a column, a code and a message; the file is the planted tree's touched
+ * file, which is what the checker would have checked.
+ */
+function fakeChecker({ didNotFit = [], errors = [], notes = [], checked = true } = {}) {
+  return `const file = process.cwd() + '/apps/web/example.ts'
+const errors = ${JSON.stringify(errors)}.map((e) => ({ ...e, file }))
+process.stdout.write(
+  JSON.stringify({
+    chunks: [{ label: 'web-1', files: 1, program: 1, exit: 0, wall: 1, peakMb: 1234, errors: errors.length }],
+    checkedFiles: ${checked ? '[file]' : '[]'},
+    didNotFit: ${JSON.stringify(didNotFit)},
+    errors,
+    notes: ${JSON.stringify(notes)},
+    outOfClosure: [],
+    exit: ${errors.length ? 1 : 0},
+  }),
+)
+`
+}
+
+/**
+ * A typecheck that did not finish is not a typecheck. `chunked-typecheck` already refuses to print a
+ * clean result for a chunk killed at the memory wall (exit 3, `didNotFit`), but it exits 1 when a
+ * chunk also reported an error - so a door that trusted the exit code alone would read a partially
+ * unchecked run as an ordinary red and the unchecked files would disappear. The door refuses on
+ * `didNotFit` itself, and on a touched file the checker did not place in any program.
+ */
+test('a chunk that did not fit is a refusal, not a skip', () => {
+  const repo = plantedRepo(CURRENT_GENERATOR, {
+    checker: fakeChecker({
+      didNotFit: [{ label: 'web-1', exit: 137, peakMb: 1810, files: 600 }],
+      checked: false,
+    }),
+    errorsBaseline: { errors: [] },
+  })
+  const { status, output } = landReady(repo)
+  assert.equal(status, 1, 'a run that did not check every chunk must refuse the landing')
+  assert.match(output, /types: 1 chunk\(s\) did not fit this box and were NOT checked/)
+  assert.match(output, /web-1\(exit 137, peak 1810MB, 600 files\)/)
+  assert.match(
+    output,
+    /touched file\(s\) the checker did not place in any program/,
+    'and a file it never placed is refused by name too',
+  )
+})
+
+test('an error the baseline lists stays quiet, and one it does not refuses with the line', () => {
+  const repo = plantedRepo(CURRENT_GENERATOR, {
+    checker: fakeChecker({
+      errors: [
+        { line: 1, col: 2, code: 'TS2322', message: 'the one already on main' },
+        { line: 3, col: 4, code: 'TS2345', message: 'brand new on this landing' },
+      ],
+    }),
+    errorsBaseline: { errorCount: 1, errors: ['apps/web/example.ts\tTS2322'] },
+  })
+  const { status, output } = landReady(repo)
+  assert.equal(status, 1, 'a new type error must refuse the landing')
+  assert.match(output, /FAIL types: apps\/web\/example\.ts:3:4 TS2345 brand new on this landing/)
+  assert.doesNotMatch(
+    output,
+    /TS2322 the one already on main/,
+    'an error the baseline records is not this landing failure',
+  )
+})
+
+test('a checker that prints no report is named as having checked nothing', () => {
+  const repo = plantedRepo(CURRENT_GENERATOR, { checker: 'process.exit(2)\n' })
+  const { output } = landReady(repo)
+  assert.match(
+    output,
+    /types: the checker printed no report \(exit 2\), so the TypeScript files this landing touches were not checked/,
+    'a checker that could not start is named rather than read as a clean tree',
+  )
+  assert.doesNotMatch(output, /types: 1 seed\(s\)/, 'and it never reports a run it did not make')
 })
