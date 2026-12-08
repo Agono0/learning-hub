@@ -282,6 +282,20 @@ is absent.
     A quoted closing keyword still closes: writing the phrase inside a sentence about the incident closes
     the issue, so quote the mechanism and not the words. The only reason the near-miss above stayed open
     is that the squash message was the title plus the trailers rather than the branch message pasted in.
+    A short prose paragraph is allowed, and it is the only place the reason survives once the pull request is
+    closed. What the rule bans is anything trailer-shaped - `Co-authored-by`, `Signed-off-by`, `Reviewed-by`,
+    `Change-Id`, or `Closes #<the pull request itself>`. The shape is: the title, one short paragraph saying
+    why, then the four `Landed-*` lines as the last paragraph.
+    Every landing goes through the door, or composes that message by hand. A squash message the API generates
+    is not one: `PUT /pulls/<n>/merge` sent without a `commit_message` makes GitHub write the title, the
+    `(#<n>)` and a `Co-authored-by` naming the branch author identity, and that line reached main twelve times
+    in one afternoon before anyone saw it. A landing that bypasses `scripts/land.mjs` skips every guard the
+    door has, not only the trailers - so the rule is not "do not self-merge", it is "every landing goes through
+    the door".
+    Build the merge payload as a file and check it before the call: the billing lane's payload is assembled in
+    Python and refuses a message carrying any of those three trailers, which is why its eleven landings are
+    clean. A check that fails at send time beats discipline at compose time - the same fix as the zero-byte
+    payload.
 
 14. **Stage explicit paths, never `git add -A`.** A file you wrote but did not mean to commit is
     untracked until `git add` picks it up, and `-A` picks up every one of them: a script written for
