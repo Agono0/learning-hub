@@ -6,6 +6,11 @@
  * The questions are "which digits will this show", "what mirrors", and "what does changing the
  * language cost". The panel puts the case in front of `directionFacts` and shows the answer with
  * the rule behind it. Nothing is stored and nothing is sent.
+ *
+ * Every sentence here is one literal `t('c6.direction....')` call (#2743). The facts module answers
+ * with values and flags and no words at all, and this file is the only place that turns them into
+ * sentences - so the panel reads in either interface language, and `gen-surface-catalogs` can see
+ * every key, which it cannot do for a key held in a variable.
  */
 import { useCallback, useMemo, useState } from 'react'
 import { Copy } from 'lucide-react'
@@ -14,51 +19,46 @@ import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import {
   defaultDirectionCase,
-  directionFacts,
   directionSummary,
   type DirectionCase,
 } from '@/lib/platform-direction-facts'
+import { CONTEXTS, directionLines } from './platform-direction-copy'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
 import type { DigitContext } from '@learning-hub/core/platform-rtl'
 
-const CONTEXTS: Array<{ id: DigitContext; label: string }> = [
-  { id: 'user-content', label: 'Text the person typed' },
-  { id: 'ui-counter', label: 'An interface counter' },
-  { id: 'code-or-id', label: 'A code, an ID or a pairing string' },
-]
-
 export function PlatformDirectionPanel() {
+  const { t } = useAppTranslator()
   const [input, setInput] = useState<DirectionCase>(() => defaultDirectionCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
-  const facts = useMemo(() => directionFacts(input), [input])
+  const lines = useMemo(() => directionLines(input, t), [input, t])
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(directionSummary(input))
+      await navigator.clipboard.writeText(
+        directionSummary(t('c6.direction.summary.title'), lines),
+      )
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [lines, t])
 
   return (
     <Panel
-      title="A right-to-left interface"
+      title={t('c6.direction.title')}
+      description={t('c6.direction.subtitle')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('c6.direction.copy')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What the platform layer does with direction, digits and a language change, and the rule
-        behind each answer. Nothing here is stored, sent, or changed.
-      </p>
-
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Digits for</span>
+          <span className="text-tertiary">{t('c6.direction.field.context')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.context}
@@ -70,14 +70,18 @@ export function PlatformDirectionPanel() {
             }
           >
             {CONTEXTS.map((context) => (
-              <option key={context.id} value={context.id}>
-                {context.label}
+              <option key={context} value={context}>
+                {context === 'user-content'
+                  ? t('c6.direction.context.user-content')
+                  : context === 'ui-counter'
+                    ? t('c6.direction.context.ui-counter')
+                    : t('c6.direction.context.code-or-id')}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Interface numerals</span>
+          <span className="text-tertiary">{t('c6.direction.field.numerals')}</span>
           <input
             className="rounded border px-2 py-1"
             value={input.localeNumerals}
@@ -87,7 +91,7 @@ export function PlatformDirectionPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">A number, as typed</span>
+          <span className="text-tertiary">{t('c6.direction.field.number')}</span>
           <input
             className="rounded border px-2 py-1"
             value={input.numberInput}
@@ -99,20 +103,20 @@ export function PlatformDirectionPanel() {
       </div>
 
       <dl className="grid gap-2 text-sm sm:grid-cols-2">
-        {facts.map((fact) => (
-          <div key={fact.key} className="flex flex-col gap-0.5">
-            <dt className="text-tertiary">{fact.label}</dt>
-            <dd>{fact.value}</dd>
-            <dd className="text-xs text-tertiary">{fact.rule}</dd>
+        {lines.map((line) => (
+          <div key={line.rule} className="flex flex-col gap-0.5">
+            <dt className="text-tertiary">{line.label}</dt>
+            <dd>{line.value}</dd>
+            <dd className="text-xs text-tertiary">{line.rule}</dd>
           </div>
         ))}
       </dl>
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
+      {copied === 'copied' ? (
+        <Callout tone="success">{t('c6.direction.copied')}</Callout>
+      ) : null}
       {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
+        <Callout tone="warning">{t('c6.direction.copyFailed')}</Callout>
       ) : null}
     </Panel>
   )

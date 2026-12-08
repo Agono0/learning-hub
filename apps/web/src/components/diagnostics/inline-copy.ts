@@ -197,7 +197,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/planner/ExamPaceLines.tsx', count: 1 },
   { path: 'src/components/PlatformBrowserPanel.tsx', count: 5 },
   { path: 'src/components/PlatformCapabilitiesPanel.tsx', count: 20 },
-  { path: 'src/components/PlatformDirectionPanel.tsx', count: 7 },
   { path: 'src/components/PlatformFailurePanel.tsx', count: 10 },
   { path: 'src/components/PlatformLinksPanel.tsx', count: 6 },
   { path: 'src/components/PlatformOutboxSection.tsx', count: 2 },

@@ -6,6 +6,11 @@
  * - which digits each context gets, what mirrors, how a missing string is handled, whether a locale
  * change costs anything, how dates and numbers are stored, and what search normalization covers.
  * Nothing here reads the locale, and nothing is stored or sent.
+ *
+ * Since #2743 this file carries no copy at all: it answers with the values to interpolate and the
+ * flags that choose which sentence applies, and the panel turns them into words through one literal
+ * catalog call per sentence. That keeps every key visible to `gen-surface-catalogs`, which cannot
+ * see a key held in a variable.
  */
 import {
   ARABIC_NORMALIZATION,
@@ -25,11 +30,43 @@ import {
   type DigitContext,
 } from '@learning-hub/core/platform-rtl'
 
-/** One line of the answer: what was decided, and which rule decided it. */
+/** The seven questions this panel answers, in the order it answers them. */
+export type DirectionFactKey =
+  | 'digits'
+  | 'mirroring'
+  | 'missing-string'
+  | 'locale-change'
+  | 'dates'
+  | 'normalization'
+  | 'number-parse'
+
+/** One line of the answer: the values it interpolates, which sentence applies, and the rule. */
 export interface DirectionFact {
-  key: string
-  label: string
-  value: string
+  key: DirectionFactKey
+  /** Values interpolated as they are: numbers, digits, locale names, a typed string. */
+  data: Record<string, string | number>
+  /** Which sentence applies. Flags and a context, never copy. */
+  flags: {
+    /** The kind of text the digit question is about. */
+    context?: DigitContext
+    /** Chrome mirrors in a right-to-left locale. */
+    chrome?: boolean
+    /** Media content mirrors too. */
+    media?: boolean
+    /** A raw key can ship. */
+    rawKey?: boolean
+    /** A partial translation blocks a release. */
+    partial?: boolean
+    /** A locale change needs a restart. */
+    restart?: boolean
+    /** A locale change loses navigation state. */
+    navigation?: boolean
+    /** Normalization alters stored content. */
+    stored?: boolean
+    /** The typed text parsed to a number. */
+    parsed?: boolean
+  }
+  /** The rule that decided the answer. A rule id, not copy, and the same in both languages. */
   rule: string
 }
 
@@ -52,12 +89,6 @@ export function defaultDirectionCase(): DirectionCase {
   }
 }
 
-const DIGIT_TEXT: Record<DigitContext, string> = {
-  'user-content': 'As entered: the digits the person typed are the digits stored.',
-  'ui-counter': 'The interface language\u2019s own numerals.',
-  'code-or-id': 'Latin digits, always: a code, an ID or a pairing string never changes shape.',
-}
-
 /** The decisions that depend on the case in front of us. */
 export function directionFacts(input: DirectionCase): DirectionFact[] {
   const parsed = parseLocaleNumber(input.numberInput)
@@ -65,56 +96,65 @@ export function directionFacts(input: DirectionCase): DirectionFact[] {
   return [
     {
       key: 'digits',
-      label: `Digits for ${input.context.replace(/-/g, ' ')}`,
-      value: `${DIGIT_TEXT[input.context]} (${digitsFor(input.context, input.localeNumerals)})`,
+      data: { digits: digitsFor(input.context, input.localeNumerals) },
+      flags: { context: input.context },
       rule: 'platform-rtl: digitsFor, PLAT-523',
     },
     {
       key: 'mirroring',
-      label: 'What mirrors',
-      value: `Chrome ${chromeMirrorsInRtl() ? 'mirrors' : 'stays put'}; media content ${mediaContentMirrors() ? 'mirrors too' : 'keeps its own direction'}. The audit runs per release with ${RTL_AUDIT_REFERENCE_LOCALE} as the reference locale.`,
+      data: { locale: RTL_AUDIT_REFERENCE_LOCALE },
+      flags: { chrome: chromeMirrorsInRtl(), media: mediaContentMirrors() },
       rule: 'platform-rtl: chromeMirrorsInRtl, PLAT-522',
     },
     {
       key: 'missing-string',
-      label: 'A string that is missing',
-      value: `It falls back to ${missingStringFallback()}; a raw key ${rawKeysShip() ? 'can ship' : 'never ships'}, and a partial translation ${partialTranslationReleaseBlocker() ? 'blocks the release' : 'does not block it'}.`,
+      data: { fallback: missingStringFallback() },
+      flags: {
+        rawKey: rawKeysShip(),
+        partial: partialTranslationReleaseBlocker(),
+      },
       rule: 'platform-rtl: missingStringFallback, PLAT-524',
     },
     {
       key: 'locale-change',
-      label: 'Changing the language',
-      value: `Applies live: a restart is ${localeChangeRequiresRestart() ? 'required' : 'not required'}, and navigation state is ${localeChangeLosesNavigationState() ? 'lost' : 'kept'}.`,
+      data: {},
+      flags: {
+        restart: localeChangeRequiresRestart(),
+        navigation: localeChangeLosesNavigationState(),
+      },
       rule: 'platform-rtl: localeChangeRequiresRestart, PLAT-525',
     },
     {
       key: 'dates',
-      label: 'Dates and the week',
-      value: `Dates are stored as ${storedDateFormat()}, and the calendar system is display only; the week starts by ${weekStartSource()}, including in pickers.`,
+      data: { format: storedDateFormat(), weekStart: weekStartSource() },
+      flags: {},
       rule: 'platform-rtl: storedDateFormat, PLAT-527',
     },
     {
       key: 'normalization',
-      label: 'Arabic search normalization',
-      value: `Covers ${ARABIC_NORMALIZATION.join(' and ')}, at index and query time only; it ${normalizationAltersStoredContent() ? 'alters stored content' : 'never alters stored content'}.`,
+      data: { covers: ARABIC_NORMALIZATION.join(' and ') },
+      flags: { stored: normalizationAltersStoredContent() },
       rule: 'platform-rtl: ARABIC_NORMALIZATION, PLAT-528',
     },
     {
       key: 'number-parse',
-      label: `Parsing "${input.numberInput}"`,
-      value:
-        parsed === null
-          ? 'Not a number: it parses to nothing rather than to a guess.'
-          : `Parses to ${parsed}, and is stored canonically rather than in the format it was typed.`,
+      data: { input: input.numberInput, value: parsed === null ? '' : parsed },
+      flags: { parsed: parsed !== null },
       rule: 'platform-rtl: parseLocaleNumber, PLAT-529 rule 4',
     },
   ]
 }
 
+/** One line, already in words: what the answer is and which rule produced it. */
+export interface DirectionLine {
+  /** Which question this line answers, so a caller can find it without matching words. */
+  key: DirectionFactKey
+  label: string
+  value: string
+  rule: string
+}
+
 /** Every line, in one text block, for a support report the person copies themselves. */
-export function directionSummary(input: DirectionCase): string {
-  return [
-    'How a right-to-left locale is handled',
-    ...directionFacts(input).map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),
-  ].join('\n')
+export function directionSummary(title: string, lines: readonly DirectionLine[]): string {
+  return [title, ...lines.map((line) => `${line.label}: ${line.value} (${line.rule})`)].join('\n')
 }
