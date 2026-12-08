@@ -142,7 +142,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/exam-prep/ExamPrepPlanActions.tsx', count: 12 },
   { path: 'src/components/exam-prep/ExamPrepWizard.tsx', count: 19 },
   { path: 'src/components/exam-prep/PrepDay.tsx', count: 1 },
-  { path: 'src/components/FeynmanSocraticStudio.tsx', count: 17 },
   { path: 'src/components/forms/FormFieldsEditor.tsx', count: 1 },
   { path: 'src/components/forms/FormSettingsPanel.tsx', count: 2 },
   { path: 'src/components/games/MatchingBoard.tsx', count: 1 },

@@ -25,7 +25,7 @@
   "apps/web/src/components/EmbodiedLearningStudio.tsx": 2,
   "apps/web/src/components/EpistemicNetworkStudio.tsx": 3,
   "apps/web/src/components/FeedbackStudio.tsx": 1,
-  "apps/web/src/components/FeynmanSocraticStudio.tsx": 26,
+  "apps/web/src/components/FeynmanSocraticStudio.tsx": 0,
   "apps/web/src/components/FileQuarantineStudio.tsx": 0,
   "apps/web/src/components/ImplementationIntentionsStudio.tsx": 0,
   "apps/web/src/components/InformationGapStudio.tsx": 1,
