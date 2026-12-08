@@ -175,6 +175,11 @@ export default function CaptureSharePage() {
     }
   }, [drain])
 
+  // One store, two surfaces: `ShareStudio` writes the same outbox this panel lists, and the panel
+  // used to read it once on mount, so a row the sheet queued left this panel saying "Nothing is
+  // waiting" over a capture the store held. Every change re-reads it now.
+  useEffect(() => localOutboxStore.onChange(() => void refresh()), [refresh])
+
   const queue = useCallback(
     async (body: unknown) => {
       const clientId = newClientId()

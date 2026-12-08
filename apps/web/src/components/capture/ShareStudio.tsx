@@ -318,6 +318,16 @@ export function ShareStudio() {
     if (retryTick > 0) void localOutboxStore.list().then(setOutbox)
   }, [retryTick])
 
+  // The same store the share page's own "Waiting to send" panel lists. Subscribing means this
+  // sheet's counts move with every write, including the ones the page or the retry scheduler make,
+  // instead of showing the snapshot this component took when it mounted.
+  useEffect(() => {
+    void localOutboxStore.list().then(setOutbox)
+    return localOutboxStore.onChange(() => {
+      void localOutboxStore.list().then(setOutbox)
+    })
+  }, [])
+
   const refresh = useCallback(async () => {
     const rows = await localOutboxStore.list()
     setOutbox(rows)
@@ -525,6 +535,21 @@ export function ShareStudio() {
     }
     const tap: SheetTap = 'save'
     const action = sheetAction(tap)
+    // What the store says is what happened (CRL-005, SHR-003). The sheet used to close itself and
+    // say "Saved" the moment `enqueueCapture` returned, so an offline save read "Saved. Open the
+    // inbox" over a row that was still on the device, while the share page's "Waiting to send"
+    // panel - a second reader of the same store - said "Nothing is waiting". The store is the
+    // truth: a row still in it is queued, a row the device refused is held, and neither reached the
+    // inbox. The held row prints both numbers and a Retry, and the sheet stays open so the text
+    // stays on screen with it.
+    const held = localOutboxStore.isHeld(clientId)
+    const stillQueued =
+      !held && (await localOutboxStore.list()).some((row) => row.clientId === clientId)
+    if (held || stillQueued) {
+      setStatus(held ? null : t('l6c.share.queued'))
+      await refresh()
+      return
+    }
     if (action.dismisses) setDismissed(true)
     const where =
       destination === null

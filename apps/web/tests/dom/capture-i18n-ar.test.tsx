@@ -42,6 +42,7 @@ vi.mock('@/lib/capture-outbox-store', () => ({
     list: () => Promise.resolve([]),
     put: () => Promise.resolve(),
     remove: () => Promise.resolve(),
+    onChange: () => () => {},
   },
 }))
 vi.mock('@/lib/share-handoff-idb', () => ({

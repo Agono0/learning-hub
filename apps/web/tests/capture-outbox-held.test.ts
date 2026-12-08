@@ -184,3 +184,60 @@ describe('capture outbox: the storage guard (CRL-005)', () => {
     expect(store.held()).toEqual([])
   })
 })
+
+describe('capture outbox: every reader of the store sees the same queue', () => {
+  it('tells a second reader when a row is queued and when it leaves', async () => {
+    // The share sheet writes the outbox and the share page's "Waiting to send" panel lists it. The
+    // panel used to read the store once, on mount, so a row the sheet queued stayed invisible and
+    // the panel said "Nothing is waiting" over a capture the store held.
+    let stored: OutboxItem[] = []
+    const store = createOutboxStore({
+      read: () => stored,
+      write: (items) => {
+        stored = items
+        return true
+      },
+    })
+    const seen: number[] = []
+    const stop = store.onChange(() => seen.push(stored.length))
+    await store.put(item())
+    expect(seen).toEqual([1])
+    await store.remove('c1')
+    expect(seen).toEqual([1, 0])
+    stop()
+    await store.put(item())
+    expect(seen).toEqual([1, 0])
+  })
+
+  it('tells the readers when a row is held instead of stored', async () => {
+    const d = device(10, 0)
+    const store = createOutboxStore(
+      backend(() => true),
+      d.env,
+    )
+    let notified = 0
+    store.onChange(() => {
+      notified += 1
+    })
+    await store.put(item())
+    expect(store.isHeld('c1')).toBe(true)
+    expect(notified).toBe(1)
+  })
+
+  it('writes a capture that fits even on a device below the 200 MB floor', async () => {
+    // CRL-005 refuses on the fit: `availableBytes >= neededBytes` is the whole rule, and
+    // `retriesWhenFree` uses the 200 MB floor only to decide when a HELD row may be tried again.
+    // QCP-010 says the same from the other side - under the floor a device still takes text - so a
+    // phone with 150 MB free must still be able to save a note. A capture that does not fit is the
+    // held state, and the case above pins that.
+    const needed = JSON.stringify(item()).length
+    const d = device(needed + 10)
+    const store = createOutboxStore(
+      backend(() => true),
+      d.env,
+    )
+    await store.put(item())
+    expect(store.isHeld('c1')).toBe(false)
+    expect(await store.list()).toHaveLength(1)
+  })
+})
