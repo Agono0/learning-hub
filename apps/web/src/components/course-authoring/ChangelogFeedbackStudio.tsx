@@ -84,6 +84,26 @@ interface AuthorResponse {
 export function ChangelogFeedbackStudio() {
   const locale = useStoredSetting<string>('language.locale') === 'ar' ? 'ar' : 'en'
   const { t } = useAppTranslator(locale)
+  // The two dropdowns render their token as the option label, so both lists need a translated
+  // label per token. Static t() calls, one per token: a template key would put them back outside
+  // the coverage scanner.
+  const kindLabels: Record<(typeof KINDS)[number], string> = {
+    added: t('changelogFeedback.kinds.added'),
+    removed: t('changelogFeedback.kinds.removed'),
+    changed: t('changelogFeedback.kinds.changed'),
+    moved: t('changelogFeedback.kinds.moved'),
+    reordered: t('changelogFeedback.kinds.reordered'),
+  }
+  const entityLabels: Record<(typeof ENTITIES)[number], string> = {
+    course: t('changelogFeedback.entities.course'),
+    skill: t('changelogFeedback.entities.skill'),
+    module: t('changelogFeedback.entities.module'),
+    lesson: t('changelogFeedback.entities.lesson'),
+    exercise: t('changelogFeedback.entities.exercise'),
+    project: t('changelogFeedback.entities.project'),
+    stage: t('changelogFeedback.entities.stage'),
+    exam: t('changelogFeedback.entities.exam'),
+  }
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [courseId, setCourseId] = useState('')
@@ -312,7 +332,7 @@ export function ChangelogFeedbackStudio() {
                     >
                       {KINDS.map((kind) => (
                         <option key={kind} value={kind}>
-                          {kind}
+                          {kindLabels[kind]}
                         </option>
                       ))}
                     </select>
@@ -328,7 +348,7 @@ export function ChangelogFeedbackStudio() {
                     >
                       {ENTITIES.map((entity) => (
                         <option key={entity} value={entity}>
-                          {entity}
+                          {entityLabels[entity]}
                         </option>
                       ))}
                     </select>
