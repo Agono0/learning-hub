@@ -254,7 +254,9 @@
     "typecheck:bounded:changed": "node scripts/typecheck-bounded.mjs --changed-from origin/main",
     "typecheck:bounded:self-test": "node scripts/typecheck-bounded.mjs --self-test",
     "check:binding-errors": "node scripts/check-binding-errors.mjs",
-    "check:binding-errors:test": "node --test scripts/check-binding-errors.test.mjs"
+    "check:binding-errors:test": "node --test scripts/check-binding-errors.test.mjs",
+    "check:import-exports": "node scripts/check-import-exports.mjs",
+    "check:import-exports:test": "node --test scripts/check-import-exports.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [

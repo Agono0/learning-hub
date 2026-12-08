@@ -1,0 +1,12 @@
+{
+  "rule": "an import of a name the target module does not export, across apps and packages",
+  "note": "Entries are imports that are already broken on main. Remove one when the import is fixed: a stale entry is a failure.",
+  "entries": [
+    "apps/web/tests/a11y-compliance.test.ts|../src/ui|AccessibleFlashcard",
+    "apps/web/tests/a11y-compliance.test.ts|../src/ui|KeyboardNavGroup",
+    "apps/web/tests/a11y-compliance.test.ts|../src/ui|SkipLink",
+    "apps/web/tests/a11y-compliance.test.ts|../src/ui|Tabs",
+    "apps/web/tests/dom/embed-frame-mount-and-fallback.test.tsx|../../src/components/pages/editor/renderers/EmbedBlock|EMBED_LOAD_TIMEOUT_MS",
+    "apps/web/tests/key-route-classification.test.ts|../../../scripts/gen-key-route-policy.mjs|PUBLIC_BY_DESIGN"
+  ]
+}
