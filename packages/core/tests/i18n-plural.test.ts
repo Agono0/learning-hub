@@ -57,6 +57,46 @@ describe('plural messages (FMT-004, FMT-007)', () => {
     expect(validateMessage('en', 'oops }')).toEqual(['unbalanced braces'])
   })
 
+  it('validates a select block by its own keys, not as plural categories', () => {
+    // A `select` picks its case from a value the caller passes, so `none` is a legal selector there
+    // and the six CLDR categories do not apply. `cls.exam.subtitle` and `cls.exam.failed` both use
+    // one, in both catalogs, and both are correct as written.
+    const select = '{pass, select, none {} other { · pass with {pass}%}}'
+    expect(validateMessage('en', select)).toEqual([])
+    expect(validateMessage('ar', select)).toEqual([])
+    expect(validateMessage('en', '{need, select, none {} other { — {need}% needed}}')).toEqual([])
+    expect(validateMessage('en', '{kind, select, full {a} partial {b} other {c}}')).toEqual([])
+  })
+
+  it('still checks a plural and a selectordinal against the categories', () => {
+    // The rule the select fix must not loosen: a block chosen by a number is chosen by a CLDR
+    // category, so a category outside the six is a mistake there.
+    expect(validateMessage('en', '{n, plural, none {a} other {b}}')).toEqual([
+      'plural n has unknown case none',
+    ])
+    // The Arabic plural carries all six categories and still refuses `none`, so the rule is the
+    // selector, not the locale.
+    expect(
+      validateMessage('ar', '{n, plural, none {a} zero {z} one {o} two {t} few {f} many {m} other {b}}'),
+    ).toEqual(['plural n has unknown case none'])
+    expect(validateMessage('en', '{n, selectordinal, some {a} other {b}}')).toEqual([
+      'selectordinal n has unknown case some',
+    ])
+    expect(validateMessage('en', '{n, selectordinal, one {#st} other {#th}}')).toEqual([])
+  })
+
+  it('requires an other case on a select too', () => {
+    // `other` is required on every block kind, select included: it is the case a caller's value
+    // falls back to when nothing matches.
+    expect(validateMessage('en', '{pass, select, none {no pass}}')).toEqual([
+      'select pass has no other case',
+    ])
+    expect(validateMessage('ar', '{pass, select, none {لا نجاح}}')).toEqual([
+      'select pass has no other case',
+    ])
+    expect(validateMessage('en', '{n, plural, one {a}}')).toEqual(['plural n has no other case'])
+  })
+
   it('the translator renders plural templates and keeps plain ones as before', () => {
     const catalogs = {
       en: { a: '{n, plural, one {# item} other {# items}}', b: 'Hello {name}', c: '{x}' },

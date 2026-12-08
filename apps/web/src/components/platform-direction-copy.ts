@@ -2,9 +2,9 @@
  * The words the direction panel shows (spec 25, T4; #2743).
  *
  * The rules live in `platform-direction-facts.ts` and answer with values and flags. This file is the
- * only place those become sentences, and every one of them is a literal `t('c6.direction....')` call
- * so `gen-surface-catalogs` can see the keys: it cannot see a key held in a variable, and a key it
- * cannot see is a key the surface paints raw.
+ * only place those become sentences, and every one of them is a literal `t()` call with the key
+ * written out in full so `gen-surface-catalogs` can see the keys: it cannot see a key held in a
+ * variable, and a key it cannot see is a key the surface paints raw.
  *
  * It sits in `src/components` rather than beside the rules because the generated subset is per
  * surface directory, and the panel is what paints these keys.

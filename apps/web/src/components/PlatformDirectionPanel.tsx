@@ -7,10 +7,10 @@
  * language cost". The panel puts the case in front of `directionFacts` and shows the answer with
  * the rule behind it. Nothing is stored and nothing is sent.
  *
- * Every sentence here is one literal `t('c6.direction....')` call (#2743). The facts module answers
- * with values and flags and no words at all, and this file is the only place that turns them into
- * sentences - so the panel reads in either interface language, and `gen-surface-catalogs` can see
- * every key, which it cannot do for a key held in a variable.
+ * Every sentence here is one literal `t()` call with the key written out in full (#2743). The facts
+ * module answers with values and flags and no words at all, and this file is the only place that
+ * turns them into sentences - so the panel reads in either interface language, and
+ * `gen-surface-catalogs` can see every key, which it cannot do for a key held in a variable.
  */
 import { useCallback, useMemo, useState } from 'react'
 import { Copy } from 'lucide-react'

@@ -106,7 +106,8 @@ function parse(template: string): Piece[] {
 
 /**
  * Problems with a template for a locale; an empty array means valid.
- * `other` is required everywhere; Arabic templates need all six categories.
+ * `other` is required on every block; a plural's selectors are the six CLDR categories (an Arabic
+ * plural needs all six), while a `select` names its own cases because the caller picks one by value.
  */
 export function validateMessage(locale: string, template: string): string[] {
   let pieces: Piece[]
@@ -121,9 +122,14 @@ export function validateMessage(locale: string, template: string): string[] {
     if (piece.kind !== 'plural') continue
     const { name, cases, block } = piece
     if (!cases.has('other')) problems.push(`${block} ${name} has no other case`)
-    for (const selector of cases.keys()) {
-      if (!ALL_CATEGORIES.includes(selector as PluralCategory) && !/^=\d+$/.test(selector)) {
-        problems.push(`${block} ${name} has unknown case ${selector}`)
+    // A `select` picks its case from the value the caller passes, so `none` is a legal selector
+    // there and the six categories do not apply: the block is chosen by key, not by a number.
+    // Plural and selectordinal are chosen by a number, so their selectors are the categories.
+    if (block !== 'select') {
+      for (const selector of cases.keys()) {
+        if (!ALL_CATEGORIES.includes(selector as PluralCategory) && !/^=\d+$/.test(selector)) {
+          problems.push(`${block} ${name} has unknown case ${selector}`)
+        }
       }
     }
     if (base === 'ar' && block === 'plural') {
