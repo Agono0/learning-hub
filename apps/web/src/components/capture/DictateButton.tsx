@@ -38,6 +38,7 @@ import {
   type SpeechRefusal,
 } from '@/lib/speech-engine-ui'
 import { VoiceConsentDialog } from './VoiceConsentDialog'
+import { formatAppPercent } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './capture-lane-catalogs'
 
@@ -240,7 +241,9 @@ export function DictateButton({ value, onChange }: DictateButtonProps) {
       {asking && <VoiceConsentDialog engine={engine} onAnswer={answer} />}
       {downloading !== null && (
         <p className="text-xs text-tertiary">
-          {t('capture.speech.downloading', { percent: Math.round(downloading * 100) })}
+          {/* A percentage is the formatter's job, not the template's (#6951): the sign follows the
+              reader's numerals setting and stays in one isolated run with its digits. */}
+          {t('capture.speech.downloading', { percent: formatAppPercent(downloading) })}
         </p>
       )}
       {!asking && parseConsent(storedConsent) === 'declined' && (

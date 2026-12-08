@@ -44,6 +44,7 @@ import { DictateButton } from '@/components/capture/DictateButton'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel, SelectField, TextArea } from '@/ui'
+import { formatAppPercent } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { readerDayKey } from '@/lib/reader-day'
 import './capture-lane-catalogs'
@@ -363,7 +364,7 @@ export function QuickCapturePanel({
           seconds: waitMessage(view.limit.retryAfterMs).seconds,
         })
       : view.limit.kind === 'warn'
-        ? t('capture.quick.warn', { percent: view.limit.atPercent })
+        ? t('capture.quick.warn', { percent: formatAppPercent(view.limit.atPercent / 100) })
         : view.limit.kind === 'allowed' && view.limit.textOnly
           ? t('capture.quick.textOnly')
           : null

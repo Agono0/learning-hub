@@ -53,7 +53,7 @@ import { quotaShare, splitBytes, type ByteUnit } from '@learning-hub/core/platfo
 import { clearOfflineCaches, localOutboxStore } from '@/lib/capture-outbox-store'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { shareHandoffStore } from '@/lib/share-handoff-idb'
-import { useAppFormatters } from '@/lib/format'
+import { formatAppPercent, useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   destinationEntries,
@@ -108,6 +108,8 @@ function unitWord(t: Translate, unit: ByteUnit): string {
 export function storageRow(
   estimate: { usage?: number; quota?: number } | null,
   t: Translate,
+  /** The percent formatter comes in as a parameter: a percentage is the formatter's job (#6951). */
+  percent: (fraction: number) => string,
 ): PanelRow {
   const { share, warn, usageBytes, quotaBytes } = quotaShare(estimate)
   if (share === null || usageBytes === null || quotaBytes === null) {
@@ -129,7 +131,7 @@ export function storageRow(
         totalUnit: unitWord(t, total.unit),
       }),
       warn
-        ? t('capture.storage.warnConsequence', { percent: Math.floor(share * 100) })
+        ? t('capture.storage.warnConsequence', { percent: percent(share) })
         : t('capture.storage.consequence'),
     ),
     state: warn ? 'warning' : 'ok',
@@ -370,7 +372,7 @@ export function CaptureSettingsPanel() {
       state: 'ok',
       actionHref: null,
     },
-    storageRow(estimate, t),
+    storageRow(estimate, t, formatAppPercent),
     {
       ...row(
         'notifications',

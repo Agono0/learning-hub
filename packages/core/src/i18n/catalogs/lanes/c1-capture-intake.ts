@@ -33,7 +33,7 @@ export const en: Record<string, string> = {
   'capture.quick.attach': 'Attach a file',
   'capture.quick.attached': '{name} is attached.',
   'capture.quick.warn':
-    '{percent}% of the day\u2019s capture allowance is used. Captures still save.',
+    '{percent} of the day\u2019s capture allowance is used. Captures still save.',
   'capture.quick.textOnly': 'Storage is low, so only text saves until space frees up.',
   'capture.quick.lockHeading': 'Capture from the lock screen',
   'capture.quick.lockHint':
@@ -72,7 +72,7 @@ export const en: Record<string, string> = {
   'capture.camera.save': 'Save these pages',
   'capture.camera.saved': 'Saved to the inbox.',
   'capture.camera.quality':
-    'Recognition quality: {cer}% character error rate against your correction.',
+    'Recognition quality: {cer} character error rate against your correction.',
   'capture.camera.qualityNote':
     'This number is measured from your own correction. It is reported, not gated: nothing is refused for it.',
   'capture.handwriting.heading': 'Handwriting',
