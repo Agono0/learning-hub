@@ -350,7 +350,10 @@ function keyParts(node) {
  * `{ keys, unresolved }` for one source file: the catalog keys its key expressions provably reach,
  * and each key expression that reaches nothing, with the reason. `isCatalogKey` says what a key is;
  * `isKeyHead` says whether an expression's literal head could start a catalog key at all, so a
- * dotted template that is not a key (a property path, a URL) is not reported.
+ * dotted template that is not a key (a property path, a URL) is not reported. That test answers
+ * only for a string nothing translates: an expression whose result is handed to a translator is a
+ * key use whatever its head looks like, and it is reported as an unresolved key rather than
+ * dropped (#7404).
  */
 export function dynamicKeysFromSource(text, fileName, isCatalogKey, isKeyHead = () => true) {
   const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true)
@@ -360,7 +363,13 @@ export function dynamicKeysFromSource(text, fileName, isCatalogKey, isKeyHead = 
   const seen = new Set()
   const visit = (node) => {
     const parts = keyParts(node)
-    if (parts && isKeyHead(parts[0].lit) && !seen.has(node.pos)) {
+    // Two questions decide whether an expression is a key use, and the head test is only one of
+    // them. A head that names no catalog family used to end the matter, so an expression handed to
+    // a translator was dropped unread: a key a screen paints and no catalog defines was reported
+    // nowhere (#7404). The translator question is asked first, once, and answers on its own when
+    // the head cannot.
+    const translates = parts ? reachesTranslator(node, sf) : false
+    if (parts && (translates || isKeyHead(parts[0].lit)) && !seen.has(node.pos)) {
       // The outermost expression owns its parts; a nested `+` chain is not read again.
       node.forEachChild?.(function mark(c) {
         seen.add(c.pos)
@@ -368,7 +377,7 @@ export function dynamicKeysFromSource(text, fileName, isCatalogKey, isKeyHead = 
       })
       const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
       const shown = node.getText(sf).replace(/\s+/g, ' ').slice(0, 100)
-      if (!reachesTranslator(node, sf)) {
+      if (!translates) {
         notTranslator.push({ line, text: shown })
         return
       }

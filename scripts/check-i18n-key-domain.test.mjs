@@ -146,3 +146,39 @@ describe('dynamicKeysFromSource: a built string counts only when it reaches a tr
     assert.deepEqual(reached(source), ['a.x', 'a.y'])
   })
 })
+
+describe('dynamicKeysFromSource: the head test does not decide alone (#7404)', () => {
+  // The head test answers "does this dotted literal look like a catalog family?". It cannot answer
+  // "is this a key use?" on its own: a string handed to a translator is one, whatever its head.
+  const noFamily = () => false
+  const readWith = (source, isKeyHead) =>
+    dynamicKeysFromSource(source, 'f.tsx', (k) => CATALOG.has(k), isKeyHead)
+
+  it('reads an expression handed to a translator even when its head names no catalog family', () => {
+    const source = "const f = (k: 'x' | 'y') => t(`a.${k}`)"
+    assert.deepEqual([...readWith(source, noFamily).keys].sort(), ['a.x', 'a.y'])
+  })
+
+  it('reports the missing key that a refused head used to drop unread', () => {
+    const source = "const f = (k: 'x' | 'q') => t(`a.${k}`)"
+    const found = readWith(source, noFamily)
+    assert.equal(found.keys.size, 0)
+    assert.equal(found.unresolved.length, 1)
+    assert.match(found.unresolved[0].reason, /a\.q/)
+  })
+
+  it('drops an expression that neither reaches a translator nor names a family', () => {
+    const source = "const f = (id: 'x' | 'y') => { const k = `a.${id}`; return k === 'a.x' }"
+    const found = readWith(source, noFamily)
+    assert.equal(found.keys.size, 0)
+    assert.equal(found.unresolved.length, 0)
+    assert.equal(found.notTranslator.length, 0, 'a property path is not a key use')
+  })
+
+  it('still reports a string a family head admits and nothing translates', () => {
+    const source = "const f = (id: 'x' | 'y') => ({ storageKey: `a.${id}` })"
+    const found = readWith(source, () => true)
+    assert.equal(found.keys.size, 0)
+    assert.equal(found.notTranslator.length, 1)
+  })
+})
