@@ -13,6 +13,7 @@ import { getDeckSummaries } from '@learning-hub/db/repos/stats'
 import { decks } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 
 export const access = {
@@ -28,14 +29,17 @@ const createDeckSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read', allowMember: true })
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   // Shared stats repo — the headless server serves the same rows from the
   // same query (repos/stats); the aggregate SQL exists exactly once.
   // `offsetMinutes` is the client's `getTimezoneOffset()`, so a deck's goal progress counts the
   // learner's today rather than the server's.
   const offset = Number(new URL(req.url).searchParams.get('offsetMinutes') ?? '0')
   return Response.json({
-    decks: getDeckSummaries(Number.isFinite(offset) ? { offsetMinutes: offset } : {}),
+    decks: getDeckSummaries({
+      ...(Number.isFinite(offset) ? { offsetMinutes: offset } : {}),
+      scope: writeScope(principal),
+    }),
   })
 })
 

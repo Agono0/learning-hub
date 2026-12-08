@@ -8,7 +8,7 @@
  * scope the request is refused, because sampling would make "no card matched"
  * and "these are the weakest cards" untrue. Narrow by deck instead.
  */
-import { count, inArray } from 'drizzle-orm'
+import { and, count, inArray } from 'drizzle-orm'
 import {
   decayFromWeights,
   parseStudySessionFilter,
@@ -18,6 +18,8 @@ import {
 } from '@learning-hub/core/study-session/model'
 import { selectStudySession } from '@learning-hub/core/study-session/select'
 import { getDb, type LearningHubDB } from '../client'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { cards, decks, userSettings } from '../schema'
 import { cardLabel } from './exam-prep'
 
@@ -67,7 +69,8 @@ const CHUNK = 500
 
 export async function runStudySession(
   input: unknown,
-  opts: { db?: LearningHubDB; now?: Date } = {},
+  /** `contentScope` narrows the cards to one workspace (#7089). Omit to read every workspace. */
+  opts: { db?: LearningHubDB; now?: Date; contentScope?: ContentScope } = {},
 ): Promise<StudySessionResult> {
   const parsed = parseStudySessionFilter(input)
   if (!parsed.ok) return { ok: false, status: 400, error: parsed.error }
@@ -75,7 +78,12 @@ export async function runStudySession(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date()
 
-  const scope = filter.deckIds ? inArray(cards.deckId, filter.deckIds) : undefined
+  // A session is built from cards the caller can see: another workspace's cards would be
+  // reviewed into their own log and counted against a limit that is not theirs (#7089).
+  const scope = and(
+    filter.deckIds ? inArray(cards.deckId, filter.deckIds) : undefined,
+    opts.contentScope ? inCurriculumWorkspace(cards.workspaceId, opts.contentScope.workspaceId) : undefined,
+  )
   const total = db.select({ n: count() }).from(cards).where(scope).get()?.n ?? 0
   if (total > STUDY_SESSION_LIMITS.maxScan)
     return {

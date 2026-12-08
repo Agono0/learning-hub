@@ -37,6 +37,8 @@ import {
 } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 import { awardXp } from './xp'
+import { inCurriculumWorkspace } from './curriculum-scope'
+import type { ContentScope } from './content-scope'
 
 export type QuestRow = typeof quests.$inferSelect
 export type AchievementRow = typeof achievements.$inferSelect
@@ -82,6 +84,8 @@ export function getOrCreateDailyQuests(
     tzOffset?: number
     now?: Date
     db?: LearningHubDB
+    /** Whose quests (#7089). Omitted counts every workspace. */
+    scope?: ContentScope
   } = {},
 ): DailyQuestsResult {
   const db = opts.db ?? getDb()
@@ -94,13 +98,24 @@ export function getOrCreateDailyQuests(
   const [dueRow] = db
     .select({ n: sql<number>`count(*)` })
     .from(cards)
-    .where(and(lte(cards.due, nowIso), eq(cards.suspended, false)))
+    .where(
+      and(
+        lte(cards.due, nowIso),
+        eq(cards.suspended, false),
+        opts.scope ? inCurriculumWorkspace(cards.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
 
   const [habitsRow] = db
     .select({ n: sql<number>`count(*)` })
     .from(habits)
-    .where(eq(habits.archived, false))
+    .where(
+      and(
+        eq(habits.archived, false),
+        opts.scope ? inCurriculumWorkspace(habits.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
 
   const [settings] = db.select().from(userSettings).limit(1).all()

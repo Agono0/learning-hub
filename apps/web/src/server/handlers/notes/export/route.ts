@@ -34,6 +34,7 @@ import {
 } from '@learning-hub/core/export'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -59,7 +60,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const params = Object.fromEntries(new URL(req.url).searchParams)
   const parsed = querySchema.safeParse(params)
   if (!parsed.success) {
@@ -79,9 +80,10 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
 
-  const bundle = collectNotesForExport(
-    parsed.data.noteId === undefined ? {} : { noteId: parsed.data.noteId },
-  )
+  const bundle = collectNotesForExport({
+    ...(parsed.data.noteId === undefined ? {} : { noteId: parsed.data.noteId }),
+    scope: writeScope(principal),
+  })
   if (parsed.data.noteId !== undefined && bundle.notes.length === 0) {
     throw new ApiError(404, 'note not found')
   }
