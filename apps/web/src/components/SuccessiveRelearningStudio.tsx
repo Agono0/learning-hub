@@ -404,7 +404,7 @@ export function SuccessiveRelearningStudio() {
                 {t('s4m.successiverelearning.43')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">
-                {t('s4m.successiverelearning.27')}
+                {t('s4m.successiverelearning.27', { scale: 100 })}
               </p>
             </div>
 
