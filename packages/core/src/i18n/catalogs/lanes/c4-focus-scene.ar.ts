@@ -24,11 +24,12 @@ export const ar: Record<string, string> = {
   'c4.scene.name.refused':
     'هذا الاسم لا يُعرض: اسم المشهد لا يجوز أن يدّعي فائدة، وقواعد الوقت لا تسمح بنصيحة عن وقت العمل أو النوم.',
   'c4.scene.name.prohibited': 'هذا الاسم لا يُعرض: {phrases}.',
+  'c4.scene.window.label': 'إعداد عرض وقت اليوم',
   'c4.scene.window.now': 'الآن: {window}',
-  'c4.scene.window.morning': 'صباح',
-  'c4.scene.window.afternoon': 'ظهر',
-  'c4.scene.window.evening': 'مساء',
-  'c4.scene.window.night': 'ليل',
+  'c4.scene.window.morning': 'الصباح',
+  'c4.scene.window.afternoon': 'الظهر',
+  'c4.scene.window.evening': 'المساء',
+  'c4.scene.window.night': 'الليل',
   'c4.scene.window.invalid':
     'كل ساعة من الساعات الأربع يجب أن تكون ساعة كاملة من ٠ إلى ٢٣، ولا تتطابق اثنتان منها.',
   'c4.scene.window.variantNone': 'هذا المشهد بوجه واحد، فيبدو كما هو في أي ساعة.',

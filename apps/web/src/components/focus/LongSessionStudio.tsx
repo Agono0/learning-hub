@@ -67,11 +67,12 @@ import {
   wallClockSynchronised,
 } from '@learning-hub/core/focus/clock/room-clock'
 import {
-  WINDOW_SETTING_LABEL,
   sceneNameClaimsBenefit,
   timeCopyViolations,
   usageTimesRecorded,
 } from '@learning-hub/core/focus/clock/time-claims'
+import { en as C4_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4-focus-scene'
+import { ar as C4_AR } from '@learning-hub/core/i18n/catalogs/lanes/c4-focus-scene.ar'
 import { en as LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long'
 import { ar as LANE_AR } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long.ar'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -89,7 +90,7 @@ import { GlassPanel } from '@/components/ui/glass-panel'
  * this panel reads its own two locales directly until that line lands; every key it uses is in the
  * file beside this one.
  */
-const LANE_CATALOGS = { en: LANE_EN, ar: LANE_AR }
+const LANE_CATALOGS = { en: { ...C4_EN, ...LANE_EN }, ar: { ...C4_AR, ...LANE_AR } }
 
 type Phase = 'draft' | 'running' | 'paused' | 'ended'
 
@@ -518,7 +519,7 @@ export function LongSessionStudio() {
           onChange={(next) => setRoomClockOn(next)}
         />
         <p className="text-xs text-tertiary">
-          {displayMode.label === 'room-time' ? t('c4b.long.roomTime') : WINDOW_SETTING_LABEL}
+          {displayMode.label === 'room-time' ? t('c4b.long.roomTime') : t('c4.scene.window.label')}
         </p>
         <TextField
           label={t('c4b.long.displayLabel')}

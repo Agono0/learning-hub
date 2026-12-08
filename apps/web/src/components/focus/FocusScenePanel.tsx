@@ -313,7 +313,7 @@ export function FocusScenePanel({
 
       {/* Time of day: a display setting, with the four hours the person chose. */}
       <div className="space-y-1.5">
-        <p className="text-xs font-medium text-secondary">{scene.windowLabel}</p>
+        <p className="text-xs font-medium text-secondary">{t('c4.scene.window.label')}</p>
         <p className="text-xs text-tertiary">
           {t('c4.scene.window.now', { window: windowName(scene.window) })}
           {scene.variant === null && ` · ${t('c4.scene.window.variantNone')}`}
@@ -327,7 +327,7 @@ export function FocusScenePanel({
               ['night', night, 'focus.scene.window-night'],
             ] as const
           ).map(([name, value, id]) => (
-            <label key={name} className="flex items-center gap-1.5 text-xs text-tertiary">
+            <label key={name} className="flex items-center gap-1.5 text-xs leading-5 text-tertiary">
               {windowName(name)}
               <input
                 type="number"
