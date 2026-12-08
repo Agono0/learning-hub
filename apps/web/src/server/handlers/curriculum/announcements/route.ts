@@ -17,9 +17,9 @@ import {
 } from '@learning-hub/db/repos/announcements'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { isCourseStaff } from '@/server/classroom'
-import { courseActor } from '@/server/curriculum-identity'
+import { COURSE_STAFF_CAPABILITY, courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -101,6 +101,9 @@ export const POST = withRoute(async (req: Request) => {
     })
     return res.ok ? Response.json({ ok: true, level: res.level }) : fail(res.error)
   }
+  // The notification level above is the caller's own row and stays open to a key; posting,
+  // resending and withdrawing are staff work, so a key has to hold the capability itself.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   if (!isCourseStaff(actor, body.courseId)) {
     throw new ApiError(403, 'Only course staff may post', undefined, 'staff_only')
   }

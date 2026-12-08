@@ -33,9 +33,10 @@ import {
   teachingAdaptation,
 } from '@learning-hub/db/repos/teaching-systems'
 import { readJson, withRoute } from '@/lib/api'
+import { requireKeyHolds } from '@/lib/auth'
 import { authorityRefusal } from '@/server/authority'
 import { isCourseStaff } from '@/server/classroom'
-import { courseActor } from '@/server/curriculum-identity'
+import { COURSE_STAFF_CAPABILITY, courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
@@ -139,6 +140,9 @@ export const POST = withRoute(async (req: Request) => {
   const staff = isCourseStaff(actor, body.courseId)
 
   if (body.action === 'course') {
+    // The adaptation branch below is the caller's own row and stays open to a key; changing how
+    // the course teaches is staff work, so a key has to hold the capability itself.
+    requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
     if (!staff) return authorityRefusal('Changing how this course teaches')
     const merged = mergeTeachingConfig(DEFAULT_TEACHING_CONFIG, body.patch ?? {})
     if (!merged.ok) {

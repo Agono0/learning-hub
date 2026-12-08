@@ -8,8 +8,9 @@
 import { z } from 'zod'
 import { getPassMarkView, percentToFraction, setPassMark } from '@learning-hub/db/repos/pass-marks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requireKeyHolds } from '@/lib/auth'
 import { isCourseStaff } from '@/server/classroom'
-import { courseActor } from '@/server/curriculum-identity'
+import { COURSE_STAFF_CAPABILITY, courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 
 export const access = {
@@ -47,6 +48,10 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
+  // A key is not a person on the roster: #7580 asks this route the course question, and a key
+  // minted by a rostered teacher would inherit that role from its owner. `classroomStaff` has held a
+  // key to this capability since it was written (server/classroom.ts); these routes ask it here too.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const body = await readJson(req, bodySchema)
   requireCourseStanding(actor, body.courseId)
   // #7580: the question is the course, not the capability. A rostered teacher or a holder of a

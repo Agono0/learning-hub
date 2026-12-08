@@ -16,8 +16,8 @@ import { enrollments } from '@learning-hub/db/schema/48-community-library-items-
 import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { canChangeSlug } from '@learning-hub/core/authoring/slug'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { courseActor } from '@/server/curriculum-identity'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { COURSE_STAFF_CAPABILITY, courseActor } from '@/server/curriculum-identity'
 import { isCourseStaff } from '@/server/classroom'
 import { requireCourseStanding } from '@/server/course-scope'
 import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
@@ -58,6 +58,10 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   // question as whether the caller teaches it. The slug is the address learners hold links to, so
   // the course decides before anything is written.
   const actor = await courseActor(req, 'content.read')
+  // A key is not a person on the roster: #7580 asks this route the course question, and a key
+  // minted by a rostered teacher would inherit that role from its owner. `classroomStaff` has held a
+  // key to this capability since it was written (server/classroom.ts); these routes ask it here too.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   requireCourseStanding(actor, courseId)
   if (!isCourseStaff(actor, courseId)) {
     throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')

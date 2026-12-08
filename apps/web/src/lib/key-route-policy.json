@@ -7,7 +7,7 @@
     "public": 46,
     "scopes": 331,
     "seat": 54,
-    "capability": 1317,
+    "capability": 1326,
     "unrecognised": 1
   },
   "bounds": {
@@ -2899,7 +2899,10 @@
     },
     "/api/courses/teaching": {
       "GET": "capability:content.read",
-      "POST": "capability:content.read"
+      "POST": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curiosity": {
       "GET": "capability:content.read",
@@ -2911,7 +2914,10 @@
     },
     "/api/curriculum/announcements": {
       "GET": "capability:content.read",
-      "POST": "capability:content.read"
+      "POST": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/assignments": {
       "GET": "capability:content.read",
@@ -2982,15 +2988,24 @@
     },
     "/api/curriculum/courses/[id]/bank": {
       "GET": "capability:content.read",
-      "POST": "capability:content.read",
-      "DELETE": "capability:content.read"
+      "POST": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ],
+      "DELETE": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/courses/[id]/certificate": {
       "GET": "capability:exam.read",
       "POST": "capability:exam.sit"
     },
     "/api/curriculum/courses/[id]/claim": {
-      "POST": "capability:content.read"
+      "POST": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/courses/[id]/exam": {
       "GET": "capability:exam.read",
@@ -3028,7 +3043,10 @@
       ]
     },
     "/api/curriculum/courses/[id]/slug": {
-      "PATCH": "capability:content.read"
+      "PATCH": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/courses/catalogue": {
       "GET": "capability:content.read"
@@ -3142,7 +3160,10 @@
         "capability:content.read",
         "capability:courses.staff"
       ],
-      "POST": "capability:content.read"
+      "POST": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/my-certificates": {
       "GET": "scopes:requireSessionOnly"
@@ -3155,7 +3176,10 @@
     },
     "/api/curriculum/pass-mark": {
       "GET": "capability:content.read",
-      "POST": "capability:content.read"
+      "POST": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/practice": {
       "POST": "scopes:requireSessionOnly"
@@ -3199,7 +3223,10 @@
     },
     "/api/curriculum/teaching": {
       "GET": "capability:content.read",
-      "POST": "capability:content.read"
+      "POST": [
+        "capability:content.read",
+        "capability:courses.staff"
+      ]
     },
     "/api/curriculum/tracks/[id]/order": {
       "GET": "capability:content.read"
