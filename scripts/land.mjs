@@ -1295,7 +1295,13 @@ if (isMain) {
   const verdictOut = verdictOutIndex >= 0 ? (argv[verdictOutIndex + 1] ?? '') : ''
   const gateOnly = argv.includes('--gate-only')
   const sideIndex = argv.indexOf('--side')
-  const side = sideIndex >= 0 ? (argv[sideIndex + 1] ?? '') : 'instinct'
+  const side = sideIndex >= 0 ? (argv[sideIndex + 1] ?? '') : ''
+  if (!side) {
+    console.error(
+      'land: --side is required (instinct or bro). It is not defaulted: a landing that omits it stamps the wrong side on main, and nobody notices for a week.',
+    )
+    process.exit(2)
+  }
   const expectIndex = argv.indexOf('--expect-head')
   const expectHead = expectIndex >= 0 ? (argv[expectIndex + 1] ?? '') : ''
   if (!number && !fromVerdict) {
