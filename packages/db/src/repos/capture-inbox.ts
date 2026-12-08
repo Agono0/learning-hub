@@ -19,6 +19,7 @@ import { clearedTodayCount } from '@learning-hub/core/capture/inbox-empty'
 import { desc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, quickCaptures } from '../schema'
+import { captureViewerWhere, type CaptureViewer } from './capture-viewer'
 import { withTransaction } from '../transaction'
 import { createNote } from './notes'
 
@@ -146,6 +147,7 @@ function toItem(row: CaptureRow, today: string): InboxItem {
  * discarded items (unless `includeDiscarded`). A deferred item whose date is today or earlier is `new`.
  */
 export function listInbox(
+  viewer: CaptureViewer,
   opts: {
     state?: CaptureState
     includeDiscarded?: boolean
@@ -160,6 +162,7 @@ export function listInbox(
   const rows = db
     .select()
     .from(quickCaptures)
+    .where(captureViewerWhere(viewer))
     .orderBy(desc(quickCaptures.createdAt), desc(quickCaptures.id))
     .all()
   const items: InboxItem[] = []
@@ -190,6 +193,7 @@ export interface InboxCounts {
 }
 
 export function inboxCounts(
+  viewer: CaptureViewer,
   opts: { today?: string; tz?: string; db?: LearningHubDB } = {},
 ): InboxCounts {
   const db = opts.db ?? getDb()
@@ -197,7 +201,7 @@ export function inboxCounts(
   const tz = opts.tz ?? 'UTC'
   const counts: InboxCounts = { new: 0, accepted: 0, deferred: 0, discarded: 0, clearedToday: 0 }
   const cleared: string[] = []
-  for (const row of db.select().from(quickCaptures).all()) {
+  for (const row of db.select().from(quickCaptures).where(captureViewerWhere(viewer)).all()) {
     const eff = effectiveState(row, today)
     const name = STATE_NAME[eff] ?? 'new'
     counts[name] += 1

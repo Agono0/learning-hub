@@ -908,7 +908,14 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
   // A first visit is not a dashboard: with no block planned, no session run and none running, the
   // page is the one card that starts a block. The history, the reports and the rest arrive once
   // there is something to report on.
-  const firstVisit = sessions.length === 0 && planRows.rows.length === 0 && session === null
+  // A failed read is not a first visit: with the plan or the history read failing, the panels below
+  // are the only place that failure can be said, and hiding them hid the failure too.
+  const firstVisit =
+    sessions.length === 0 &&
+    planRows.rows.length === 0 &&
+    session === null &&
+    !history.isError &&
+    !planQuery.isError
   const totalMinutes = sessions.reduce((n, s) => n + (s.actualMinutes ?? s.plannedMinutes), 0)
   const completedSessions = sessions.filter((s) => s.completed).length
   const totalLeaks = sessions.reduce((n, s) => n + s.leaks, 0)
@@ -1799,6 +1806,16 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                       </span>
                     )}
                   </div>
+                  {/* The pairing token below is this read. A failed read left the field showing
+                      "loading token" for good, so the desktop lock was neither applied nor
+                      released and nothing on screen said why. */}
+                  {bridge.isError ? (
+                    <LoadFailure
+                      error={bridge.error}
+                      what="failure.what.maxFocusLock"
+                      onRetry={() => void bridge.refetch()}
+                    />
+                  ) : null}
                   <p className="text-tertiary text-xs leading-relaxed">
                     {tShared('focus.extension.installA')}{' '}
                     <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
@@ -1831,6 +1848,15 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           same absence, so they wait until there is a block to show. */}
       {!firstVisit && (
         <>
+          {/* The plan read feeds the strip above; when it failed the strip drew nothing and this
+              panel used to be hidden as a "first visit", so nothing named the read. */}
+          {planQuery.isError ? (
+            <LoadFailure
+              error={planQuery.error}
+              what="failure.what.plannedBlock"
+              onRetry={() => void planQuery.refetch()}
+            />
+          ) : null}
           {/* ─── SESSION HISTORY (Shared) ─────────────────────────────────────── */}
           <MotionSurface id="focus.page" when="view">
             <div className="panel space-y-3">

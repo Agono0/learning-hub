@@ -92,6 +92,15 @@ function AdvancedPrepStudio() {
     <div className="space-y-4" data-testid="exam-prep-studio">
       <Panel title={t('exam.prep.controls.title')} data-testid="prep-controls">
         <div className="grid gap-3 sm:grid-cols-2">
+          {/* The saved exams are the options here. A read that failed left the select holding only
+              "choose a date", so the learner read it as "I have no saved exams". */}
+          {exams.isError ? (
+            <LocalizedLoadFailure
+              error={exams.error}
+              what={t('failure.what.examPacks')}
+              onRetry={() => void exams.refetch()}
+            />
+          ) : null}
           <SelectField
             label={t('exam.prep.savedExam')}
             value={examId}

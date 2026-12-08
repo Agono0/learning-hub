@@ -79,6 +79,7 @@ registerLaneCatalogs({
     "l7.export.err.expired": "That export has expired. Run a new one.",
     "l7.export.err.not_found": "That export no longer exists.",
     "l7.export.err.not_owner": "Only the workspace owner can export the audit log.",
+    "l7.export.err.over_storage_cap": "This workspace is over its hosted storage limit, so the export did not run. Free some space and it runs at its next scheduled time.",
     "l7.export.err.password_too_short": "The password needs at least 10 characters.",
     "l7.export.err.pin_limit": "You can keep up to 3 exports. Stop keeping one first.",
     "l7.export.err.range_incomplete": "That range holds too many events for one file. Choose a shorter one.",

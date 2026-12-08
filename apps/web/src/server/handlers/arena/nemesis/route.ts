@@ -16,7 +16,7 @@ import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
 import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { ARENA_GRADE_LOG_WINDOW } from '@learning-hub/core/arena/card-timeline'
-import { cardFrontText } from '@learning-hub/core/cards-text'
+import { cardFormatLabel, cardFrontText } from '@learning-hub/core/cards-text'
 import {
   analyzeCardPerformance,
   rankNemeses,
@@ -26,14 +26,16 @@ import {
 } from '@learning-hub/core/arena/nemesis'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const FRONT_MAX = 140
 
-function frontOf(content: unknown): string {
-  const text = cardFrontText(content) ?? ''
+function frontOf(content: unknown, type: string): string {
+  // A card whose front is a picture still says what it is (#7694).
+  const text = cardFrontText(content) ?? cardFormatLabel(type)
   return text.length > FRONT_MAX ? `${text.slice(0, FRONT_MAX - 1)}…` : text
 }
 
@@ -43,11 +45,9 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 5, 20)
 
-  // The grade logs are not scoped here because they cannot be: `arena_sessions` is keyed by a
-  // `user_id` that defaults to 'default' and carries no workspace column at all, so a filter would
-  // be invented rather than applied. The card rows below are scoped, which is what the response
-  // paints; the logs are the schema gap, not this handler's (#7637).
-  const logs = listSettledGradeLogs({ limit: ARENA_GRADE_LOG_WINDOW })
+  // The grade logs are the caller's own runs, keyed the way the write path keys them (#7720).
+  // `arena_sessions` has no workspace column; `user_id` is the ownership it has.
+  const logs = listSettledGradeLogs({ userId: worldUserId(principal), limit: ARENA_GRADE_LOG_WINDOW })
   const all = analyzeCardPerformance(logs)
   const nemeses = rankNemeses(all, limit)
   const redeemed = redeemedCards(all, limit)
@@ -62,7 +62,9 @@ export const GET = withRoute(async (req: Request) => {
   const byId = new Map(rows.map((r) => [r.id, r]))
   const decorate = (s: CardArenaStats) => ({
     ...s,
-    front: byId.has(s.cardId) ? frontOf(byId.get(s.cardId)!.content) : '(card removed)',
+    front: byId.has(s.cardId)
+      ? frontOf(byId.get(s.cardId)!.content, byId.get(s.cardId)!.type)
+      : '(card removed)',
     format: byId.get(s.cardId)?.type ?? null,
   })
 

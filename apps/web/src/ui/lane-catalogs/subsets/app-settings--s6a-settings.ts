@@ -12,6 +12,10 @@ registerLaneCatalogs({
   "s6a-settings": {
     "s6a.home.empty": "No settings in this group yet.",
     "s6a.home.groupReset": "Reset {group}",
+    "s6a.home.groupResetCancel": "Cancel",
+    "s6a.home.groupResetConfirm": "{count, plural, =0 {Reset} one {Reset # setting} other {Reset # settings}}",
     "s6a.home.groupResetDone": "{count, plural, =0 {Nothing to reset in {group}} one {# setting in {group} reset} other {# settings in {group} reset}}",
+    "s6a.home.groupResetNothing": "Nothing to reset in {group}: every setting there is already at its default.",
+    "s6a.home.groupResetPlanTitle": "{count, plural, =0 {No setting will change} one {Reset will change # setting} other {Reset will change # settings}}",
   },
 })

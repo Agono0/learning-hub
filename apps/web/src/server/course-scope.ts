@@ -16,8 +16,10 @@
  *   until the contract step of #7074, so this branch changes nothing today and is already in place
  *   for the day the column fills.
  * - the caller is not on the course: 403 `not_on_course`, from `courseRoleOf`, which admits a roster
- *   row, the course-staff capability (read the way `classroomStaff` reads it) and an active
- *   enrolment. A member with no standing in the course is refused here rather than at the repo.
+ *   row, a live staff grant on that course (`course_staff_grants`, #7684) and an active enrolment.
+ *   The install-wide capability is not enough on its own: it says what a person may do, not which
+ *   course they may do it on. A member with no standing in the course is refused here rather than
+ *   at the repo.
  *
  * A course id that names no row falls through to the route's own `not_found`/`unknown_course`
  * answer: this guard decides who may act on a course, not whether the course exists.

@@ -27,6 +27,12 @@ export const ar: Record<string, string> = {
   's6a.home.groupReset': 'إعادة {group}',
   's6a.home.groupResetDone':
     '{count, plural, zero {لا شيء لإعادته في {group}} one {أُعيد إعداد واحد في {group}} two {أُعيد إعدادان في {group}} few {أُعيدت # إعدادات في {group}} many {أُعيد # إعدادًا في {group}} other {أُعيد # إعداد في {group}}}',
+  's6a.home.groupResetNothing': 'لا شيء لإعادته في {group}: كل إعداد فيها على قيمته الافتراضية.',
+  's6a.home.groupResetPlanTitle':
+    '{count, plural, zero {لن تتغير أي إعدادات} one {ستتغير إعداد واحد} two {سيتغير إعدادان} few {ستتغير # إعدادات} many {سيتغير # إعدادًا} other {ستتغير # إعداد}}',
+  's6a.home.groupResetConfirm':
+    '{count, plural, zero {إعادة} one {أعِد إعدادًا واحدًا} two {أعِد إعدادين} few {أعِد # إعدادات} many {أعِد # إعدادًا} other {أعِد # إعداد}}',
+  's6a.home.groupResetCancel': 'إلغاء',
   's6a.quick.title': 'وصول سريع',
   's6a.quick.hint': 'الضوابط الخمسة التي تغيّرها أثناء القراءة. مفاتيح الأسهم تنقلك بينها.',
   's6a.profiles.title': 'ملفات على هذا الجهاز',

@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/db/sync-status'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { safeMessage } from '../errors'
 
 export const access = {
   public: false,
@@ -139,7 +140,7 @@ export const POST = withRoute(async (req: Request) => {
         message,
       )
     return Response.json(
-      { ok: false, error: message },
+      { ok: false, error: safeMessage(err) },
       { status: isClientOrConfigError ? 400 : 502 },
     )
   }

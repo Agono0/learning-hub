@@ -33,6 +33,7 @@ import {
   trackLanguageLine,
 } from '@learning-hub/core/courses'
 import { ApiError, withRoute } from '@/lib/api'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 import { writeScope } from '@/server/write-scope'
@@ -110,7 +111,10 @@ export const GET = withRoute(async (req: Request) => {
   const learnerIdFor = (requested: string | null): string => {
     const asked = requested?.trim() ?? ''
     if (asked === '' || asked === actor.actorId) return actor.actorId
-    if (actor.role !== 'publisher') {
+    // Install-level staff, and install-level on purpose (#7580). This read names a learner and no
+    // course - the same learner's record across every course they are on - so there is no course to
+    // scope it to. A course-scoped version would be a read that names the course as well.
+    if (!isCourseStaffForAnyCourse(actor)) {
       throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
     }
     return asked
@@ -258,5 +262,15 @@ export const POST = withRoute(async (req: Request) => {
  */
 export const DELETE = withRoute(async (req: Request) => {
   const courseId = Number(new URL(req.url).searchParams.get('courseId') ?? Number.NaN)
+  // #7784: this path had no gate of its own, so `courseDeleteResponse`'s `callerRefusal` - which
+  // asks only for the install-wide capability - was the whole of it. Ask the course first; a
+  // courseId that names nothing still reaches the shared 400 below.
+  const actor = await courseActor(req, 'content.read')
+  if (Number.isInteger(courseId) && courseId > 0) {
+    requireCourseStanding(actor, courseId)
+    if (!isCourseStaff(actor, courseId)) {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
+    }
+  }
   return courseDeleteResponse(req, courseId)
 })

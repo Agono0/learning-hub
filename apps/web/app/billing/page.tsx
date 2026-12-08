@@ -1,6 +1,7 @@
 import { BillingScreen } from '@/components/BillingScreen'
 import { BillingUsageSection } from '@/components/billing/BillingUsageSection'
 import { ExemptionsSection } from '@/components/billing/ExemptionsSection'
+import { PlanRequestsSection } from '@/components/billing/PlanRequestsSection'
 import { QuotesSection } from '@/components/billing/QuotesSection'
 import { SubscriptionSection } from '@/components/billing/SubscriptionSection'
 

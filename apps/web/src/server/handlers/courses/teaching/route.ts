@@ -34,6 +34,7 @@ import {
 } from '@learning-hub/db/repos/teaching-systems'
 import { readJson, withRoute } from '@/lib/api'
 import { authorityRefusal } from '@/server/authority'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 import { requireCourseStanding } from '@/server/course-scope'
 
@@ -109,8 +110,9 @@ export const GET = withRoute(async (req: Request) => {
     ok: true,
     courseId,
     ...state,
-    // Changing the course's system is the course staff capability, derived from the principal.
-    canManage: actor.role === 'publisher',
+    // Changing the course's system is course staff work on THIS course (#7580): the install owner,
+    // a teacher on its roster, or a live staff grant on it.
+    canManage: isCourseStaff(actor, courseId),
     systems: TEACHING_SYSTEMS,
     rejected: REJECTED_APPROACHES,
     // The profiles' cited reasoning (`mechanisms`, `notYet`) stays in core as the note for
@@ -133,7 +135,8 @@ export const POST = withRoute(async (req: Request) => {
   // caller's course (#7089). The adaptation row is the caller's own, and it still belongs to a
   // course they are on.
   requireCourseStanding(actor, body.courseId)
-  const staff = actor.role === 'publisher'
+  // #7580: the question is this course, not whether the capability is held somewhere.
+  const staff = isCourseStaff(actor, body.courseId)
 
   if (body.action === 'course') {
     if (!staff) return authorityRefusal('Changing how this course teaches')

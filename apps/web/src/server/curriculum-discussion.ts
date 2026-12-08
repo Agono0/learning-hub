@@ -16,6 +16,7 @@
  * `viewer` is the rule module's own shape, so `view()`, `ask()` and the rest decide anonymity and
  * access with the facts the server verified rather than with anything the client sent.
  */
+import { isCourseStaffOn } from '@learning-hub/db/repos/course-staff-grants'
 import { listTeachingRoster, teacherRoleOf } from '@learning-hub/db/repos/course-teachers'
 import { enrolmentOf } from '@learning-hub/db/repos/enrollments'
 import type { Viewer } from '@learning-hub/core/discussion'
@@ -40,8 +41,13 @@ export async function discussionViewer(req: Request, courseId: number): Promise<
   const actor = await courseActor(req, 'content.read')
   const staff = actor.role === 'publisher'
   const roster = listTeachingRoster(courseId)
+  // #7580: a staff grant on this course is a seat on this course, so it stands as its teacher the
+  // way a roster row does. The capability alone still only counts on a roster-less course, which is
+  // what the paragraph above says and what the removal rule depends on.
   const teachesThisCourse =
-    teacherRoleOf(courseId, actor.actorId) !== null || (roster.length === 0 && staff)
+    teacherRoleOf(courseId, actor.actorId) !== null ||
+    isCourseStaffOn(courseId, actor.actorId) ||
+    (roster.length === 0 && staff)
   const enrolled = enrolmentOf(courseId, actor.actorId)?.state === 'active'
   return {
     actor,

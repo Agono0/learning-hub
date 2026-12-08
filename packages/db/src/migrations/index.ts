@@ -129,6 +129,7 @@ import { captureMailNotifiedMigration } from './631-capture-mail-notified'
 import { captureAttachmentsMigration } from './632-capture-attachments'
 import { capturePrivateContextMigration } from './640-capture-private-context'
 import { captureProvenanceMigration } from './641-capture-provenance'
+import { captureOwnerAndTitleMigration } from './779-capture-owner-and-title'
 import { dropApiTokensMigration } from './642-drop-api-tokens'
 import { importBatchesMigration } from './705-import-batches'
 import { pageAliasesMigration } from './711-page-aliases'
@@ -487,13 +488,14 @@ import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
 import { focusSessionNoteWorkspaceScopeMigration } from './773-focus-session-note-workspace-scope'
 import { masteryKeyWorkspaceMigration } from './774-mastery-key-workspace'
+import { masteryLearnerExpandMigration } from './780-mastery-learner-expand'
 import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-project-workspace-backfill'
 import { billingQuotesMigration } from './776-billing-quotes'
 import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
-import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
+import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1259,13 +1261,25 @@ export const MIGRATIONS: readonly Migration[] = [
   // grants took that number. Recorded in docs/migrations/reserved.md.
   revlogActorAttributionMigration,
 
+  // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
+  courseStaffGrantsMigration,
+  // Whose capture it is, and what it should be called. Reserved number 779 (docs/migrations/reserved.md).
+  captureOwnerAndTitleMigration,
+
+  // The mastery row gains a learner, and its keys grow to name one (#7072). Expand only: the column
+  // is nullable, the rows that exist keep a NULL learner and keep exactly the meaning they have
+  // today, and the contract step follows the data owner's decision about the blended rows. Number
+  // 780: 774 is the mastery key's, 775 the promoted-project backfill's (#7636), 776 the billing
+  // quotes table's (#7626), 777 the course staff grants table's (#7580), 778 the revlog actor
+  // attribution's (#6794) and 779 the capture owner columns' (#2827), all landed or reserved.
+  // Recorded in docs/migrations/reserved.md.
+  masteryLearnerExpandMigration,
+
   // 781: whose prototype session it is (#7089). One nullable `actor_id` on the session ledger and
   // one index, no SQL backfill because the install owner's handle is not a row in the database.
   // Recorded in docs/migrations/reserved.md.
   prototypeSessionActorMigration,
 
-  // 777: a staff seat that names the courses it covers (#7580). One table, no backfill.
-  courseStaffGrantsMigration,
   // The skills catalog's keys name a workspace (#7707). Until this, `skills_name_idx` was unique on the
   // name alone and `skill_edges_pair_idx` on the pair alone, so two workspaces could not both hold a
   // skill called "Fractions" - a write that refuses on a row the writer cannot see. No data and no

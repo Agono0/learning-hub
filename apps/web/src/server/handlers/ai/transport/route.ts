@@ -12,7 +12,7 @@
  * validates it at the boundary. No provider is contacted by this route.
  */
 import { z } from 'zod'
-import { eq, gte } from 'drizzle-orm'
+import { and, eq, gte } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { getChatSession } from '@learning-hub/db/repos/canvas'
 import { getIdea } from '@learning-hub/db/repos/ideas'
@@ -37,6 +37,7 @@ import { dayKey } from '@learning-hub/core/streaks'
 import { getAISettingsFromDb } from '@/lib/ai'
 import { jsonError, readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import { sourcesWorkspace } from '../../reading/_workspace'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
@@ -55,7 +56,15 @@ async function buildPrompt(
       let context = text('context')
       const contextId = Number(params.get('contextId') ?? 0)
       if (!context && contextId) {
-        const [note] = await db.select().from(notes).where(eq(notes.id, contextId)).limit(1)
+        // The note's text goes into the prompt, so it is the caller's note or nothing (#7745): the
+        // id arrives in the query, and `content.read` says nothing about whose row it is.
+        const [note] = await db
+          .select()
+          .from(notes)
+          .where(
+            and(eq(notes.id, contextId), inCallerWorkspace(notes.workspaceId, workspaceId)),
+          )
+          .limit(1)
         if (note) context = `[${note.title}] ${note.content.slice(0, 2000)}`
       }
       return context

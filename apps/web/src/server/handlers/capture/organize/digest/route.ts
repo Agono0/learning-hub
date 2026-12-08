@@ -25,7 +25,7 @@ export const access = { public: false, scope: 'actor', capability: 'capture.orga
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const p = new URL(req.url).searchParams
   const tz = Number(p.get('tz') ?? '0')
   const tzOffset = Number.isFinite(tz) ? Math.trunc(tz) : 0
@@ -33,7 +33,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!DAY.test(day)) {
     return Response.json({ error: 'Day must be YYYY-MM-DD.' }, { status: 400 })
   }
-  const captures = captureOrganizeRepo.digestInput()
+  const captures = captureOrganizeRepo.digestInput(principal)
   const digest =
     p.get('period') === 'weekly'
       ? weeklyDigest(captures, day, tzOffset)

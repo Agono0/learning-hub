@@ -5,6 +5,7 @@ import { focusAllowlistInputSchema } from '@learning-hub/core/focus-lock'
 import { createFocusAllowlist, listFocusAllowlists } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { safeMessage } from '../../errors'
 
 export const access = {
   public: false,
@@ -25,7 +26,6 @@ export const POST = withRoute(async (req: Request) => {
     const created = createFocusAllowlist(body, { actorId: principal.actorId })
     return Response.json({ ok: true, allowlist: created }, { status: 201 })
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    return Response.json({ ok: false, error: message }, { status: 400 })
+    return Response.json({ ok: false, error: safeMessage(err) }, { status: 400 })
   }
 })

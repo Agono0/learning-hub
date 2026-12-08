@@ -22,13 +22,14 @@ import { getCourseOverview, recordExamAttempt } from '@learning-hub/db/repos/lea
 import { effectivePassMark } from '@learning-hub/db/repos/pass-marks'
 import { examItemsForCourse } from '@learning-hub/db/repos/question-banks'
 import { courses, examDates } from '@learning-hub/db/schema/04-curriculum'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 import { keyedRandom, publicExercise, restoreAnswer } from '@/server/exam-public'
 import { writeScope } from '@/server/write-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
 import type { ContentScope } from '@learning-hub/db/repos/content-scope'
 
 export const access = {
@@ -54,7 +55,15 @@ function examIdsOf(courseId: number): number[] {
  * time limit stay the course's own. A course with no bank reads the questions in its document.
  */
 function examOf(scope: ContentScope, courseId: number) {
-  const row = db.select({ spec: courses.spec }).from(courses).where(eq(courses.id, courseId)).get()
+  // The course id comes from the path, so it is read in the caller's scope like every other read in
+  // this function (#7745): another workspace's course has no exam to sit here.
+  const row = db
+    .select({ spec: courses.spec })
+    .from(courses)
+    .where(
+      and(eq(courses.id, courseId), inCallerWorkspace(courses.workspaceId, scope.workspaceId)),
+    )
+    .get()
   const spec = (row?.spec as LhcfCourse | null)?.finalExam ?? null
   const frozen = examItemsForCourse(scope, courseId)
   // Items tagged for the placement check are not graded here (LMS-081 rule 7).

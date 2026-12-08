@@ -11,6 +11,7 @@ import { maxSessionExtendSchema } from '@learning-hub/core/focus-lock'
 import { extendMaxFocusSession } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { safeMessage } from '../../../errors'
 
 export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
@@ -27,6 +28,6 @@ export const POST = withRoute(async (req: Request) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const isConflict = /No active Max Focus|exit is pending/.test(message)
-    return Response.json({ ok: false, error: message }, { status: isConflict ? 409 : 400 })
+    return Response.json({ ok: false, error: safeMessage(err) }, { status: isConflict ? 409 : 400 })
   }
 })

@@ -206,7 +206,7 @@ export const GET = withRoute(async function GET(req: Request) {
         limit,
         config: applyArenaModifier(
           modifier,
-          guardianConfig(guardianForRun(getArenaStats().runs), ARENA_DEFAULTS),
+          guardianConfig(guardianForRun(getArenaStats({ userId: ownerId }).runs), ARENA_DEFAULTS),
         ),
         guardian: null,
         drillEmpty: true,
@@ -305,7 +305,7 @@ export const GET = withRoute(async function GET(req: Request) {
 
   // The guardian rotates deterministically over the player's run count, so
   // the client and the settlement recompute always agree on the tuning.
-  const runNumber = getArenaStats().runs
+  const runNumber = getArenaStats({ userId: ownerId }).runs
   const archetype = guardianForRun(runNumber)
   const boss = cardsWithPreviews.length >= BOSS_CHALLENGE_THRESHOLD
   const tunedConfig = applyArenaModifier(modifier, guardianConfig(archetype, ARENA_DEFAULTS))

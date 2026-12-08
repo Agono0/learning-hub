@@ -65,6 +65,10 @@ export const quickCaptures = table(
     sourceApp: text('source_app'),
     /** A mail item's sender address. Never the headers. */
     senderAddress: text('sender_address'),
+    /** Whose capture this is (#2827, migration 779). Nullable: a row written before the column has no owner, and the read paths treat null as the install owner's rows. */
+    ownerId: text('owner_id'),
+    /** The name the item should carry (#7589, migration 779), distinct from `sourceTitle`, which is provenance. */
+    title: text('title'),
     capturedAt: text('captured_at'),
   },
   (t) => [

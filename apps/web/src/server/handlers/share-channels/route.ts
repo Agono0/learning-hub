@@ -547,7 +547,7 @@ export const POST = withRoute(async (req: Request) => {
           return Response.json({ error: safeMessage(err), code: err.code }, { status })
         }
         return Response.json(
-          { error: err instanceof Error ? err.message : String(err), code: 'network' },
+          { error: err instanceof Error ? safeMessage(err) : String(err), code: 'network' },
           { status: 502 },
         )
       } finally {

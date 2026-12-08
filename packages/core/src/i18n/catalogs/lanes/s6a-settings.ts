@@ -31,6 +31,13 @@ export const en: Record<string, string> = {
   's6a.home.groupReset': 'Reset {group}',
   's6a.home.groupResetDone':
     '{count, plural, =0 {Nothing to reset in {group}} one {# setting in {group} reset} other {# settings in {group} reset}}',
+  's6a.home.groupResetNothing':
+    'Nothing to reset in {group}: every setting there is already at its default.',
+  's6a.home.groupResetPlanTitle':
+    '{count, plural, =0 {No setting will change} one {Reset will change # setting} other {Reset will change # settings}}',
+  's6a.home.groupResetConfirm':
+    '{count, plural, =0 {Reset} one {Reset # setting} other {Reset # settings}}',
+  's6a.home.groupResetCancel': 'Cancel',
   's6a.quick.title': 'Quick access',
   's6a.quick.hint': 'The five controls you change while reading. Arrow keys move between them.',
   's6a.profiles.title': 'Profiles on this device',
