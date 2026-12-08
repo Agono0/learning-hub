@@ -1684,6 +1684,11 @@ export const PRESETS = {
         // opens on, then a page in it from a file the person picked.
         ['ingest', 'camera', ''],
         ['ingest', 'pages', ''],
+        // WFD-001 to WFD-005: the watched-folder panel. The directory picker is the one thing a
+        // headless shot cannot do, so the entry answers it with a real File list and the panel
+        // decides the rest. `failing` is the same folder after it was moved away.
+        ['watch', 'picked', ''],
+        ['watch', 'failing', ''],
       ].map(([screen, state, extra]) => ({
         label: `${screen}-${state}-${lang}`,
         query: `screen=${screen}&state=${state}&lang=${lang}${extra ? `&${extra}` : ''}`,
@@ -1806,6 +1811,27 @@ export const PRESETS = {
           },
         }
       }
+      if (label.startsWith('watch-')) {
+        // A watch starts from a folder a person picks, so the click path picks one. The panel reads
+        // the folder's names, sizes and times only; Import is not pressed here, because the point of
+        // the shot is the preview and the failure line.
+        await page.getByRole('button', { name: /Choose a folder|اختر مجلدًا/ }).first().click()
+        await page.waitForTimeout(800)
+        const text = await screenText()
+        return {
+          probe: {
+            // The three text files the scan would import, and neither the PDF nor the audio file,
+            // which this surface cannot send.
+            watchPicked:
+              /lecture-01\.md/.test(text) &&
+              /lecture-02\.txt/.test(text) &&
+              /notes\.html/.test(text) &&
+              !/handout\.pdf/.test(text),
+            // A folder that is gone says so, in the language the frame is in.
+            watchFailure: /no longer at this path|لم يعد في هذا المسار/.test(text),
+          },
+        }
+      }
       return {}
     },
     check: (probe) => [
@@ -1822,6 +1848,12 @@ export const PRESETS = {
         : []),
       ...(probe.ingestPages === false
         ? ['the ingest page listed no page after a file was picked']
+        : []),
+      ...(probe.watchPicked === false
+        ? ['the watched-folder preview did not list the text files the folder holds']
+        : []),
+      ...(probe.watchFailure === false
+        ? ['the unreadable folder did not say why it could not be read']
         : []),
     ],
   },

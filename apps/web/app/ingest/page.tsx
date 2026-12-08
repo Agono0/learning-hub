@@ -11,6 +11,7 @@ import { PageHeader } from '@/ui/PageHeader'
 import { UniversalIngestStudio } from '@/components/UniversalIngestStudio'
 import { ScanToCards } from '@/components/capture/ScanToCards'
 import { IntakeHub } from '@/components/capture/intake/IntakeHub'
+import { WatchedFolderPanel } from '@/components/capture/intake/WatchedFolderPanel'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 // The capture-intake lane this page paints; the page's own keys live there with the
@@ -28,6 +29,8 @@ export default function UniversalIngestPage() {
       />
 
       <IntakeHub />
+
+      <WatchedFolderPanel />
 
       <UniversalIngestStudio />
 

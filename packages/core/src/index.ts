@@ -375,3 +375,54 @@ export { readPayload } from './private-vault'
 export * from './settings/theme-schedule'
 export * from './settings/theme-compliance'
 export * from './settings/accent-choice'
+
+// WFD-001 to WFD-006 (`core/watch`, spec 17.12): the watched-folder module, which nothing under
+// `apps` could reach before `/ingest` rendered a surface for it. Exported by name rather than
+// `export *` because `FailureKind` already exists in this barrel (private-vault/outage) and a star
+// export would drop one of the two silently; the watch one is re-exported as `WatchFailureKind`.
+// Every other name below is unique in the barrel, so a future module that adds one of them fails
+// loudly here instead of quietly taking the name over.
+export {
+  newWatch,
+  inScanScope,
+  writeAttempt,
+  removeWatch,
+  availability,
+  classify,
+  scanSummary,
+  baseTitle,
+  applyTagRules,
+  dateFromName,
+  nameItem,
+  previewName,
+  dedupe,
+  recordMove,
+  onFileDeleted,
+  sourcePaths,
+  reAddWatch,
+  healthyWatch,
+  failureLine,
+  watchBackoffMs,
+  onScanFailure,
+  onScanSuccess,
+  pauseWatch,
+  onFailureItems,
+  watchRemovalCounts,
+  watchRemovalPlan,
+  afterRemoval,
+  type WatchConfig,
+  type WatchState,
+  type WatchHealth,
+  type FailureKind as WatchFailureKind,
+  type ScanFile,
+  type ScanSummary,
+  type Skip,
+  type SkipReason,
+  type NamingInput,
+  type NamedItem,
+  type TagRule,
+  type FileRecord,
+  type DedupeVerdict,
+  type RemovalCounts,
+  type RemovalChoice,
+} from './watch'

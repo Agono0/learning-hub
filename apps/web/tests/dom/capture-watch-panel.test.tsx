@@ -1,0 +1,111 @@
+/**
+ * WFD-001 to WFD-005 on `/ingest`: a folder that cannot be read says why, and a folder that can be
+ * read lists what it would take without taking anything until the person confirms (spec 17.12).
+ *
+ * The directory picker is the browser's, so it is the one thing stubbed here; every verdict after it
+ * comes from the module the panel is built on (`packages/core/src/watch`).
+ */
+import React from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+
+const { apiSend } = vi.hoisted(() => ({ apiSend: vi.fn(async () => ({})) }))
+vi.mock('../../src/lib/transport', () => ({ apiSend }))
+
+import { WatchedFolderPanel } from '../../src/components/capture/intake/WatchedFolderPanel'
+
+const DAY_MS = 864e5
+
+type PickerWindow = Window & { showDirectoryPicker?: () => Promise<unknown> }
+
+afterEach(() => {
+  cleanup()
+  apiSend.mockClear()
+  delete (window as PickerWindow).showDirectoryPicker
+})
+
+function folder(files: { name: string; text: string; age: number }[]) {
+  return {
+    name: 'Course notes',
+    async *values() {
+      for (const entry of files) {
+        const file = new File([entry.text], entry.name, { lastModified: Date.now() - entry.age })
+        yield { kind: 'file', name: entry.name, getFile: async () => file }
+      }
+    },
+  }
+}
+
+function unreadable() {
+  return {
+    name: 'Gone',
+    async *values() {
+      throw new DOMException('the folder is gone', 'NotFoundError')
+    },
+  }
+}
+
+describe('watched folder panel', () => {
+  it('says why a folder could not be read, and never shows an empty list', async () => {
+    ;(window as PickerWindow).showDirectoryPicker = async () => unreadable()
+    render(<WatchedFolderPanel />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Choose a folder/i }))
+
+    expect(await screen.findByText(/no longer at this path/i)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Choose the folder again/i })).toBeTruthy()
+    // The one thing a person would misread: an empty preview.
+    expect(screen.queryByText(/will become captures/i)).toBeNull()
+  })
+
+  it('lists the files it would import and imports nothing before the person confirms', async () => {
+    ;(window as PickerWindow).showDirectoryPicker = async () =>
+      folder([
+        { name: 'lecture-01.md', text: '# one', age: 3 * DAY_MS },
+        { name: 'notes.txt', text: 'two', age: 2 * DAY_MS },
+        { name: 'handout.pdf', text: '%PDF-1.4', age: 4 * DAY_MS },
+      ])
+    render(<WatchedFolderPanel />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Choose a folder/i }))
+
+    expect(await screen.findByText(/2 files will become captures/i)).toBeTruthy()
+    expect(screen.getByText('lecture-01.md')).toBeTruthy()
+    // A PDF is a file the scan accepts and this surface cannot send, so it is not promised.
+    expect(screen.queryByText('handout.pdf')).toBeNull()
+    expect(apiSend).not.toHaveBeenCalled()
+  })
+
+  it('holds back a file written a moment ago, because the scan waits for ten stable seconds', async () => {
+    ;(window as PickerWindow).showDirectoryPicker = async () =>
+      folder([
+        { name: 'settled.md', text: '# settled', age: 3 * DAY_MS },
+        { name: 'just-saved.md', text: '# just saved', age: 2_000 },
+      ])
+    render(<WatchedFolderPanel />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Choose a folder/i }))
+
+    expect(await screen.findByText(/will become captures/i)).toBeTruthy()
+    expect(screen.getByText('settled.md')).toBeTruthy()
+    expect(screen.queryByText('just-saved.md')).toBeNull()
+  })
+
+  it('imports the files it listed when the person presses Import', async () => {
+    ;(window as PickerWindow).showDirectoryPicker = async () =>
+      folder([
+        { name: 'lecture-01.md', text: '# one', age: 3 * DAY_MS },
+        { name: 'notes.txt', text: 'two', age: 2 * DAY_MS },
+      ])
+    render(<WatchedFolderPanel />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Choose a folder/i }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Import$/i }))
+
+    await waitFor(() => expect(apiSend).toHaveBeenCalledTimes(2))
+    expect(apiSend).toHaveBeenCalledWith('/api/hud/capture', 'POST', {
+      text: '# one',
+      sourceTitle: 'lecture-01.md',
+    })
+  })
+})
