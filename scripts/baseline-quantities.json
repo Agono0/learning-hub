@@ -107,7 +107,7 @@
       "quantity": "elements with no accessible name",
       "unit": "elements",
       "shape": "array",
-      "count": 68,
+      "count": 41,
       "measuredBy": "scripts/check-aria-labels.mjs",
       "command": "node scripts/check-aria-labels.mjs",
       "measured": "2026-12-08",
