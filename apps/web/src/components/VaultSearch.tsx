@@ -59,7 +59,7 @@ export function VaultSearch({
         <input
           type="search"
           className="input input-icon-start"
-          placeholder="Search the vault"
+          placeholder={t('vaultkeys.search.aria')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           aria-label={t('vaultkeys.search.aria')}

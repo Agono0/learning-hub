@@ -12,6 +12,7 @@ import { MIN_PASSPHRASE_LENGTH } from '@learning-hub/core/private-vault/key-ring
 import { Badge, Button, Callout, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { createAppTranslator } from '@/lib/app-translator'
+import { useResolvedLocale } from '@/lib/use-resolved-locale'
 import '@/ui/lane-catalogs/subsets/src-components--a8-vault-keys'
 
 /** The Arabic word accepted when the interface is Arabic (ENC-054 and ENC-055 rule 6). */
@@ -56,6 +57,7 @@ export function VaultAtRestPanel({
   busy = false,
 }: VaultAtRestPanelProps) {
   const { t, dir } = useAppTranslator(locale)
+  const resolvedLocale = useResolvedLocale(locale)
   const state = effectiveMode(mode, job)
   const [pass, setPass] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -79,7 +81,7 @@ export function VaultAtRestPanel({
 
   const submitDisable = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!canDisableAtRest(typed, locale)) return setError('typed')
+    if (!canDisableAtRest(typed, resolvedLocale)) return setError('typed')
     setError(null)
     onDisable(pass)
     setPass('')

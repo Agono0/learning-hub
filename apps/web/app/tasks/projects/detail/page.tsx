@@ -53,7 +53,7 @@ interface TasksResponse {
     projectId: number | null
     tagIds: number[]
     isDone: boolean
-    wonthado: boolean
+    wontDo: boolean
     due: string | null
     timeSpentOnDay: Record<string, number>
   }>
@@ -218,7 +218,7 @@ function ProjectDetailPageInner() {
   const tasks = tasksQ.data?.tasks ?? []
   const totals = useMemo(() => workContextTotals(tasks, today), [tasks, today])
   const todayMs = totals.perProject.get(projectId) ?? 0
-  const openCount = tasks.filter((task) => !task.isDone && !task.wonthado).length
+  const openCount = tasks.filter((task) => !task.isDone && !task.wontDo).length
   // A failed tasks read is not a project with no tasks. The count in the header, the empty state
   // and the number the delete question quotes are all made from data that never arrived.
   const tasksFailed = tasksQ.isError
@@ -525,10 +525,10 @@ function ProjectDetailPageInner() {
                 <ul className="flex flex-col gap-1">
                   {tasks.map((task) => (
                     <li key={task.id} className="flex items-center gap-2 text-sm">
-                      <Badge tone={task.isDone ? 'success' : task.wonthado ? 'danger' : 'neutral'}>
+                      <Badge tone={task.isDone ? 'success' : task.wontDo ? 'danger' : 'neutral'}>
                         {task.isDone
                           ? t('s4n.tasks.done')
-                          : task.wonthado
+                          : task.wontDo
                             ? t('s4n.tasks.wont')
                             : t('s4n.tasks.open')}
                       </Badge>

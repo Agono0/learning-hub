@@ -162,7 +162,7 @@ export interface TaskLike {
   id: number
   tagIds: number[]
   isDone?: boolean
-  wonthado?: boolean
+  wontDo?: boolean
 }
 
 /** True when a task matches ONE selected tag (real or virtual). */

@@ -47,7 +47,7 @@ const task = (id: number, extra: Record<string, unknown> = {}) => ({
   projectId: 7,
   tagIds: [7],
   isDone: false,
-  wonthado: false,
+  wontDo: false,
   due: null,
   timeSpentOnDay: {},
   ...extra,

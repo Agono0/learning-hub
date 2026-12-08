@@ -30,16 +30,16 @@ function task(
   overrides: Partial<CreateTaskInput> & {
     id?: number
     isDone?: boolean
-    wonthado?: boolean
+    wontDo?: boolean
   } = {},
 ): TaskItem {
-  const { id, isDone, wonthado, ...input } = overrides
+  const { id, isDone, wontDo, ...input } = overrides
   const base = createTask({ title: 'A task', ...input }, `${TODAY}T00:00:00Z`)
   return {
     ...base,
     id: id ?? 1,
     isDone: isDone ?? false,
-    wonthado: wonthado ?? false,
+    wontDo: wontDo ?? false,
     doneAt: isDone === true ? `${TODAY}T00:00:00Z` : null,
   }
 }
@@ -97,7 +97,7 @@ describe('rule chips — matching', () => {
       label: 'Chip',
       filter: {
         isDone: false,
-        wonthado: false,
+        wontDo: false,
         priority: ['high', 'medium'],
         projectId: 7,
         tagId: 3,
@@ -153,7 +153,7 @@ describe('Kanban built-in', () => {
         task({ id: 1, priority: 'none' }),
         task({ id: 2, priority: 'high' }),
         task({ id: 3, isDone: true }),
-        task({ id: 4, wonthado: true, priority: 'medium' }),
+        task({ id: 4, wontDo: true, priority: 'medium' }),
       ],
       TODAY,
     )
@@ -189,7 +189,7 @@ describe('Eisenhower built-in', () => {
     expect(
       eisenhowerQuadrant(task({ isDone: true, priority: 'high', due: TODAY }), TODAY),
     ).toBeNull()
-    expect(eisenhowerQuadrant(task({ wonthado: true }), TODAY)).toBeNull()
+    expect(eisenhowerQuadrant(task({ wontDo: true }), TODAY)).toBeNull()
   })
 
   it('overdue tasks are urgent (q1/q3 regardless of future window)', () => {
@@ -268,10 +268,10 @@ describe('applyChip (the drag contract)', () => {
 
   it('re-opening never silently clears a won’t-do decision', () => {
     const reopen = { id: 'r', label: 'chip', filter: {}, apply: { isDone: false as const } }
-    const t = task({ wonthado: true })
+    const t = task({ wontDo: true })
     const next = applyChip(t, reopen, TODAY)
     expect(next.isDone).toBe(false)
-    expect(next.wonthado).toBe(true)
+    expect(next.wontDo).toBe(true)
   })
 
   it('rejects impossible patches (clearDue + due) at the boundary', () => {

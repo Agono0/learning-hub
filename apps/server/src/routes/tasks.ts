@@ -133,7 +133,7 @@ async function postTrackTime(req: IncomingMessage, res: ServerResponse): Promise
   const body = await readJson(req, trackBodySchema)
   const task = getTaskItem(body.id)
   if (!task) throw new ApiError(404, `task #${body.id} not found`)
-  if (task.isDone || task.wonthado) {
+  if (task.isDone || task.wontDo) {
     throw new ApiError(400, 'Completed and won\u2019t-do tasks are not trackable.')
   }
   try {

@@ -422,11 +422,11 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
-  'privatevault.error.short',
-  'privatevault.field.passphraseHint',
-  'privatevault.settings.minutes',
-  'privatevault.settings.seconds',
-  'privatevault.unlock.notice',
+  'secrets.error.short',
+  'secrets.field.passphraseHint',
+  'secrets.settings.minutes',
+  'secrets.settings.seconds',
+  'secrets.unlock.notice',
   'quarantine.row.transitions',
   'quarantine.stuck',
   'report.pair',
@@ -741,12 +741,12 @@ describe('swept Arabic count messages', () => {
     expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
   })
   it('agrees the noun in the vault and security lane', () => {
-    expect(say('privatevault.settings.minutes', 2)).toBe('دقيقتان')
-    expect(say('privatevault.settings.minutes', 11)).toBe('١١ دقيقة')
-    expect(say('privatevault.settings.minutes', 100)).toBe('١٠٠ دقيقة')
-    expect(say('privatevault.settings.seconds', 3)).toBe('٣ ثوانٍ')
-    expect(say('privatevault.error.short', 2)).toBe('استخدم حرفين على الأقل.')
-    expect(say('privatevault.error.short', 11)).toBe('استخدم ١١ حرفًا على الأقل.')
+    expect(say('secrets.settings.minutes', 2)).toBe('دقيقتان')
+    expect(say('secrets.settings.minutes', 11)).toBe('١١ دقيقة')
+    expect(say('secrets.settings.minutes', 100)).toBe('١٠٠ دقيقة')
+    expect(say('secrets.settings.seconds', 3)).toBe('٣ ثوانٍ')
+    expect(say('secrets.error.short', 2)).toBe('استخدم حرفين على الأقل.')
+    expect(say('secrets.error.short', 11)).toBe('استخدم ١١ حرفًا على الأقل.')
     expect(say('audit.count', 2)).toBe('حدثان')
     expect(say('audit.count', 11)).toBe('١١ حدثًا')
     expect(say('audit.count', 100)).toBe('١٠٠ حدث')

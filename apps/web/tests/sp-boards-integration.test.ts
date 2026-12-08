@@ -87,7 +87,7 @@ function row(overrides: Partial<TaskItem> & { id: number }): TaskItem {
     deadline: null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: null,
     order: id,
     createdAt: `${TODAY}T00:00:00Z`,

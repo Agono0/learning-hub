@@ -67,8 +67,8 @@ export function clearsMarker(confirmed: boolean): boolean {
 
 /** ENC-436 rule 3: one message, and it offers the retry. */
 export function incompleteMessage(): {
-  template: 'privatevault.ceremony.incomplete'
+  template: 'secrets.ceremony.incomplete'
   retryAction: true
 } {
-  return { template: 'privatevault.ceremony.incomplete', retryAction: true }
+  return { template: 'secrets.ceremony.incomplete', retryAction: true }
 }

@@ -22,7 +22,7 @@ interface TipsResponse {
 }
 
 export function OnboardingTipsPanel({ locale }: { locale?: string | null }) {
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   const qc = useQueryClient()
   const { data, isError } = useQuery<TipsResponse>({
     queryKey: ['onboarding-tips'],

@@ -13,7 +13,7 @@ registerLaneCatalogs({
     "vaultArchive.export.confirm": "Type it again",
     "vaultArchive.export.count": "{count, plural, =0 {Secrets are empty} one {# item in Secrets} other {# items in Secrets}}",
     "vaultArchive.export.download": "Download the file",
-    "vaultArchive.export.fileName": "vault-archive-{date}.json",
+    "vaultArchive.export.fileName": "secrets-archive-{date}.json",
     "vaultArchive.export.heading": "Export",
     "vaultArchive.export.passphrase": "Passphrase for the file",
     "vaultArchive.export.ready": "The file is ready. Save it somewhere you control.",

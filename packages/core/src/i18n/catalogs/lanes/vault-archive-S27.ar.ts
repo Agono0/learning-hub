@@ -21,7 +21,7 @@ export const ar: Record<string, string> = {
   'vaultArchive.export.busy': 'جارٍ ختم الملف…',
   'vaultArchive.export.ready': 'الملف جاهز. احفظه في مكان تتحكم فيه.',
   'vaultArchive.export.download': 'نزّل الملف',
-  'vaultArchive.export.fileName': 'vault-archive-{date}.json',
+  'vaultArchive.export.fileName': 'secrets-archive-{date}.json',
   'vaultArchive.export.warning':
     'كل من يملك هذا الملف وعبارة مروره يستطيع قراءة كل عنصر فيه. ولا يمكن سحبه بعد ذلك.',
 
