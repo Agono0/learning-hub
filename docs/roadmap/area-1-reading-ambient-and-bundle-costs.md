@@ -121,7 +121,7 @@ Whether the bundler drops it today is exactly the `sideEffects` question TD-07 a
 
 ## BUNDLE-5. Get `zod` out of the five client routes that reach it
 
-**Closed 2026-12-08.** The five client routes this task named left zod's reach when the four `apps/web/src/lib` modules were rewritten with hand-written narrowing and `import type` for the engine types (`board-views.ts`, `calendar-feeds.ts`, `task-view-settings.ts`, `project-bookmarks.ts`; each says why at the top), and `packages/core/src/perf/heavy-modules.json` still accepts no eager route for zod (`eagerOn: []`).
+**Closed 2026-12-08 (#7391).** The five client routes this task named left zod's reach when the four `apps/web/src/lib` modules were rewritten with hand-written narrowing and `import type` for the engine types (`board-views.ts`, `calendar-feeds.ts`, `task-view-settings.ts`, `project-bookmarks.ts`; each says why at the top), and `packages/core/src/perf/heavy-modules.json` still accepts no eager route for zod (`eagerOn: []`).
 
 The closing run found that the instrument was wrong, not the tree. `scripts/check-perf-budget.mjs` read the per-specifier type modifier (`import { type A } from 'x'`) as a value import, so a route was charged for zod through a clause the compiler erases. Measured 2026-12-08 on main: of the 261 routes the walk reported, **234 had no other path** - most of them through one line of `apps/web/src/ui/FeynmanExplanationCard.tsx`, which the `@/ui` barrel re-exports to every route that imports it. That is why the ratchet moved by three routes in a day without a byte changing. The rule is now `clauseIsTypeOnly` in the check, with a fixture in `scripts/check-perf-budget.test.mjs` for both the type-only clause and the mixed one that binds a value.
 

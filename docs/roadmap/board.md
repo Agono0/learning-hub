@@ -73,7 +73,7 @@ A board that inherits stale numbers is not trustworthy, so these are stated with
 | BUNDLE-2 | A route carries the catalog lanes it renders, not all 194 | L, and it splits into three PRs: (a) `ensureLanes` + the eager core + the lane gate, with no surface changed (no byte change, all gates green); (b) the reading surface's lane manifest and hook; (c) `/scene` and the remaining surfaces, then the two baseline entries deleted | The lane gate (step 4) must land before the split, or the split ships visible keys. BUNDLE-4 and BUNDLE-5 measure on the same instrument and should not be rebaselined in the same PR. |
 | BUNDLE-3 | Delete the 56 namespace exports in the core barrel that nothing outside core uses | M | — |
 | BUNDLE-4 | The shell imports the barrel for a symbol it never uses | S | — |
-| BUNDLE-5 | Get `zod` out of the five client routes that reach it - done 2026-12-08, see the area note (the five libs are clean; the ratchet it left behind was counting type-only clauses) | M | BUNDLE-1 (the number decides whether this is worth doing at all). |
+| BUNDLE-5 | Get `zod` out of the five client routes that reach it - done 2026-12-08 in #7391, see the area note (the five libs are clean; the ratchet it left behind was counting type-only clauses) | M | BUNDLE-1 (the number decides whether this is worth doing at all). |
 | READ-1 | The reading studio and the reader tools have no way in | S | READ-2 if the link labels are to be translated at the same time. |
 | READ-2 | The reading surface types its copy in English | M | — |
 | READ-3 | 651 of the reading spec's 1,139 rule ids appear in no source file | L overall, S-to-M per spec file | — |

@@ -279,7 +279,7 @@ server boundary, and the barrel work (BUNDLE-3) removes the core path.
 **Guard shipped:** `zod` is in `packages/core/src/perf/heavy-modules.json`, so a sixth route that imports
 it eagerly fails `check:perf`.
 
-**Update 2026-12-08.** The guard fired on six routes (`/focus/max`, `/pages`, `/pages/print`,
+**Update 2026-12-08 (#7391).** The guard fired on six routes (`/focus/max`, `/pages`, `/pages/print`,
 `/search/result`, `/secrets`, `/settings/text-display`) and the finding was mostly the instrument:
 `check:perf` read `import { type A } from 'x'` as a value import, so a route was charged for zod
 through a clause the compiler erases. With the parser fixed (`clauseIsTypeOnly`), the route walk
