@@ -17,6 +17,7 @@ import { Button, Callout, Panel, SelectField, Skeleton, TextArea } from '@/ui'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { SecurityPolicyPanel } from './SecurityPolicyPanel'
 import { RestorePointsPanel } from './admin/RestorePointsPanel'
 import { StoragePanel } from './admin/StoragePanel'
@@ -717,7 +718,7 @@ function AdminSessionSummaryPanel({ locale }: { locale: string }) {
 export function AdminConsolePanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const [tab, setTab] = useState<'overview' | 'workspace'>('overview')
-  const { workspaceId, workspaces, select } = useConsoleWorkspace()
+  const { workspaceId, workspaces, select, query: workspaceRead } = useConsoleWorkspace()
   const acting = workspaces.find((w) => w.id === workspaceId)
 
   const tabs = [
@@ -792,9 +793,21 @@ export function AdminConsolePanel({ locale }: { locale?: string }) {
         <div role="tabpanel" className="space-y-6">
           {workspaceId === null ? (
             <Panel>
-              <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
-                {t('c8.tab.noWorkspace')}
-              </p>
+              {/* `workspaceId` is null for two different reasons: the list answered empty, and the
+                  list could not be read. The second drew "you are not a member of a workspace yet",
+                  which is a statement about the person made from a request that never came back
+                  (#7977). */}
+              {workspaceRead.error !== null && workspaceRead.error !== undefined ? (
+                <LocalizedLoadFailure
+                  error={workspaceRead.error}
+                  what={t('c8.tab.workspace')}
+                  onRetry={() => void workspaceRead.refetch()}
+                />
+              ) : (
+                <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
+                  {t('c8.tab.noWorkspace')}
+                </p>
+              )}
             </Panel>
           ) : (
             <>
