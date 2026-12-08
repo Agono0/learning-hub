@@ -1,7 +1,7 @@
 /**
  * The Node-runtime half of `instrumentation.ts`: pinned fetch and sender, catalogs, the mail token
- * check and the backup ticker. Only `instrumentation.ts` imports it, behind its
- * `NEXT_RUNTIME === 'nodejs'` test, so the Edge compilation never reaches it.
+ * check, the coin-mint key warning and the backup ticker. Only `instrumentation.ts` imports it,
+ * behind its `NEXT_RUNTIME === 'nodejs'` test, so the Edge compilation never reaches it.
  */
 type RunDueBackups = typeof import('./server/backup-due').runDueBackups
 
@@ -13,16 +13,24 @@ export async function registerNodeRuntime(): Promise<void> {
   // closure of the 28 server modules that import it.
   await import('@learning-hub/db/migrations')
   const { runDueBackups } = await import('./server/backup-due')
-  const [{ setPinnedFetch }, { setPinnedSender }, pin, mail] = await Promise.all([
+  const [{ setPinnedFetch }, { setPinnedSender }, pin, mail, mint] = await Promise.all([
     import('./server/bounded-fetch'),
     import('./server/pinned-sender'),
     import('./server/pinned-fetch-node'),
     import('@learning-hub/core/admin/invite-mail'),
     // Registers the Arabic catalog for every handler before the first request (see the module).
     import('./server/register-catalogs'),
+    import('@learning-hub/core/world/mint-link'),
   ])
   const tokenProblem = mail.mailWebhookTokenProblem(process.env[mail.MAIL_WEBHOOK_TOKEN_ENV])
   if (tokenProblem) throw new Error(`[mail-webhook] ${tokenProblem}`)
+  // The coin mint's key is a warning and never a boot failure, the opposite of the mail token
+  // above: unset, every mint answers 503 and records the refusal while the rest of the app serves
+  // normally, so refusing to start would turn a broken reward into an outage. This is the only
+  // place an operator learns it before a learner asks why a focus block paid nothing. The sentence
+  // names the variable and carries no part of the value (see `mintLinkSecretWarning`).
+  const mintWarning = mint.mintLinkSecretWarning(process.env[mint.MINT_LINK_SECRET_ENV])
+  if (mintWarning) console.warn(`[focus-mint] ${mintWarning}`)
   setPinnedFetch(pin.createPinnedNodeFetch())
   // A delivery POSTs a body, which the fetch wrapper refuses on purpose; the POST transport is the
   // same resolver and the same refusal with a body.
