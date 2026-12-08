@@ -448,7 +448,7 @@ function DigestPanel({ slug }: { slug: string }) {
         )}
         {digest.newAchievements.length > 0 && (
           <p className="mt-2 text-sm" data-testid="digest-badges">
-            New badges:{' '}
+            {t('leagues.digest.newBadges')}{' '}
             {digest.newAchievements.map((a) => `${a.handle} — ${a.title}`).join(', ')}
           </p>
         )}
@@ -789,7 +789,7 @@ function StandingsTab({
                   >
                     <Badge tone={TIER_TONE[d.tier] ?? 'neutral'}>{d.tier}</Badge>
                     <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                      {d.standings.length} players
+                      {t('leagues.standings.players', { count: d.standings.length })}
                     </span>
                   </button>
                   {d.standings.length === 0 ? (
