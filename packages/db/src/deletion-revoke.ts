@@ -34,10 +34,12 @@
  * forever because the purge takes the workspace with the account. `state = 'read-only-deleting'` is
  * what marks it in the meantime: it says the workspace has no owner, so owner-only actions refuse,
  * and that it is due to be purged. Ownerless itself is never stored, because the tree can already
- * answer it - no member row with `state <> 'deleted'` means no owner - so a path that un-scrubs that
- * row has one marker to clear and no second copy of the fact to disagree with. This tree has no such
- * path yet: the purge and the undo are both owed by #6163, and the marker is a one-way door until one
- * exists.
+ * answer it - no member row with `state <> 'deleted'` means no owner. The kept row carries the
+ * anonymised ref rather than the account id, for the same reason every other row does: the id must
+ * not survive the deletion, and `restore-account.ts` matches a row by hashing its own key value with
+ * that ref, so the ref is what lets the workspace be found again when the person comes back. The
+ * restore does not read this table yet, and the purge that takes the row when the window expires does
+ * not exist: both are owed, and the marker is a one-way door until they land.
  *
  * The row cannot be reached from the registry, and that is a wider gap than this table: 17 tables in
  * `packages/db/src/schema` name a creator in `created_by` and carry none of the four personal key
@@ -107,11 +109,12 @@ export function revokeAccountAccess(
   //   every survivor is a tombstone the creator is replaced with the ref an anonymised row carries,
   //   which is the honest half rather than an owner nobody can be.
   //   The account was the last member: the row is kept for the thirty-day window and marked
-  //   `read-only-deleting`, which is what says it has no owner and that the purge takes it. Ownerless
-  //   is derived, not stored: no member row with `state <> 'deleted'` already means no owner, so an
-  //   undo has one marker to clear rather than a second copy of the fact to keep in step. The member
-  //   rows of this account are counted out explicitly, because the question is who else is in the
-  //   workspace rather than who created it.
+  //   `read-only-deleting`, which is what says it has no owner and that the purge takes it, and its
+  //   creator becomes the anonymised ref so the account id does not survive and a restore can find the
+  //   row. Ownerless is derived, not stored: no member row with `state <> 'deleted'` already means no
+  //   owner, so an undo has one marker to clear rather than a second copy of the fact to keep in step.
+  //   The member rows of this account are counted out explicitly, because the question is who else is
+  //   in the workspace rather than who created it.
   let workspacesOwnershipTransferred = 0
   let workspacesAnonymised = 0
   let workspacesLeftOwnerless = 0
@@ -148,6 +151,9 @@ export function revokeAccountAccess(
         workspacesAnonymised += Number(setCreator.run(creatorRef, workspace.id).changes ?? 0)
         continue
       }
+      // The ref goes in before the marker: the account id must not survive the deletion, and the
+      // ref is what a restore matches the row by, the same way it finds every other restored row.
+      setCreator.run(creatorRef, workspace.id)
       workspacesLeftOwnerless += Number(markOwnerless.run(workspace.id).changes ?? 0)
     }
   }
