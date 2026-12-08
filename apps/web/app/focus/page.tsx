@@ -1517,21 +1517,27 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     />
                   </div>
 
-                  {/* Allowlist Preset Picker */}
-                  <SelectField
-                    label="Allowlist preset"
-                    value={selectedPresetId ?? ''}
-                    onChange={(e) =>
-                      setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
-                    }
-                  >
-                    {allowlists.data?.allowlists.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} ({p.domains.length} domains, {p.apps.length} apps)
-                        {p.isDefault ? ' — Default' : ''}
-                      </option>
-                    ))}
-                  </SelectField>
+                  {/* Allowlist Preset Picker. The list is the read: with it failed, the select
+                      used to render with no options, which reads as "you have no presets" rather
+                      than as a read that did not land. */}
+                  <ReadGate query={allowlists} what={tShared('failure.what.allowlistPresets')}>
+                    {(answer) => (
+                      <SelectField
+                        label="Allowlist preset"
+                        value={selectedPresetId ?? ''}
+                        onChange={(e) =>
+                          setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
+                        }
+                      >
+                        {answer.allowlists.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.domains.length} domains, {p.apps.length} apps)
+                            {p.isDefault ? ' — Default' : ''}
+                          </option>
+                        ))}
+                      </SelectField>
+                    )}
+                  </ReadGate>
 
                   {/* Extra Domains */}
                   <div>
