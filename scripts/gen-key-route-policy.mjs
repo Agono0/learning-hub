@@ -64,6 +64,7 @@
  * writes for a key - `capability_missing` or `session_required` - is a capability read: no
  * capability would satisfy either, so a route that answers one to a key has asked for nothing.
  */
+import { createRequire } from 'node:module'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -133,6 +134,11 @@ const CAPABILITY_CALLS = [
   // and then loads the row in the workspace the request names, so a forms route that calls it is
   // `capability:<name>` and not a key admitted on identity.
   'formInScope',
+  // The same door, with the actor a write has to name in its audit row: `formInScopeWithActor(req,
+  // 'content.edit')` runs the identical check and returns the principal beside the row. It is
+  // listed here for the reason the list exists - without it, the eight routes that switched to it
+  // were read as `unrecognised`, which drops the key bound the capability gives them.
+  'formInScopeWithActor',
 ]
 
 /**
@@ -266,6 +272,11 @@ export const KEY_CHECKS = [
   // the capability its call site names. Read from the body alone it says `capability:` with no name,
   // because the name is the helper's parameter.
   { name: 'formInScope', capability: 1 },
+  // `formInScopeWithActor(req, need)` - handlers/forms/guard.ts:85 - the same door as `formInScope`
+  // and the same argument to `requirePrincipal`, returning the principal's actor beside the row so a
+  // write can name who did it in its audit row. Read from the body alone it says `capability:` with
+  // no name, exactly like `formInScope`, so the table has to say which parameter carries it.
+  { name: 'formInScopeWithActor', capability: 1 },
   // `pageScope(req, need)` - pages/route.ts:83 - does read the key's capabilities, through
   // `requirePageAccess` -> `requireKeyCapability`, but the bound is two things at once: the page need
   // the call site names, and a `content.edit` floor the method decides, so a POST needs a key that
@@ -1223,7 +1234,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const out = resolve(defaultRoot, 'apps/web/src/lib/key-route-policy.json')
   if (write) {
-    writeFileSync(out, `${JSON.stringify(body, null, 2)}\n`)
+    // The committed table is prettier's formatting, which keeps short arrays on one line where
+    // JSON.stringify does not. Writing the raw stringify output made --write rewrite 1000 lines of
+    // the file for a two-line change, which is how a reviewable diff turns into an unreviewable
+    // one. Format with the repo's prettier, and say so if it is missing rather than quietly
+    // writing the churn back.
+    let text = `${JSON.stringify(body, null, 2)}\n`
+    try {
+      const { format } = await createRequire(import.meta.url)('prettier')
+      text = await format(text, { parser: 'json' })
+    } catch {
+      console.error(
+        'gen-key-route-policy: prettier is not installed, so the table is written unformatted and the diff will cover the whole file. Install the package dependencies if you meant to commit it.',
+      )
+    }
+    writeFileSync(out, text)
     console.log(`wrote ${out}`)
   }
   if (check) {
