@@ -390,7 +390,7 @@ export const ar: Record<string, string> = {
   's4m.contrastingcases.rankingAlignment': 'توافق الترتيب:',
   's4m.contrastingcases.farTransferChallenge': 'تحدّي النقل البعيد:',
   's4m.contrastingcases.targetPrinciple': 'المبدأ المستهدف:',
-  's4m.contrastingcases.deck': 'الحزمة:',
+  's4m.contrastingcases.deck': 'المجموعة:',
   's4m.difficultyaudit.01': 'إزاي درست فعليًا الأسبوع ده؟',
   's4m.difficultyaudit.02':
     'سجّل دقايق صادقة لكل تقنية. إعادة القراءة والتظليل مش مرئيين لقياسات التطبيق، ومحدش غيرك بيشوفهم، وعشان كده بالظبط جدول الأدلة بيحكم عليهم بقسوة.',
@@ -904,7 +904,7 @@ export const ar: Record<string, string> = {
   's4m.anchored.formula': 'الصيغة:',
   's4m.anchored.expected': 'المتوقع:',
   's4m.anchored.margin': 'الهامش:',
-  's4m.anchored.deck': 'الحزمة:',
+  's4m.anchored.deck': 'المجموعة:',
   's4m.anchored.stabilityScaled': 'الثبات مقدَّرًا بـ',
   's4m.inquiry.01': 'استوديو الاستقصاء العلمي والاكتشاف ثنائي الفضاء',
   's4m.inquiry.02':
@@ -1238,7 +1238,7 @@ export const ar: Record<string, string> = {
   's4m.difficultyaudit.difficultyDividend': 'عائد الصعوبة',
   's4m.dualcodingcanvas.36': 'البطاقة اتحفظت، بس مش قادرين نخزّن الرسم.',
   's4m.dualcodingcanvas.37': 'مش قادرين نحفظ البطاقة. اتأكد من المجموعة وجرّب تاني.',
-  's4m.dualcodingcanvas.deck': 'الحزمة:',
+  's4m.dualcodingcanvas.deck': 'المجموعة:',
   's4m.dualprocess.01': 'استوديو العمليتين المعرفيتين وقوى الإجبار',
   's4m.dualprocess.02': 'الإجبار المعرفي ومعايرة التشخيص',
   's4m.dualprocess.03': 'المرحلة الأولى: النظام الأول',
