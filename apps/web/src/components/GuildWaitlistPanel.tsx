@@ -80,7 +80,7 @@ export function GuildWaitlistPanel({
     } catch {
       setState('error')
     }
-  }, [guildId, alias])
+  }, [guildId])
 
   useEffect(() => {
     setState('loading')

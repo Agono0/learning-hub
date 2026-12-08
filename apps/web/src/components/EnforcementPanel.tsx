@@ -139,7 +139,7 @@ export function EnforcementPanel({
     } catch {
       setState('error')
     }
-  }, [guildId, alias])
+  }, [guildId])
 
   useEffect(() => {
     setState('loading')

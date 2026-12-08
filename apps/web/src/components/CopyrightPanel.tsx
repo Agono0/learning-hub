@@ -112,7 +112,7 @@ export function CopyrightPanel({
     } catch {
       setState('error')
     }
-  }, [guildId, alias, itemId])
+  }, [guildId, itemId])
 
   useEffect(() => {
     setState('loading')

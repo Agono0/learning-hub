@@ -120,7 +120,7 @@ export function GroupMessagesPanel({
     } catch {
       setState('error')
     }
-  }, [guildId, alias, parentId])
+  }, [guildId, parentId])
 
   useEffect(() => {
     setState('loading')

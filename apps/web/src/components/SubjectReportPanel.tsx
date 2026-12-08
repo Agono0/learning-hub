@@ -88,7 +88,7 @@ export function SubjectReportPanel({
     } catch {
       setState('error')
     }
-  }, [alias])
+  }, [])
 
   useEffect(() => {
     setState('loading')
