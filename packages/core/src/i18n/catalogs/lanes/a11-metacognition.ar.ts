@@ -82,5 +82,6 @@ export const ar: Record<string, string> = {
   'mtc.calib.drill.missed': 'أخطأت',
   'mtc.calib.drill.recalled': 'تذكّرت',
   'a11.calibration.live.aria': 'المعايرة من سجل مراجعتك',
+  'a11.calibration.live.reload.aria': 'أعد تحميل المعايرة',
 }
 
