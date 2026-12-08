@@ -531,8 +531,11 @@ and for a subset extract its object body and JSON-parse it with the trailing com
 proves order, not syntax, and a green sort over a file that does not parse is the failure this rule
 exists to stop.
 
-Prove it: `node scripts/gen-lane-catalogs.mjs --check` and
-`node scripts/gen-surface-catalogs.mjs --check` both exit 0. Detail:
+Where local runs are allowed, prove it: `node scripts/gen-lane-catalogs.mjs --check` and
+`node scripts/gen-surface-catalogs.mjs --check` both exit 0. **Where they are not, nothing parses the
+catalog before the push, and the cost is real: a malformed catalog breaks every lane at once, so under
+the owner rule it can reach main and the first thing to catch it will be whatever runs next. Read the
+file you edited.** Detail:
 [docs/lane-catalogs.md](docs/lane-catalogs.md).
 
 ### Add an interface language
