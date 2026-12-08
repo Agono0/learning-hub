@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { z } from 'zod'
+import { RepoError } from '@learning-hub/db/repo-error'
 import {
   ApiError,
   aiErrorResponse,
@@ -132,6 +133,27 @@ describe('withRoute', () => {
     const body = (await res.json()) as { error: string }
     expect(body.error).toBe('Internal error')
     expect(JSON.stringify(body)).not.toContain('SQLITE_CONSTRAINT')
+  })
+
+  it('answers a coded repo refusal with its status, not a 500 (#6601)', async () => {
+    const handler = withRoute(async () => {
+      throw new RepoError('session_not_active', 'no focus session is running')
+    })
+    const res = await handler(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(409)
+    const body = (await res.json()) as { error: string; code?: string }
+    expect(body.error).toBe('no focus session is running')
+    expect(body.code).toBe('session_not_active')
+  })
+
+  it('answers a code no status table names as a 500, because that is a repo bug', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const handler = withRoute(async () => {
+      throw new RepoError('nobody_defined_this', 'a repo bug')
+    })
+    const res = await handler(new Request('http://localhost/api/test'), undefined)
+    expect(res.status).toBe(500)
+    expect(((await res.json()) as { error: string }).error).toBe('Internal error')
   })
 
   it('jsonError omits the detail key when absent', () => {
