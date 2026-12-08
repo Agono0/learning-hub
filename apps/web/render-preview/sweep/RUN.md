@@ -84,6 +84,10 @@ that reason: the difference is the part of a claim no frame will answer. Below t
 those routes per claim. `verdicts/section-5-renders.md` section 5 keeps the same list with what it
 costs, so the gap is written down rather than found later.
 
+`--manifest` writes the coverage requirement as JSON (`coverage.json`, one row per route with the
+states it owes and why), which is what a lab shooting the built app works from. `COVERAGE.md` says
+what each frame has to show; the manifest says what to shoot.
+
 ## Output
 
 - Screenshots: `/downloads/sweep/<slug>-<width>-<theme>.png`, where slug is the page path with
