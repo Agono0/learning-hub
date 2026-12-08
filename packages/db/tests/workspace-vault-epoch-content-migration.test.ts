@@ -114,6 +114,28 @@ it('adds the epoch column to the tables that hold sealed content, and nowhere el
   expect(columns(raw, 'workspace_pages')).not.toContain('vault_epoch')
 })
 
+it('creates the seven epoch triggers, each named for the table it guards', () => {
+  const raw = preMigrationDb()
+  const ctx = createMigrationContext(raw as unknown as RawSqliteHandle)
+  vaultContentEpochMigration.up(ctx)
+
+  // The names are derived, not written by hand: the migration loops over a content-table list and
+  // builds `${table}_vault_epoch_ins` and `${table}_vault_epoch_upd`. So they are asserted one by
+  // one - a count would still read seven if a table left that list while another gained a trigger,
+  // and the invariant would be gone with the test still green (#7990).
+  expect(triggers(raw).sort()).toEqual(
+    [
+      'workspace_blocks_vault_epoch_ins',
+      'workspace_blocks_vault_epoch_upd',
+      'workspace_canvases_vault_epoch_ins',
+      'workspace_canvases_vault_epoch_upd',
+      'workspace_files_vault_epoch_ins',
+      'workspace_page_bodies_vault_epoch_ins',
+      'workspace_page_bodies_vault_epoch_upd',
+    ].sort(),
+  )
+})
+
 it('stamps a page body with the epoch in force when it is written, whichever path writes it', () => {
   const raw = preMigrationDb()
   const ctx = createMigrationContext(raw as unknown as RawSqliteHandle)
