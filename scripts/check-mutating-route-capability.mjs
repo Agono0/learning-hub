@@ -218,6 +218,23 @@ function moduleOf(path, read, has, cache) {
   return made
 }
 
+/** The module that declares `name`, following `export ... from` re-exports up to four hops. */
+function declaringModule(path, name, read, has, cache, depth = 0) {
+  if (typeof moduleOf(path, read, has, cache).funcs[name] === 'string') return path
+  if (depth >= 4) return null
+  const src = read(path)
+  if (src === null) return null
+  const named = new RegExp(
+    `export\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*['"]([^'"]+)['"]`,
+  ).exec(src)
+  const star = /export\s*\*\s*from\s*['"]([^'"]+)['"]/.exec(src)
+  const spec = named?.[1] ?? star?.[1]
+  if (spec === undefined) return null
+  const target = resolveSpecifier(spec, path, has)
+  if (target === null || target === path) return null
+  return declaringModule(target, name, read, has, cache, depth + 1)
+}
+
 /** Breadth-first over calls from the handler body. */
 function scan(file, body, read, has) {
   const cache = new Map()
@@ -236,13 +253,16 @@ function scan(file, body, read, has) {
     const mod = moduleOf(node.file, read, has, cache)
     const push = (target, name) => {
       if (GATE_NAME.test(name)) return
-      const key = `${target}#${name}`
+      // An import that names a module re-exporting the callee is not where the callee is declared:
+      // follow the barrel to the module that holds the body, or the hop dies with no verdict.
+      const owner = declaringModule(target, name, read, has, cache)
+      if (owner === null) return
+      const key = `${owner}#${name}`
       if (seen.has(key)) return
-      const targetMod = moduleOf(target, read, has, cache)
-      const targetBody = targetMod.funcs[name]
+      const targetBody = moduleOf(owner, read, has, cache).funcs[name]
       if (typeof targetBody !== 'string') return
       seen.add(key)
-      queue.push({ file: target, body: targetBody, hop: node.hop + 1 })
+      queue.push({ file: owner, body: targetBody, hop: node.hop + 1 })
     }
     for (const m of node.body.matchAll(/(?<![.\w])(\w+)\(/g)) {
       const target = mod.named[m[1]]
