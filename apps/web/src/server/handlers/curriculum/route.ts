@@ -199,12 +199,14 @@ export const PATCH = withRoute(async (req: Request) => {
   }
   const firstTime = completeLesson(writeScope(principal), lesson.id, actorId)
   if (firstTime) {
-    // Rule 7: XP via the canonical awardXp path (repos/xp.ts), keyed per lesson so a reopen and a
-    // second completion are still one award.
+    // Rule 7: XP via the canonical awardXp path (repos/xp.ts), keyed per lesson *and* per seat so a
+    // reopen and a second completion are still one award for that learner. Without the seat in the
+    // key, the first learner's award made every later one a no-op: the partial unique index on
+    // `dedupeKey` swallowed it, and the second person finished the lesson for nothing.
     awardXp(db, {
       source: 'lesson',
       meta: { lessonId: lesson.id, title: lesson.title },
-      dedupeKey: `lesson:${lesson.id}`,
+      dedupeKey: `lesson:${lesson.id}:${actorId}`,
     })
   }
   return Response.json({ ok: true, completed: true, xpEarned: firstTime ? XP_REWARDS.lesson : 0 })
