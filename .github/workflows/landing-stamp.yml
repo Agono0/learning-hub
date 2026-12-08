@@ -1,6 +1,8 @@
 name: landing-stamp
 
-# Every landing carries three trailers naming the pull request it landed and the head it pinned.
+# Every landing carries four trailers naming the side that landed it, the pull request it landed and
+# the head it pinned. Both sides push as the same GitHub account, so Landed-By names nobody: the side
+# is the attribution, ours writes `instinct` and theirs writes `ahmed`.
 # A commit on main without them arrived some other way - a hand push, a local squash - and no gate
 # saw it. This job is the thing that notices, on the push itself rather than at the next audit.
 #
@@ -38,10 +40,12 @@ jobs:
             subject=$(git log -1 --format=%s "$sha")
             parents=$(( $(git rev-list --parents -n1 "$sha" | wc -w) - 1 ))
             landed_by=$(printf '%s\n' "$body" | sed -n 's/^Landed-By: *//p' | tail -1)
+            landed_side=$(printf '%s\n' "$body" | sed -n 's/^Landed-Side: *//p' | tail -1)
             landed_pr=$(printf '%s\n' "$body" | sed -n 's/^Landed-PR: *#\{0,1\}\([0-9][0-9]*\).*/\1/p' | tail -1)
             landed_head=$(printf '%s\n' "$body" | sed -n 's/^Landed-Head: *\([0-9a-f]\{40\}\).*/\1/p' | tail -1)
             missing=""
             [ -n "$landed_by" ] || missing="$missing Landed-By"
+            [ -n "$landed_side" ] || missing="$missing Landed-Side"
             [ -n "$landed_pr" ] || missing="$missing Landed-PR"
             [ -n "$landed_head" ] || missing="$missing Landed-Head"
             if [ -n "$missing" ]; then
