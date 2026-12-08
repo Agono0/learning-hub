@@ -131,7 +131,7 @@ async function patchNote(req: IncomingMessage, res: ServerResponse): Promise<voi
 /** POST /notes/delete {id} — cascade-delete the note with its bullets and links (tombstoned for sync). */
 async function removeNote(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, noteIdBodySchema)
-  if (!deleteNote(body.id)) {
+  if (!deleteNote({ workspaceId: null }, body.id)) {
     jsonError(res, 404, 'Note not found')
     return
   }
