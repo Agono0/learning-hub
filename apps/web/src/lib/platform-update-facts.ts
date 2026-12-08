@@ -151,36 +151,12 @@ const STATE_WORDS: Record<string, string> = {
   sha256: 'SHA-256',
 }
 
-/** Digits in the reader's own numerals. */
-function num(ar: boolean, n: number): string {
-  return n.toLocaleString(ar ? 'ar-EG' : 'en')
-}
-
-/** A count of days with the Arabic number agreement: one, two, three to ten, then the singular. */
-function days(ar: boolean, n: number): string {
-  if (!ar) return `${n} days`
-  const digits = num(ar, n)
-  if (n === 1) return 'يوم واحد'
-  if (n === 2) return 'يومان'
-  return n >= 3 && n <= 10 ? `${digits} أيام` : `${digits} يومًا`
-}
-
-/**
- * Wraps a Latin or numeric token so it keeps its own direction inside an Arabic sentence. English
- * text is returned unchanged. U+2068 and U+2069 are the first-strong isolate pair the app already
- * uses for interpolated values.
- */
-function iso(ar: boolean, text: string): string {
-  return ar ? `\u2068${text}\u2069` : text
-}
-
 /** The decisions that depend on the case in front of us. */
 export function updateFacts(input: UpdateCase, translator: Translator): UpdateFact[] {
   const ar = translator.locale === 'ar'
   // The facts' own words come from the lane through the translator, so the copy tooling sees the
-  // keys. `pair(en, ar)` is what the groups not yet moved still use, and it goes with the last one.
+  // keys. Nothing in this module composes copy in two languages any more.
   const t = translator.t
-  const pair = (en: string, arabic: string) => (ar ? arabic : en)
   const word = (state: string) => (ar ? (STATE_WORDS[state] ?? state) : state)
   const verification = verificationOutcome(input.manifestSignatureOk, input.fileHashesOk)
   const accepted = updatePackageAccepted(input.offeredVersion, input.runningVersion)
@@ -437,19 +413,15 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'cert',
       group: 'release',
-      label: pair(
-        `${input.certDaysRemaining} days on the signing certificate`,
-        `المتبقي من شهادة التوقيع: ${days(ar, input.certDaysRemaining)}`,
-      ),
+      label: t('settingsUpdates.facts.cert.label', { days: input.certDaysRemaining }),
       value: certExpiryAlert(input.certDaysRemaining)
-        ? pair(
-            `Alerts, at ${CERT_EXPIRY_ALERT_DAYS.join(', ')} days; renewal never changes the app's identity (${renewalChangesIdentity() ? 'it does' : 'it does not'}).`,
-            `يُنبَّه عند بقاء ${CERT_EXPIRY_ALERT_DAYS.map((d) => num(ar, d)).join(' و')} (بالأيام)؛ والتجديد لا يغيّر هوية التطبيق أبدًا (${renewalChangesIdentity() ? 'يغيّرها' : 'لا يغيّرها'}).`,
-          )
-        : pair(
-            `No alert yet; alerts start at ${CERT_EXPIRY_ALERT_DAYS[0]} days.`,
-            `لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ${days(ar, CERT_EXPIRY_ALERT_DAYS[0] ?? 0)}.`,
-          ),
+        ? t('settingsUpdates.facts.cert.alerts', {
+            at: CERT_EXPIRY_ALERT_DAYS.map((d) =>
+              t('settingsUpdates.facts.cert.dayCount', { days: d }),
+            ).join(t('settingsUpdates.facts.cert.listSeparator')),
+            identity: renewalChangesIdentity() ? 'yes' : 'no',
+          })
+        : t('settingsUpdates.facts.cert.noAlert', { first: CERT_EXPIRY_ALERT_DAYS[0] ?? 0 }),
       rule: 'platform-release-edge: certExpiryAlert, PLAT-650',
     },
   ]
@@ -461,82 +433,82 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
  */
 export function standingUpdateRules(translator: Translator): UpdateFact[] {
   const ar = translator.locale === 'ar'
-  // Nothing here has moved to the lane yet: its facts still use the pair helper, and `t` arrives
-  // with the first of them.
-  const pair = (en: string, arabic: string) => (ar ? arabic : en)
+  const t = translator.t
   const word = (state: string) => (ar ? (STATE_WORDS[state] ?? state) : state)
   return [
     {
       key: 'slots',
       group: 'apply',
-      label: pair('Where an update lands', 'أين يُوضع التحديث'),
-      value: pair(
-        `In the inactive slot (${otherSlot('a')} while ${'a'} runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.`,
-        `في الخانة غير النشطة (${iso(ar, otherSlot('a'))} بينما تعمل ${iso(ar, 'a')})؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.`,
-      ),
+      label: t('settingsUpdates.facts.slots.label'),
+      value: t('settingsUpdates.facts.slots.value', {
+        slot: otherSlot('a'),
+        running: 'a',
+        slotLabel: otherSlot('a'),
+        runningLabel: 'a',
+      }),
       rule: 'platform-updater: otherSlot, bootReconcile, PLAT-122',
     },
     {
       key: 'android-variant',
       group: 'apply',
-      label: pair('A device with no matching Android package', 'جهاز بلا حزمة أندرويد مطابقة'),
+      label: t('settingsUpdates.facts.androidVariant.label'),
       value:
         selectApkVariant('arm64-v8a', ['armeabi-v7a']).kind === 'named-failure'
-          ? pair(
-              'A named failure, never an install built for another ABI.',
-              'إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.',
-            )
-          : pair('Installs the matching variant.', 'تُثبَّت الحزمة المطابقة.'),
+          ? t('settingsUpdates.facts.androidVariant.namedFailure')
+          : t('settingsUpdates.facts.androidVariant.installs'),
       rule: 'platform-updater: selectApkVariant, PLAT-125 rule 2',
     },
     {
       key: 'notarization',
       group: 'release',
-      label: pair('Notarization and metadata', 'التوثيق والبيانات الوصفية'),
-      value: pair(
-        `Notarization is ${notarizationSkippable() ? 'skippable' : 'never skipped as a workaround'}; a metadata rejection ${metadataRejectionNeedsBuild() ? 'needs a new build' : 'is fixed without a new build where the store allows'}.`,
-        `التوثيق ${notarizationSkippable() ? 'يمكن تخطيه' : 'لا يُتخطى أبدًا كحل بديل'}؛ ورفض البيانات الوصفية ${metadataRejectionNeedsBuild() ? 'يستلزم بناءً جديدًا' : 'يُصلح دون بناء جديد حيث يسمح المتجر'}.`,
-      ),
+      label: t('settingsUpdates.facts.notarization.label'),
+      value: t('settingsUpdates.facts.notarization.value', {
+        notarization: notarizationSkippable() ? 'skippable' : 'never',
+        metadata: metadataRejectionNeedsBuild() ? 'build' : 'fix',
+      }),
       rule: 'platform-release-edge: PLAT-651, PLAT-652',
     },
     {
       key: 'sideload',
       group: 'release',
-      label: pair('A sideloaded build', 'نسخة مثبّتة خارج المتجر'),
-      value: pair(
-        `${sideloadBuildUnsigned() ? 'Unsigned' : 'Signed and checksummed like a store build'}, differing only in ${sideloadDiffersFromStore().join(', ')}.`,
-        `${sideloadBuildUnsigned() ? 'غير موقّعة' : 'موقّعة ومعها بصمة تحقق مثل نسخة المتجر'}، وتختلف فقط في ${sideloadDiffersFromStore().map(word).join('، ')}.`,
-      ),
+      label: t('settingsUpdates.facts.sideload.label'),
+      value: t('settingsUpdates.facts.sideload.value', {
+        signing: sideloadBuildUnsigned() ? 'unsigned' : 'signed',
+        differs: sideloadDiffersFromStore()
+          .map(word)
+          .join(t('settingsUpdates.facts.sideload.listSeparator')),
+      }),
       rule: 'platform-release-edge: sideloadBuildUnsigned, PLAT-653',
     },
     {
       key: 'key-rotation',
       group: 'release',
-      label: pair('Rotating a signing key', 'تدوير مفتاح التوقيع'),
-      value: pair(
-        `${rotationRehearsal()}: rehearsed before it touches a shipping channel.`,
-        `${word(rotationRehearsal())}: يُجرَّب قبل أن يمس أي قناة منشورة.`,
-      ),
+      label: t('settingsUpdates.facts.keyRotation.label'),
+      value: t('settingsUpdates.facts.keyRotation.value', {
+        rehearsal: rotationRehearsal(),
+        rehearsalLabel: word(rotationRehearsal()),
+      }),
       rule: 'platform-release-edge: rotationRehearsal, PLAT-654 rule 3',
     },
     {
       key: 'beta',
       group: 'release',
-      label: pair('A beta build', 'نسخة تجريبية'),
-      value: pair(
-        `${betaReportsChannel() ? 'Reports its channel' : 'Hides its channel'} in diagnostics, and ships through ${enterpriseChannel()} for managed installs.`,
-        `${betaReportsChannel() ? 'تذكر قناتها' : 'تُخفي قناتها'} في التشخيص، وتُوزَّع عبر ${word(enterpriseChannel())} للتثبيتات المُدارة.`,
-      ),
+      label: t('settingsUpdates.facts.beta.label'),
+      value: t('settingsUpdates.facts.beta.value', {
+        reports: betaReportsChannel() ? 'yes' : 'no',
+        channel: enterpriseChannel(),
+        channelLabel: word(enterpriseChannel()),
+      }),
       rule: 'platform-release-edge: betaReportsChannel, enterpriseChannel, PLAT-655, PLAT-656',
     },
     {
       key: 'notices',
       group: 'release',
-      label: pair('Third-party notices', 'إشعارات الأطراف الثالثة'),
-      value: pair(
-        `Regenerated ${noticesSource()} - from the manifest, not by hand.`,
-        `تُولَّد من جديد ${word(noticesSource())}، من قائمة الاعتمادات لا يدويًا.`,
-      ),
+      label: t('settingsUpdates.facts.notices.label'),
+      value: t('settingsUpdates.facts.notices.value', {
+        source: noticesSource(),
+        sourceLabel: word(noticesSource()),
+      }),
       rule: 'platform-release-edge: noticesSource, PLAT-657 rule 2',
     },
   ]
@@ -544,12 +516,10 @@ export function standingUpdateRules(translator: Translator): UpdateFact[] {
 
 /** Every line, in one text block, for a support report the person copies themselves. */
 export function updateSummary(input: UpdateCase, translator: Translator): string {
-  const ar = translator.locale === 'ar'
+  const t = translator.t
   const facts = [...updateFacts(input, translator), ...standingUpdateRules(translator)]
   return [
-    ar
-      ? 'ما تقرره طبقة المنصة بشأن التحديث'
-      : 'What the platform layer decides about an update',
+    t('settingsUpdates.facts.summary.heading'),
     ...facts.map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),
   ].join('\n')
 }
