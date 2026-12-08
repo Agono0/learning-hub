@@ -24,62 +24,6 @@ import {
   type UpdateGroup,
 } from '@/lib/platform-update-facts'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/settings-updates'
-import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/settings-updates.ar'
-
-/** The two languages this file's own maps hold, until its copy moves to the translator. */
-type Lang = 'en' | 'ar'
-
-type Words = Record<Lang, string>
-
-const PREFIX = 'settingsUpdates.'
-
-/** A lane map with the lane prefix off, which is the name this file's maps index by. */
-const short = (map: Record<string, string>): Record<string, string> =>
-  Object.fromEntries(
-    Object.entries(map).map(([key, value]) => [
-      key.startsWith(PREFIX) ? key.slice(PREFIX.length) : key,
-      value,
-    ]),
-  )
-
-const EN = short(laneEn)
-const AR = short(laneAr)
-
-/** The lane's words for one name, in the two-language shape this file's maps are written in. */
-const words = (name: string): Words => ({ en: EN[name] ?? name, ar: AR[name] ?? name })
-
-const GROUPS: Array<{ id: UpdateGroup; title: Words }> = [
-  { id: 'verify', title: words('group.verify') },
-  { id: 'apply', title: words('group.apply') },
-  {
-    id: 'install',
-    title: words('group.install'),
-  },
-  {
-    id: 'release',
-    title: words('group.release'),
-  },
-]
-
-const KINDS: Array<{ id: UpdateCase['updateKind']; label: Words }> = [
-  { id: 'regular', label: words('kind.regular') },
-  { id: 'security', label: words('kind.security') },
-  { id: 'critical-security', label: words('kind.critical-security') },
-]
-
-const COPY: Record<string, Words> = {
-  title: words('copy.title'),
-  copy: words('copy.copy'),
-  intro: words('copy.intro'),
-  channel: words('copy.channel'),
-  stable: words('copy.stable'),
-  nightly: words('copy.nightly'),
-  kind: words('copy.kind'),
-  always: words('copy.always'),
-  copied: words('copy.copied'),
-  clipboard: words('copy.clipboard'),
-}
 
 function FactList({ facts }: { facts: UpdateFact[] }) {
   return (
@@ -97,46 +41,44 @@ function FactList({ facts }: { facts: UpdateFact[] }) {
   )
 }
 
-const CHECKS: Array<{ key: keyof UpdateCase; label: Words }> = [
-  {
-    key: 'manifestSignatureOk',
-    label: words('check.manifestSignatureOk'),
-  },
-  { key: 'fileHashesOk', label: words('check.fileHashesOk') },
-  {
-    key: 'sessionActive',
-    label: words('check.sessionActive'),
-  },
-  { key: 'metered', label: words('check.metered') },
-  { key: 'deltaApplies', label: words('check.deltaApplies') },
-  {
-    key: 'enterpriseDisablesDeferral',
-    label: words('check.enterpriseDisablesDeferral'),
-  },
-]
-
-const NUMBERS: Array<{ key: keyof UpdateCase; label: Words }> = [
-  { key: 'runningVersion', label: words('number.runningVersion') },
-  { key: 'offeredVersion', label: words('number.offeredVersion') },
-  {
-    key: 'refetchesSoFar',
-    label: words('number.refetchesSoFar'),
-  },
-  { key: 'failuresInARow', label: words('number.failuresInARow') },
-  { key: 'deferralAgeDays', label: words('number.deferralAgeDays') },
-  {
-    key: 'certDaysRemaining',
-    label: words('number.certDaysRemaining'),
-  },
-]
-
 export function PlatformUpdatePanel() {
   const stored = useStoredSetting<string>('language.locale')
-  const lang: Lang = stored === 'ar' ? 'ar' : 'en'
   // The facts module speaks through the translator: it reads `locale` off it and nothing else, so
   // the panel stops handing it a language name and hands it the thing the rest of the app uses.
   const translator = useAppTranslator(stored)
-  const w = (key: string) => COPY[key]![lang]
+  const t = translator.t
+  // Every key is a literal `t('...')` at the site that paints it, so the copy tooling sees the lane
+  // keys this screen uses instead of a name it cannot follow.
+  const groups: Array<{ id: UpdateGroup; title: string }> = [
+    { id: 'verify', title: t('settingsUpdates.group.verify') },
+    { id: 'apply', title: t('settingsUpdates.group.apply') },
+    { id: 'install', title: t('settingsUpdates.group.install') },
+    { id: 'release', title: t('settingsUpdates.group.release') },
+  ]
+  const kinds: Array<{ id: UpdateCase['updateKind']; title: string }> = [
+    { id: 'regular', title: t('settingsUpdates.kind.regular') },
+    { id: 'security', title: t('settingsUpdates.kind.security') },
+    { id: 'critical-security', title: t('settingsUpdates.kind.critical-security') },
+  ]
+  const checks: Array<{ key: keyof UpdateCase; label: string }> = [
+    { key: 'manifestSignatureOk', label: t('settingsUpdates.check.manifestSignatureOk') },
+    { key: 'fileHashesOk', label: t('settingsUpdates.check.fileHashesOk') },
+    { key: 'sessionActive', label: t('settingsUpdates.check.sessionActive') },
+    { key: 'metered', label: t('settingsUpdates.check.metered') },
+    { key: 'deltaApplies', label: t('settingsUpdates.check.deltaApplies') },
+    {
+      key: 'enterpriseDisablesDeferral',
+      label: t('settingsUpdates.check.enterpriseDisablesDeferral'),
+    },
+  ]
+  const numbers: Array<{ key: keyof UpdateCase; label: string }> = [
+    { key: 'runningVersion', label: t('settingsUpdates.number.runningVersion') },
+    { key: 'offeredVersion', label: t('settingsUpdates.number.offeredVersion') },
+    { key: 'refetchesSoFar', label: t('settingsUpdates.number.refetchesSoFar') },
+    { key: 'failuresInARow', label: t('settingsUpdates.number.failuresInARow') },
+    { key: 'deferralAgeDays', label: t('settingsUpdates.number.deferralAgeDays') },
+    { key: 'certDaysRemaining', label: t('settingsUpdates.number.certDaysRemaining') },
+  ]
   const [input, setInput] = useState<UpdateCase>(() => defaultUpdateCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
@@ -150,24 +92,24 @@ export function PlatformUpdatePanel() {
     } catch {
       setCopied('failed')
     }
-  }, [input, lang])
+  }, [input, translator])
 
   return (
     <Panel
-      dir={lang === 'ar' ? 'rtl' : 'ltr'}
-      title={w('title')}
+      dir={translator.dir}
+      title={t('settingsUpdates.copy.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          {w('copy')}
+          {t('settingsUpdates.copy.copy')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">{w('intro')}</p>
+      <p className="text-sm text-tertiary">{t('settingsUpdates.copy.intro')}</p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">{w('channel')}</span>
+          <span className="text-tertiary">{t('settingsUpdates.copy.channel')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.channel}
@@ -178,12 +120,12 @@ export function PlatformUpdatePanel() {
               }))
             }
           >
-            <option value="stable">{w('stable')}</option>
-            <option value="nightly">{w('nightly')}</option>
+            <option value="stable">{t('settingsUpdates.copy.stable')}</option>
+            <option value="nightly">{t('settingsUpdates.copy.nightly')}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">{w('kind')}</span>
+          <span className="text-tertiary">{t('settingsUpdates.copy.kind')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.updateKind}
@@ -194,16 +136,16 @@ export function PlatformUpdatePanel() {
               }))
             }
           >
-            {KINDS.map((kind) => (
+            {kinds.map((kind) => (
               <option key={kind.id} value={kind.id}>
-                {kind.label[lang]}
+                {kind.title}
               </option>
             ))}
           </select>
         </label>
-        {NUMBERS.map((field) => (
+        {numbers.map((field) => (
           <label key={field.key} className="flex flex-col gap-1">
-            <span className="text-tertiary">{field.label[lang]}</span>
+            <span className="text-tertiary">{field.label}</span>
             <input
               className="rounded border px-2 py-1"
               type="number"
@@ -222,7 +164,7 @@ export function PlatformUpdatePanel() {
       </div>
 
       <div className="grid gap-2 text-sm sm:grid-cols-2">
-        {CHECKS.map((check) => (
+        {checks.map((check) => (
           <label
             key={check.key}
             className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11"
@@ -234,15 +176,15 @@ export function PlatformUpdatePanel() {
                 setInput((current) => ({ ...current, [check.key]: event.target.checked }))
               }
             />
-            {check.label[lang]}
+            {check.label}
           </label>
         ))}
       </div>
 
-      {GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.id} className="space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-            {group.title[lang]}
+            {group.title}
           </h3>
           <FactList facts={facts.filter((fact) => fact.group === group.id)} />
         </div>
@@ -250,13 +192,17 @@ export function PlatformUpdatePanel() {
 
       <div className="space-y-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          {w('always')}
+          {t('settingsUpdates.copy.always')}
         </h3>
         <FactList facts={standing} />
       </div>
 
-      {copied === 'copied' ? <Callout tone="success">{w('copied')}</Callout> : null}
-      {copied === 'failed' ? <Callout tone="warning">{w('clipboard')}</Callout> : null}
+      {copied === 'copied' ? (
+        <Callout tone="success">{t('settingsUpdates.copy.copied')}</Callout>
+      ) : null}
+      {copied === 'failed' ? (
+        <Callout tone="warning">{t('settingsUpdates.copy.clipboard')}</Callout>
+      ) : null}
     </Panel>
   )
 }
