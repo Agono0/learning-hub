@@ -631,6 +631,9 @@ export function startMaxFocusSession(
         type: 'deep',
         mode: 'max',
         task: input.task ?? null,
+        // #6251: the ticks the caller sent with the start, in the same column the standard start
+        // writes (#2311). Absent means null, which is what every row written before this carries.
+        protocol: input.protocol ?? null,
         lockedUntil,
         allowlistId: selectedAllowlistId,
         allowSnapshot: snapshot,
