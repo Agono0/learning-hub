@@ -88,3 +88,22 @@ describe('the interference audit is scoped to one workspace', () => {
     expect(JSON.stringify(run)).not.toContain('Capital of Peru')
   })
 })
+
+describe("the install's own cards stay visible", () => {
+  it('keeps a null-workspace card when the scope is the local workspace, which is what an owner reads in', () => {
+    addCard(4, 'Capital of Egypt', 'Cairo', 1, null)
+    // The control: the loader sees the card at all, so the second assertion is about the filter and
+    // not about the fixture.
+    expect(loadInfCards(undefined, db).map((c) => c.id)).toEqual([4])
+    // 'local' is what sourcesWorkspace answers for an install owner (reading/_workspace.ts), and
+    // every card that install owns carries a null workspace. An equality filter answers [] here.
+    expect(loadInfCards(undefined, db, 'local').map((c) => c.id)).toEqual([4])
+  })
+
+  it('gives a named workspace its own cards and the install own, and never another workspace', () => {
+    twoWorkspaces()
+    addCard(4, 'Capital of Egypt', 'Cairo', 1, null)
+    expect(loadInfCards(undefined, db, 'ws-a').map((c) => c.id)).toEqual([1, 2, 4])
+    expect(loadInfCards(undefined, db, 'ws-b').map((c) => c.id)).toEqual([3, 4])
+  })
+})
