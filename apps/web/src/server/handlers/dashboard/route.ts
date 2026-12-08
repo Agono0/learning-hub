@@ -7,10 +7,11 @@
  * server component's getDashboard() so the page can become a client
  * component that fetches this.
  */
-import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { getAgendaSkippedKinds } from '@learning-hub/db/repos/agenda-skips'
+import { getOpenFocusSessionFor } from '@learning-hub/db/repos/focus-lock'
 import { getDailyQuest } from '@learning-hub/db/repos/quests'
 import { getDailyQuote } from '@learning-hub/db/repos/quotes'
 import {
@@ -290,19 +291,7 @@ export const GET = withRoute(async (req: Request) => {
   const runningFocus = await guardSection(
     'runningFocus',
     () => {
-      const openFocus = db
-        .select()
-        .from(focusSessions)
-        .where(
-          and(
-            eq(focusSessions.actorId, principal.actorId),
-            eq(focusSessions.completed, false),
-            isNull(focusSessions.endedAt),
-          ),
-        )
-        .orderBy(desc(focusSessions.id))
-        .limit(1)
-        .get()
+      const openFocus = getOpenFocusSessionFor(principal.actorId)
       return openFocus
         ? {
             id: openFocus.id,

@@ -50,6 +50,11 @@ function generateSecureToken(): string {
  * The session currently in progress: not completed AND not ended. A session
  * that was abandoned or exited early has `endedAt` set and is never "open",
  * even though `completed` stays false.
+ *
+ * This is the lock machine's question and it is install-level on purpose: the commitment lock holds
+ * the machine, not one account, and every caller inside this repo and in `reminders` asks it about
+ * the machine. It is never a read path - a handler that shows a session to a person asks
+ * `getOpenFocusSessionFor` with their actor id (#8236).
  */
 export function getOpenFocusSession(
   database?: DbOrTx,
@@ -59,6 +64,32 @@ export function getOpenFocusSession(
     .select()
     .from(focusSessions)
     .where(and(eq(focusSessions.completed, false), isNull(focusSessions.endedAt)))
+    .orderBy(desc(focusSessions.id))
+    .limit(1)
+    .get()
+}
+
+/**
+ * The open session of one actor: the same "not completed, not ended" rule, narrowed to the seat the
+ * block belongs to. This is the read-path question (#8236): a handler that answers "is there a
+ * session running" for a person must name that person, or it answers with whichever block is newest
+ * anywhere in the install.
+ */
+export function getOpenFocusSessionFor(
+  actorId: string,
+  database?: DbOrTx,
+): typeof focusSessions.$inferSelect | undefined {
+  const conn = database ?? getDb()
+  return conn
+    .select()
+    .from(focusSessions)
+    .where(
+      and(
+        eq(focusSessions.completed, false),
+        isNull(focusSessions.endedAt),
+        eq(focusSessions.actorId, actorId),
+      ),
+    )
     .orderBy(desc(focusSessions.id))
     .limit(1)
     .get()
