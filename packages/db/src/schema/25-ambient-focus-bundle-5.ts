@@ -27,7 +27,7 @@ export const focusSessionRecords = table(
      * A focus session is one person's study log, and until this column existed the routes that read
      * and delete records had no way to say whose they were, so `session.manage` could only be held
      * by a role allowed to touch everyone's records (`@learning-hub/core/workspace/capabilities`,
-     * the note on the `viewer` row). 766 adds the column to an existing database; the repo layer in
+     * the note on the `viewer` row). 768 adds the column to an existing database; the repo layer in
      * `repos/sessions.ts` takes the scope as a required argument, so a caller cannot forget it.
      */
     workspaceId: text('workspace_id'),
@@ -87,6 +87,16 @@ export const focusSessionNotes = table(
   'focus_session_notes',
   {
     id: text('id').primaryKey(),
+    /**
+     * The workspace that owns this note (MIG-002 expand step, #5493). Null is the install's own
+     * note, which is what a row written before this column already meant.
+     *
+     * A note is written while its session is still running, so it exists before the session record
+     * does and cannot take its workspace from there. It carries the writer's write scope instead,
+     * and 773 backfilled the notes that already had a session from that session - a fact the row
+     * already held - leaving the unattached ones null.
+     */
+    workspaceId: text('workspace_id'),
     sessionId: text('session_id'),
     kind: text('kind').notNull().default('note'),
     body: text('body').notNull(),
@@ -102,6 +112,9 @@ export const focusSessionNotes = table(
   (t) => [
     index('focus_session_notes_session_idx').on(t.sessionId),
     index('focus_session_notes_created_idx').on(t.createdAt),
+    // Every scoped read filters on the workspace and orders by the created time, so the pair is the
+    // access path rather than the workspace alone.
+    index('focus_session_notes_workspace_idx').on(t.workspaceId, t.createdAt),
   ],
 )
 export type FocusSessionNoteRow = typeof focusSessionNotes.$inferSelect

@@ -485,6 +485,7 @@ import { sourcesWordCountMigration } from './762-sources-word-count'
 import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-marker'
 import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
+import { focusSessionNoteWorkspaceScopeMigration } from './773-focus-session-note-workspace-scope'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1215,6 +1216,14 @@ export const MIGRATIONS: readonly Migration[] = [
   // The purge ledger outlives the page it names, so a restore can honour a purge (#6092). Number
   // 772: 771 is the scene built-ins on its own branch.
   pagePurgeLedgerMigration,
+  // The session note's workspace dimension, so the note routes can say whose note they read, edit or
+  // delete (#5493). One nullable column, one index, and a backfill that copies only what the row
+  // already knows: a note with a session takes that session's workspace, and an unattached note
+  // stays the install's. Number 773: this first went up as 769, which landed on main as the offline
+  // exam packs' (#2421) while this pull request was open; 770 is the curriculum expand's on its own
+  // branch and 771 and 772 are the scene built-ins' and the purge ledger's. Recorded in
+  // docs/migrations/reserved.md.
+  focusSessionNoteWorkspaceScopeMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
