@@ -13,7 +13,7 @@ import React, { useRef } from 'react'
 import {
   COLUMN_MIN_RATIO,
   resizeColumns,
-  setColumnBody,
+  setColumnBodyKeepingShape,
   setColumnRatios,
 } from '@learning-hub/core/blocks/columns'
 import { replaceSegmentText, splitSegments } from '@learning-hub/core/blocks/live-preview'
@@ -89,19 +89,27 @@ export function ColumnsBlock({
                     segment={segment}
                     dir={dir}
                     renderers={renderers}
-                    readOnly
+                    // A block inside a column edits itself, not the container (#4733): it gets the
+                    // page's own read-only state, so on an editable page its date picker, media
+                    // form, toggle, table cells and nested containers are live, and on a read-only
+                    // page every one of them is off. The one writer stays this column's `setText`:
+                    // it rewrites that one segment of the column body and that column's lines in the
+                    // block source, and leaves every other byte alone.
+                    readOnly={readOnly}
                     placeholder=""
                     taskLabel={t('editor.core.task.toggle')}
                     activate={activate}
-                    // The column body is drawn inactive, so nothing in it edits in place, but a task
-                    // checkbox writes: it rewrites that one segment of the column body and that
-                    // column's lines in the block source, and leaves every other byte alone.
                     taskCheckboxEditable={!readOnly && setSource !== undefined}
-                    setText={(next) =>
-                      setSource?.(
-                        setColumnBody(source, i, replaceSegmentText(c.body, segment.index, next)),
+                    setText={(next) => {
+                      // Refused when the write would change what the list parses to: the column
+                      // would no longer be the column this block is drawing.
+                      const written = setColumnBodyKeepingShape(
+                        source,
+                        i,
+                        replaceSegmentText(c.body, segment.index, next),
                       )
-                    }
+                      if (written !== null) setSource?.(written)
+                    }}
                   />
                   ))
                 )}

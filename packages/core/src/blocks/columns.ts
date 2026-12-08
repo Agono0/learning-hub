@@ -221,3 +221,32 @@ export function setColumnBody(source: string, index: number, body: string): stri
         ]
   return out.join('\n')
 }
+
+/**
+ * `setColumnBody`, but only when the result still parses to the same list: the same number of
+ * columns, `body` in column `index`, and every other column's body untouched.
+ *
+ * `setColumnBody` never rewrites a carrier line, so a write cannot drop a column or change a ratio.
+ * What it can do is put a body line back at the indent of the line it replaces, and where a source
+ * writes its bodies two spaces in - a hand-edited or imported page, not one this editor produced -
+ * that indent is the one `parseColumns` reads a `column` carrier at. The list would then parse as
+ * one column more than it has ratios for, and the container could no longer draw what it parsed.
+ * A nested block's write comes through here so that this is refused instead of written.
+ *
+ * Null when the write is refused: the caller writes nothing and the block keeps its source.
+ */
+export function setColumnBodyKeepingShape(
+  source: string,
+  index: number,
+  body: string,
+): string | null {
+  const before = parseColumns(source)
+  if (!before || index < 0 || index >= before.columns.length) return null
+  const next = setColumnBody(source, index, body)
+  const after = parseColumns(next)
+  if (!after || after.columns.length !== before.columns.length) return null
+  const kept = after.columns.every((column, i) =>
+    i === index ? column.body === body : column.body === before.columns[i]!.body,
+  )
+  return kept ? next : null
+}
