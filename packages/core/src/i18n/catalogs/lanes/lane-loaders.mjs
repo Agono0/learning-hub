@@ -83,6 +83,7 @@ export const LANE_LOADERS = {
   'aue-usage': () => import('./aue-usage'),
   'axs-planner-keyboard': () => import('./axs-planner-keyboard'),
   'backup-legacy-scan': () => import('./backup-legacy-scan'),
+  'backup-safety': () => import('./backup-safety'),
   'bil-documents': () => import('./bil-documents'),
   'bil-integrity': () => import('./bil-integrity'),
   'bulk-share-S6-U': () => import('./bulk-share-S6-U'),

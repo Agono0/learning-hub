@@ -81,6 +81,7 @@ import { en as en_aue_quota } from './aue-quota'
 import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
 import { en as en_backup_legacy_scan } from './backup-legacy-scan'
+import { en as en_backup_safety } from './backup-safety'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
@@ -410,6 +411,7 @@ import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
 import { ar as ar_backup_legacy_scan } from './backup-legacy-scan.ar'
+import { ar as ar_backup_safety } from './backup-safety.ar'
 import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_bulk_share_S6_U } from './bulk-share-S6-U.ar'
@@ -750,6 +752,7 @@ export const LANE_FILES: Record<
   'aue-usage': { en: en_aue_usage, ar: ar_aue_usage },
   'axs-planner-keyboard': { en: en_axs_planner_keyboard, ar: ar_axs_planner_keyboard },
   'backup-legacy-scan': { en: en_backup_legacy_scan, ar: ar_backup_legacy_scan },
+  'backup-safety': { en: en_backup_safety, ar: ar_backup_safety },
   'bil-documents': { en: en_bil_documents, ar: ar_bil_documents },
   'bil-integrity': { en: en_bil_integrity, ar: ar_bil_integrity },
   'bulk-share-S6-U': { en: en_bulk_share_S6_U, ar: ar_bulk_share_S6_U },

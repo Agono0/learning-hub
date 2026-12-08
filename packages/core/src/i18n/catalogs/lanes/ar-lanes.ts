@@ -79,6 +79,7 @@ import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
 import { ar as ar_backup_legacy_scan } from './backup-legacy-scan.ar'
+import { ar as ar_backup_safety } from './backup-safety.ar'
 import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_bulk_share_S6_U } from './bulk-share-S6-U.ar'
@@ -410,6 +411,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_aue_usage,
   ar_axs_planner_keyboard,
   ar_backup_legacy_scan,
+  ar_backup_safety,
   ar_bil_documents,
   ar_bil_integrity,
   ar_bulk_share_S6_U,
