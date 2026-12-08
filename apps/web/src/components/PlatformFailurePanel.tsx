@@ -25,8 +25,23 @@ import {
   type FailureFact,
   type FailureGroup,
   type FailurePlatform,
+  type VersionSupportCopy,
 } from '@/lib/platform-failure-facts'
 import { readerTodayKey } from '@/lib/reader-day'
+
+/**
+ * The three answers a reader meets before naming a device.
+ *
+ * `failureFacts` decides them and takes the words from the copy this component hands it. The map is
+ * here rather than in that file because a key built by a ternary or held in a bare variable is
+ * invisible to `scripts/gen-surface-catalogs.mjs`, and a key that reaches no subset is painted as
+ * the dotted key itself - in English too, because the fallback chain ends at the key.
+ */
+const VERSION_SUPPORT_KEY = {
+  noPlatform: 'platform.failure.fact.versionSupport.value.noPlatform',
+  noVersion: 'platform.failure.fact.versionSupport.value.noVersion',
+  unreported: 'platform.failure.fact.versionSupport.value.unreported',
+} as const
 
 const GROUPS: Array<{ id: FailureGroup; titleKey: string }> = [
   { id: 'permission', titleKey: 'platform.failure.group.permission' },
@@ -69,7 +84,19 @@ export function PlatformFailurePanel() {
   // "Today" is read at render, not captured when the panel mounted: a page left open past midnight
   // used to answer the banner question about yesterday while the label still said today.
   const today = todayIso()
-  const facts = useMemo(() => failureFacts({ ...input, today }), [input, today])
+  const versionCopy = useMemo<VersionSupportCopy>(
+    () => ({
+      noPlatform: t(VERSION_SUPPORT_KEY.noPlatform),
+      noVersion: (platform) =>
+        t(VERSION_SUPPORT_KEY.noVersion, { platform: t(`platform.failure.option.${platform}`) }),
+      unreported: t(VERSION_SUPPORT_KEY.unreported),
+    }),
+    [t],
+  )
+  const facts = useMemo(
+    () => failureFacts({ ...input, today }, versionCopy),
+    [input, today, versionCopy],
+  )
   const standing = useMemo(() => standingFailureRules(), [])
 
   const setNumber = useCallback(
@@ -82,12 +109,12 @@ export function PlatformFailurePanel() {
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(failureSummary(input))
+      await navigator.clipboard.writeText(failureSummary(input, versionCopy))
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [input, versionCopy])
 
   return (
     <Panel
