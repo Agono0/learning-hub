@@ -339,7 +339,7 @@ export function SceneScreen({
 
   useEffect(() => {
     const target = sessionTitleActive(running ? remaining : null)
-      ? sessionTitle(remaining)
+      ? sessionTitle(remaining, locale, numerals)
       : routeTitle
     if (!shouldWriteTitle(document.title, titleWritten.current)) return
     if (document.title !== target) document.title = target
