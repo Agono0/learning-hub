@@ -80,6 +80,7 @@ export const examPacks = table(
  */
 export const vacations = table('vacations', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
   startedAt: integer('started_at').notNull(),
   returnDate: text('return_date').notNull(),
   endedAt: integer('ended_at'),
@@ -95,6 +96,7 @@ export const practiceStudioSessions = table(
   'practice_studio_sessions',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     ownerId: text('owner_id').notNull(),
     studio: text('studio').$type<'free-recall' | 'pretest' | 'interference'>().notNull(),
     topic: text('topic').notNull(),
@@ -119,6 +121,7 @@ export const practiceStudioAttempts = table(
   'practice_studio_attempts',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     sessionId: text('session_id')
       .notNull()
       .references(() => practiceStudioSessions.id, { onDelete: 'cascade' }),
@@ -211,6 +214,7 @@ export const studySessions = table(
   'study_sessions',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     blockId: text('block_id'),
     courseId: integer('course_id'),
     deckId: integer('deck_id'),
@@ -242,6 +246,7 @@ export const studySessionEdits = table(
   'study_session_edits',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     sessionId: text('session_id').notNull(),
     beforeJson: text('before_json').notNull(),
     afterJson: text('after_json').notNull(),
@@ -264,6 +269,7 @@ export const courseImports = table(
   'course_imports',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     manifestName: text('manifest_name').notNull(),
     /** The course row this import created or updated; null only if the course was removed later. */
     courseId: integer('course_id'),
@@ -295,6 +301,7 @@ export const plannedBlocks = table(
   'planned_blocks',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     /** Local day key, YYYY-MM-DD, in the learner's calendar zone. */
     date: text('date').notNull(),
     /**
@@ -357,6 +364,7 @@ export const examPlanAccepts = table(
   'exam_plan_accepts',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     examId: integer('exam_id').notNull(),
     examTitle: text('exam_title').notNull(),
     acceptedAt: text('accepted_at').notNull(),
@@ -378,6 +386,7 @@ export const savedExamPlans = table(
   'saved_exam_plans',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     examId: integer('exam_id').notNull(),
     /** When the plan was computed; the date every stale mark is stated against. */
     computedAt: text('computed_at').notNull(),
@@ -400,6 +409,7 @@ export const tutorPracticeSessions = table(
   'tutor_practice_sessions',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     ownerId: text('owner_id').notNull(),
     cardId: integer('card_id'),
     topicKey: text('topic_key').notNull(),
@@ -435,6 +445,7 @@ export const examQuestions = table(
   'exam_questions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id, { onDelete: 'cascade' }),
@@ -484,6 +495,7 @@ export const examQuestionRevisions = table(
   'exam_question_revisions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     questionId: integer('question_id')
       .notNull()
       .references(() => examQuestions.id, { onDelete: 'cascade' }),
@@ -515,6 +527,7 @@ export const examPassages = table(
   'exam_passages',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id, { onDelete: 'cascade' }),
@@ -593,6 +606,7 @@ export const platformIntakeLog = table(
   'platform_intake_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     /** The principal the row belongs to (migration 750). Null only on rows older than the column. */
     ownerId: text('owner_id'),
     at: text('at').notNull(),
@@ -611,6 +625,7 @@ export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
  * `@learning-hub/core/platform-intake`. Device-local: on the sync skip list.
  */
 export const importManifests = table('import_manifests', {
+    workspaceId: text('workspace_id'),
   batchId: text('batch_id').primaryKey(),
   /** The principal the batch belongs to (migration 750). Null only on rows older than the column. */
   ownerId: text('owner_id'),
@@ -674,6 +689,7 @@ export type SiteRow = typeof sites.$inferSelect
 export const sitePages = table(
   'site_pages',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -710,6 +726,7 @@ export type SitePageRow = typeof sitePages.$inferSelect
 export const siteEditors = table(
   'site_editors',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -768,6 +785,7 @@ export const collectionItems = table(
   'collection_items',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     collectionId: text('collection_id').notNull(),
     noteId: text('note_id').notNull(),
     position: text('position').notNull(),
@@ -797,6 +815,7 @@ export const collectionShares = table(
   'collection_shares',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     collectionId: text('collection_id').notNull(),
     /** user | link */
     principalKind: text('principal_kind').notNull(),
@@ -829,6 +848,7 @@ export const siteNavItems = table(
   'site_nav_items',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -848,6 +868,7 @@ export type SiteNavItemRow = typeof siteNavItems.$inferSelect
 export const siteRedirects = table(
   'site_redirects',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -864,6 +885,7 @@ export type SiteRedirectRow = typeof siteRedirects.$inferSelect
 export const siteSearchDocs = table(
   'site_search_docs',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -880,6 +902,7 @@ export type SiteSearchDocRow = typeof siteSearchDocs.$inferSelect
 
 /** The owner-written text a missing path shows (NAV-004), one row per site. */
 export const siteNotFoundPages = table('site_not_found_pages', {
+    workspaceId: text('workspace_id'),
   siteId: text('site_id')
     .primaryKey()
     .references(() => sites.id),
@@ -964,6 +987,7 @@ export type CollabOpRow = typeof collabOps.$inferSelect
 export const siteDatabases = table(
   'site_databases',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -987,6 +1011,7 @@ export type SiteDatabaseRow = typeof siteDatabases.$inferSelect
 export const siteAssets = table(
   'site_assets',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -1176,6 +1201,7 @@ export const prepPlanVersions = table(
   'prep_plan_versions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     examId: integer('exam_id').notNull(),
     /** When this version was computed. */
     createdAt: text('created_at').notNull(),
@@ -1246,6 +1272,7 @@ export type PageApprovalRequestRow = typeof pageApprovalRequests.$inferSelect
 export const reviewVotes = table(
   'review_votes',
   {
+    workspaceId: text('workspace_id'),
     reviewId: text('review_id').notNull(),
     userId: text('user_id').notNull(),
     vote: text('vote').$type<'pending' | 'approve' | 'changes'>().notNull(),
@@ -1281,6 +1308,7 @@ export const captureAutoTagPatterns = table(
   'capture_auto_tag_patterns',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     patternKey: text('pattern_key').notNull(),
     tag: text('tag').notNull(),
     matchesJson: text('matches_json').notNull(),
@@ -1310,6 +1338,7 @@ export const authoringLog = table(
   'authoring_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     courseId: integer('course_id')
       .notNull()
       .references(() => courses.id, { onDelete: 'cascade' }),
@@ -1333,6 +1362,7 @@ export const weaknessSnapshots = table(
   'weakness_snapshots',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     ownerId: text('owner_id').notNull(),
     day: text('day').notNull(),
     takenAt: text('taken_at').notNull(),
@@ -1355,6 +1385,7 @@ export type WeaknessSnapshotRow = typeof weaknessSnapshots.$inferSelect
  * write in the same shape.
  */
 export const plannerDayStore = table('planner_day_store', {
+    workspaceId: text('workspace_id'),
   key: text('key').primaryKey(),
   value: text('value').notNull(),
   updatedAt: text('updated_at').notNull(),
@@ -1371,6 +1402,7 @@ export const srlSessions = table(
   'srl_sessions',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     ownerId: text('owner_id').notNull(),
     challengeId: text('challenge_id').notNull(),
     goalOrientation: text('goal_orientation').notNull(),
@@ -1563,6 +1595,7 @@ export const pdfReadingOrder = table(
   'pdf_reading_order',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     documentId: text('document_id').notNull(),
     page: integer('page').notNull(),
     version: integer('version').notNull(),
@@ -1583,6 +1616,7 @@ export const examResultVersions = table(
   'exam_result_versions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     attemptId: integer('attempt_id')
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
@@ -1611,6 +1645,7 @@ export const examScoreOverrides = table(
   'exam_score_overrides',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     attemptId: integer('attempt_id')
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
@@ -1637,6 +1672,7 @@ export const examAttemptLog = table(
   'exam_attempt_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     attemptId: integer('attempt_id')
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
@@ -1746,6 +1782,7 @@ export const reviewRequests = table(
   'review_requests',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     /** comment, block or page. */
     targetKind: text('target_kind').notNull(),
     targetId: text('target_id').notNull(),
@@ -1778,6 +1815,7 @@ export const deckChangeLog = table(
   'deck_change_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     deckId: integer('deck_id')
       .notNull()
       .references(() => decks.id, { onDelete: 'cascade' }),
@@ -1851,6 +1889,7 @@ export const peerReviewScores = table(
   'peer_review_scores',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     roundId: text('round_id').notNull(),
     reviewerId: text('reviewer_id').notNull(),
     status: text('status').$type<'draft' | 'submitted' | 'withdrawn'>().notNull().default('draft'),
@@ -2138,6 +2177,7 @@ export const notificationRoutes = table(
 export const learnerStudyState = table(
   'learner_study_state',
   {
+    workspaceId: text('workspace_id'),
     actorId: text('actor_id').notNull(),
     surface: text('surface').$type<'chunks' | 'resurface'>().notNull(),
     stateJson: text('state_json').notNull(),
@@ -2157,6 +2197,7 @@ export const onlineThemes = table(
   'online_themes',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     /** The manifest's own id, stable across versions of the same theme. */
     themeId: text('theme_id').notNull(),
     name: text('name').notNull(),
