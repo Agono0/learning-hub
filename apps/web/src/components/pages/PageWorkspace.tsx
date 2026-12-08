@@ -28,6 +28,7 @@ import { LinksPanel } from './LinksPanel'
 import { RelatedPanel } from './RelatedPanel'
 import { PageWorkflow } from './PageWorkflow'
 import { PageApprovals } from './PageApprovals'
+import { PageReviewRequests } from './PageReviewRequests'
 import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
@@ -1377,6 +1378,12 @@ export function PageWorkspace() {
                     t={panelT}
                   />
                   <PageApprovals
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
+                    t={panelT}
+                  />
+                  <PageReviewRequests
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     readOnly={readOnly}
