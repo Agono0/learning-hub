@@ -34,7 +34,7 @@
  * two are equal in what this route asks for, which is the part this route controls.
  */
 import { z } from 'zod'
-import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
+import { LOCAL_WORKSPACE_ID, isInstallScope } from '@learning-hub/db/repos/plans-usage'
 import { printedObjectOwner } from '@learning-hub/db/repos/print-owner'
 import { principalLookup } from '@learning-hub/db/repos/owner-auth'
 import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
@@ -77,12 +77,10 @@ function exportAnswer(
   reaches: boolean,
 ): ExportAnswer {
   if (principal.isOwner) return 'allow'
-  if (workspaceId === LOCAL_WORKSPACE_ID) {
+  if (isInstallScope(workspaceId)) {
     // The install's own workspace has no `workspaces` row, so there is no seat to read: an unpinned
     // principal acts there, a key pinned to a tenant workspace does not.
-    return principal.workspaceId === null || principal.workspaceId === LOCAL_WORKSPACE_ID
-      ? 'allow'
-      : 'hidden'
+    return isInstallScope(principal.workspaceId) ? 'allow' : 'hidden'
   }
   // Asked of the app's seat rule rather than by catching `requireWorkspaceMember`, because the
   // answer has to be known before the row is judged and the same read has to happen when there is
