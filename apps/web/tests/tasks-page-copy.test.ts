@@ -11,7 +11,10 @@ import { ar as arS4 } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50.ar'
 import { en as enTasks } from '@learning-hub/core/i18n/catalogs/lanes/tasks-panels'
 import { ar as arTasks } from '@learning-hub/core/i18n/catalogs/lanes/tasks-panels.ar'
 
-const page = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'app', 'tasks', 'page.tsx'), 'utf8')
+const page = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '..', 'app', 'tasks', 'page.tsx'),
+  'utf8',
+)
 
 const PAGE_KEYS = [
   's4.page.tasks.finishDayAria',
@@ -25,6 +28,13 @@ const PAGE_KEYS = [
   's4.page.tasks.recentlyDeleted',
   's4.page.tasks.archive',
   's4.page.tasks.newSection',
+  's4.page.tasks.empty.title',
+  's4.page.tasks.empty.body',
+  's4.page.tasks.empty.import',
+  's4.page.tasks.group.ungrouped',
+  's4.page.tasks.group.untagged',
+  's4.page.tasks.group.noDue',
+  's4.page.tasks.group.noPriority',
 ]
 
 describe('the tasks page header', () => {

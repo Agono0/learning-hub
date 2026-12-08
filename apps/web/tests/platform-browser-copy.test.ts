@@ -17,8 +17,6 @@ import { browserFactLines, browserSummary } from '@/components/platform-browser-
 /** Keys whose value is punctuation, a separator or a substitution with no words of its own. */
 const NO_WORDS = new Set([
   'platform.browser.summary.line',
-  // A bare numeral in the reader's own digits: the plural block exists to format it, not to inflect.
-  'platform.browser.phrase.size',
 ])
 
 const browserKeys = Object.keys(en).filter((key) => key.startsWith('platform.browser.'))

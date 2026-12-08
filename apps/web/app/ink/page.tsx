@@ -16,7 +16,7 @@ import { decodeStroke, encodeStroke, type InkStroke } from '@learning-hub/core/i
 import { newInkIdPrefix } from '@learning-hub/core/ink/editor'
 import type { InkPreset } from '@learning-hub/core/ink/presets'
 import { Button, Callout, PageHeader, Skeleton } from '@/ui'
-import { VectorInkPad, inkToSvg } from '@/ui/VectorInkPad'
+import { VectorInkPad, inkToSvg, type VectorInkPadHandle } from '@/ui/VectorInkPad'
 import { HandwritingSearch } from '@/components/ink/HandwritingSearch'
 import { InkPenSettings, useSeenPointers } from '@/components/ink/InkPenSettings'
 import { RegionLayer, RegionsPanel, useInkRegions } from '@/components/ink/InkRegions'
@@ -71,6 +71,14 @@ export default function InkPage() {
   const [error, setError] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const [padKey, setPadKey] = useState(0)
+  /**
+   * The mounted pad's own handle. Clearing the page is a document action, but it has to happen
+   * inside the pad as ONE history step, or the pad's undo (toolbar, Ctrl/Cmd+Z) has nothing to
+   * restore and a reader who clears by mistake loses the page. Remounting the pad is what
+   * discarded that history. Restoring after a clear still remounts, because the pad reads its
+   * initial strokes on mount - that is the page's own way back, not the clear itself.
+   */
+  const pad = useRef<VectorInkPadHandle | null>(null)
   /** What the last clear removed, so the person can take it back. */
   const lastCleared = useRef<InkStroke[] | null>(null)
   const [cleared, setCleared] = useState(false)
@@ -251,7 +259,9 @@ export default function InkPage() {
     setCleared(latest.current.length > 0)
     latest.current = []
     setStrokes([])
-    setPadKey((k) => k + 1)
+    // One history step inside the pad, so its own undo restores the strokes. No remount: a new pad
+    // would open empty and the undo would have nothing behind it.
+    pad.current?.clear()
     if (timer.current) clearTimeout(timer.current)
     setSaveState('saving')
     void flush()
@@ -310,6 +320,7 @@ export default function InkPage() {
       {strokes && presets ? (
         <VectorInkPad
           key={padKey}
+          apiRef={pad}
           initialStrokes={strokes}
           onChange={onChange}
           presets={presets}

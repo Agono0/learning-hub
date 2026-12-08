@@ -24,7 +24,7 @@ export const en: Record<string, string> = {
   'notifications.due.title': '{n, plural, one {# card due} other {# cards due}}',
   'notifications.due.detail': 'reviews keep the forgetting curve at bay',
   'notifications.streak.title':
-    '{n, plural, zero {streak} one {#-day streak} two {#-day streak} few {#-day streak} many {#-day streak} other {#-day streak}} at risk',
+    '{n, plural, =0 {No streak to keep yet} one {#-day streak at risk} other {#-day streak at risk}}',
   'notifications.streak.detail': 'one review today keeps it alive',
   'notifications.lesson.title': 'Unfinished: {title}',
   'notifications.lesson.detail': 'pick up where you left off',

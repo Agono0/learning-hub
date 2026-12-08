@@ -12,7 +12,7 @@ registerLaneCatalogs({
   "l2-pages-collab": {
     "insight.action.open-report": "Open report",
     "insight.bridge-page": "{title} bridges parts of the graph.",
-    "insight.bridge-page.number": "{in} links in, {out} links out",
+    "insight.bridge-page.number": "{in, plural, one {# link} other {# links}} in, {out, plural, one {# link} other {# links}} out",
     "insight.next-recompute": "Cards come back on the next recompute.",
     "insight.reports-available": "Reports stay available in quiet mode.",
     "insight.stale-footer": "Computed {computedAt}",

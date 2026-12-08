@@ -54,6 +54,14 @@
       "generator": "scripts/motion-map.mjs"
     },
     {
+      "path": "docs/curriculum/lhcf.schema.json",
+      "generator": "scripts/gen-curriculum-docs.ts"
+    },
+    {
+      "path": "docs/curriculum/PROMPT.md",
+      "generator": "scripts/gen-curriculum-docs.ts"
+    },
+    {
       "path": "apps/web/tests/fixtures/undeclared-routes.json",
       "generator": "scripts/generate-undeclared-routes.ts"
     },

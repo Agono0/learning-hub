@@ -533,6 +533,4 @@ export const en: Record<string, string> = {
   'platform.browser.fact.tooling.value': 'Store uploads come from {source}, and the CLI {cli}.',
   'platform.browser.summary.heading': 'What the browser install and the extension do',
   'platform.browser.summary.line': '{label}: {value} ({rule})',
-  'platform.browser.phrase.size':
-    '{count, plural, one {#} other {#}}',
 }

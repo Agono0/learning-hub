@@ -12,6 +12,19 @@
  * outside them. That is deliberately generous: the report may call a lane used that is dead, never
  * the reverse.
  *
+ * One exclusion from that corpus, because generosity there was a blind spot rather than a margin: the
+ * generated surface subsets under `apps/web/src/ui/lane-catalogs` spell out every key of their lane
+ * as a literal, so a lane that nothing renders still read as used. They are the lane's own copy in
+ * another file, not evidence that a component asks for it. Everything else is still matched
+ * generously, and the run prints the corpus it used so a count that moves can be traced to a change
+ * of measurement rather than guessed at.
+ *
+ * Measured effect of the exclusion at cf4c031e12: no lane enters or leaves the dead list. It lowers
+ * the referenced-key count by exactly one key on eight lanes (a16-capture-accessibility, are-board,
+ * audio-packs-S6-AC, cap-i18n, context-variability-page, l6-ink-zones-S6-Q, l6-learning-capture,
+ * l6d-reading-studio), and drops the lane's own subset from the name-mention column on 280 lanes.
+ * It is here so that a lane whose only mention is its own subset cannot read as used later.
+ *
  *   node scripts/lane-usage-report.mjs            # tables + totals
  *   node scripts/lane-usage-report.mjs --json     # machine readable
  *   node scripts/lane-usage-report.mjs --dead     # only the lane / manifest names proven dead
@@ -34,8 +47,14 @@ const SKIP = new Set([
   '.turbo',
   '.render-preview',
 ])
+// The lane's own generated copy: subsets under apps/web/src/ui/lane-catalogs restate every key of
+// their lane, so counting them as a reference hides a lane no component asks for.
+const LANE_CATALOGS = join(root, 'apps/web/src/ui/lane-catalogs')
+const isLaneCatalogFile = (f) => f === LANE_CATALOGS || f.startsWith(LANE_CATALOGS + '/')
 const TEXT = /\.(ts|tsx|js|jsx|mjs|cjs|json|md|mdx|yml|yaml|html|css|sh)$/
 const SRC = /\.(ts|tsx|js|jsx|mjs|cjs)$/
+const CORPUS_NOTE =
+  'apps, packages, scripts, without the lane files and without apps/web/src/ui/lane-catalogs (a lane\'s own generated subsets restate its keys, so they are not evidence that a component asks for them)'
 const asJson = process.argv.includes('--json')
 const onlyDead = process.argv.includes('--dead')
 
@@ -84,7 +103,7 @@ function laneKeys(lane) {
 const literals = new Set()
 const prefixes = new Set()
 for (const [f, text] of texts) {
-  if (laneFileSet.has(f) || !SRC.test(f)) continue
+  if (laneFileSet.has(f) || !SRC.test(f) || isLaneCatalogFile(f)) continue
   for (const m of text.matchAll(/'((?:[^'\\\n]|\\.){1,160})'|"((?:[^"\\\n]|\\.){1,160})"/g))
     literals.add(m[1] ?? m[2])
   for (const m of text.matchAll(/`([^`$\n]{3,120})\$\{/g)) prefixes.add(m[1])
@@ -131,7 +150,7 @@ const lanes = laneNames.map((lane) => {
     `['"\`/]${lane.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\.ar)?['"\`]|/${lane}(?:\\.ar)?\\b`,
   )
   for (const [f, text] of texts) {
-    if (laneFileSet.has(f)) continue
+    if (laneFileSet.has(f) || isLaneCatalogFile(f)) continue
     if (text.includes(lane) && needle.test(text)) mentions.push(relative(root, f))
   }
   const keys = laneKeys(lane)
@@ -181,7 +200,7 @@ const deadManifests = surfaces
   .map((s) => s.manifest)
 
 if (asJson) {
-  console.log(JSON.stringify({ lanes, surfaces, deadLanes, deadManifests }, null, 2))
+  console.log(JSON.stringify({ corpus: CORPUS_NOTE, lanes, surfaces, deadLanes, deadManifests }, null, 2))
 } else if (onlyDead) {
   for (const l of deadLanes) console.log(`lane ${l}`)
   for (const m of deadManifests) console.log(`manifest ${m}`)
@@ -197,6 +216,7 @@ if (asJson) {
       [s.manifest, s.tCallFiles, s.coveredByParent ?? '-', s.consumers.length].join(' | '),
     )
   const neverListed = lanes.filter((l) => l.listedBy.length === 0)
+  console.log(`\ncorpus: ${CORPUS_NOTE}`)
   console.log(
     `\nlanes examined: ${lanes.length} (files ${lanes.reduce((a, l) => a + l.files, 0)} + ${GENERATED.size} generated)`,
   )

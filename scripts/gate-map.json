@@ -75,6 +75,8 @@
         "check:copy-objects",
         "check:copy-objects:test",
         "check:core-barrel-imports",
+        "check:cross-gate-pairs",
+        "check:cross-gate-pairs:test",
         "check:deps",
         "check:direction",
         "check:dupbind",
@@ -152,6 +154,8 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:row-scope",
+        "check:row-scope:test",
         "check:schema-ddl",
         "check:schema-drift",
         "check:scope-order",
@@ -161,11 +165,14 @@
         "check:source-literals",
         "check:spec-map",
         "check:stray-python",
+        "check:suite-wiring",
+        "check:suite-wiring:test",
         "check:supply-chain",
         "check:surface-catalogs",
         "check:surface-lane-manifests",
         "check:surface-lanes",
         "check:surface-manifests",
+        "check:surface-subsets",
         "check:sweep-baseline",
         "check:tests",
         "check:text-scale",
@@ -193,6 +200,7 @@
         "format:check",
         "lint",
         "next",
+        "test:api-flows",
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
@@ -362,6 +370,8 @@
         "check:copy-objects",
         "check:copy-objects:test",
         "check:core-barrel-imports",
+        "check:cross-gate-pairs",
+        "check:cross-gate-pairs:test",
         "check:deps",
         "check:direction",
         "check:dupbind",
@@ -440,6 +450,8 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:row-scope",
+        "check:row-scope:test",
         "check:schema-ddl",
         "check:schema-drift",
         "check:scope-order",
@@ -449,11 +461,14 @@
         "check:source-literals",
         "check:spec-map",
         "check:stray-python",
+        "check:suite-wiring",
+        "check:suite-wiring:test",
         "check:supply-chain",
         "check:surface-catalogs",
         "check:surface-lane-manifests",
         "check:surface-lanes",
         "check:surface-manifests",
+        "check:surface-subsets",
         "check:sweep-baseline",
         "check:tests",
         "check:text-scale",
@@ -481,6 +496,7 @@
         "db:seed",
         "next",
         "test",
+        "test:api-flows",
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
@@ -638,7 +654,7 @@
     },
     {
       "path": "scripts/check-baseline-quantity.mjs",
-      "sha256": "762b3da0552cdd3f11d715355722cf554e4b6095f194fc409a7d16af65a68ad0",
+      "sha256": "204e321b8477bc3f3826612c26ef7cf141b0c6bb21130c783f8115dc065a4dca",
       "directScriptReferences": [
         "check:baseline-quantity"
       ]
@@ -709,6 +725,13 @@
       "sha256": "259cd5b5c5425db639366ae2405ef8cdd4a80be5e5ffaba755c9ed1c5b792165",
       "directScriptReferences": [
         "check:core-barrel-imports"
+      ]
+    },
+    {
+      "path": "scripts/check-cross-gate-contradictions.mjs",
+      "sha256": "9d9110fb10337d8510df9ffe4d851df58f60615630a5caee232d75ed3e7ac4d4",
+      "directScriptReferences": [
+        "check:cross-gate-pairs"
       ]
     },
     {
@@ -879,7 +902,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "85ce843791c423d3d2ae20de495c563ca4c43e06bf6a9f54ba6262d241ba051a",
+      "sha256": "c32e0503cc216254545be47480a0fbac4eb765b00aec07ebdb1b256c693dc0ec",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -889,6 +912,13 @@
       "sha256": "22c864aca15262a53f9e5d984ea439aed02ce5147bcfb7cc3ca5512ee2dd4957",
       "directScriptReferences": [
         "check:lane-registrations"
+      ]
+    },
+    {
+      "path": "scripts/check-list-scope.mjs",
+      "sha256": "6781385bca82abe5bd963a76b7e9b88766d5233d3ed0d1e185412f35b4f69d0f",
+      "directScriptReferences": [
+        "check:list-scope"
       ]
     },
     {
@@ -1087,6 +1117,13 @@
       ]
     },
     {
+      "path": "scripts/check-row-scope.mjs",
+      "sha256": "f8f2851d8082d74e3dc0a1a7577f9bc370869ff1b17d418f954021d6eb9bd8e2",
+      "directScriptReferences": [
+        "check:row-scope"
+      ]
+    },
+    {
       "path": "scripts/check-schema-drift.ts",
       "sha256": "b719cc99496169424a9d8ba6dd2f0c37442565cecee3226bc6c75f898a52647d",
       "directScriptReferences": [
@@ -1151,6 +1188,13 @@
       ]
     },
     {
+      "path": "scripts/check-suite-wiring.mjs",
+      "sha256": "54f86de9c0a4ef451c1b98b5cae3b5794eb80e436af15ba2c4913a8d5fb2d5fa",
+      "directScriptReferences": [
+        "check:suite-wiring"
+      ]
+    },
+    {
       "path": "scripts/check-supply-chain.mjs",
       "sha256": "28500f5a1e11eaa89a77c07bfb250fd356b6d64c9e6806a6778090e55cdf02a5",
       "directScriptReferences": [
@@ -1166,8 +1210,10 @@
     },
     {
       "path": "scripts/check-surface-subsets-against-base.mjs",
-      "sha256": "03c0bef86bbe4cf9c043353eea1228b50765e88dbf710fbc76ec95bf8d77e0a8",
-      "directScriptReferences": []
+      "sha256": "4c63d5f8651c25f64ce25d0c5a9b399fa6ec8021dc98be992d2548484a3fbf87",
+      "directScriptReferences": [
+        "check:surface-subsets"
+      ]
     },
     {
       "path": "scripts/check-test-collection.mjs",
@@ -1638,6 +1684,30 @@
     {
       "name": "check:core-barrel-imports",
       "command": "node scripts/check-core-barrel-imports.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:cross-gate-pairs",
+      "command": "node scripts/check-cross-gate-contradictions.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:cross-gate-pairs:test",
+      "command": "node --test scripts/check-cross-gate-contradictions.test.mjs",
       "groups": [
         "members"
       ],
@@ -2210,6 +2280,20 @@
       ]
     },
     {
+      "name": "check:list-scope",
+      "command": "node scripts/check-list-scope.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
+    },
+    {
+      "name": "check:list-scope:test",
+      "command": "node --test scripts/check-list-scope.test.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
+    },
+    {
       "name": "check:load-failure",
       "command": "node scripts/check-load-failure-adoption.mjs",
       "groups": [
@@ -2620,6 +2704,30 @@
       ]
     },
     {
+      "name": "check:row-scope",
+      "command": "node scripts/check-row-scope.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:row-scope:test",
+      "command": "node --test scripts/check-row-scope.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:schema-ddl",
       "command": "tsx scripts/gen-schema-ddl-snapshot.ts --check",
       "groups": [
@@ -2735,6 +2843,30 @@
       ]
     },
     {
+      "name": "check:suite-wiring",
+      "command": "node scripts/check-suite-wiring.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:suite-wiring:test",
+      "command": "node --test scripts/check-suite-wiring.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:supply-chain",
       "command": "node scripts/check-supply-chain.mjs",
       "groups": [
@@ -2785,6 +2917,18 @@
     {
       "name": "check:surface-manifests",
       "command": "tsx scripts/gen-surface-manifests.mjs --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:surface-subsets",
+      "command": "node scripts/check-surface-subsets-against-base.mjs",
       "groups": [
         "members"
       ],
@@ -3068,6 +3212,18 @@
     {
       "name": "ci:changes:test",
       "command": "node --test scripts/ci-changes.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:api-flows",
+      "command": "node --test scripts/check-api-flows.test.mjs",
       "groups": [
         "members"
       ],

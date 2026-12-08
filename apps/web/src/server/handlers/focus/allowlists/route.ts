@@ -7,16 +7,16 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const allowlists = listFocusAllowlists()
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const allowlists = listFocusAllowlists({ actorId: principal.actorId })
   return Response.json({ ok: true, allowlists })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, focusAllowlistInputSchema)
   try {
-    const created = createFocusAllowlist(body)
+    const created = createFocusAllowlist(body, { actorId: principal.actorId })
     return Response.json({ ok: true, allowlist: created }, { status: 201 })
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)

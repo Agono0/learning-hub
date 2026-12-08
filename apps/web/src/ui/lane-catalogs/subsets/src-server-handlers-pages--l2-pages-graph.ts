@@ -12,9 +12,9 @@ registerLaneCatalogs({
   "l2-pages-graph": {
     "access.request.already-open": "You already have a request waiting on this page.",
     "access.request.closed": "Someone already decided this request.",
-    "access.request.cooldown": "You can ask again {hours} hours after a refusal.",
-    "access.request.expired": "This request expired after {days} days.",
-    "access.request.note-too-long": "Keep the note to {max} characters.",
+    "access.request.cooldown": "You can ask again {hours, plural, one {# hour} other {# hours}} after a refusal.",
+    "access.request.expired": "This request expired after {days, plural, one {# day} other {# days}}.",
+    "access.request.note-too-long": "Keep the note to {max, plural, one {# character} other {# characters}}.",
     "guest.badge": "Guest, {count, plural, zero {no pages} one {# page} two {# pages} few {# pages} many {# pages} other {# pages}}",
     "guest.email-required": "Enter an email address for the guest.",
     "guest.level-not-allowed": "A guest can view, comment or edit when the plan allows it, never more.",

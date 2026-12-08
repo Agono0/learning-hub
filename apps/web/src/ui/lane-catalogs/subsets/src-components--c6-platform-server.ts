@@ -94,6 +94,7 @@ registerLaneCatalogs({
     "c6.platform.capabilities.typedTime.aria": "Typed time",
     "c6.platform.links.link.aria": "Link to check",
     "c6.platform.runtime": "Platform runtime",
+    "c6.platform.runtime.refreshReport": "Refresh report",
     "c6.server.areas": "{areas, plural, one {# route area} other {# route areas}}, {shadows, plural, =0 {no shadows} one {# shadow} other {# shadows}}",
     "c6.server.composition": "Composition root: {line}",
     "c6.server.config": "Listening on {url} (host from {hostSource}, port from {portSource})",

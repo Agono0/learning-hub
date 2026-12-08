@@ -109,6 +109,11 @@ export const CAPABILITIES = [
   { id: 'content.export', area: 'content', label: 'Take content out of the app as a file' },
   { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
   { id: 'sharing.publish', area: 'sharing', label: 'Publish pages to the web' },
+  // Closing a report is moderation of the channel the reported card was shared into: it decides
+  // someone else's report about someone else's card, which is not the authority `content.edit`
+  // names. No scope in `SCOPE_CAPABILITIES` grants it, so a key is refused however it was minted,
+  // while the editor, admin and owner roles hold it - the same set `content.edit` admitted before.
+  { id: 'channel.moderate', area: 'sharing', label: 'Close reports on a share channel' },
   { id: 'members.read', area: 'members', label: 'See the member list' },
   { id: 'members.invite', area: 'members', label: 'Invite new members' },
   { id: 'members.role', area: 'members', label: "Change a member's role" },
@@ -287,6 +292,7 @@ export const ROUTE_CAPABILITIES = {
   captureOrganize: 'capture.organize',
   captureRead: 'capture.read',
   captureRules: 'capture.rules',
+  channelModerate: 'channel.moderate',
   contentComment: 'content.comment',
   contentCreate: 'content.create',
   contentDelete: 'content.delete',
@@ -491,6 +497,7 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'content.edit',
     'content.delete',
     'sharing.invite',
+    'channel.moderate',
     'reading.read',
     'capture.read',
     'capture.rules',

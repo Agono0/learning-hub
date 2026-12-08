@@ -69,7 +69,7 @@ export const POST = withRoute(async (req: Request) => {
   }
   const nowMs = Date.now()
   const seed = body.seed ?? Math.floor(Math.random() * 2_147_483_647)
-  const pool = examProfilesRepo.examPoolForDecks(body.deckIds)
+  const pool = examProfilesRepo.examPoolForDecks(body.deckIds, { workspaceId })
   try {
     const paper = buildPaper(profile.config, pool, {
       seed,
