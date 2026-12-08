@@ -59,8 +59,8 @@ const files = walk(join(WEB, 'app')).concat(walk(join(WEB, 'src')))
 const relative = (file) => file.slice(ROOT.length + 1)
 const source = new Map(files.map((file) => [relative(file), readFileSync(file, 'utf8')]))
 
-/** Files added on this branch, relative to the base commit. Empty when git cannot answer
- * (no base, shallow clone, not a repo), in which case rule 4 simply does not run. */
+/** Files added on this branch, relative to the base commit. Null when git cannot answer (no base,
+ * shallow clone, not a repo), in which case rule 4 does not run and the run says so. */
 function addedFiles() {
   const base = process.env.CI_BASE || 'origin/main'
   try {
@@ -76,11 +76,18 @@ function addedFiles() {
         .filter(Boolean),
     )
   } catch {
-    return new Set()
+    return null
   }
 }
 
 const added = addedFiles()
+if (added === null) {
+  // One of four rules is off and the other three still judge the whole tree, so this is a line to
+  // read rather than a refusal: exiting here would make the gate unrunnable on a box without the base.
+  console.log(
+    `motion: rule 4 (unregistered-ui) did not run - git could not name the files this branch adds against ${process.env.CI_BASE || 'origin/main'}. Rules 1-3 judged the whole tree.`,
+  )
+}
 const findings = []
 for (const [path, code] of source) {
   const allowedLib = MOTION_LIB_ALLOWED.some((re) => re.test(path))
@@ -96,7 +103,7 @@ for (const [path, code] of source) {
   // existing 700+ files and needs no baseline entry per file.
   const isSystemFile = MOTION_LIB_ALLOWED.some((re) => re.test(path))
   if (
-    added.has(path) &&
+    added?.has(path) &&
     path.endsWith('.tsx') &&
     !isSystemFile &&
     !code.includes('@/motion') &&
