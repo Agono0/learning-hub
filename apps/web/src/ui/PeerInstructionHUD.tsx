@@ -100,7 +100,7 @@ export function PeerInstructionHUD({
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-sky-500/10 text-status-info-text dark:text-status-info-text">
+          <div className="p-2 rounded-lg bg-sky-500/10 text-status-info-text">
             <Users className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -186,7 +186,7 @@ export function PeerInstructionHUD({
             <Target className="w-3.5 h-3.5 text-status-info-text" />
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-xl font-bold font-mono text-status-info-text dark:text-status-info-text">
+            <span className="text-xl font-bold font-mono text-status-info-text">
               {`${metrics.isomorphicTransferScore}%`}
             </span>
             <span className="text-11 text-secondary">{t('s57.peerinstructionhud.24')}</span>

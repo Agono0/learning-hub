@@ -490,7 +490,7 @@ export function MetacognitionStudio({
             {isPhaseConfidence && selectedOptionId && (
               <div className="mt-4 rounded-xl border border-sky-500/30 bg-sky-500/5 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-status-info-text dark:text-status-info-text">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-status-info-text">
                     <Sparkles className="h-4 w-4" />
                     <span>{t('mtc.studio.rcj.title')}</span>
                   </div>

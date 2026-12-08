@@ -527,7 +527,7 @@ export function DualProcessStudio() {
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span>{t('s4m.dualprocess.05')}</span>
-            <span className="text-10 text-status-info-text dark:text-status-info-text">
+            <span className="text-10 text-status-info-text">
               <bdi dir="ltr">
                 {completedForcingStepIds.length}/{scenario.cognitiveForcingSteps.length}
               </bdi>

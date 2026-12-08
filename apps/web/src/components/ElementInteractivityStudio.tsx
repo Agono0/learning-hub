@@ -683,7 +683,7 @@ export function ElementInteractivityStudio() {
             {/* Phase 1: Isolated Elements */}
             {currentPhase === 'isolated_elements' && (
               <div className="space-y-4">
-                <div className="rounded-lg bg-sky-500/10 border border-sky-500/20 p-3 text-xs text-status-info-text dark:text-status-info-text">
+                <div className="rounded-lg bg-sky-500/10 border border-sky-500/20 p-3 text-xs text-status-info-text">
                   <strong>{t('m1.interactivity.phase1.goal')}</strong>{' '}
                   {t('m1.interactivity.phase1.body')}
                 </div>

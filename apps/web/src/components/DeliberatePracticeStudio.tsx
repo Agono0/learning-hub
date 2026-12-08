@@ -681,7 +681,7 @@ export function DeliberatePracticeStudio() {
                         </div>
                       </div>
 
-                      <div className="rounded-lg bg-cyan-500/10 p-3.5 border border-cyan-500/20 text-status-info-text dark:text-status-info-text space-y-1">
+                      <div className="rounded-lg bg-cyan-500/10 p-3.5 border border-cyan-500/20 text-status-info-text space-y-1">
                         <span className="font-semibold block">
                           {t('s4m.deliberatepractice.13')}
                         </span>

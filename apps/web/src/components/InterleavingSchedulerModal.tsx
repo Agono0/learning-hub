@@ -67,7 +67,7 @@ const DOMAIN_COLORS = [
   },
   {
     bg: 'bg-sky-500',
-    text: 'text-status-info-text dark:text-status-info-text',
+    text: 'text-status-info-text',
     pill: 'bg-sky-500/10 border-sky-500/30',
   },
   {
