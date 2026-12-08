@@ -7,7 +7,7 @@
  * - World & Timer settings
  */
 import { rowLimit } from '../limits'
-import { and, desc, eq, gt, lt, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, gte, inArray, lt, sql } from 'drizzle-orm'
 import {
   computeLedgerSignature,
   DEFAULT_MARKET_CATALOG,
@@ -25,6 +25,7 @@ import {
   focusMintRefusals,
 } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
+import { getOwnerActorId } from './owner-auth'
 
 export interface UserAvatarRow {
   id: number
@@ -163,12 +164,59 @@ export interface CoinLedgerRow {
   createdAt: string
 }
 
+/**
+ * The id the economy used before accounts existed.
+ *
+ * It is the install owner's closed bucket, not a learner's id. `worldUserId` still hands it to the
+ * five economy tables that key the owner `'default'`; the ledger no longer writes there, see
+ * `ledgerIdsFor`.
+ */
+export const LEGACY_LEDGER_ID = 'default'
+
+/**
+ * Every id this ledger identity's rows can live under: the actor's own id, plus the closed legacy
+ * bucket when this actor is the install owner.
+ *
+ * The owner's ledger was written under `'default'` until this change, and those rows cannot be
+ * re-keyed: `computeLedgerSignature` hashes `userId` into the row's signature, and `balanceAfter` is
+ * a running total per id, so moving a row breaks that row's link and the balance of every later row
+ * in the bucket. So the bucket is closed rather than moved: new rows are written under the actor id,
+ * and every read for the owner covers both ids. The chain survives the join because a row links to
+ * the previous row's *signature*, whatever id that row carried, so the first row under the new id
+ * names the legacy head as its previous link and the history verifies as one list.
+ */
+export function ledgerIdsFor(userId: string): string[] {
+  const owner = getOwnerActorId()
+  if (owner === null) return [userId]
+  // The legacy bucket and the owner's actor id are two halves of one identity, so either one asks
+  // for both. Every other id is a learner's own ledger and never sees this bucket.
+  if (userId === LEGACY_LEDGER_ID || userId === owner) return [owner, LEGACY_LEDGER_ID]
+  return [userId]
+}
+
+/**
+ * The id a new ledger row is written under.
+ *
+ * Callers still hand the repositories `worldUserId(principal)`, which is the closed legacy bucket for
+ * the install owner. The ledger maps that forward: the owner's new rows carry the owner's actor id,
+ * so the bucket stops growing. Only the ledger does this - the avatar, plot, arena-run, journal and
+ * settings tables still key the owner `'default'`, and moving them is a separate change with its own
+ * reads to union.
+ *
+ * A minted row's link is an HMAC over the row's `userId`, so a caller that computes a link must
+ * compute it with this id, not with the one it passed in.
+ */
+export function ledgerWriteId(userId: string): string {
+  if (userId !== LEGACY_LEDGER_ID) return userId
+  return getOwnerActorId() ?? LEGACY_LEDGER_ID
+}
+
 export function getCoinBalance(userId: string): number {
   const db = getDb()
   const latest = db
     .select()
     .from(studyCoinLedger)
-    .where(eq(studyCoinLedger.userId, userId))
+    .where(inArray(studyCoinLedger.userId, ledgerIdsFor(userId)))
     .orderBy(desc(studyCoinLedger.id))
     .limit(1)
     .get()
@@ -229,7 +277,10 @@ export function resolvePayableReview(
     .select({ id: studyCoinLedger.id })
     .from(studyCoinLedger)
     .where(
-      sql`${studyCoinLedger.userId} = ${userId} AND ${studyCoinLedger.referenceId} = ${referenceId}`,
+      and(
+        inArray(studyCoinLedger.userId, ledgerIdsFor(userId)),
+        eq(studyCoinLedger.referenceId, referenceId),
+      ),
     )
     .get()
   if (paid) return { ok: false, reason: 'That review already paid' }
@@ -251,7 +302,12 @@ export function getRecentCoinEarnings5m(userId: string): number {
     .select({ amount: studyCoinLedger.amount })
     .from(studyCoinLedger)
     .where(
-      sql`${studyCoinLedger.userId} = ${userId} AND ${studyCoinLedger.createdAt} >= ${fiveMinutesAgo} AND ${studyCoinLedger.reason} = 'verified_review' AND ${studyCoinLedger.amount} > 0`,
+      and(
+        inArray(studyCoinLedger.userId, ledgerIdsFor(userId)),
+        gte(studyCoinLedger.createdAt, fiveMinutesAgo),
+        eq(studyCoinLedger.reason, 'verified_review'),
+        gt(studyCoinLedger.amount, 0),
+      ),
     )
     .all()
   return rows.reduce((acc, r) => acc + r.amount, 0)
@@ -266,7 +322,7 @@ export function getCoinTransactions(userId: string, limit = 20, offset = 0): Coi
   return db
     .select()
     .from(studyCoinLedger)
-    .where(eq(studyCoinLedger.userId, userId))
+    .where(inArray(studyCoinLedger.userId, ledgerIdsFor(userId)))
     .orderBy(desc(studyCoinLedger.id))
     .limit(rowLimit(limit))
     .offset(safeOffset)
@@ -315,11 +371,13 @@ export function recordCoinTransactionInTx(
     throw new Error(`Unknown coin reason ${data.reason}`)
   }
   const userId = data.userId
+  // The row is written under the ledger's forward id; reads below and at every call site union both.
+  const writeId = ledgerWriteId(userId)
   {
     const latest = db
       .select()
       .from(studyCoinLedger)
-      .where(eq(studyCoinLedger.userId, userId))
+      .where(inArray(studyCoinLedger.userId, ledgerIdsFor(userId)))
       .orderBy(desc(studyCoinLedger.id))
       .limit(1)
       .get()
@@ -334,7 +392,7 @@ export function recordCoinTransactionInTx(
     const prevSig = latest ? latest.signature : GENESIS_LEDGER_HASH
     const now = new Date().toISOString()
     const payload = {
-      userId,
+      userId: writeId,
       amount: data.amount,
       balanceAfter: newBalance,
       reason: data.reason,
@@ -346,7 +404,7 @@ export function recordCoinTransactionInTx(
     const [tx] = db
       .insert(studyCoinLedger)
       .values({
-        userId,
+        userId: writeId,
         amount: data.amount,
         balanceAfter: newBalance,
         reason: data.reason,
@@ -567,7 +625,7 @@ export function recordCoinTransactionOnce(data: {
       .from(studyCoinLedger)
       .where(
         and(
-          eq(studyCoinLedger.userId, userId),
+          inArray(studyCoinLedger.userId, ledgerIdsFor(userId)),
           eq(studyCoinLedger.reason, data.reason),
           eq(studyCoinLedger.referenceId, referenceId),
         ),
@@ -604,7 +662,7 @@ export function getLatestLedgerLink(userId: string): string {
   const latest = getDb()
     .select()
     .from(studyCoinLedger)
-    .where(eq(studyCoinLedger.userId, userId))
+    .where(inArray(studyCoinLedger.userId, ledgerIdsFor(userId)))
     .orderBy(desc(studyCoinLedger.id))
     .limit(1)
     .get()
@@ -693,7 +751,7 @@ export function refundMarketPurchase(
       .from(studyCoinLedger)
       .where(
         and(
-          eq(studyCoinLedger.userId, userId),
+          inArray(studyCoinLedger.userId, ledgerIdsFor(userId)),
           eq(studyCoinLedger.reason, 'market_purchase'),
           eq(studyCoinLedger.referenceId, referenceId),
         ),
@@ -718,7 +776,7 @@ export function refundMarketPurchase(
       .from(studyCoinLedger)
       .where(
         and(
-          eq(studyCoinLedger.userId, userId),
+          inArray(studyCoinLedger.userId, ledgerIdsFor(userId)),
           eq(studyCoinLedger.reason, 'market_purchase'),
           sql`${studyCoinLedger.referenceId} LIKE ${`${itemId}${REFUND_REFERENCE_MARKER}%`}`,
         ),
@@ -732,7 +790,7 @@ export function refundMarketPurchase(
       .from(studyCoinLedger)
       .where(
         and(
-          eq(studyCoinLedger.userId, userId),
+          inArray(studyCoinLedger.userId, ledgerIdsFor(userId)),
           eq(studyCoinLedger.reason, 'market_purchase'),
           eq(studyCoinLedger.referenceId, itemId),
           lt(studyCoinLedger.amount, 0),

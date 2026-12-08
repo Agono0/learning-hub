@@ -51,7 +51,7 @@ import {
 } from '@learning-hub/db/repos/arena'
 import { evaluateAndUnlockAchievements } from '@learning-hub/db/repos/quests'
 import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
-import { recordCoinTransactionInTx } from '@learning-hub/db/repos/world'
+import { ledgerIdsFor, recordCoinTransactionInTx } from '@learning-hub/db/repos/world'
 import { awardXp } from '@learning-hub/db/repos/xp'
 import {
   executeBatchReview,
@@ -446,10 +446,12 @@ export const POST = withRoute(async (req: Request) => {
         coinsAwarded = summary.coins
         coinBalance = coinRow.balanceAfter
       } else {
+        // The owner's ledger spans the closed legacy bucket and the actor id, so the newest row for
+        // either id is the current balance.
         const latest = tx
           .select({ balanceAfter: studyCoinLedger.balanceAfter })
           .from(studyCoinLedger)
-          .where(eq(studyCoinLedger.userId, ownerId))
+          .where(inArray(studyCoinLedger.userId, ledgerIdsFor(ownerId)))
           .orderBy(desc(studyCoinLedger.id))
           .limit(1)
           .all()

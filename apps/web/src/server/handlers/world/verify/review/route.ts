@@ -29,6 +29,7 @@ import {
   getCoinBalance,
   getLatestLedgerLink,
   getRecentCoinEarnings5m,
+  ledgerWriteId,
   recordCoinTransactionOnce,
   recordFocusMintRefusal,
   resolvePayableReview,
@@ -108,7 +109,7 @@ export const POST = withRoute(async (req: Request) => {
     link: mintLink(secret!, {
       workspaceId: review.workspaceId,
       referenceId: review.referenceId,
-      actorId: userId,
+      actorId: ledgerWriteId(userId),
       quantity: check.coinsAwarded,
       previousLink: getLatestLedgerLink(userId),
       source: reviewSourceDigest(review),
