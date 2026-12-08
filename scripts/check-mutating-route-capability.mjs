@@ -66,7 +66,11 @@ const WRITE = /\.(insert|update)\(|\b(?:record|purchase|claim)[A-Z]\w*\(/
 const CHAINED_WRITE = /\.(set|delete)\(/
 const CHAIN = /\.(?:where|values|from)\(/
 
-const isWrite = (body) => WRITE.test(body) || (CHAINED_WRITE.test(body) && CHAIN.test(body))
+/** A statement issued as prepared SQL is a write whatever the client is called. */
+const SQL_WRITE = /[`']\s*(?:INSERT\s+INTO|UPDATE\s+[\w."`]+\s+SET|DELETE\s+FROM)\b/i
+
+const isWrite = (body) =>
+  WRITE.test(body) || (CHAINED_WRITE.test(body) && CHAIN.test(body)) || SQL_WRITE.test(body)
 
 /**
  * A call that is itself the capability check is a boundary, not a path: the scan looks for the
@@ -329,11 +333,13 @@ export function analyse({ policy, read, has }) {
 }
 
 /** Split the rows into findings, unresolved rows and exceptions that no longer match. */
-export function judge(rows, exceptions) {
+export function judge(rows, exceptions, noWrite = { rows: [] }) {
   const listed = new Map((exceptions.rows ?? []).map((row) => [`${row.method} ${row.route}`, row]))
+  const reasons = new Map((noWrite.rows ?? []).map((row) => [`${row.method} ${row.route}`, row]))
   const findings = rows.filter((row) => row.verdict === 'ungated')
   const unresolved = []
   const excepted = []
+  const reasoned = []
   for (const row of rows) {
     const key = `${row.method} ${row.route}`
     const entry = listed.get(key)
@@ -343,13 +349,27 @@ export function judge(rows, exceptions) {
       else excepted.push(row)
       continue
     }
-    // A route that reaches no write has nothing to gate, so it is counted and named under --list
-    // rather than failing. A handler the scan cannot read is the case that fails: the route exists
-    // and nothing can say what it does.
-    if (row.verdict === 'no-body') unresolved.push(row)
+    // A handler the scan cannot read is a finding: the route exists and nothing can say what it
+    // does. A route that reaches no write has nothing to gate, but the scan's bound is not proof
+    // it stores nothing, so each one carries a written reason in a committed file and a route that
+    // arrives without one is a finding too.
+    if (row.verdict === 'no-body') {
+      unresolved.push(row)
+      continue
+    }
+    if (row.verdict === 'no-write') {
+      const reason = reasons.get(key)
+      if (reason === undefined) {
+        unresolved.push({ ...row, missingReason: true })
+        continue
+      }
+      reasons.delete(key)
+      reasoned.push(row)
+    }
   }
   const stale = [...listed.values()]
-  return { findings, unresolved, excepted, stale }
+  const staleReasons = [...reasons.values()]
+  return { findings, unresolved, excepted, reasoned, stale, staleReasons }
 }
 
 function main() {
@@ -365,8 +385,15 @@ function main() {
   const exceptions = JSON.parse(
     read('scripts/mutating-route-capability-exceptions.json') ?? '{"rows":[]}',
   )
+  const noWrite = JSON.parse(
+    read('scripts/mutating-route-capability-no-write.json') ?? '{"rows":[]}',
+  )
   const rows = analyse({ policy, read, has })
-  const { findings, unresolved, excepted, stale } = judge(rows, exceptions)
+  const { findings, unresolved, excepted, reasoned, stale, staleReasons } = judge(
+    rows,
+    exceptions,
+    noWrite,
+  )
 
   const hops = [1, 2, 3].map(
     (hop) => rows.filter((r) => r.verdict === 'gated' && r.hop === hop).length,
@@ -388,7 +415,7 @@ function main() {
     `gated, write first reachable at hop 1: ${hops[0]}, hop 2: ${hops[1]}, hop 3: ${hops[2]}`,
   )
   console.log(
-    `no write within ${MAX_HOPS} hops: ${rows.filter((r) => r.verdict === 'no-write').length} (excepted: ${excepted.filter((r) => r.verdict === 'no-write').length})`,
+    `no write within ${MAX_HOPS} hops: ${rows.filter((r) => r.verdict === 'no-write').length} (with a reason in scripts/mutating-route-capability-no-write.json: ${reasoned.length})`,
   )
   console.log(
     `no method body in the handler: ${rows.filter((r) => r.verdict === 'no-body').length} (excepted: ${excepted.filter((r) => r.verdict === 'no-body').length})`,
@@ -401,8 +428,12 @@ function main() {
   }
   for (const row of unresolved) {
     const expected = row.expected === undefined ? '' : ` (exception says ${row.expected})`
+    const where =
+      row.missingReason === true
+        ? 'no reason in scripts/mutating-route-capability-no-write.json'
+        : 'not in scripts/mutating-route-capability-exceptions.json'
     console.log(
-      `UNRESOLVED ${row.method} ${row.route} [${row.capabilities.join(',')}] ${row.verdict}${expected}: not in scripts/mutating-route-capability-exceptions.json`,
+      `UNRESOLVED ${row.method} ${row.route} [${row.capabilities.join(',')}] ${row.verdict}${expected}: ${where}`,
     )
   }
   for (const row of stale) {
@@ -410,7 +441,12 @@ function main() {
       `STALE EXCEPTION ${row.method} ${row.route}: listed as ${row.verdict}, the scan no longer says that`,
     )
   }
-  const failed = findings.length + unresolved.length + stale.length
+  for (const row of staleReasons) {
+    console.log(
+      `STALE REASON ${row.method} ${row.route}: filed as no-write, the scan no longer says that`,
+    )
+  }
+  const failed = findings.length + unresolved.length + stale.length + staleReasons.length
   console.log(`mutating route capability: ${failed === 0 ? 'ok' : `${failed} finding(s)`}`)
   process.exitCode = failed === 0 ? 0 : 1
 }

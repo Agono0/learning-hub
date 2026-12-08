@@ -1,11 +1,4 @@
 {
-  "$comment": "Rows scripts/check-mutating-route-capability.mjs cannot decide. One entry per row, with the reason it is not a finding. The check fails on a handler it cannot read that is missing here, and on a row here that the scan no longer reports the same way.",
-  "rows": [
-    {
-      "method": "POST",
-      "route": "/api/curriculum/learner-export",
-      "verdict": "no-write",
-      "reason": "exportLearnerRecord in packages/db/src/repos/learner-export.ts reads a learner's record and returns it; the module holds no insert, update or delete and no query chain, so the route writes nothing. The capability it binds, content.delete, is the id the export is filed under rather than a write the route performs."
-    }
-  ]
+  "$comment": "Rows scripts/check-mutating-route-capability.mjs cannot decide, one entry per row with the reason it is not a finding. A handler the scan cannot read fails unless it is here, and a row here the scan no longer reports the same way fails as stale. Rows that reach no write are not listed here: they carry a written reason in scripts/mutating-route-capability-no-write.json instead.",
+  "rows": []
 }

@@ -76,7 +76,7 @@ test('a `.set(` outside a query chain is not a write, and one inside it is', () 
   assert.equal(analyse({ policy, ...chained })[0].verdict, 'ungated')
 })
 
-test(`a write past hop ${MAX_HOPS} is counted as no-write rather than failing, and a reason carries it`, () => {
+test(`a write past hop ${MAX_HOPS} is counted as no-write, and a reason is what carries it`, () => {
   const t = planted(
     'apps/web/src/server/handlers/things/route.ts',
     "import { first } from '@/server/chain'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return first(req)\n})\n",
@@ -92,12 +92,49 @@ test(`a write past hop ${MAX_HOPS} is counted as no-write rather than failing, a
   assert.equal(rows[0].verdict, 'no-write')
   const bare = judge(rows, { rows: [] })
   assert.equal(bare.findings.length, 0)
-  assert.equal(bare.unresolved.length, 0)
-  const carried = judge(rows, {
-    rows: [{ method: 'POST', route: '/api/things', verdict: 'no-write', reason: 'planted' }],
-  })
-  assert.equal(carried.excepted.length, 1)
+  assert.equal(bare.unresolved.length, 1)
+  assert.equal(bare.unresolved[0].missingReason, true)
+  const carried = judge(
+    rows,
+    { rows: [] },
+    {
+      rows: [{ method: 'POST', route: '/api/things', reason: 'planted' }],
+    },
+  )
+  assert.equal(carried.reasoned.length, 1)
   assert.equal(carried.unresolved.length, 0)
+})
+
+test('a reason for a route the scan no longer calls no-write is stale', () => {
+  const t = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "import { requirePrincipal } from '@/lib/auth'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return db.insert(things).values(req).run()\n})\n",
+  )
+  const rows = analyse({ policy, ...t })
+  assert.equal(rows[0].verdict, 'gated')
+  const verdict = judge(
+    rows,
+    { rows: [] },
+    {
+      rows: [{ method: 'POST', route: '/api/things', reason: 'planted' }],
+    },
+  )
+  assert.equal(verdict.staleReasons.length, 1)
+  assert.equal(verdict.staleReasons[0].route, '/api/things')
+})
+
+test('a write issued as prepared SQL is a write', () => {
+  const t = planted(
+    'apps/web/src/server/handlers/things/route.ts',
+    "import { saveThing } from '@/server/things-store'\nexport const POST = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.edit' })\n  return saveThing(req)\n})\n",
+    {
+      'apps/web/src/server/things-store.ts':
+        'export function saveThing(body: unknown) {\n  const client = getDb().$client\n  return client\n    .prepare(`INSERT INTO things (body) VALUES (?)`)\n    .run(body)\n}\n',
+    },
+  )
+  const rows = analyse({ policy, ...t })
+  assert.equal(rows[0].verdict, 'gated')
+  assert.equal(rows[0].hop, 2)
 })
 
 test('an exception the scan no longer agrees with is reported, and one for a gone row is stale', () => {
