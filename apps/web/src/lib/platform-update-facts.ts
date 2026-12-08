@@ -177,7 +177,10 @@ function iso(ar: boolean, text: string): string {
 /** The decisions that depend on the case in front of us. */
 export function updateFacts(input: UpdateCase, translator: Translator): UpdateFact[] {
   const ar = translator.locale === 'ar'
-  const t = (en: string, arabic: string) => (ar ? arabic : en)
+  // The facts' own words come from the lane through the translator, so the copy tooling sees the
+  // keys. `pair(en, ar)` is what the groups not yet moved still use, and it goes with the last one.
+  const t = translator.t
+  const pair = (en: string, arabic: string) => (ar ? arabic : en)
   const word = (state: string) => (ar ? (STATE_WORDS[state] ?? state) : state)
   const verification = verificationOutcome(input.manifestSignatureOk, input.fileHashesOk)
   const accepted = updatePackageAccepted(input.offeredVersion, input.runningVersion)
@@ -199,52 +202,47 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'verify',
       group: 'verify',
-      label: t('Signature and file hashes', 'التوقيع وبصمات الملفات'),
+      label: t('settingsUpdates.facts.verify.label'),
+      // `word()` rather than the raw algorithm: the Arabic line always printed the label ('SHA-256'),
+      // and the English one now prints the same label instead of the bare 'sha256'.
       value:
         verification === 'apply'
-          ? t(
-              `Verified: ${updateHashAlgorithm()} over every file, and the manifest signature. The update proceeds.`,
-              `تم التحقق: بصمة ${iso(ar, word(updateHashAlgorithm()))} لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث.`,
-            )
-          : t(
-              'Aborts and keeps the running version. Nothing is applied.',
-              'يتوقف ويُبقي النسخة الحالية. لا يُطبَّق شيء.',
-            ),
+          ? t('settingsUpdates.facts.verify.verified', {
+              algorithm: word(updateHashAlgorithm()),
+            })
+          : t('settingsUpdates.facts.verify.aborts'),
       rule: 'platform-updater: verificationOutcome, PLAT-121',
     },
     {
       key: 'signature-retry',
       group: 'verify',
-      label: t('A signature that does not verify', 'توقيع لا يتحقق'),
+      label: t('settingsUpdates.facts.signatureRetry.label'),
       value: signatureRetryAllowed()
-        ? t('Retried with the same artifact.', 'تُعاد المحاولة بالملف نفسه.')
-        : t('Never retried with the same artifact.', 'لا تُعاد المحاولة بالملف نفسه أبدًا.'),
+        ? t('settingsUpdates.facts.signatureRetry.retried')
+        : t('settingsUpdates.facts.signatureRetry.never'),
       rule: 'platform-updater: signatureRetryAllowed, PLAT-587 rule 1',
     },
     {
       key: 'downgrade',
       group: 'verify',
-      label: t(
-        `Offer ${input.offeredVersion} over ${input.runningVersion}`,
-        `عرض النسخة ${num(ar, input.offeredVersion)} فوق النسخة ${num(ar, input.runningVersion)}`,
-      ),
+      label: t('settingsUpdates.facts.downgrade.label', {
+        offered: input.offeredVersion,
+        running: input.runningVersion,
+      }),
       value: accepted
-        ? t('Accepted: the same version or newer.', 'مقبول: النسخة نفسها أو أحدث منها.')
-        : t(
-            'Rejected: an older package never installs, and nothing downgrades automatically.',
-            'مرفوض: الحزمة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا.',
-          ),
+        ? t('settingsUpdates.facts.downgrade.accepted')
+        : t('settingsUpdates.facts.downgrade.rejected'),
       rule: 'platform-errors: updatePackageAccepted, PLAT-156 rule 3',
     },
     {
       key: 'session',
       group: 'apply',
       label: input.sessionActive
-        ? t('A session is open', 'توجد جلسة مفتوحة')
-        : t('No session open', 'لا توجد جلسة مفتوحة'),
+        ? pair('A session is open', 'توجد جلسة مفتوحة')
+        : pair('No session open', 'لا توجد جلسة مفتوحة'),
       value: applyNow
-        ? t('Applies now.', 'يُطبَّق الآن.')
-        : t(
+        ? pair('Applies now.', 'يُطبَّق الآن.')
+        : pair(
             `Waits: it applies when the session ends, without downloading again (${queuedApplyNeedsSecondDownload() ? 'a second download would be needed' : 'no second download'}), and the download itself may continue (${downloadAllowedDuringSession() ? 'it may' : 'it may not'}).`,
             `ينتظر: يُطبَّق عند انتهاء الجلسة دون تنزيل جديد (${queuedApplyNeedsSecondDownload() ? 'يلزم تنزيل ثانٍ' : 'لا يلزم تنزيل ثانٍ'})، ويمكن أن يستمر التنزيل نفسه (${downloadAllowedDuringSession() ? 'نعم' : 'لا'}).`,
           ),
@@ -254,49 +252,49 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
       key: 'metered',
       group: 'apply',
       label: input.metered
-        ? t('Metered connection', 'اتصال محدود الباقة')
-        : t('Unmetered connection', 'اتصال غير محدود الباقة'),
+        ? pair('Metered connection', 'اتصال محدود الباقة')
+        : pair('Unmetered connection', 'اتصال غير محدود الباقة'),
       value: backgroundDownloadAllowed(input.metered)
-        ? t('Background download runs.', 'يعمل التنزيل في الخلفية.')
-        : t('Held while the connection is metered.', 'يتوقف ما دام الاتصال محدود الباقة.'),
+        ? pair('Background download runs.', 'يعمل التنزيل في الخلفية.')
+        : pair('Held while the connection is metered.', 'يتوقف ما دام الاتصال محدود الباقة.'),
       rule: 'platform-updater: backgroundDownloadAllowed, PLAT-586 rule 4',
     },
     {
       key: 'delta',
       group: 'apply',
-      label: t('A delta that does not apply', 'تحديث جزئي لا ينطبق'),
+      label: pair('A delta that does not apply', 'تحديث جزئي لا ينطبق'),
       value:
         deltaOutcome(input.deltaApplies) === 'applied'
-          ? t('Applied.', 'يُطبَّق.')
-          : t('Falls back to the full download automatically.', 'يعود تلقائيًا إلى التنزيل الكامل.'),
+          ? pair('Applied.', 'يُطبَّق.')
+          : pair('Falls back to the full download automatically.', 'يعود تلقائيًا إلى التنزيل الكامل.'),
       rule: 'platform-updater: deltaOutcome, PLAT-590 rule 1',
     },
     {
       key: 'corrupt-download',
       group: 'apply',
-      label: t(
+      label: pair(
         `Corrupt download, ${input.refetchesSoFar} re-fetch${input.refetchesSoFar === 1 ? '' : 'es'} so far`,
         `تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ${num(ar, input.refetchesSoFar)}`,
       ),
       value:
         corruptDownloadAction(input.refetchesSoFar) === 'refetch'
-          ? t('Discarded and fetched once more.', 'يُتجاهل ويُجلب مرة أخرى.')
-          : t('Surfaces the error instead of fetching again.', 'يُظهر الخطأ بدل أن يجلب من جديد.'),
+          ? pair('Discarded and fetched once more.', 'يُتجاهل ويُجلب مرة أخرى.')
+          : pair('Surfaces the error instead of fetching again.', 'يُظهر الخطأ بدل أن يجلب من جديد.'),
       rule: 'platform-updater: corruptDownloadAction, PLAT-586 rule 2',
     },
     {
       key: 'retry-pause',
       group: 'apply',
-      label: t(
+      label: pair(
         `${input.failuresInARow} failure${input.failuresInARow === 1 ? '' : 's'} in a row`,
         `عدد الإخفاقات المتتالية: ${num(ar, input.failuresInARow)}`,
       ),
       value: autoRetryPaused(input.failuresInARow)
-        ? t(
+        ? pair(
             `Auto-retry pauses after ${FAILURE_PAUSE_THRESHOLD} in a row; the failure is named, not generic (${UPDATE_FAILURES.length} named states).`,
             `تتوقف إعادة المحاولة التلقائية بعد ${num(ar, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية، ويُسمّى الإخفاق باسمه لا بعبارة عامة (${num(ar, UPDATE_FAILURES.length)} حالة مسمّاة).`,
           )
-        : t(
+        : pair(
             `Auto-retry continues; it pauses after ${FAILURE_PAUSE_THRESHOLD} in a row.`,
             `تستمر إعادة المحاولة التلقائية، وتتوقف بعد ${num(ar, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية.`,
           ),
@@ -305,15 +303,15 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'forced',
       group: 'apply',
-      label: t(`${input.updateKind} update`, `تحديث ${kindName}`),
+      label: pair(`${input.updateKind} update`, `تحديث ${kindName}`),
       value: forcedUpdateAllowed(
         input.updateKind === 'critical-security' ? 'critical-security' : 'regular',
       )
-        ? t(
+        ? pair(
             `Applies at a ${forcedInstallPoint()}, explained plainly.`,
             `يُطبَّق عند ${word(forcedInstallPoint())} مع شرح بسيط.`,
           )
-        : t(
+        : pair(
             `Never forced; it is offered. Deferral ${defer ? 'allowed' : 'refused'}${
               input.updateKind === 'security'
                 ? ` (security updates escalate after ${SECURITY_DEFERRAL_WINDOW_DAYS} days)`
@@ -330,8 +328,8 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'check-interval',
       group: 'apply',
-      label: t('When it looks for an update', 'متى يبحث عن تحديث'),
-      value: t(
+      label: pair('When it looks for an update', 'متى يبحث عن تحديث'),
+      value: pair(
         `At launch, then every ${HOURS} hours; never per keystroke.`,
         `عند التشغيل، ثم كل ${num(ar, HOURS)} ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.`,
       ),
@@ -340,19 +338,19 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'notification',
       group: 'apply',
-      label: t('The ready notice', 'إشعار الجاهزية'),
+      label: pair('The ready notice', 'إشعار الجاهزية'),
       value: readyNotificationAllowed(String(input.offeredVersion), String(input.runningVersion))
-        ? t('Sent once for this version, not again.', 'يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.')
-        : t('Already sent for this version.', 'أُرسل من قبل لهذه النسخة.'),
+        ? pair('Sent once for this version, not again.', 'يُرسل مرة واحدة لهذه النسخة، ولا يتكرر.')
+        : pair('Already sent for this version.', 'أُرسل من قبل لهذه النسخة.'),
       rule: 'platform-updater: readyNotificationAllowed, PLAT-126 rule 2',
     },
     {
       key: 'data-safety',
       group: 'install',
-      label: t('A failed update and your data', 'تحديث فاشل وبياناتك'),
+      label: pair('A failed update and your data', 'تحديث فاشل وبياناتك'),
       value: failureLosesUserData()
-        ? t('Data is lost.', 'تضيع البيانات.')
-        : t(
+        ? pair('Data is lost.', 'تضيع البيانات.')
+        : pair(
             'Nothing is lost: the database and settings live outside the update slots.',
             'لا يضيع شيء: قاعدة البيانات والإعدادات خارج خانتي التحديث.',
           ),
@@ -361,11 +359,11 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'channels',
       group: 'install',
-      label: t(
+      label: pair(
         `The ${input.channel} channel`,
         `قناة ${nightly ? 'الإصدار الليلي' : 'الإصدار المستقر'}`,
       ),
-      value: t(
+      value: pair(
         `Data root ${channelDataRoot(coreChannel)}; ${channelsShareDataRoot() ? 'channels share data' : 'channels do not share data'}; its updater offers ${updaterOffersChannel(coreChannel, coreChannel) ? 'only its own builds' : 'every build'}.`,
         `جذر البيانات ${iso(ar, channelDataRoot(coreChannel))}؛ ${channelsShareDataRoot() ? 'القنوات تتشارك البيانات' : 'القنوات لا تتشارك البيانات'}؛ ومحدّثها يعرض ${updaterOffersChannel(coreChannel, coreChannel) ? 'إصداراته وحدها' : 'كل الإصدارات'}.`,
       ),
@@ -374,8 +372,8 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'uninstall',
       group: 'install',
-      label: t('An uninstall', 'إلغاء التثبيت'),
-      value: t(
+      label: pair('An uninstall', 'إلغاء التثبيت'),
+      value: pair(
         `App data, caches, registrations and scheduled tasks go; exported files ${uninstallRemoves('user-exports') ? 'go too' : 'are never touched'}; ${uninstallSurveyAllowed() ? 'a survey opens' : 'no survey opens on its own'}.`,
         `تُحذف بيانات التطبيق والذاكرة المؤقتة والتسجيلات والمهام المجدولة؛ والملفات المُصدَّرة ${uninstallRemoves('user-exports') ? 'تُحذف أيضًا' : 'لا تُمَس أبدًا'}؛ و${uninstallSurveyAllowed() ? 'يُفتح استبيان' : 'لا يُفتح أي استبيان من تلقاء نفسه'}.`,
       ),
@@ -384,8 +382,8 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'first-run',
       group: 'install',
-      label: t('A first launch', 'التشغيل الأول'),
-      value: t(
+      label: pair('A first launch', 'التشغيل الأول'),
+      value: pair(
         `${firstLaunchPermissionAskAllowed() ? 'Permissions are asked' : 'No permission is asked'}, signing in ${signInSkippable() ? 'can be skipped' : 'is required'}, ${firstRunCarouselAllowed() ? 'a carousel runs' : 'no carousel'}; the target is the first interaction within ${FIRST_INTERACTION_TARGET_MS / 1000} seconds.`,
         `${firstLaunchPermissionAskAllowed() ? 'تُطلب الأذونات' : 'لا تُطلب أي أذونات'}، وتسجيل الدخول ${signInSkippable() ? 'يمكن تخطيه' : 'مطلوب'}، و${firstRunCarouselAllowed() ? 'تظهر شاشات تعريفية' : 'لا شاشات تعريفية'}؛ والهدف أن يبدأ أول تفاعل خلال ${num(ar, FIRST_INTERACTION_TARGET_MS / 1000)} ثوانٍ.`,
       ),
@@ -394,8 +392,8 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'size',
       group: 'install',
-      label: t('Install size', 'حجم التثبيت'),
-      value: t(
+      label: pair('Install size', 'حجم التثبيت'),
+      value: pair(
         `Budgets: ${BUNDLE_MB} MB mobile bundle, ${DESKTOP_MB} MB desktop installer, ${WEB_KB} KB compressed web shell. A release more than ${REGRESSION_PERCENT}% larger than the one before ${sizeRegressionFails(100, 150) ? 'fails the pipeline' : 'passes'}.`,
         `الحدود: ${num(ar, BUNDLE_MB)} ميغابايت لحزمة الجوال، و${num(ar, DESKTOP_MB)} ميغابايت لمثبّت سطح المكتب، و${num(ar, WEB_KB)} كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ${num(ar, REGRESSION_PERCENT)}٪ ${sizeRegressionFails(100, 150) ? 'يفشل في خط البناء' : 'يمر'}.`,
       ),
@@ -404,8 +402,8 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'partial-install',
       group: 'install',
-      label: t('An interrupted install', 'تثبيت انقطع'),
-      value: t(
+      label: pair('An interrupted install', 'تثبيت انقطع'),
+      value: pair(
         `${partialInstallAction('interrupted')} on interruption; a partial state found on the next launch offers ${partialInstallAction('detected-on-launch')}.`,
         `عند الانقطاع: ${word(partialInstallAction('interrupted'))}؛ وإذا وُجدت حالة ناقصة عند التشغيل التالي فيُعرض: ${word(partialInstallAction('detected-on-launch'))}.`,
       ),
@@ -414,8 +412,8 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'integrity',
       group: 'install',
-      label: t('A tampered install', 'تثبيت جرى العبث به'),
-      value: t(
+      label: pair('A tampered install', 'تثبيت جرى العبث به'),
+      value: pair(
         `${installIntegrityVerdict(false)}: it refuses to run with a typed reason rather than a generic one.`,
         `${word(installIntegrityVerdict(false))}: يرفض التشغيل مع سبب محدد النوع بدل رسالة عامة.`,
       ),
@@ -424,8 +422,8 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'going-back',
       group: 'install',
-      label: t('Going back to an older version', 'الرجوع إلى نسخة أقدم'),
-      value: t(
+      label: pair('Going back to an older version', 'الرجوع إلى نسخة أقدم'),
+      value: pair(
         `Warned before it completes where the data allows it (${downgradeAction(true)}), blocked where it does not (${downgradeAction(false)}); never silently corrupting data.`,
         `يُحذَّر قبل أن يكتمل حيث تسمح البيانات (${word(downgradeAction(true))})، ويُمنع حيث لا تسمح (${word(downgradeAction(false))})؛ ولا تتلف البيانات بصمت أبدًا.`,
       ),
@@ -434,8 +432,8 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'reinstall',
       group: 'install',
-      label: t('Reinstalling after a full cleanup', 'إعادة التثبيت بعد تنظيف كامل'),
-      value: t(
+      label: pair('Reinstalling after a full cleanup', 'إعادة التثبيت بعد تنظيف كامل'),
+      value: pair(
         `${reinstallAfterFullCleanup()}: ${managedInstallSkipsFirstRun(true) ? 'a managed install may skip the consumer first run per policy' : 'first run always shows'}.`,
         `${word(reinstallAfterFullCleanup())}: ${managedInstallSkipsFirstRun(true) ? 'يجوز للتثبيت المُدار أن يتخطى التشغيل الأول الخاص بالأفراد بحسب السياسة' : 'يظهر التشغيل الأول دائمًا'}.`,
       ),
@@ -444,16 +442,16 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
     {
       key: 'cert',
       group: 'release',
-      label: t(
+      label: pair(
         `${input.certDaysRemaining} days on the signing certificate`,
         `المتبقي من شهادة التوقيع: ${days(ar, input.certDaysRemaining)}`,
       ),
       value: certExpiryAlert(input.certDaysRemaining)
-        ? t(
+        ? pair(
             `Alerts, at ${CERT_EXPIRY_ALERT_DAYS.join(', ')} days; renewal never changes the app's identity (${renewalChangesIdentity() ? 'it does' : 'it does not'}).`,
             `يُنبَّه عند بقاء ${CERT_EXPIRY_ALERT_DAYS.map((d) => num(ar, d)).join(' و')} (بالأيام)؛ والتجديد لا يغيّر هوية التطبيق أبدًا (${renewalChangesIdentity() ? 'يغيّرها' : 'لا يغيّرها'}).`,
           )
-        : t(
+        : pair(
             `No alert yet; alerts start at ${CERT_EXPIRY_ALERT_DAYS[0]} days.`,
             `لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ${days(ar, CERT_EXPIRY_ALERT_DAYS[0] ?? 0)}.`,
           ),
@@ -468,14 +466,16 @@ export function updateFacts(input: UpdateCase, translator: Translator): UpdateFa
  */
 export function standingUpdateRules(translator: Translator): UpdateFact[] {
   const ar = translator.locale === 'ar'
-  const t = (en: string, arabic: string) => (ar ? arabic : en)
+  // Nothing here has moved to the lane yet: its facts still use the pair helper, and `t` arrives
+  // with the first of them.
+  const pair = (en: string, arabic: string) => (ar ? arabic : en)
   const word = (state: string) => (ar ? (STATE_WORDS[state] ?? state) : state)
   return [
     {
       key: 'slots',
       group: 'apply',
-      label: t('Where an update lands', 'أين يُوضع التحديث'),
-      value: t(
+      label: pair('Where an update lands', 'أين يُوضع التحديث'),
+      value: pair(
         `In the inactive slot (${otherSlot('a')} while ${'a'} runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.`,
         `في الخانة غير النشطة (${iso(ar, otherSlot('a'))} بينما تعمل ${iso(ar, 'a')})؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.`,
       ),
@@ -484,21 +484,21 @@ export function standingUpdateRules(translator: Translator): UpdateFact[] {
     {
       key: 'android-variant',
       group: 'apply',
-      label: t('A device with no matching Android package', 'جهاز بلا حزمة أندرويد مطابقة'),
+      label: pair('A device with no matching Android package', 'جهاز بلا حزمة أندرويد مطابقة'),
       value:
         selectApkVariant('arm64-v8a', ['armeabi-v7a']).kind === 'named-failure'
-          ? t(
+          ? pair(
               'A named failure, never an install built for another ABI.',
               'إخفاق مسمّى، ولا يُثبَّت أبدًا ما بُني لمعمارية معالج أخرى.',
             )
-          : t('Installs the matching variant.', 'تُثبَّت الحزمة المطابقة.'),
+          : pair('Installs the matching variant.', 'تُثبَّت الحزمة المطابقة.'),
       rule: 'platform-updater: selectApkVariant, PLAT-125 rule 2',
     },
     {
       key: 'notarization',
       group: 'release',
-      label: t('Notarization and metadata', 'التوثيق والبيانات الوصفية'),
-      value: t(
+      label: pair('Notarization and metadata', 'التوثيق والبيانات الوصفية'),
+      value: pair(
         `Notarization is ${notarizationSkippable() ? 'skippable' : 'never skipped as a workaround'}; a metadata rejection ${metadataRejectionNeedsBuild() ? 'needs a new build' : 'is fixed without a new build where the store allows'}.`,
         `التوثيق ${notarizationSkippable() ? 'يمكن تخطيه' : 'لا يُتخطى أبدًا كحل بديل'}؛ ورفض البيانات الوصفية ${metadataRejectionNeedsBuild() ? 'يستلزم بناءً جديدًا' : 'يُصلح دون بناء جديد حيث يسمح المتجر'}.`,
       ),
@@ -507,8 +507,8 @@ export function standingUpdateRules(translator: Translator): UpdateFact[] {
     {
       key: 'sideload',
       group: 'release',
-      label: t('A sideloaded build', 'نسخة مثبّتة خارج المتجر'),
-      value: t(
+      label: pair('A sideloaded build', 'نسخة مثبّتة خارج المتجر'),
+      value: pair(
         `${sideloadBuildUnsigned() ? 'Unsigned' : 'Signed and checksummed like a store build'}, differing only in ${sideloadDiffersFromStore().join(', ')}.`,
         `${sideloadBuildUnsigned() ? 'غير موقّعة' : 'موقّعة ومعها بصمة تحقق مثل نسخة المتجر'}، وتختلف فقط في ${sideloadDiffersFromStore().map(word).join('، ')}.`,
       ),
@@ -517,8 +517,8 @@ export function standingUpdateRules(translator: Translator): UpdateFact[] {
     {
       key: 'key-rotation',
       group: 'release',
-      label: t('Rotating a signing key', 'تدوير مفتاح التوقيع'),
-      value: t(
+      label: pair('Rotating a signing key', 'تدوير مفتاح التوقيع'),
+      value: pair(
         `${rotationRehearsal()}: rehearsed before it touches a shipping channel.`,
         `${word(rotationRehearsal())}: يُجرَّب قبل أن يمس أي قناة منشورة.`,
       ),
@@ -527,8 +527,8 @@ export function standingUpdateRules(translator: Translator): UpdateFact[] {
     {
       key: 'beta',
       group: 'release',
-      label: t('A beta build', 'نسخة تجريبية'),
-      value: t(
+      label: pair('A beta build', 'نسخة تجريبية'),
+      value: pair(
         `${betaReportsChannel() ? 'Reports its channel' : 'Hides its channel'} in diagnostics, and ships through ${enterpriseChannel()} for managed installs.`,
         `${betaReportsChannel() ? 'تذكر قناتها' : 'تُخفي قناتها'} في التشخيص، وتُوزَّع عبر ${word(enterpriseChannel())} للتثبيتات المُدارة.`,
       ),
@@ -537,8 +537,8 @@ export function standingUpdateRules(translator: Translator): UpdateFact[] {
     {
       key: 'notices',
       group: 'release',
-      label: t('Third-party notices', 'إشعارات الأطراف الثالثة'),
-      value: t(
+      label: pair('Third-party notices', 'إشعارات الأطراف الثالثة'),
+      value: pair(
         `Regenerated ${noticesSource()} - from the manifest, not by hand.`,
         `تُولَّد من جديد ${word(noticesSource())}، من قائمة الاعتمادات لا يدويًا.`,
       ),

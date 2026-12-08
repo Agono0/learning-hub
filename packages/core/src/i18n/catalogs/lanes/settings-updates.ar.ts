@@ -29,4 +29,17 @@ export const ar: Record<string, string> = {
   'settingsUpdates.group.apply': 'متى يجوز تطبيقه',
   'settingsUpdates.group.install': 'ما قد يمسّه التثبيت أو إلغاؤه',
   'settingsUpdates.group.release': 'ما يجب أن يستوفيه الإصدار',
+  // سطور الوقائع نفسها (#7556): لكل واقعة عنوان ولكل قيمة مفتاح، والأرقام بصيغة ICU
+  // `{n, number}` لتتبع تفضيل أرقام القارئ بدلًا من تثبيت لغة داخل الوحدة.
+  'settingsUpdates.facts.verify.label': 'التوقيع وبصمات الملفات',
+  'settingsUpdates.facts.verify.verified':
+    'تم التحقق: بصمة {algorithm} لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث.',
+  'settingsUpdates.facts.verify.aborts': 'يتوقف ويُبقي النسخة الحالية. لا يُطبَّق شيء.',
+  'settingsUpdates.facts.signatureRetry.label': 'توقيع لا يتحقق',
+  'settingsUpdates.facts.signatureRetry.retried': 'تُعاد المحاولة بالملف نفسه.',
+  'settingsUpdates.facts.signatureRetry.never': 'لا تُعاد المحاولة بالملف نفسه أبدًا.',
+  'settingsUpdates.facts.downgrade.label': 'عرض النسخة {offered, number} فوق النسخة {running, number}',
+  'settingsUpdates.facts.downgrade.accepted': 'مقبول: النسخة نفسها أو أحدث منها.',
+  'settingsUpdates.facts.downgrade.rejected':
+    'مرفوض: الحزمة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا.',
 }

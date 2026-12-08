@@ -35,4 +35,19 @@ export const en: Record<string, string> = {
   'settingsUpdates.group.apply': 'When it may apply',
   'settingsUpdates.group.install': 'What an install or uninstall may touch',
   'settingsUpdates.group.release': 'What a release has to satisfy',
+  // The facts' own lines (#7556). Each fact's label and each of its values is one key, and a
+  // number is ICU `{n, number}` so the digits follow the reader's numerals preference rather than a
+  // locale pinned in the module.
+  'settingsUpdates.facts.verify.label': 'Signature and file hashes',
+  'settingsUpdates.facts.verify.verified':
+    'Verified: {algorithm} over every file, and the manifest signature. The update proceeds.',
+  'settingsUpdates.facts.verify.aborts':
+    'Aborts and keeps the running version. Nothing is applied.',
+  'settingsUpdates.facts.signatureRetry.label': 'A signature that does not verify',
+  'settingsUpdates.facts.signatureRetry.retried': 'Retried with the same artifact.',
+  'settingsUpdates.facts.signatureRetry.never': 'Never retried with the same artifact.',
+  'settingsUpdates.facts.downgrade.label': 'Offer {offered, number} over {running, number}',
+  'settingsUpdates.facts.downgrade.accepted': 'Accepted: the same version or newer.',
+  'settingsUpdates.facts.downgrade.rejected':
+    'Rejected: an older package never installs, and nothing downgrades automatically.',
 }
