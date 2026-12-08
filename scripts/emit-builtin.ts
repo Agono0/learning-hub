@@ -114,7 +114,7 @@ const header = `/**
  * carry the hand-tuned values (the tint, the accent steps, the Atelier radii and
  * serif display face) that a seed-only derivation cannot reproduce exactly.
  */
-import type { DesignSeeds, TokenMap } from './schema'
+import type { DesignSeeds, TokenMap } from '@learning-hub/core/design-systems/schema'
 
 export interface BuiltinPalette {
   /** \`builtin-<palette>\`, stable across releases so a design can reference it. */
