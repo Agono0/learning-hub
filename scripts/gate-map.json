@@ -996,7 +996,7 @@
     },
     {
       "path": "scripts/check-plural-args.mjs",
-      "sha256": "b656546c06cba8a08aaca6facc2c3c52275305cbc663b69bd8f6dd238aef4dd2",
+      "sha256": "2cf870949a3be2c65f574db7c4d49861a4ca02f1541dfac118615bbe0a8774ec",
       "directScriptReferences": [
         "check:plural-args"
       ]
