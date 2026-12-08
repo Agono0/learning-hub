@@ -40,10 +40,12 @@ export const POST = withRoute(async (req: Request) => {
 
 /** DELETE /api/scenes?id=... — soft-delete; built-ins refuse with 409. */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const id = new URL(req.url).searchParams.get('id') ?? ''
   if (!id) return Response.json({ error: 'id query param required' }, { status: 400 })
-  const deleted = deleteScene(id)
+  // The id is the document's, so the workspace is the caller's: a row from another workspace is not
+  // theirs to delete, and answers the same 409 a missing row does.
+  const deleted = deleteScene(id, sceneWorkspaceId(principal.workspaceId))
   if (!deleted) return Response.json({ error: 'Missing or built-in scene' }, { status: 409 })
   return Response.json({ ok: true })
 })
