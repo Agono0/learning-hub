@@ -67,6 +67,7 @@ import {
   pluralisedCounts,
   regressions,
   scannedCount,
+  staleAllowlist,
   unclassifiedFindings,
   placeholderBeforeWord,
 } from './plural-rules.mjs'
@@ -227,6 +228,27 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       )
       process.exit(2)
     }
+    // An allowlist entry whose key this run does not flag suppresses nothing: its reason describes a
+    // string that was never reported. Printed on every run so it is a standing number rather than a
+    // one-time observation. The names are a slice to look at, not a list to delete: a spent entry is
+    // either a string that was fixed and whose entry can go, or a string this rule cannot see -
+    // `path.bottleneck-threshold` was the second kind - and deleting that one would hide a defect the
+    // gate never saw. The estimate that prompted this, and its error bar, are on `staleAllowlist`.
+    const stale = staleAllowlist(allowlist, current)
+    if (stale.length) {
+      console.log(
+        `plural: ${stale.length} of ${Object.keys(allowlist).length} allowlist entries suppress nothing in this tree - each is a reason written about a string this run did not flag`,
+      )
+      console.log(
+        `plural: first few, in key order - a slice to look at, not a list to delete: ${stale.slice(0, 5).join(', ')}`,
+      )
+    }
+    // Ratchet, armed when a run exists. A count of spent exemptions is only actionable against a
+    // ceiling a real run measured; arming it on the replication above would record the replication's
+    // errors as allowance. When such a run exists: write `{ "count": N }` to
+    // scripts/plural-allowlist-stale.json and replace this comment with the comparison the
+    // unclassified count already uses - a rise fails with exit 1, a fall asks for the file to be
+    // lowered, and an absent file is exit 2 (could-not-run), never a pass.
     const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
     console.log(
       `plural: ok (${scanned} values scanned, ${pluralKeys} keys, ${pluralBlocks} blocks pluralised, ${ids.length} baselined, ${Object.keys(allowlist).length} allowlisted, ${fixed.length} baseline entries no longer found, none new or changed)`,
