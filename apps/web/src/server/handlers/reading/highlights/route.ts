@@ -40,7 +40,7 @@ import {
   markHighlightsSeen,
   purgeHighlightTrash,
   resurfaceHighlightsQuery,
-  restoreHighlight,
+  restoreHighlightInWorkspace,
   snoozeHighlight,
   triageHighlight,
   updateHighlightLink,
@@ -158,7 +158,9 @@ export const POST = withRoute(async (req: Request) => {
   )
 
   if ('restoreTrashId' in body) {
-    const result = restoreHighlight(body.restoreTrashId)
+    // The workspace was resolved above for every other branch on this route; the restore is the one
+    // that writes, so it is the one that must not skip it (#7779).
+    const result = restoreHighlightInWorkspace(body.restoreTrashId, workspaceId)
     if (result.ok) return Response.json({ ok: true, highlight: result.highlight })
     // A gone entry is 404; a closed window is 410 (it was there, it is not any more); the other two
     // refusals are conflicts with the current state, so 409 with the reason named.

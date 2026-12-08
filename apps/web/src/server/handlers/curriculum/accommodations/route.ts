@@ -4,8 +4,8 @@
  * review, hides the learner's own line or asks for a review.
  *
  * The two POST actions that are staff work - granting, withdrawing and deciding a review - check
- * the staff capability before they run, the same way the staff view of GET does. The two that are
- * a learner's own - asking for a review and hiding a line - are allowed for a caller who is not
+ * the staff seat on the course before they run, the same way the staff view of GET does. The two
+ * that are a learner's own - asking for a review and hiding a line - are allowed for a caller who is not
  * staff only when the row or the named learner is the caller's own account. The acting account is
  * the verified principal: `readCourseJson` rewrites the actor fields to it and refuses a mismatch.
  */

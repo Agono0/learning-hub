@@ -156,7 +156,7 @@ export const POST = withRoute(async (req: Request) => {
     if (courseId === 0) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     const power =
       body.action === 'draft' ? 'draft-grade' : body.action === 'release' ? 'release' : 'grade'
-    const { actor } = await classroomStaff(req, courseId, power)
+    const { actor, role: courseRole } = await classroomStaff(req, courseId, power)
     // The acting person is the verified account. A body that names someone else is refused rather
     // than rewritten, which is what `readCourseJson` did for this route; a body that leaves the field
     // out has it filled, which is also what it did.
@@ -172,7 +172,23 @@ export const POST = withRoute(async (req: Request) => {
       }
       body.actorId = actor.actorId
     }
-    if (body.action === 'regrade') regradeIdentity = { actorId: actor.actorId, role: actor.role }
+    if (body.action === 'regrade') {
+      // #7580: the trail records the seat this person holds on THIS course, not the capability
+      // their principal happens to carry. `actor.role` was the capability's answer, so a rostered
+      // teacher who did not hold `courses.staff` was written down as `learner` - a wrong record
+      // that nobody notices until somebody reads the trail to answer who regraded what.
+      // Rows written before this commit therefore carry `learner` for such a teacher: read them as
+      // "seat not resolved", not as "a learner regraded".
+      regradeIdentity = {
+        actorId: actor.actorId,
+        role:
+          courseRole === 'owner'
+            ? 'publisher'
+            : courseRole === 'co-teacher'
+              ? 'assigned_teacher'
+              : 'other',
+      }
+    }
   }
   const now = Date.now()
   const fail = (error: { code: string }) =>

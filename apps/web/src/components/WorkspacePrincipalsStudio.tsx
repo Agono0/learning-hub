@@ -28,6 +28,7 @@ import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { PrincipalChip } from '@/components/PrincipalChip'
+import { WorkspaceInvitesPanel } from '@/components/WorkspaceInvitesPanel'
 import { AccessDowngradeNotice } from '@/components/permissions/AccessDowngradeNotice'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
@@ -76,6 +77,10 @@ export function WorkspacePrincipalsStudio() {
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspaceId, setWorkspaceId] = useState('')
   const [principals, setPrincipals] = useState<PrincipalRow[] | null>(null)
+  // The caller's own member id in the managed workspace. `/api/workspace/principals` already
+  // answers it (`selfMemberId`), and the invite routes check the claim against the member row, so it
+  // has to come from the server rather than from anything this page could set.
+  const [selfMemberId, setSelfMemberId] = useState<string | null>(null)
   const [includeRemoved, setIncludeRemoved] = useState(false)
   // The plan's seat cap, read from the route that owns it. `null` means no limit is set or the read
   // has not answered; the badge then shows the count alone rather than a cap this screen invented.
@@ -164,10 +169,11 @@ export function WorkspacePrincipalsStudio() {
     if (!workspaceId) return
     setPrincipals(null)
     try {
-      const list = await apiGet<{ principals?: PrincipalRow[] }>(
+      const list = await apiGet<{ principals?: PrincipalRow[]; selfMemberId?: string | null }>(
         `/api/workspace/principals?workspaceId=${workspaceId}${includeRemoved ? '&includeRemoved=1' : ''}`,
       )
       setPrincipals(list.principals ?? [])
+      setSelfMemberId(list.selfMemberId ?? null)
       setFailed(false)
     } catch {
       setFailed(true)
@@ -425,6 +431,18 @@ export function WorkspacePrincipalsStudio() {
           ))}
         </ul>
       )}
+      {canManage && offered.length > 0 && workspaceId ? (
+        <WorkspaceInvitesPanel
+          workspaceId={workspaceId}
+          selfMemberId={selfMemberId}
+          offered={offered}
+          used={used}
+          seatCap={seatCap}
+          t={t}
+          onChanged={() => void load()}
+        />
+      ) : null}
+
       {removing ? (
         <FocusTrap nodeRef={removalRef} onEscape={() => setRemoving(null)}>
           <div

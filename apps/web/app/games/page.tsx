@@ -194,9 +194,13 @@ function MatchingGameSection() {
       <Panel>
         <div className="label mb-2">Choose a deck to play its cards</div>
         {decks.isError ? (
-          <Callout tone="danger" title="Couldn't load decks">
-            Deck list unavailable — check that the backend is running.
-          </Callout>
+          /* The decks read failed: say so in the reader's language, with a retry, instead of an
+             English callout that tells them to check whether a backend is running. */
+          <LoadFailure
+            error={decks.error}
+            what="failure.what.decks"
+            onRetry={() => void decks.refetch()}
+          />
         ) : decks.isPending ? (
           <div className="flex flex-wrap gap-2" aria-hidden="true">
             <Skeleton className="h-11 w-32" />

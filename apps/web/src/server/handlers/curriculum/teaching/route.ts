@@ -90,13 +90,17 @@ export const GET = withRoute(async (req: Request) => {
     line,
     roster: listTeachingRoster(id),
     audit: teachingAudit(id),
-    // Managing the roster is the course staff capability, derived from the principal.
+    // Managing the roster is a seat on THIS course (#7580), which `canManageRoster` above asks:
+    // the install owner, a teacher on the roster, or a live staff grant.
     canManage: canManageRoster(actor, id),
   })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'content.read')
+  // #7744: this body's `role` is the new teacher's seat on the roster, not the caller's role, so the
+  // actor binder must leave it alone. With the default it was replaced by the caller's CourseRole
+  // and the roster row was inserted with `publisher` or `learner`, which `ROLE_OF_ROSTER` cannot map.
+  const body = await readCourseJson(req, bodySchema, 'content.read', { rewriteRole: false })
   const actor = await courseActor(req, 'content.read')
   if (!canManageRoster(actor, body.courseId)) {
     throw new ApiError(

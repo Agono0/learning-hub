@@ -339,6 +339,8 @@ export const ar: Record<string, string> = {
   'l7.export.bundle.owner': 'مالك مساحة العمل وحده يستطيع إجراء تصدير كامل.',
   'l7.export.bundle.pinned': 'محفوظ',
   'l7.export.err.pin_limit': 'يمكنك الاحتفاظ بثلاثة تصديرات فقط. ألغِ الاحتفاظ بأحدها أولًا.',
+  'l7.export.err.over_storage_cap':
+    'تجاوزت مساحة العمل حدّ التخزين المستضاف، لذلك لم يعمل التصدير. أفرِغ بعض المساحة وسيعمل في موعده المجدول التالي.',
   'l7.export.err.expired': 'انتهت صلاحية هذا التصدير. شغّل تصديرًا جديدًا.',
   'l7.export.err.not_found': 'هذا التصدير لم يعد موجودًا.',
   'l7.export.err.schedule_invalid': 'راجع اليوم والساعة في الجدول.',

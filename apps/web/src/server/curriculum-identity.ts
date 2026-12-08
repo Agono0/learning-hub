@@ -66,11 +66,24 @@ export async function courseActor(req: Request, capability: CapabilityId): Promi
   return { principal, actorId: principal.actorId, role: roleFor(principal) }
 }
 
+/**
+ * Options for a body whose fields are not all about the caller.
+ *
+ * `rewriteRole` defaults to true: a body `role` is the caller's role on a course, and the verified
+ * value replaces whatever the client sent, so a client cannot claim one. A route whose body `role`
+ * belongs to a TARGET - the teacher being added to a roster (#7744) - turns it off, because there
+ * the field is not the caller's to be rewritten.
+ */
+export interface BindActorOptions {
+  rewriteRole?: boolean
+}
+
 /** Verifies the actor fields a body carries and writes the verified value back. */
 export async function bindCourseActor<B extends object>(
   req: Request,
   body: B,
   capability: CapabilityId,
+  options?: BindActorOptions,
 ): Promise<CourseActor> {
   const actor = await courseActor(req, capability)
   const rec = body as Record<string, unknown>
@@ -81,7 +94,9 @@ export async function bindCourseActor<B extends object>(
     }
     rec[key] = actor.actorId
   }
-  if ('role' in rec && rec.role !== undefined) rec.role = actor.role
+  if (options?.rewriteRole !== false && 'role' in rec && rec.role !== undefined) {
+    rec.role = actor.role
+  }
   return actor
 }
 
@@ -95,6 +110,7 @@ export async function readCourseJson<T>(
   req: Request,
   schema: z.ZodType<T>,
   capability: CapabilityId,
+  options?: BindActorOptions,
 ): Promise<T> {
   const actor = await courseActor(req, capability)
   const text = await req.clone().text()
@@ -119,6 +135,8 @@ export async function readCourseJson<T>(
     })
   }
   const body = await readJson(req, schema)
-  if (body && typeof body === 'object') await bindCourseActor(req, body as object, capability)
+  if (body && typeof body === 'object') {
+    await bindCourseActor(req, body as object, capability, options)
+  }
   return body
 }

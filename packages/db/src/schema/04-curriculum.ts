@@ -54,6 +54,16 @@ export const tracks = table(
   {
     /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
     workspaceId: text('workspace_id'),
+    /**
+     * Whose mastery this row is (#7072). Null is the row that predates the column: one blended value
+     * for the whole install, or for the workspace once `workspace_id` was filled. The contract step
+     * makes it required, and what happens to the blended rows is the data owner's decision, so
+     * nothing here guesses at an owner.
+     *
+     * The same identity as `revlog.actor_id` (migration 778, #6794): one person, named for what the
+     * row says about them. A join between the two is a join on one identity, not on two.
+     */
+    learnerId: text('learner_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     slug: text('slug'), // LHCF track key (slugified track name); null for legacy rows
     title: text('title').notNull(),
@@ -251,7 +261,18 @@ export const skills = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('skills_name_idx').on(t.name)],
+  // One catalog per workspace, and the install's own rows keyed as they were: a unique index over a
+  // nullable column does not constrain two NULLs, so each shape that may hold a NULL needs its own
+  // partial index. Until 782 the key was unique on the name alone, which made a second workspace's
+  // "Fractions" collide with a row it cannot see (#7707).
+  (t) => [
+    uniqueIndex('skills_name_idx')
+      .on(t.name)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('skills_name_scope_uq')
+      .on(t.workspaceId, t.name)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 
 /** prerequisite DAG: `from` must be mastered before `to` unlocks */
@@ -268,7 +289,16 @@ export const skillEdges = table(
       .notNull()
       .references(() => skills.id, { onDelete: 'cascade' }),
   },
-  (t) => [uniqueIndex('skill_edges_pair_idx').on(t.fromSkillId, t.toSkillId)],
+  // The same split for the edges, and it matters for the same reason: an edge belongs to the workspace
+  // that owns the two skills it joins, and two workspaces holding the same pair are not a conflict.
+  (t) => [
+    uniqueIndex('skill_edges_pair_idx')
+      .on(t.fromSkillId, t.toSkillId)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('skill_edges_pair_scope_uq')
+      .on(t.workspaceId, t.fromSkillId, t.toSkillId)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 
 /** Per-skill mastery state: BKT pKnown, attempt stats and puzzle-Elo. */
@@ -289,17 +319,28 @@ export const mastery = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  // One row per skill inside a workspace, and one per skill for the install's own rows: a unique
-  // index over a nullable column does not constrain two NULLs, so the install scope keeps a key of
-  // its own. The same shape the focus allowlist uses (08-addiction-helper.ts:87-91), added by
-  // migration 774 (#7072).
+  // One row per skill, per workspace, per learner, with a key of its own for each of the four
+  // combinations the expand allows: a unique index over a nullable column does not constrain two
+  // NULLs, so every shape that may hold NULLs needs its own partial index. The same shape the focus
+  // allowlist uses (08-addiction-helper.ts:87-91).
+  //
+  // The two keys that carry no learner cover the rows that predate the learner column, which are one
+  // blended value each: 774 added them for the workspace split (#7072), and 780 narrows them to the
+  // rows that still have no learner and adds the two that name one. Until the contract step those
+  // blended rows keep exactly the meaning they have today.
   (t) => [
     uniqueIndex('mastery_skill_install_uq')
       .on(t.skillId)
-      .where(sql`"workspace_id" IS NULL`),
+      .where(sql`"workspace_id" IS NULL AND "learner_id" IS NULL`),
     uniqueIndex('mastery_skill_scope_uq')
       .on(t.workspaceId, t.skillId)
-      .where(sql`"workspace_id" IS NOT NULL`),
+      .where(sql`"workspace_id" IS NOT NULL AND "learner_id" IS NULL`),
+    uniqueIndex('mastery_learner_install_uq')
+      .on(t.learnerId, t.skillId)
+      .where(sql`"workspace_id" IS NULL AND "learner_id" IS NOT NULL`),
+    uniqueIndex('mastery_learner_scope_uq')
+      .on(t.workspaceId, t.learnerId, t.skillId)
+      .where(sql`"workspace_id" IS NOT NULL AND "learner_id" IS NOT NULL`),
   ],
 )
 
