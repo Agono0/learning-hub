@@ -78,7 +78,7 @@ export const sourcesWordCountMigration: Migration = {
       }
     }
     const after = rowCount(ctx)
-    if (after !== before) throw new Error(`761: row count changed from ${before} to ${after}`)
+    if (after !== before) throw new Error(`762: row count changed from ${before} to ${after}`)
     const rows = ctx.raw.prepare(`SELECT id, content, word_count FROM "${TABLE}"`).all() as {
       id: number
       content: string | null
