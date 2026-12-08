@@ -5,8 +5,10 @@
  */
 export const en: Record<string, string> = {
   'comments.body.empty': 'This comment is empty.',
-  'comments.body.limit': 'A comment is at most {limit, plural, one {# character} other {# characters}}.',
-  'comments.thread.limit': 'A thread holds at most {limit, plural, one {# comment} other {# comments}}.',
+  'comments.body.limit':
+    'A comment is at most {limit, plural, one {# character} other {# characters}}.',
+  'comments.thread.limit':
+    'A thread holds at most {limit, plural, one {# comment} other {# comments}}.',
   'comments.anchor.empty': 'Select text to comment on.',
   'comments.deleted-stub': 'This comment was deleted.',
   'comments.reply.missing': 'The comment you are replying to is gone.',
@@ -455,7 +457,8 @@ export const en: Record<string, string> = {
   'duplicate.item.viewers': 'Viewers',
   'duplicate.error.not-found': 'That page is gone.',
   'duplicate.error.target-not-found': 'The chosen place is gone.',
-  'duplicate.error.too-large': 'More than {limit, plural, one {# page} other {# pages}} cannot be duplicated at once.',
+  'duplicate.error.too-large':
+    'More than {limit, plural, one {# page} other {# pages}} cannot be duplicated at once.',
   'duplicate.error.too-deep': 'The copy would sit too deep in the page tree.',
   'duplicate.error.generic': 'The page could not be duplicated. Nothing was changed.',
   'insights.title': 'Page insights',
@@ -491,7 +494,8 @@ export const en: Record<string, string> = {
   'collections.count.one': '1 note',
   'collections.delete': 'Delete collection',
   'collections.delete.confirm': 'Delete',
-  'collections.description.too-long': 'A description is at most {limit, plural, one {# character} other {# characters}}.',
+  'collections.description.too-long':
+    'A description is at most {limit, plural, one {# character} other {# characters}}.',
   'collections.drag.hint': 'Drag to reorder the list',
   'collections.empty': 'No collections yet',
   'collections.empty.hint': 'Create a list, then add notes from any note.',
@@ -502,7 +506,8 @@ export const en: Record<string, string> = {
     '{count, plural, zero {no notes you cannot read} one {# note you cannot read} two {# notes you cannot read} few {# notes you cannot read} many {# notes you cannot read} other {# notes you cannot read}}',
   'collections.loading': 'Loading collections…',
   'collections.name.empty': 'Give the collection a name.',
-  'collections.name.too-long': 'A name is at most {limit, plural, one {# character} other {# characters}}.',
+  'collections.name.too-long':
+    'A name is at most {limit, plural, one {# character} other {# characters}}.',
   'collections.new.button': 'New collection',
   'collections.new.description': 'Description (optional)',
   'collections.new.placeholder': 'Name a new collection…',

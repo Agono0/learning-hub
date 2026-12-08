@@ -65,4 +65,3 @@ export interface ChecklistBlockState {
   move: (itemId: string, toIndex: number) => void
   reload: () => void
 }
-

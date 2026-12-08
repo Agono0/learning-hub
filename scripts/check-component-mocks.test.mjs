@@ -25,7 +25,7 @@ after(() => {
 })
 
 const PANEL = 'apps/web/src/components/forms/Panel.tsx'
-const PANEL_SOURCE = "export function Panel() {\n  return null\n}\n"
+const PANEL_SOURCE = 'export function Panel() {\n  return null\n}\n'
 const STUB_TEST = `import { vi } from 'vitest'\nvi.mock('@/components/forms/Panel', () => ({ Panel: () => null }))\n`
 
 test('a component stubbed to null and mounted by no test is a finding', () => {

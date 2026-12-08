@@ -125,7 +125,9 @@ export function CatchUpCard({ blocks, weeklyMinutes, restDay }: Props) {
         </p>
       )}
       <ul className="mb-3 space-y-1 text-sm">
-        <li>{t('l6.catchUp.clearNow', { min: view.capacity ?? 0, date: fmt(view.now.clearDate) })}</li>
+        <li>
+          {t('l6.catchUp.clearNow', { min: view.capacity ?? 0, date: fmt(view.now.clearDate) })}
+        </li>
         <li>
           {t('l6.catchUp.clearRaised', {
             min: view.capacity + Number(extra),

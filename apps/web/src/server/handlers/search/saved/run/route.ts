@@ -36,9 +36,7 @@ export const POST = withRoute(async (req: Request) => {
     (row) => row.id === body.workspaceId && row.deletedAt === null,
   )
   if (!workspace) throw new ApiError(404, 'Workspace not found')
-  const saved = savedSearchScopeRepo
-    .listScopedSavedSearches()
-    .find((row) => row.name === body.name)
+  const saved = savedSearchScopeRepo.listScopedSavedSearches().find((row) => row.name === body.name)
   if (!saved) throw new ApiError(404, 'No such saved search')
 
   const quota = workspaceSavedSearchRunQuota(body.workspaceId)
@@ -49,7 +47,12 @@ export const POST = withRoute(async (req: Request) => {
   })
   if (!decision.allowed) {
     return Response.json(
-      { ok: false, code: decision.messageKey, remaining: decision.remaining, resetAt: quota.resetAt },
+      {
+        ok: false,
+        code: decision.messageKey,
+        remaining: decision.remaining,
+        resetAt: quota.resetAt,
+      },
       { status: 429 },
     )
   }

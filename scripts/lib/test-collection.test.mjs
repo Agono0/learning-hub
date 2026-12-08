@@ -9,20 +9,35 @@ const pkgs = [
 
 describe('which runner owns a file', () => {
   it('reads Playwright from the import, not from the directory', () => {
-    assert.match(otherRunner('apps/web/tests/ui/shots.spec.ts', "import { test } from '@playwright/test'"), /playwright/i)
-    assert.match(otherRunner('tests/e2e/flow.test.ts', "import { test } from '@playwright/test'"), /vitest\.e2e\.config\.mjs/)
+    assert.match(
+      otherRunner('apps/web/tests/ui/shots.spec.ts', "import { test } from '@playwright/test'"),
+      /playwright/i,
+    )
+    assert.match(
+      otherRunner('tests/e2e/flow.test.ts', "import { test } from '@playwright/test'"),
+      /vitest\.e2e\.config\.mjs/,
+    )
   })
 
   it('reads node:test from the import', () => {
-    assert.match(otherRunner('packages/core/tests/x.test.mjs', "import { test } from 'node:test'"), /run-node-tests/)
+    assert.match(
+      otherRunner('packages/core/tests/x.test.mjs', "import { test } from 'node:test'"),
+      /run-node-tests/,
+    )
   })
 
   it('keeps the scripts/ convention for a file that imports neither', () => {
-    assert.match(otherRunner('scripts/check-thing.test.mjs', "import { x } from './x.mjs'"), /run-node-tests/)
+    assert.match(
+      otherRunner('scripts/check-thing.test.mjs', "import { x } from './x.mjs'"),
+      /run-node-tests/,
+    )
   })
 
   it('leaves a plain vitest file to its package', () => {
-    assert.equal(otherRunner('packages/core/tests/anki.test.ts', "import { describe, it } from 'vitest'"), null)
+    assert.equal(
+      otherRunner('packages/core/tests/anki.test.ts', "import { describe, it } from 'vitest'"),
+      null,
+    )
   })
 })
 
@@ -40,7 +55,10 @@ describe('which package owns a file', () => {
 describe('classify', () => {
   const root = '/r'
   const selected = new Map([
-    ['packages/core', { files: new Set(['/r/packages/core/tests/anki.test.ts']), asked: ['vitest.config.ts'] }],
+    [
+      'packages/core',
+      { files: new Set(['/r/packages/core/tests/anki.test.ts']), asked: ['vitest.config.ts'] },
+    ],
     ['apps/web', { files: new Set(), asked: ['vitest.config.ts', 'vitest.dom.config.ts'] }],
   ])
 
@@ -59,7 +77,9 @@ describe('classify', () => {
   it('passes a file the runner selected', () => {
     const r = classify({
       root,
-      entries: [{ file: '/r/packages/core/tests/anki.test.ts', head: "import { it } from 'vitest'" }],
+      entries: [
+        { file: '/r/packages/core/tests/anki.test.ts', head: "import { it } from 'vitest'" },
+      ],
       packages: pkgs,
       collected: selected,
     })
@@ -70,7 +90,12 @@ describe('classify', () => {
   it('does not call another runner’s file uncollected', () => {
     const r = classify({
       root,
-      entries: [{ file: '/r/apps/web/tests/ui/shots.spec.ts', head: "import { test } from '@playwright/test'" }],
+      entries: [
+        {
+          file: '/r/apps/web/tests/ui/shots.spec.ts',
+          head: "import { test } from '@playwright/test'",
+        },
+      ],
       packages: pkgs,
       collected: selected,
     })
@@ -94,6 +119,7 @@ describe('discovery', () => {
   it('finds the packages that run vitest by reading their scripts', () => {
     const found = vitestPackages(process.cwd())
     const rels = found.map((p) => p.rel)
-    for (const expected of ['apps/web', 'packages/core', 'packages/db']) assert.ok(rels.includes(expected), `${expected} not discovered`)
+    for (const expected of ['apps/web', 'packages/core', 'packages/db'])
+      assert.ok(rels.includes(expected), `${expected} not discovered`)
   })
 })

@@ -122,7 +122,8 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     gradeExercise(exercise, restoreAnswer(exercise, answers[i])),
   )
   const passScore = effectivePassMark(id, exam.passScore ?? null)
-  const attempt = recordExamAttempt(writeScope(principal),
+  const attempt = recordExamAttempt(
+    writeScope(principal),
     id,
     graded.map((g) => g.score),
     passScore,

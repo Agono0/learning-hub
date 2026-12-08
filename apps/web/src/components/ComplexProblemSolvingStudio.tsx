@@ -204,8 +204,7 @@ export function ComplexProblemSolvingStudio() {
                 {t('s4m.complexproblemsolving.collapse.title', { cycle: state.currentCycle })}
               </h3>
               <p className="text-xs text-rose-600 dark:text-rose-300 leading-relaxed font-medium">
-                {state.collapseReason ||
-                  t('s4m.complexproblemsolving.collapse.reason')}
+                {state.collapseReason || t('s4m.complexproblemsolving.collapse.reason')}
               </p>
               <div className="text-xs text-secondary pt-2">
                 <span className="font-semibold text-strong">
@@ -396,7 +395,9 @@ export function ComplexProblemSolvingStudio() {
                         <div className="text-xs font-bold text-cyan-600 dark:text-cyan-400">
                           {t('s4m.complexproblemsolving.policy.direct', {
                             delta:
-                              policy.directDelta > 0 ? `+${policy.directDelta}` : policy.directDelta,
+                              policy.directDelta > 0
+                                ? `+${policy.directDelta}`
+                                : policy.directDelta,
                           })}
                         </div>
                         <div className="text-11 text-tertiary">

@@ -347,7 +347,10 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
             )}
             <ul className="space-y-2">
               {queue.map((q) => (
-                <li key={q.clientId} className="rounded-xl border border-neutral-200 dark:border-(--hub-border) p-3 text-sm">
+                <li
+                  key={q.clientId}
+                  className="rounded-xl border border-neutral-200 dark:border-(--hub-border) p-3 text-sm"
+                >
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge>{kindLabel(q.kind)}</Badge>
                     {/* A text marker, never colour alone. */}
@@ -411,7 +414,10 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
             <p className="text-sm">{t('lmsfb.mine.count', { count: mine.length })}</p>
             <ul className="space-y-2">
               {mine.map((n) => (
-                <li key={n.id} className="rounded-xl border border-neutral-200 dark:border-(--hub-border) p-3 text-sm">
+                <li
+                  key={n.id}
+                  className="rounded-xl border border-neutral-200 dark:border-(--hub-border) p-3 text-sm"
+                >
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge>{kindLabel(n.kind)}</Badge>
                     <span>{t(`lmsfb.mine.state.${n.state}`)}</span>

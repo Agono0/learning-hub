@@ -8,7 +8,8 @@ type Choice = 'mine' | 'new'
 const shell = 'flex flex-col gap-3 text-sm text-strong'
 const row =
   'flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 px-3 py-2 dark:border-(--hub-border)'
-const chosen = 'rounded-lg bg-neutral-900 px-3 py-1 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900'
+const chosen =
+  'rounded-lg bg-neutral-900 px-3 py-1 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900'
 const unchosen =
   'rounded-lg border border-neutral-300 px-3 py-1 text-sm font-medium dark:border-(--hub-border)'
 const secondary = unchosen
@@ -68,7 +69,9 @@ export function UpdateResultSheet({
 
       {conflicts.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="font-medium">{t('template.update.conflicts', { count: conflicts.length })}</p>
+          <p className="font-medium">
+            {t('template.update.conflicts', { count: conflicts.length })}
+          </p>
           {conflicts.map((conflict) => {
             const key = `${conflict.nodeId}.${conflict.field}`
             const pick = picked[key] ?? 'mine'

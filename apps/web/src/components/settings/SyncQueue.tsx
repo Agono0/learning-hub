@@ -23,18 +23,9 @@ import {
   type QueuedChangeKind,
   type QueuedChangeState,
 } from '@learning-hub/core/pages/offline-queue'
-import {
-  type QueueFilter,
-  type QueueRow,
-  type QueueView,
-} from '@learning-hub/core/sync/queue-view'
+import { type QueueFilter, type QueueRow, type QueueView } from '@learning-hub/core/sync/queue-view'
 import { type QueueAction, type QueueReason } from '@learning-hub/core/sync/queue-reasons'
-import {
-  discardQueuedRow,
-  retryQueuedRow,
-  syncSnapshot,
-  subscribeSync,
-} from '@/lib/sync-state'
+import { discardQueuedRow, retryQueuedRow, syncSnapshot, subscribeSync } from '@/lib/sync-state'
 import { Button } from '@/ui'
 import './settings-lane-catalogs'
 
@@ -66,7 +57,8 @@ function queuedTime(at: number | null, locale: string): string | null {
  */
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${formatAppNumber(bytes)} B`
-  if (bytes < 1024 * 1024) return `${formatAppNumber(bytes / 1024, { maximumFractionDigits: 1 })} KB`
+  if (bytes < 1024 * 1024)
+    return `${formatAppNumber(bytes / 1024, { maximumFractionDigits: 1 })} KB`
   return `${formatAppNumber(bytes / (1024 * 1024), { maximumFractionDigits: 1 })} MB`
 }
 
@@ -150,7 +142,11 @@ function QueueRowView({
   const action = row.action
 
   return (
-    <li className="rounded-lg border border-neutral-300/80 p-3 dark:border-neutral-600/80" data-queue-row={row.seq} data-state={row.state}>
+    <li
+      className="rounded-lg border border-neutral-300/80 p-3 dark:border-neutral-600/80"
+      data-queue-row={row.seq}
+      data-state={row.state}
+    >
       <p className="font-medium">{t('syncQueue.rowTitle', { kind, name })}</p>
       <p className="mt-1 text-xs opacity-70">
         <span data-queue-state>{state}</span>
@@ -186,8 +182,8 @@ function QueueRowView({
               variant="ghost"
               data-queue-copy={row.reason.errorCode}
               onClick={() => {
-                void Promise.resolve(onCopyCode?.(row.reason?.errorCode ?? '') ?? false).then((ok) =>
-                  setCopied(ok ? 'copied' : 'failed'),
+                void Promise.resolve(onCopyCode?.(row.reason?.errorCode ?? '') ?? false).then(
+                  (ok) => setCopied(ok ? 'copied' : 'failed'),
                 )
               }}
             >
@@ -261,7 +257,11 @@ export function SyncQueueView({
       </p>
 
       {view.stuckNotice !== null && (
-        <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm dark:bg-amber-950/40" data-queue-stuck={view.stuckNotice.count}>
+        <p
+          role="status"
+          className="rounded-lg bg-amber-50 p-3 text-sm dark:bg-amber-950/40"
+          data-queue-stuck={view.stuckNotice.count}
+        >
           {t('syncQueue.stuck', { count: view.stuckNotice.count })} {t('syncQueue.stuckHint')}
         </p>
       )}

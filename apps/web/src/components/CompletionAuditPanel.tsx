@@ -78,7 +78,10 @@ export function AuditResultView({
           </p>
           <ul className="space-y-2">
             {(r.items ?? []).map((i) => (
-              <li key={i.key} className="rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm">
+              <li
+                key={i.key}
+                className="rounded-2xl border border-neutral-200 dark:border-white/10 p-3 text-sm"
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium">{t.t(`l9.audit.item.${i.key}`)}</span>
                   <span>{i.met ? t.t('l9.audit.met') : t.t('l9.audit.notMet')}</span>
@@ -97,13 +100,7 @@ export function AuditResultView({
   )
 }
 
-export function CompletionAuditPanel({
-  courseId,
-  locale,
-}: {
-  courseId: number
-  locale?: string
-}) {
+export function CompletionAuditPanel({ courseId, locale }: { courseId: number; locale?: string }) {
   const t = useAppTranslator(locale)
   const [audit, setAudit] = useState<AuditRow | null>(null)
   const [rule, setRule] = useState<RuleRow | null>(null)

@@ -36,7 +36,10 @@ export function label(): { key: string } {
   return { key: 'l7d.resurface.suggestLabel' }
 }
 
-export function countText(list: Suggestion[]): { key: string; params: Record<string, string | number> } {
+export function countText(list: Suggestion[]): {
+  key: string
+  params: Record<string, string | number>
+} {
   return { key: 'l7d.resurface.suggestCount', params: { n: list.length } }
 }
 

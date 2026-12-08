@@ -20,25 +20,23 @@
  *    - Detection of fluency fallacies, intuitive physics heuristics, and lexical familiarity illusions.
  */
 
-
 // TD-05: scenario corpora (content, not logic) live in './content'.
 
-
-import type { CognitiveIllusionType, TrialMetacognitiveRecord } from './hypercorrection-engine.schema'
+import type {
+  CognitiveIllusionType,
+  TrialMetacognitiveRecord,
+} from './hypercorrection-engine.schema'
 import { EPISTEMIC_CRUCIBLE_PROBLEMS } from './content'
-export type { CognitiveIllusionType, CrucibleOption, EpistemicCrucibleItem, TrialMetacognitiveRecord } from './hypercorrection-engine.schema'
+export type {
+  CognitiveIllusionType,
+  CrucibleOption,
+  EpistemicCrucibleItem,
+  TrialMetacognitiveRecord,
+} from './hypercorrection-engine.schema'
 
 // ---------------------------------------------------------------------------
 // 1. Types & Zod Schemas
 // ---------------------------------------------------------------------------
-
-
-
-
-
-
-
-
 
 export interface CalibrationBin {
   binMin: number
@@ -104,7 +102,6 @@ export function hasCalibrationEvidence(sampleSize: number): boolean {
   return sampleSize >= MIN_CALIBRATION_TRIALS
 }
 
-
 export interface HypercorrectionSessionState {
   currentProblemIndex: number
   problemIds: string[]
@@ -117,7 +114,6 @@ export interface HypercorrectionSessionState {
   profile: MetacognitiveCalibrationProfile
   hypercorrectedCardIds: string[]
 }
-
 
 export interface FSRSHypercorrectionCard {
   id: string
@@ -133,4 +129,3 @@ export interface FSRSHypercorrectionCard {
     isHypercorrected: boolean
   }
 }
-

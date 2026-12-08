@@ -17,7 +17,9 @@ function fixture(withLearnerColumn: boolean) {
       withLearnerColumn ? ', learner_id TEXT' : ''
     });
   `)
-  const cert = db.prepare('INSERT INTO certificates (course_id, user_id, code, issued_at, snapshot, state) VALUES (?,?,?,?,?,?)')
+  const cert = db.prepare(
+    'INSERT INTO certificates (course_id, user_id, code, issued_at, snapshot, state) VALUES (?,?,?,?,?,?)',
+  )
   // Course 1: one original and two look-alikes (a group of three). Course 2: one row alone.
   cert.run(1, 'ann', 'c1', '2026-01-01', '{"t":"x"}', 'issued')
   cert.run(1, 'bob', 'c2', '2026-01-01', '{"t":"x"}', 'issued')
@@ -28,7 +30,9 @@ function fixture(withLearnerColumn: boolean) {
   enr.run(1, 'bob', 'active')
   enr.run(1, 'cy', 'requested')
   if (withLearnerColumn) {
-    const att = db.prepare('INSERT INTO course_exam_attempts (course_id, score, learner_id) VALUES (?,?,?)')
+    const att = db.prepare(
+      'INSERT INTO course_exam_attempts (course_id, score, learner_id) VALUES (?,?,?)',
+    )
     att.run(1, 0.9, 'ann')
     att.run(1, 0.4, null)
   }
@@ -52,7 +56,9 @@ describe('measureCertificateRows', () => {
 
   it('lists each candidate in a report a person can read', () => {
     const text = formatReport(measureCertificateRows(fixture(true)))
-    expect(text).toContain('candidate rows (share course, issued_at and snapshot with another row): 3 in 1 groups')
+    expect(text).toContain(
+      'candidate rows (share course, issued_at and snapshot with another row): 3 in 1 groups',
+    )
     expect(text.split('\n').filter((l) => /^\d+  1  /.test(l))).toHaveLength(3)
   })
 
@@ -66,7 +72,9 @@ describe('measureCertificateRows', () => {
     const before = db.prepare('SELECT COUNT(*) AS n FROM certificates').get() as { n: number }
     db.pragma('query_only = ON')
     expect(() => measureCertificateRows(db)).not.toThrow()
-    expect((db.prepare('SELECT COUNT(*) AS n FROM certificates').get() as { n: number }).n).toBe(before.n)
+    expect((db.prepare('SELECT COUNT(*) AS n FROM certificates').get() as { n: number }).n).toBe(
+      before.n,
+    )
   })
 
   it('refuses a database that 542 has not run on', () => {

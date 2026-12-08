@@ -245,9 +245,11 @@ export const en: Record<string, string> = {
   'exam.error.points_invalid': 'Points per question must be above zero.',
   'exam.error.negative_invalid': 'The subtraction must be from {min} up to, not including, {max}.',
   'exam.error.weight_section_unknown': 'A weight names a section that does not exist ({id}).',
-  'exam.error.weights_not_normalized': 'Section weights add up to {sum}; they must add up to {target}.',
+  'exam.error.weights_not_normalized':
+    'Section weights add up to {sum}; they must add up to {target}.',
   'exam.error.pass_fraction_invalid': 'The pass mark must be between {min} and {max}.',
-  'exam.error.band_bounds_invalid': 'A band must run from {min} to {max} with its end above its start.',
+  'exam.error.band_bounds_invalid':
+    'A band must run from {min} to {max} with its end above its start.',
   'exam.error.band_name_missing': 'Every band needs both names.',
   'exam.error.band_overlap': 'Two bands overlap around {from}.',
   'exam.error.band_gap': 'A score near {from} falls in no band.',

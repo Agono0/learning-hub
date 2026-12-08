@@ -125,7 +125,3 @@ export const ar: Record<string, string> = {
   'c6.platform.capabilities.typedTime.aria': 'الوقت المكتوب',
   'c6.platform.capabilities.markup.aria': 'الترميز المراد لصقه',
 }
-
-
-
-

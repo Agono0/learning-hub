@@ -11,7 +11,16 @@
  * claim of religious merit and no ruling, only a one minute tolerance note.
  */
 import { useEffect, useState } from 'react'
-import { PRACTICE_CITIES, PRACTICE_METHODS, findCity, prayerTimes, PRAYER_NAMES, validatePracticeProfile, type PracticeMethod, type PracticeProfile } from '@learning-hub/core/practices/prayer'
+import {
+  PRACTICE_CITIES,
+  PRACTICE_METHODS,
+  findCity,
+  prayerTimes,
+  PRAYER_NAMES,
+  validatePracticeProfile,
+  type PracticeMethod,
+  type PracticeProfile,
+} from '@learning-hub/core/practices/prayer'
 import { formatAppClock } from '@/lib/format'
 import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import { Toggle } from '@/ui'

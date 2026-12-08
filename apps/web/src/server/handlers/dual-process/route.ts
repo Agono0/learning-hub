@@ -27,7 +27,17 @@
  */
 
 import { z } from 'zod'
-import { CALIBRATED_DIAGNOSTIC_SCENARIOS, CANONICAL_COGNITIVE_BIAS_CATALOG, calculateBiasVulnerabilityScore, calculateCognitiveDecouplingScore, calculateReflectiveMindIndex, evaluateReflectiveMindTier, type DiagnosticScenario, type DualProcessSessionMetrics, type ReflectiveMindTier } from '@learning-hub/core/dualprocess'
+import {
+  CALIBRATED_DIAGNOSTIC_SCENARIOS,
+  CANONICAL_COGNITIVE_BIAS_CATALOG,
+  calculateBiasVulnerabilityScore,
+  calculateCognitiveDecouplingScore,
+  calculateReflectiveMindIndex,
+  evaluateReflectiveMindTier,
+  type DiagnosticScenario,
+  type DualProcessSessionMetrics,
+  type ReflectiveMindTier,
+} from '@learning-hub/core/dualprocess'
 
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

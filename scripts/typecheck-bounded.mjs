@@ -25,13 +25,24 @@
  */
 import { createRequire } from 'node:module'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs'
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  existsSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join, relative, sep } from 'node:path'
 import { createHash } from 'node:crypto'
 
 const ROOT = process.cwd()
-const BASELINE = (() => { const i = process.argv.indexOf('--baseline'); return i >= 0 ? process.argv[i + 1] : join(ROOT, 'scripts/typecheck-coverage-baseline.json') })()
+const BASELINE = (() => {
+  const i = process.argv.indexOf('--baseline')
+  return i >= 0 ? process.argv[i + 1] : join(ROOT, 'scripts/typecheck-coverage-baseline.json')
+})()
 /**
  * Buckets start at this many source modules, but it is a packing hint, not a verdict.
  *
@@ -41,13 +52,28 @@ const BASELINE = (() => { const i = process.argv.indexOf('--baseline'); return i
  * program fits is whether the compiler survived it. A bucket that is killed is split in half and run
  * again; a single entry point that is killed is reported as not fitting, by name.
  */
-const TARGET = (() => { const i = process.argv.indexOf('--target'); return i >= 0 ? Number(process.argv[i + 1]) : 1200 })()
-const BUDGET_MS = (() => { const i = process.argv.indexOf('--budget'); return (i >= 0 ? Number(process.argv[i + 1]) : 0) * 1000 })()
+const TARGET = (() => {
+  const i = process.argv.indexOf('--target')
+  return i >= 0 ? Number(process.argv[i + 1]) : 1200
+})()
+const BUDGET_MS = (() => {
+  const i = process.argv.indexOf('--budget')
+  return (i >= 0 ? Number(process.argv[i + 1]) : 0) * 1000
+})()
 const STARTED_AT = Date.now()
 let budgetSpent = false
-const WALL_MS = (() => { const i = process.argv.indexOf('--wall'); return (i >= 0 ? Number(process.argv[i + 1]) : 30) * 1000 })()
-const MAX_ROOTS = (() => { const i = process.argv.indexOf('--max-roots'); return i >= 0 ? Number(process.argv[i + 1]) : 4 })()
-const PRESPLIT = (() => { const i = process.argv.indexOf('--presplit'); return i >= 0 ? Number(process.argv[i + 1]) : 100000 })()
+const WALL_MS = (() => {
+  const i = process.argv.indexOf('--wall')
+  return (i >= 0 ? Number(process.argv[i + 1]) : 30) * 1000
+})()
+const MAX_ROOTS = (() => {
+  const i = process.argv.indexOf('--max-roots')
+  return i >= 0 ? Number(process.argv[i + 1]) : 4
+})()
+const PRESPLIT = (() => {
+  const i = process.argv.indexOf('--presplit')
+  return i >= 0 ? Number(process.argv[i + 1]) : 100000
+})()
 /** A root joins the bucket that already holds the largest share of its closure and can still take
  *  the rest under the cap; it only opens a new program when no bucket can. */
 const SKIP = new Set(['node_modules', '.next', 'dist', 'build', '.git', 'render-preview'])
@@ -59,7 +85,9 @@ const value = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback
 }
 
-const ts = createRequire(join(ROOT, 'noop.js'))(join(ROOT, 'node_modules/typescript/lib/typescript.js'))
+const ts = createRequire(join(ROOT, 'noop.js'))(
+  join(ROOT, 'node_modules/typescript/lib/typescript.js'),
+)
 const configPath = join(ROOT, 'apps/web/tsconfig.json')
 const parsed = ts.parseJsonConfigFileContent(
   ts.readConfigFile(configPath, ts.sys.readFile).config,
@@ -124,7 +152,10 @@ for (const file of ownFiles) {
 }
 
 const overCap = []
-const planCache = (() => { const i = process.argv.indexOf('--plan-cache'); return i >= 0 ? process.argv[i + 1] : '' })()
+const planCache = (() => {
+  const i = process.argv.indexOf('--plan-cache')
+  return i >= 0 ? process.argv[i + 1] : ''
+})()
 const buckets = []
 
 function pack() {
@@ -192,7 +223,14 @@ if (planCache && existsSync(planCache)) {
 }
 if (!buckets.length) {
   buckets.push(...pack())
-  if (planCache) writeFileSync(planCache, JSON.stringify({ target: TARGET, buckets: buckets.map((bucket) => bucket.roots.map((root) => relative(ROOT, root))) }))
+  if (planCache)
+    writeFileSync(
+      planCache,
+      JSON.stringify({
+        target: TARGET,
+        buckets: buckets.map((bucket) => bucket.roots.map((root) => relative(ROOT, root))),
+      }),
+    )
 }
 
 const limit = Number(value('--limit', String(buckets.length)))
@@ -223,12 +261,16 @@ function runBucket(bucket, index) {
       2,
     ),
   )
-  const result = spawnSync(process.execPath, [join(ROOT, 'scripts/tsc-native.mjs'), '-p', config, '--listFiles'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-    timeout: WALL_MS,
-  })
+  const result = spawnSync(
+    process.execPath,
+    [join(ROOT, 'scripts/tsc-native.mjs'), '-p', config, '--listFiles'],
+    {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+      timeout: WALL_MS,
+    },
+  )
   rmSync(dir, { recursive: true, force: true })
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
   const programFiles = output
@@ -244,9 +286,19 @@ function runBucket(bucket, index) {
   if (flag('--progress')) {
     const took = ((Date.now() - startedAt) / 1000).toFixed(1)
     const label = killed ? 'killed' : result.status === 0 ? 'clean' : `${errors.length} error(s)`
-    console.error(`  program ${bucket.roots.length} root(s): ${programFiles.length} files, ${took}s, ${label}`)
+    console.error(
+      `  program ${bucket.roots.length} root(s): ${programFiles.length} files, ${took}s, ${label}`,
+    )
   }
-  return { index, roots: bucket.roots, programFiles, errors, killed, timedOut, status: killed ? 'killed' : result.status }
+  return {
+    index,
+    roots: bucket.roots,
+    programFiles,
+    errors,
+    killed,
+    timedOut,
+    status: killed ? 'killed' : result.status,
+  }
 }
 
 const singleFile = value('--file', '')
@@ -335,7 +387,9 @@ const REPORT_ONLY = flag('--report-only')
 function loadBucketFromCache(globalIndex, bucket) {
   if (!outDir) return false
   const prefix = `${String(globalIndex).padStart(4, '0')}-`
-  const files = readdirSync(outDir).filter((name) => name.startsWith(prefix) && name.endsWith('.json'))
+  const files = readdirSync(outDir).filter(
+    (name) => name.startsWith(prefix) && name.endsWith('.json'),
+  )
   if (!files.length) return false
   let loaded = 0
   for (const name of files) {
@@ -344,8 +398,16 @@ function loadBucketFromCache(globalIndex, bucket) {
     // A cache directory can outlive the packing plan that produced it. An entry whose roots are not
     // this bucket's roots describes a different program and must not be counted as this one.
     if (bucket && !saved.roots.every((root) => bucket.roots.includes(root))) continue
-    if (saved.killed && saved.roots.length === 1) tooBig.push({ root: saved.roots[0], programFiles: saved.programFiles.length })
-    record({ index: globalIndex, roots: saved.roots, programFiles: saved.programFiles, errors: saved.errors, killed: saved.killed, status: saved.status })
+    if (saved.killed && saved.roots.length === 1)
+      tooBig.push({ root: saved.roots[0], programFiles: saved.programFiles.length })
+    record({
+      index: globalIndex,
+      roots: saved.roots,
+      programFiles: saved.programFiles,
+      errors: saved.errors,
+      killed: saved.killed,
+      status: saved.status,
+    })
     loaded += 1
   }
   return loaded > 0
@@ -369,9 +431,18 @@ if (flag('--self-test')) {
     ['same inputs, same key', k1 === k2],
     ['file content change changes key', k1 !== k3],
     ['a different file changing also changes key', k3 !== k4],
-    ['a baseline measured with these knobs is comparable', knobMismatch({ measuredWith: knobs }) === null],
-    ['a baseline measured with a different budget is refused', knobMismatch({ measuredWith: { ...knobs, wallSeconds: knobs.wallSeconds + 15 } }) !== null],
-    ['a baseline measured with a different packing target is refused', knobMismatch({ measuredWith: { ...knobs, target: knobs.target + 1 } }) !== null],
+    [
+      'a baseline measured with these knobs is comparable',
+      knobMismatch({ measuredWith: knobs }) === null,
+    ],
+    [
+      'a baseline measured with a different budget is refused',
+      knobMismatch({ measuredWith: { ...knobs, wallSeconds: knobs.wallSeconds + 15 } }) !== null,
+    ],
+    [
+      'a baseline measured with a different packing target is refused',
+      knobMismatch({ measuredWith: { ...knobs, target: knobs.target + 1 } }) !== null,
+    ],
     ['a baseline that records no knobs is not treated as a mismatch', knobMismatch({}) === null],
   ]
   for (const [name, ok] of checks) console.log(`  ${ok ? 'pass' : 'FAIL'}: ${name}`)
@@ -390,7 +461,9 @@ function children(bucket) {
 function runOrSplit(bucket, globalIndex, tag = '0') {
   if (BUDGET_MS && !budgetSpent && Date.now() - STARTED_AT > BUDGET_MS) {
     budgetSpent = true
-    console.error(`  budget of ${BUDGET_MS / 1000}s reached: stopping before the next program; finished programs are cached, rerun to continue`)
+    console.error(
+      `  budget of ${BUDGET_MS / 1000}s reached: stopping before the next program; finished programs are cached, rerun to continue`,
+    )
     return []
   }
   const cache = cachePath(globalIndex, tag)
@@ -400,44 +473,88 @@ function runOrSplit(bucket, globalIndex, tag = '0') {
     if (saved.key === key) {
       if (saved.split) {
         const [left, right] = children(bucket)
-        return [...runOrSplit(left, globalIndex, `${tag}.0`), ...runOrSplit(right, globalIndex, `${tag}.1`)]
+        return [
+          ...runOrSplit(left, globalIndex, `${tag}.0`),
+          ...runOrSplit(right, globalIndex, `${tag}.1`),
+        ]
       }
-      if (saved.killed && saved.roots.length === 1) tooBig.push({ root: saved.roots[0], programFiles: saved.programFiles.length })
-      return [record({ index: globalIndex, roots: saved.roots, programFiles: saved.programFiles, errors: saved.errors, killed: saved.killed, status: saved.status })]
+      if (saved.killed && saved.roots.length === 1)
+        tooBig.push({ root: saved.roots[0], programFiles: saved.programFiles.length })
+      return [
+        record({
+          index: globalIndex,
+          roots: saved.roots,
+          programFiles: saved.programFiles,
+          errors: saved.errors,
+          killed: saved.killed,
+          status: saved.status,
+        }),
+      ]
     }
   }
   if (bucket.roots.length > MAX_ROOTS) {
     // A bucket this wide is going to be killed; the kill costs a full budget every time it is
     // retried, so halve it before spending one. This is a packing hint, not a verdict: a single
     // entry point that still does not fit is still run, named and reported.
-    if (cache) writeFileSync(cache, JSON.stringify({ key, split: true, roots: bucket.roots.map((f) => relative(ROOT, f)), maxRoots: true }))
+    if (cache)
+      writeFileSync(
+        cache,
+        JSON.stringify({
+          key,
+          split: true,
+          roots: bucket.roots.map((f) => relative(ROOT, f)),
+          maxRoots: true,
+        }),
+      )
     const [left, right] = children(bucket)
-    return [...runOrSplit(left, globalIndex, `${tag}.0`), ...runOrSplit(right, globalIndex, `${tag}.1`)]
+    return [
+      ...runOrSplit(left, globalIndex, `${tag}.0`),
+      ...runOrSplit(right, globalIndex, `${tag}.1`),
+    ]
   }
   if (bucket.roots.length > 1 && bucket.modules.size > PRESPLIT) {
-    if (cache) writeFileSync(cache, JSON.stringify({ key, split: true, roots: bucket.roots.map((f) => relative(ROOT, f)), presplit: true }))
+    if (cache)
+      writeFileSync(
+        cache,
+        JSON.stringify({
+          key,
+          split: true,
+          roots: bucket.roots.map((f) => relative(ROOT, f)),
+          presplit: true,
+        }),
+      )
     const [left, right] = children(bucket)
-    return [...runOrSplit(left, globalIndex, `${tag}.0`), ...runOrSplit(right, globalIndex, `${tag}.1`)]
+    return [
+      ...runOrSplit(left, globalIndex, `${tag}.0`),
+      ...runOrSplit(right, globalIndex, `${tag}.1`),
+    ]
   }
   const result = runBucket(bucket, globalIndex)
   if (!result.killed || bucket.roots.length === 1) {
-    if (result.killed) tooBig.push({ root: bucket.roots[0], programFiles: result.programFiles.length })
+    if (result.killed)
+      tooBig.push({ root: bucket.roots[0], programFiles: result.programFiles.length })
     if (cache) {
-      writeFileSync(cache, JSON.stringify({
-        key,
-        contentKey: programKey(bucket),
-        roots: result.roots,
-        programFiles: result.programFiles,
-        errors: result.errors,
-        killed: result.killed,
-        status: result.status,
-      }))
+      writeFileSync(
+        cache,
+        JSON.stringify({
+          key,
+          contentKey: programKey(bucket),
+          roots: result.roots,
+          programFiles: result.programFiles,
+          errors: result.errors,
+          killed: result.killed,
+          status: result.status,
+        }),
+      )
     }
     return [record(result)]
   }
   if (cache) writeFileSync(cache, JSON.stringify({ key, split: true, roots: result.roots }))
   const [left, right] = children(bucket)
-  return [...runOrSplit(left, globalIndex, `${tag}.0`), ...runOrSplit(right, globalIndex, `${tag}.1`)]
+  return [
+    ...runOrSplit(left, globalIndex, `${tag}.0`),
+    ...runOrSplit(right, globalIndex, `${tag}.1`),
+  ]
 }
 
 const changedFrom = value('--changed-from', '')
@@ -448,7 +565,11 @@ if (changedFrom || pathsArg) {
   let range = changedFrom
   if (changedFrom && /^[0-9]+$/.test(changedFrom)) {
     // A pull request number: resolve its head, then diff from the merge base.
-    const fetched = spawnSync('git', ['fetch', '-q', 'origin', `+refs/pull/${changedFrom}/head:refs/remotes/pr/${changedFrom}`], { cwd: ROOT, encoding: 'utf8' })
+    const fetched = spawnSync(
+      'git',
+      ['fetch', '-q', 'origin', `+refs/pull/${changedFrom}/head:refs/remotes/pr/${changedFrom}`],
+      { cwd: ROOT, encoding: 'utf8' },
+    )
     if (fetched.status !== 0) {
       console.error(`--changed-from ${changedFrom}: could not fetch that pull request head`)
       process.exit(2)
@@ -456,28 +577,58 @@ if (changedFrom || pathsArg) {
     range = `refs/remotes/pr/${changedFrom}`
   }
   if (range) {
-    const resolved = spawnSync('git', ['rev-parse', '--verify', `${range}^{commit}`], { cwd: ROOT, encoding: 'utf8' })
+    const resolved = spawnSync('git', ['rev-parse', '--verify', `${range}^{commit}`], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    })
     if (resolved.status !== 0) {
-      console.error(`--changed-from ${changedFrom}: not a ref, commit or pull request number I can resolve`)
+      console.error(
+        `--changed-from ${changedFrom}: not a ref, commit or pull request number I can resolve`,
+      )
       process.exit(2)
     }
     const isPullRequest = Boolean(changedFrom && /^[0-9]+$/.test(changedFrom))
     const head = isPullRequest ? `${range}^{commit}` : 'HEAD'
     const base = isPullRequest
-      ? spawnSync('git', ['merge-base', 'HEAD', `${range}^{commit}`], { cwd: ROOT, encoding: 'utf8' }).stdout.trim()
-      : spawnSync('git', ['rev-parse', '--verify', `${range}^{commit}`], { cwd: ROOT, encoding: 'utf8' }).stdout.trim()
-    const diff = spawnSync('git', ['diff', '--name-only', base, head], { cwd: ROOT, encoding: 'utf8' })
+      ? spawnSync('git', ['merge-base', 'HEAD', `${range}^{commit}`], {
+          cwd: ROOT,
+          encoding: 'utf8',
+        }).stdout.trim()
+      : spawnSync('git', ['rev-parse', '--verify', `${range}^{commit}`], {
+          cwd: ROOT,
+          encoding: 'utf8',
+        }).stdout.trim()
+    const diff = spawnSync('git', ['diff', '--name-only', base, head], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    })
     if (diff.status !== 0) {
       console.error(`--changed-from ${changedFrom}: git diff failed between ${base} and ${range}`)
       process.exit(2)
     }
-    for (const line of diff.stdout.split('\n').map((value) => value.trim()).filter(Boolean)) looked.push(line)
+    for (const line of diff.stdout
+      .split('\n')
+      .map((value) => value.trim())
+      .filter(Boolean))
+      looked.push(line)
     // git diff cannot see a file that is not tracked yet, and a brand-new file is exactly where a
     // missing import lands.
-    const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' })
-    for (const line of (untracked.stdout ?? '').split('\n').map((value) => value.trim()).filter(Boolean)) looked.push(line)
+    const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    })
+    for (const line of (untracked.stdout ?? '')
+      .split('\n')
+      .map((value) => value.trim())
+      .filter(Boolean))
+      looked.push(line)
   }
-  if (pathsArg) for (const line of pathsArg.split(',').map((value) => value.trim()).filter(Boolean)) looked.push(line)
+  if (pathsArg)
+    for (const line of pathsArg
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean))
+      looked.push(line)
 
   const changed = []
   for (const file of looked) {
@@ -491,7 +642,9 @@ if (changedFrom || pathsArg) {
   if (looked.length > 400) console.log(`  ... ${looked.length - 400} more`)
   for (const line of skipped.slice(0, 400)) console.log(`  skipped: ${line}`)
   if (!changed.length) {
-    console.log(`nothing to typecheck: none of the ${looked.length} changed file(s) is a TypeScript source file in this tree`)
+    console.log(
+      `nothing to typecheck: none of the ${looked.length} changed file(s) is a TypeScript source file in this tree`,
+    )
     process.exit(0)
   }
   console.log(`typechecking ${changed.length} changed source file(s)`)
@@ -500,10 +653,14 @@ if (changedFrom || pathsArg) {
   const errors = results.flatMap((result) => result.errors)
   const killed = results.filter((result) => result.killed)
   console.log(`  programs: ${results.length} (split until each one fit)`)
-  console.log(`  program files: ${results.reduce((sum, result) => sum + result.programFiles.length, 0)}`)
+  console.log(
+    `  program files: ${results.reduce((sum, result) => sum + result.programFiles.length, 0)}`,
+  )
   console.log(`  wall: ${((Date.now() - started) / 1000).toFixed(1)}s`)
   if (killed.length) {
-    console.log(`  verdict: does-not-fit for ${killed.flatMap((result) => result.roots.map((file) => relative(ROOT, file))).join(', ')}`)
+    console.log(
+      `  verdict: does-not-fit for ${killed.flatMap((result) => result.roots.map((file) => relative(ROOT, file))).join(', ')}`,
+    )
   } else if (errors.length) {
     console.log(`  verdict: ${errors.length} type error(s)`)
     for (const error of errors.slice(0, 40)) console.log(`    ${error}`)
@@ -520,12 +677,26 @@ for (const [index, bucket] of run.entries()) {
     if (!loadBucketFromCache(globalIndex, bucket)) missingFromCache.push(globalIndex)
     continue
   }
-  if (outDir && TRUST_DONE && doneMarker && existsSync(doneMarker) && loadBucketFromCache(globalIndex, bucket)) continue
+  if (
+    outDir &&
+    TRUST_DONE &&
+    doneMarker &&
+    existsSync(doneMarker) &&
+    loadBucketFromCache(globalIndex, bucket)
+  )
+    continue
   const legacy = outDir ? join(outDir, `${String(globalIndex).padStart(4, '0')}.json`) : ''
   if (legacy && existsSync(legacy)) {
     const saved = JSON.parse(readFileSync(legacy, 'utf8'))
     for (const program of saved.programs ?? []) {
-      record({ index: globalIndex, roots: program.roots.map((f) => (isAbsolute(f) ? f : join(ROOT, f))), programFiles: program.programFiles, errors: program.errors, killed: program.killed, status: program.status })
+      record({
+        index: globalIndex,
+        roots: program.roots.map((f) => (isAbsolute(f) ? f : join(ROOT, f))),
+        programFiles: program.programFiles,
+        errors: program.errors,
+        killed: program.killed,
+        status: program.status,
+      })
     }
     continue
   }
@@ -534,22 +705,31 @@ for (const [index, bucket] of run.entries()) {
 }
 
 if (REPORT_ONLY && missingFromCache.length) {
-  console.error(`report-only: ${missingFromCache.length} bucket(s) have no cached programs for this plan: ${missingFromCache.join(', ')}. Run the full pass for those buckets; a report that skips them would understate coverage.`)
+  console.error(
+    `report-only: ${missingFromCache.length} bucket(s) have no cached programs for this plan: ${missingFromCache.join(', ')}. Run the full pass for those buckets; a report that skips them would understate coverage.`,
+  )
   process.exit(2)
 }
 
 const universe = ownFiles.filter((file) => /\/src\//.test(file) || /\/app\//.test(file))
 const covered = new Set()
 for (const result of results) for (const file of result.programFiles) covered.add(file)
-const uncovered = universe.filter((file) => !covered.has(file)).map((file) => relative(ROOT, file)).sort()
+const uncovered = universe
+  .filter((file) => !covered.has(file))
+  .map((file) => relative(ROOT, file))
+  .sort()
 // Closure-closed check: an uncovered module that a covered file imports directly means the coverage
 // accounting is wrong, not that the module is hard to reach. It must stay at zero.
 const uncoveredSet = new Set(uncovered.map((file) => join(ROOT, file)))
 const importedByCovered = new Set()
-for (const file of covered) for (const dep of graph.get(file) ?? []) if (uncoveredSet.has(dep)) importedByCovered.add(dep)
+for (const file of covered)
+  for (const dep of graph.get(file) ?? []) if (uncoveredSet.has(dep)) importedByCovered.add(dep)
 const overlap = [...importedByCovered].map((file) => relative(ROOT, file)).sort()
 
-const killedRoots = results.filter((r) => r.killed).flatMap((r) => r.roots.map((f) => relative(ROOT, f))).sort()
+const killedRoots = results
+  .filter((r) => r.killed)
+  .flatMap((r) => r.roots.map((f) => relative(ROOT, f)))
+  .sort()
 const overCapRoots = overCap.map((e) => relative(ROOT, e.root)).sort()
 const programFileTotal = results.reduce((sum, r) => sum + r.programFiles.length, 0)
 
@@ -573,14 +753,17 @@ const report = {
 
 const outPath = value('--out', '')
 if (outPath) {
-  writeFileSync(outPath, JSON.stringify({
-    from,
-    programs: report.programs,
-    programFiles: report.programFiles,
-    covered: [...covered].map((file) => relative(ROOT, file)).sort(),
-    killedRoots,
-    errors: report.errors,
-  }) + '\n')
+  writeFileSync(
+    outPath,
+    JSON.stringify({
+      from,
+      programs: report.programs,
+      programFiles: report.programFiles,
+      covered: [...covered].map((file) => relative(ROOT, file)).sort(),
+      killedRoots,
+      errors: report.errors,
+    }) + '\n',
+  )
 }
 
 const headSha = (() => {
@@ -589,26 +772,33 @@ const headSha = (() => {
 })()
 
 if (flag('--write-baseline')) {
-  writeFileSync(BASELINE, JSON.stringify({
-    note: 'Coverage recorded by scripts/typecheck-bounded.mjs. The uncovered list may not grow; neither may the over-cap or killed root lists. Regenerate with --write-baseline whenever the knobs below change or the tree changes shape; a baseline measured under different knobs is not comparable and the run says so instead of ratcheting against it.',
-    head: headSha,
-    recordedAt: new Date().toISOString().slice(0, 10),
-    measuredWith: {
-      target: TARGET,
-      presplit: PRESPLIT,
-      wallSeconds: WALL_MS / 1000,
-      entryPoints: roots.length,
-      buckets: buckets.length,
-      programs: report.programs,
-    },
-    programs: report.programs,
-    sourceModules: report.sourceModules,
-    sourceModulesCovered: report.sourceModulesCovered,
-    uncovered,
-    overlap,
-    overCapRoots,
-    killedRoots,
-  }, null, 2) + '\n')
+  writeFileSync(
+    BASELINE,
+    JSON.stringify(
+      {
+        note: 'Coverage recorded by scripts/typecheck-bounded.mjs. The uncovered list may not grow; neither may the over-cap or killed root lists. Regenerate with --write-baseline whenever the knobs below change or the tree changes shape; a baseline measured under different knobs is not comparable and the run says so instead of ratcheting against it.',
+        head: headSha,
+        recordedAt: new Date().toISOString().slice(0, 10),
+        measuredWith: {
+          target: TARGET,
+          presplit: PRESPLIT,
+          wallSeconds: WALL_MS / 1000,
+          entryPoints: roots.length,
+          buckets: buckets.length,
+          programs: report.programs,
+        },
+        programs: report.programs,
+        sourceModules: report.sourceModules,
+        sourceModulesCovered: report.sourceModulesCovered,
+        uncovered,
+        overlap,
+        overCapRoots,
+        killedRoots,
+      },
+      null,
+      2,
+    ) + '\n',
+  )
 }
 
 function knobMismatch(saved) {
@@ -618,7 +808,10 @@ function knobMismatch(saved) {
   return null
 }
 
-const ERRORS_BASELINE = (() => { const i = process.argv.indexOf('--errors-baseline'); return i >= 0 ? process.argv[i + 1] : join(ROOT, 'scripts/typecheck-errors-baseline.json') })()
+const ERRORS_BASELINE = (() => {
+  const i = process.argv.indexOf('--errors-baseline')
+  return i >= 0 ? process.argv[i + 1] : join(ROOT, 'scripts/typecheck-errors-baseline.json')
+})()
 const errorPairs = report.errors.map((line) => {
   const match = line.match(/^(.*?)\(\d+,\d+\): error (TS\d+)/)
   return match ? `${match[1]}\t${match[2]}` : line
@@ -627,51 +820,85 @@ const errorCounts = new Map()
 for (const pair of errorPairs) errorCounts.set(pair, (errorCounts.get(pair) ?? 0) + 1)
 
 if (flag('--write-errors-baseline')) {
-  writeFileSync(ERRORS_BASELINE, JSON.stringify({
-    note: 'Known type errors the bounded run sees. The gate stays quiet on these and fails on any pair not listed here. Regenerate deliberately, never to make a run green.',
-    head: headSha,
-    recordedAt: new Date().toISOString().slice(0, 10),
-    command: 'node scripts/typecheck-bounded.mjs',
-    entryPoints: roots.length,
-    errorCount: report.errors.length,
-    errors: [...errorCounts.keys()].sort(),
-  }, null, 2) + '\n')
+  writeFileSync(
+    ERRORS_BASELINE,
+    JSON.stringify(
+      {
+        note: 'Known type errors the bounded run sees. The gate stays quiet on these and fails on any pair not listed here. Regenerate deliberately, never to make a run green.',
+        head: headSha,
+        recordedAt: new Date().toISOString().slice(0, 10),
+        command: 'node scripts/typecheck-bounded.mjs',
+        entryPoints: roots.length,
+        errorCount: report.errors.length,
+        errors: [...errorCounts.keys()].sort(),
+      },
+      null,
+      2,
+    ) + '\n',
+  )
 }
 
-const errorsBaseline = existsSync(ERRORS_BASELINE) ? JSON.parse(readFileSync(ERRORS_BASELINE, 'utf8')) : null
-const newErrors = errorsBaseline ? [...errorCounts.keys()].filter((pair) => !errorsBaseline.errors.includes(pair)).sort() : []
-const knownErrors = errorsBaseline ? report.errors.length - newErrors.reduce((sum, pair) => sum + errorCounts.get(pair), 0) : 0
+const errorsBaseline = existsSync(ERRORS_BASELINE)
+  ? JSON.parse(readFileSync(ERRORS_BASELINE, 'utf8'))
+  : null
+const newErrors = errorsBaseline
+  ? [...errorCounts.keys()].filter((pair) => !errorsBaseline.errors.includes(pair)).sort()
+  : []
+const knownErrors = errorsBaseline
+  ? report.errors.length - newErrors.reduce((sum, pair) => sum + errorCounts.get(pair), 0)
+  : 0
 
 const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
 const knobs = baseline?.measuredWith
 const knobsDiffer = Boolean(knobs) && knobMismatch(baseline) !== null
-const grown = baseline && !knobsDiffer
-  ? {
-      uncovered: uncovered.filter((file) => !baseline.uncovered.includes(file)),
-      overCap: overCapRoots.filter((file) => !baseline.overCapRoots.includes(file)),
-      killed: killedRoots.filter((file) => !baseline.killedRoots.includes(file)),
-    }
-  : null
+const grown =
+  baseline && !knobsDiffer
+    ? {
+        uncovered: uncovered.filter((file) => !baseline.uncovered.includes(file)),
+        overCap: overCapRoots.filter((file) => !baseline.overCapRoots.includes(file)),
+        killed: killedRoots.filter((file) => !baseline.killedRoots.includes(file)),
+      }
+    : null
 
 if (flag('--json')) {
   process.stdout.write(JSON.stringify({ ...report, grown }, null, 2) + '\n')
 } else {
-  console.log(`typecheck-bounded: ${report.programs} program(s) over ${report.roots} entry point(s), ${report.bucketsPlanned} bucket(s) planned`)
-  console.log(`  source modules: ${report.sourceModulesCovered}/${report.sourceModules} covered, ${report.sourceModulesUncovered} uncovered`)
+  console.log(
+    `typecheck-bounded: ${report.programs} program(s) over ${report.roots} entry point(s), ${report.bucketsPlanned} bucket(s) planned`,
+  )
+  console.log(
+    `  source modules: ${report.sourceModulesCovered}/${report.sourceModules} covered, ${report.sourceModulesUncovered} uncovered`,
+  )
   console.log(`  program files (tsc loads, lib and @types included): ${report.programFiles}`)
-  if (report.doesNotFit.length) console.log(`  entry points that do not fit, killed as single programs: ${report.doesNotFit.length}\n    ${report.doesNotFit.slice(0, 10).join('\n    ')}`)
+  if (report.doesNotFit.length)
+    console.log(
+      `  entry points that do not fit, killed as single programs: ${report.doesNotFit.length}\n    ${report.doesNotFit.slice(0, 10).join('\n    ')}`,
+    )
   if (killedRoots.length) console.log(`  programs killed at the ceiling: ${killedRoots.join(', ')}`)
-  console.log(`  uncovered modules imported by a covered file (must be 0): ${report.overlap.length}`)
+  console.log(
+    `  uncovered modules imported by a covered file (must be 0): ${report.overlap.length}`,
+  )
   for (const file of report.overlap.slice(0, 10)) console.log(`    overlap: ${file}`)
-  console.log(`  type errors: ${report.errors.length} (${knownErrors} known, ${newErrors.length} new)`)
+  console.log(
+    `  type errors: ${report.errors.length} (${knownErrors} known, ${newErrors.length} new)`,
+  )
   for (const pair of newErrors.slice(0, 20)) console.log(`    new error: ${pair}`)
-  if (!errorsBaseline && report.errors.length) console.log('  no errors baseline yet: run --write-errors-baseline once and check it in')
-  if (knobsDiffer) console.log(`  baseline was measured with target=${knobs.target} presplit=${knobs.presplit} wall=${knobs.wallSeconds}s at ${baseline.head ?? 'unknown head'}; this run used target=${TARGET} presplit=${PRESPLIT} wall=${WALL_MS / 1000}s. Not comparable - regenerate with --write-baseline.`)
-  if (flag('--show-errors') && report.errors.length) console.log(`  ${report.errors.length} type error(s):\n    ${report.errors.slice(0, 40).join('\n    ')}`)
+  if (!errorsBaseline && report.errors.length)
+    console.log('  no errors baseline yet: run --write-errors-baseline once and check it in')
+  if (knobsDiffer)
+    console.log(
+      `  baseline was measured with target=${knobs.target} presplit=${knobs.presplit} wall=${knobs.wallSeconds}s at ${baseline.head ?? 'unknown head'}; this run used target=${TARGET} presplit=${PRESPLIT} wall=${WALL_MS / 1000}s. Not comparable - regenerate with --write-baseline.`,
+    )
+  if (flag('--show-errors') && report.errors.length)
+    console.log(
+      `  ${report.errors.length} type error(s):\n    ${report.errors.slice(0, 40).join('\n    ')}`,
+    )
   if (grown) {
     const total = grown.uncovered.length + grown.overCap.length + grown.killed.length
     if (total) {
-      console.log(`  FAIL: coverage shrank or the ceiling took more roots than the baseline records`)
+      console.log(
+        `  FAIL: coverage shrank or the ceiling took more roots than the baseline records`,
+      )
       for (const file of grown.uncovered) console.log(`    newly uncovered: ${file}`)
       for (const file of grown.overCap) console.log(`    newly over cap: ${file}`)
       for (const file of grown.killed) console.log(`    newly killed: ${file}`)
@@ -681,8 +908,14 @@ if (flag('--json')) {
   }
 }
 
-const failed = newErrors.length > 0 || (!errorsBaseline && report.errors.length > 0) || report.overlap.length > 0 || knobsDiffer || results.some((r) => r.killed) ||
+const failed =
+  newErrors.length > 0 ||
+  (!errorsBaseline && report.errors.length > 0) ||
+  report.overlap.length > 0 ||
+  knobsDiffer ||
+  results.some((r) => r.killed) ||
   (baseline && grown && (grown.uncovered.length || grown.overCap.length || grown.killed.length)) ||
   (!baseline && !flag('--write-baseline'))
-if (!baseline && !flag('--write-baseline') && !flag('--json')) console.log('  no baseline yet: run --write-baseline once and check it in')
+if (!baseline && !flag('--write-baseline') && !flag('--json'))
+  console.log('  no baseline yet: run --write-baseline once and check it in')
 process.exit(failed ? 1 : 0)

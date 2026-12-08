@@ -641,9 +641,8 @@ export function ShareStudio() {
     setDestinationHistory(readJson<DestinationHistoryEntry[]>(HISTORY_KEY, []))
   }, [])
   const rememberedTargetId =
-    destinationHistory
-      .filter((entry) => entry.sourceApp === (arrived.sourceApp ?? ''))
-      .slice(-1)[0]?.targetId ?? null
+    destinationHistory.filter((entry) => entry.sourceApp === (arrived.sourceApp ?? '')).slice(-1)[0]
+      ?.targetId ?? null
   const summary = item === null ? null : previewLine(item)
   const trimmedTitle = cutSafely(item?.title ?? '', 300)
 
@@ -700,7 +699,9 @@ export function ShareStudio() {
               <p className="text-xs text-tertiary">{t('capture.i18n.share.mixesDirection')}</p>
             )}
             {trimmedTitle.truncated && (
-              <Callout tone="warning">{t('capture.i18n.share.titleCut', { characters: 300 })}</Callout>
+              <Callout tone="warning">
+                {t('capture.i18n.share.titleCut', { characters: 300 })}
+              </Callout>
             )}
           </>
         )}

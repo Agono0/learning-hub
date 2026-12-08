@@ -82,7 +82,10 @@ describe('plural messages (FMT-004, FMT-007)', () => {
     // The Arabic plural carries all six categories and still refuses `none`, so the rule is the
     // selector, not the locale.
     expect(
-      validateMessage('ar', '{n, plural, none {a} zero {z} one {o} two {t} few {f} many {m} other {b}}'),
+      validateMessage(
+        'ar',
+        '{n, plural, none {a} zero {z} one {o} two {t} few {f} many {m} other {b}}',
+      ),
     ).toEqual(['plural n has unknown case none'])
     expect(validateMessage('en', '{n, selectordinal, some {a} other {b}}')).toEqual([
       'selectordinal n has unknown case some',

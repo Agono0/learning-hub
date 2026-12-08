@@ -97,7 +97,9 @@ if (process.argv.includes('--update')) {
 }
 
 if (!baseline || typeof baseline.ceiling !== 'number') {
-  console.error('dynamic keys: no ceiling in scripts/i18n-dynamic-keys-baseline.json - run --update once')
+  console.error(
+    'dynamic keys: no ceiling in scripts/i18n-dynamic-keys-baseline.json - run --update once',
+  )
   process.exit(2)
 }
 
@@ -113,7 +115,7 @@ console.log(
 if (total > baseline.ceiling) {
   console.error(
     `dynamic keys: ${total - baseline.ceiling} more than the ceiling. A key the generator cannot see ` +
-      'renders as a raw dotted key; write it as a literal t(\'…\'), or teach the generator the shape ' +
+      "renders as a raw dotted key; write it as a literal t('…'), or teach the generator the shape " +
       'if it is a template namespace (scripts/gen-surface-catalogs.mjs).',
   )
   for (const row of perFile.slice(0, 10)) console.error(`  ${row.count}  ${row.file}`)

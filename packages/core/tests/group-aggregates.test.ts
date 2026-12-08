@@ -95,17 +95,21 @@ describe('aggregates compute over the rows the query kept (rule 2)', () => {
 
   it('leaves a group with no values empty rather than zero', () => {
     const s = seed()
-    const [empty] = computeGroupAggregates(s, [{ key: 'a', rowIds: [] }], [
-      { propertyId: id(6), aggregation: 'sum' },
-    ])
+    const [empty] = computeGroupAggregates(
+      s,
+      [{ key: 'a', rowIds: [] }],
+      [{ propertyId: id(6), aggregation: 'sum' }],
+    )
     expect(empty!.chips[0]!.value).toBeNull()
   })
 
   it('skips rows that were deleted after the group was built', () => {
     const s = seed()
-    const [a] = computeGroupAggregates(s, [{ key: 'a', rowIds: [id(10), id(99)] }], [
-      { propertyId: id(6), aggregation: 'sum' },
-    ])
+    const [a] = computeGroupAggregates(
+      s,
+      [{ key: 'a', rowIds: [id(10), id(99)] }],
+      [{ propertyId: id(6), aggregation: 'sum' }],
+    )
     expect(a!.chips[0]!.value).toBe(3)
   })
 })
@@ -160,7 +164,12 @@ describe('the per-view cap and the specs a view can ask for (rule 5)', () => {
     const out = computeGroupAggregates(
       s,
       [{ key: 'a', rowIds: [id(10), id(11)] }],
-      [{ propertyId: id(6), aggregation: 'sum' } as { propertyId: string; aggregation: RollupAggregation }],
+      [
+        { propertyId: id(6), aggregation: 'sum' } as {
+          propertyId: string
+          aggregation: RollupAggregation
+        },
+      ],
       (rowId) => values[rowId] ?? null,
     )
     expect(out[0]!.chips[0]!.value).toBe(8)

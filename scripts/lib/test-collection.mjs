@@ -56,11 +56,17 @@ export function classify({ root, entries, packages, collected }) {
   for (const { file, head } of entries) {
     const rel = file.startsWith(root + '/') ? file.slice(root.length + 1) : file
     const why = otherRunner(rel, head)
-    if (why) { outOfScope.push([rel, why]); continue }
+    if (why) {
+      outOfScope.push([rel, why])
+      continue
+    }
     const owner = ownerOf(rel, packages)
     if (!owner) continue
     const selected = collected.get(owner.rel)
-    if (!selected) { unasked.push([rel, owner.rel]); continue }
+    if (!selected) {
+      unasked.push([rel, owner.rel])
+      continue
+    }
     checked++
     if (!selected.files.has(file)) uncollected.push([rel, owner.rel, selected.asked ?? []])
   }
@@ -79,7 +85,9 @@ export function vitestPackages(root) {
       const pkgFile = join(dir, 'package.json')
       if (!existsSync(pkgFile)) continue
       const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'))
-      const scripts = Object.values(pkg.scripts ?? {}).filter((v) => typeof v === 'string' && /\bvitest\b/.test(v))
+      const scripts = Object.values(pkg.scripts ?? {}).filter(
+        (v) => typeof v === 'string' && /\bvitest\b/.test(v),
+      )
       if (scripts.length === 0) continue
       const configs = new Set()
       for (const script of scripts) {

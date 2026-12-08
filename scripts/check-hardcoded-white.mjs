@@ -69,7 +69,8 @@ const WHITE_ALPHA = /^(?:text|bg|border)-white\/\d{1,3}$/
 /** Bare white text: only wrong when nothing solid is painted under it. */
 const WHITE_TEXT = /^text-white$/
 /** A surface that is dark in both palettes: a shade 800 or darker, or black. */
-const DARK_SURFACE = /^bg-(?:black|(?:black|slate|neutral|zinc|gray|stone)-(?:800|900|950)(?:\/\d{1,3})?)$/
+const DARK_SURFACE =
+  /^bg-(?:black|(?:black|slate|neutral|zinc|gray|stone)-(?:800|900|950)(?:\/\d{1,3})?)$/
 /** A dark surface written as an arbitrary hex: `bg-[#12121a]`, `bg-[#0b0b12]/80`. */
 const ARBITRARY_HEX_BG = /^bg-\[#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\](?:\/\d{1,3})?$/
 /**
@@ -90,7 +91,13 @@ const COLOUR_STYLE_HELPERS = new Set(['coverStyle'])
 
 /** WCAG relative luminance of a 3- or 6-digit hex, no leading `#`. */
 export function relativeLuminance(hex) {
-  const full = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex
+  const full =
+    hex.length === 3
+      ? hex
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : hex
   const [r, g, b] = [0, 2, 4].map((offset) => {
     const channel = parseInt(full.slice(offset, offset + 2), 16) / 255
     return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
@@ -130,7 +137,9 @@ function isNotASurface(token) {
   if (!token.startsWith('bg-')) return false
   if (/^bg-(?:white(?:\/\d{1,3})?|transparent|none|current|inherit)$/.test(token)) return true
   if (/^bg-black\/\d{1,3}$/.test(token)) return true
-  const tinted = /^bg-(?:black|slate|neutral|zinc|gray|stone)-(\d{2,3})(?:\/(\d{1,3}))?$/.exec(token)
+  const tinted = /^bg-(?:black|slate|neutral|zinc|gray|stone)-(\d{2,3})(?:\/(\d{1,3}))?$/.exec(
+    token,
+  )
   if (!tinted) return false
   const shade = Number(tinted[1])
   const alpha = tinted[2] === undefined ? 100 : Number(tinted[2])
@@ -224,7 +233,8 @@ function classStrings(attribute, ts) {
   const complete = []
   const fragments = []
   const visit = (node) => {
-    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) complete.push(node.text)
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
+      complete.push(node.text)
     else if (ts.isTemplateExpression(node)) {
       fragments.push(node.head.text)
       for (const span of node.templateSpans) fragments.push(span.literal.text)
@@ -245,7 +255,13 @@ function classStrings(attribute, ts) {
  * panel inside a slate card is left alone and the same classes on the page are reported.
  */
 export function scanSource(text, fileName, ts) {
-  const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const source = ts.createSourceFile(
+    fileName,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  )
   const found = []
   const walk = (node, onDarkSurface) => {
     let dark = onDarkSurface
@@ -272,7 +288,12 @@ export function scanSource(text, fileName, ts) {
         for (const list of lists) {
           for (const hit of violationsIn(list, { onDarkSurface: inside })) {
             const { line } = source.getLineAndCharacterOfPosition(attribute.getStart(source))
-            found.push({ line: line + 1, token: hit.token, kind: hit.kind, element: opening.tagName.getText() })
+            found.push({
+              line: line + 1,
+              token: hit.token,
+              kind: hit.kind,
+              element: opening.tagName.getText(),
+            })
           }
         }
         if (elementDark) dark = true
@@ -286,7 +307,11 @@ export function scanSource(text, fileName, ts) {
 
 /** Every tracked file this gate owns. */
 export function ownedFiles(cwd = process.cwd()) {
-  const out = execFileSync('git', ['ls-files', '-z'], { cwd, encoding: 'utf8', maxBuffer: 64 << 20 })
+  const out = execFileSync('git', ['ls-files', '-z'], {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 64 << 20,
+  })
   return out
     .split('\0')
     .filter((path) => path && ROOTS.some((root) => path.startsWith(root)))

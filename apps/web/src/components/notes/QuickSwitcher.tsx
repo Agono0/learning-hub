@@ -18,7 +18,15 @@ import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
 import { useQuery } from '@tanstack/react-query'
 import { FilePlus2, FileText, CalendarDays, StickyNote } from 'lucide-react'
-import { parseRecents, parseSwitcherQuery, pruneRecents, pushRecent, rankSwitcher, type SwitcherItem, type SwitcherResultRow } from '@learning-hub/core/commands/switcher'
+import {
+  parseRecents,
+  parseSwitcherQuery,
+  pruneRecents,
+  pushRecent,
+  rankSwitcher,
+  type SwitcherItem,
+  type SwitcherResultRow,
+} from '@learning-hub/core/commands/switcher'
 import { apiGet } from '@/lib/transport'
 import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
@@ -93,7 +101,12 @@ export function QuickSwitcher() {
     if (open) setRecents(parseRecents(readDeviceStorage(RECENTS_KEY)))
   }, [open])
 
-  const { data: items, isFetching, error: itemsError, refetch: refetchItems } = useQuery({
+  const {
+    data: items,
+    isFetching,
+    error: itemsError,
+    refetch: refetchItems,
+  } = useQuery({
     queryKey: ['switcher-items'],
     queryFn: loadItems,
     enabled: open,

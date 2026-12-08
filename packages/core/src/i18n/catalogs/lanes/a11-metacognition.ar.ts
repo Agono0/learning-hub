@@ -25,7 +25,8 @@ export const ar: Record<string, string> = {
     'على أساس {count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}}.',
   'mtc.realData.drills.title': 'اتدرّب على غلطاتك الواثقة',
   'mtc.realData.drills.empty': 'مفيش غلطات واثقة دلوقتي. وده علامة كويسة.',
-  'mtc.realData.drills.body': 'البطاقة اللي غلطت فيها وانت واثق هي أول واحدة تستاهل إعادة الاختبار.',
+  'mtc.realData.drills.body':
+    'البطاقة اللي غلطت فيها وانت واثق هي أول واحدة تستاهل إعادة الاختبار.',
   'mtc.realData.status.expertly_calibrated': 'معايرة كويسة',
   'mtc.realData.status.mild_overconfidence': 'ثقة زائدة طفيفة',
   'mtc.realData.status.underconfident_impostor': 'ثقة أقل من اللازم',
@@ -97,8 +98,7 @@ export const ar: Record<string, string> = {
   'a11.calibration.live.status.expertly_calibrated': 'معايرة خبيرة',
   'a11.calibration.live.status.mild_overconfidence': 'ثقة زائدة طفيفة',
   'a11.calibration.live.status.severe_fluency_illusion': 'وهم طلاقة شديد',
-  'a11.calibration.live.status.underconfident_impostor':
-    'ثقة أقل من الواقع (تحيّز المحتال)',
+  'a11.calibration.live.status.underconfident_impostor': 'ثقة أقل من الواقع (تحيّز المحتال)',
   'a11.calibration.live.status.uncalibrated_guessing': 'تخمين بلا معايرة',
 
   'mtc.studio.tab.crucible': 'بوتقة المعرفة',
@@ -115,7 +115,8 @@ export const ar: Record<string, string> = {
   'mtc.studio.jol.submit': 'اكشف الخيارات واختبر الفرضية',
   'mtc.studio.options.select': 'اختر استنتاجك النظري:',
   'mtc.studio.rcj.title': 'حكم الثقة البعدي (RCJ)',
-  'mtc.studio.rcj.body': 'ثقتك في الإجابة دي بالتحديد قد إيه؟ (الدرجات ≥ ٧٠٪ مع غلطة بتفعّل أثر التصحيح المفرط عند باترفيلد)',
+  'mtc.studio.rcj.body':
+    'ثقتك في الإجابة دي بالتحديد قد إيه؟ (الدرجات ≥ ٧٠٪ مع غلطة بتفعّل أثر التصحيح المفرط عند باترفيلد)',
   'mtc.studio.rcj.guess': '٢٥٪ (تخمين)',
   'mtc.studio.rcj.tossup': '٥٠٪ (احتمال متساوٍ)',
   'mtc.studio.rcj.confident': '٧٥٪ (واثق)',
@@ -124,8 +125,7 @@ export const ar: Record<string, string> = {
   'mtc.studio.feedback.affirm': 'تأكيد معرفي دقيق',
   'mtc.studio.feedback.hyper': 'حصل تصحيح مفرط: غلطة تنبؤية معرفية بثقة عالية!',
   'mtc.studio.feedback.incorrect': 'حدس غير صحيح',
-  'mtc.studio.feedback.reported':
-    'الثقة المبلَّغ عنها: {confidence} | المفاجأة المعرفية: {surprise}',
+  'mtc.studio.feedback.reported': 'الثقة المبلَّغ عنها: {confidence} | المفاجأة المعرفية: {surprise}',
   'mtc.studio.feedback.canonical': 'الشرح العلمي المعتمد:',
   'mtc.studio.feedback.proof': 'الدليل التجريبي والأدلة المضادة:',
   'mtc.studio.feedback.chunking': 'اشتقاق تجزئة الهدف الفرعي (كاترامبون 1998):',
@@ -133,8 +133,10 @@ export const ar: Record<string, string> = {
   'mtc.studio.curve.title': 'منحنى معايرة بخمس سلال وتقسيم الموثوقية',
   'mtc.studio.curve.subtitle':
     'تفكيك برير عند مورفي (1973): الموثوقية (الخطأ) مقابل القدرة التمييزية',
-  'mtc.studio.curve.trialsAnalyzed': '{count, plural, zero {لا محاولات محلَّلة} one {محاولة واحدة محلَّلة} two {محاولتان محلَّلتان} few {# محاولات محلَّلة} many {# محاولة محلَّلة} other {# محاولة محلَّلة}}',
-  'mtc.studio.curve.trialCount': '{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',
+  'mtc.studio.curve.trialsAnalyzed':
+    '{count, plural, zero {لا محاولات محلَّلة} one {محاولة واحدة محلَّلة} two {محاولتان محلَّلتان} few {# محاولات محلَّلة} many {# محاولة محلَّلة} other {# محاولة محلَّلة}}',
+  'mtc.studio.curve.trialCount':
+    '{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',
   'mtc.studio.curve.meanConfidence': 'متوسط الثقة',
   'mtc.studio.curve.observedAccuracy': 'الدقة الملاحَظة',
   'mtc.studio.curve.gap': 'فجوة المعايرة:',
@@ -150,8 +152,10 @@ export const ar: Record<string, string> = {
   'mtc.studio.lab.title': 'بوتقة التشخيص بالتصحيح المفرط',
   'mtc.studio.lab.subtitle':
     'غلطات عالية الثقة بتتصحّح عبر اندفاع الانتباه عند باترفيلد وميتكالف (2001)',
-  'mtc.studio.lab.errorCount': '{count, plural, zero {لا غلطات عالية الثقة} one {غلطة واحدة عالية الثقة} two {غلطتين عاليتين الثقة} few {# غلطات عالية الثقة} many {# غلطة عالية الثقة} other {# غلطة عالية الثقة}}',
-  'mtc.studio.lab.empty': 'لسه مفيش غلطات عالية الثقة مسجّلة! خلّص مسائل البوتقة بثقة ذاتية ≥ ٧٠٪ عشان تشغّل تشخيصات التصحيح المفرط.',
+  'mtc.studio.lab.errorCount':
+    '{count, plural, zero {لا غلطات عالية الثقة} one {غلطة واحدة عالية الثقة} two {غلطتين عاليتين الثقة} few {# غلطات عالية الثقة} many {# غلطة عالية الثقة} other {# غلطة عالية الثقة}}',
+  'mtc.studio.lab.empty':
+    'لسه مفيش غلطات عالية الثقة مسجّلة! خلّص مسائل البوتقة بثقة ذاتية ≥ ٧٠٪ عشان تشغّل تشخيصات التصحيح المفرط.',
   'mtc.studio.lab.confidence': 'الثقة: {value}',
   'mtc.studio.lab.chosen': 'الغلطة الحدسية المختارة:',
   'mtc.studio.lab.illusion': 'الوهم الجذري:',

@@ -694,7 +694,9 @@ export function TemplateGalleryPanel({
       setPackReport(null)
       const removed = translate('template.gallery.deleted')
       setNotice(
-        (await load({ quiet: true })) ? removed : `${removed} ${translate('common.refresh-failed')}`,
+        (await load({ quiet: true }))
+          ? removed
+          : `${removed} ${translate('common.refresh-failed')}`,
       )
     } catch {
       setError(translate('template.pack.failed'))
@@ -729,7 +731,9 @@ export function TemplateGalleryPanel({
       )
       const removed = translate('template.gallery.deleted')
       setNotice(
-        (await load({ quiet: true })) ? removed : `${removed} ${translate('common.refresh-failed')}`,
+        (await load({ quiet: true }))
+          ? removed
+          : `${removed} ${translate('common.refresh-failed')}`,
       )
       if (form?.templateId === id) setForm(null)
     } catch {

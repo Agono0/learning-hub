@@ -65,7 +65,10 @@ function plant({
   writeFileSync(join(root, 'scripts', 'cross-gate-pairs.json'), JSON.stringify(manifest))
   if (baselineSeeds !== false) {
     const seeds = baselineSeeds ?? [{ pair: 'fixture-pair', issue: '#0', files: seed }]
-    writeFileSync(join(root, 'scripts', 'cross-gate-baseline.json'), JSON.stringify({ why: 'fixture', seeds }))
+    writeFileSync(
+      join(root, 'scripts', 'cross-gate-baseline.json'),
+      JSON.stringify({ why: 'fixture', seeds }),
+    )
   }
   return root
 }
@@ -110,7 +113,12 @@ test('a pair with both sides and no collision passes, and says dormant rather th
 })
 
 test('a record whose rule text has moved fails as drift', () => {
-  const root = plant({ requires: 'REQUIRE_MARK', manifestRequires: 'REQUIRE_MARK_THAT_IS_NOT_THERE', files: CLEAN, seed: [] })
+  const root = plant({
+    requires: 'REQUIRE_MARK',
+    manifestRequires: 'REQUIRE_MARK_THAT_IS_NOT_THERE',
+    files: CLEAN,
+    seed: [],
+  })
   const { status, stdout } = run(root)
   assert.equal(status, 1)
   assert.match(stdout, /DRIFT\s+fixture-pair/)
@@ -120,8 +128,14 @@ test('a record whose rule text has moved fails as drift', () => {
 test('an empty pair list is exit 2, never a green run', () => {
   const root = mkdtempSync(join(tmpdir(), 'cross-gate-'))
   mkdirSync(join(root, 'scripts'), { recursive: true })
-  writeFileSync(join(root, 'scripts', 'cross-gate-pairs.json'), JSON.stringify({ why: 'fixture', pairs: [] }))
-  writeFileSync(join(root, 'scripts', 'cross-gate-baseline.json'), JSON.stringify({ why: 'fixture', seeds: [] }))
+  writeFileSync(
+    join(root, 'scripts', 'cross-gate-pairs.json'),
+    JSON.stringify({ why: 'fixture', pairs: [] }),
+  )
+  writeFileSync(
+    join(root, 'scripts', 'cross-gate-baseline.json'),
+    JSON.stringify({ why: 'fixture', seeds: [] }),
+  )
   const { status, stderr } = run(root)
   assert.equal(status, 2)
   assert.match(stderr, /records no pairs, so nothing was compared/)
@@ -135,7 +149,10 @@ test('a missing baseline is exit 2, because the ratchet has nothing to ratchet a
 
 test('a witness directory that is gone is exit 2, not a pass', () => {
   const { status, stderr } = run(
-    plant({ witness: { kind: 'occurrence', dir: 'src-missing', pattern: 'witness-token' }, seed: [] }),
+    plant({
+      witness: { kind: 'occurrence', dir: 'src-missing', pattern: 'witness-token' },
+      seed: [],
+    }),
   )
   assert.equal(status, 2)
   assert.match(stderr, /could not read src-missing/)
@@ -162,8 +179,14 @@ test('this repository: the pairs that remain are dormant and the run passes', ()
 
 test('the gate is a runner member, with its test, and not also excluded', () => {
   const pkg = JSON.parse(String(readFileSync(join(repoRoot, 'package.json'), 'utf8')))
-  assert.equal(pkg.scripts['check:cross-gate-pairs'], 'node scripts/check-cross-gate-contradictions.mjs')
-  assert.ok(pkg.scripts['check:cross-gate-pairs:test'], 'the test needs its own script, or nothing runs it')
+  assert.equal(
+    pkg.scripts['check:cross-gate-pairs'],
+    'node scripts/check-cross-gate-contradictions.mjs',
+  )
+  assert.ok(
+    pkg.scripts['check:cross-gate-pairs:test'],
+    'the test needs its own script, or nothing runs it',
+  )
 
   const runner = String(readFileSync(join(repoRoot, 'scripts/run-checks.mjs'), 'utf8'))
   const members = runner.slice(

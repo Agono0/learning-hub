@@ -45,7 +45,15 @@ const LANES = 'packages/core/src/i18n/catalogs/lanes'
 const ROOTS = ['apps/web/src']
 // The eager lanes the shell always paints, so a component never has to import them.
 const EAGER = new Set(['a16-nav', 'a15-route-titles', 'a15-announce'])
-const SKIP = new Set(['node_modules', '.next', 'dist', 'build', '.git', 'coverage', '.render-preview'])
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  'dist',
+  'build',
+  '.git',
+  'coverage',
+  '.render-preview',
+])
 const BASELINE = join(ROOT, 'scripts/lane-import-baseline.json')
 const SOURCE = /\.(tsx?|mts)$/
 
@@ -176,21 +184,29 @@ function main() {
   if (write) {
     mkdirSync(dirname(BASELINE), { recursive: true })
     writeFileSync(BASELINE, `${JSON.stringify(current, null, 2)}\n`)
-    console.log(`lane imports: baseline written, ${current.length} entr${current.length === 1 ? 'y' : 'ies'}`)
+    console.log(
+      `lane imports: baseline written, ${current.length} entr${current.length === 1 ? 'y' : 'ies'}`,
+    )
     return
   }
 
   const added = current.filter((entry) => !recordedSet.has(`${entry.file}|${entry.lane}`))
-  const fixed = recorded.filter((entry) => !current.some((c) => c.file === entry.file && c.lane === entry.lane))
+  const fixed = recorded.filter(
+    (entry) => !current.some((c) => c.file === entry.file && c.lane === entry.lane),
+  )
 
   if (asJson) {
     console.log(JSON.stringify({ added, fixed, total: current.length }, null, 2))
   } else {
     for (const entry of added) {
-      console.log(`  unimported ${entry.file} paints lane ${entry.lane} and registers nothing for it`)
+      console.log(
+        `  unimported ${entry.file} paints lane ${entry.lane} and registers nothing for it`,
+      )
     }
     for (const entry of fixed) {
-      console.log(`  fixed ${entry.file} no longer paints ${entry.lane} without registering it - lower the baseline`)
+      console.log(
+        `  fixed ${entry.file} no longer paints ${entry.lane} without registering it - lower the baseline`,
+      )
     }
   }
   if (added.length > 0) process.exit(1)

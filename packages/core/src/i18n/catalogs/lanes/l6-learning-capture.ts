@@ -1034,6 +1034,3 @@ export const en: Record<string, string> = {
   'l6.graph.concept.aria': 'Concept to check',
   'l6.palace.movement.aria': 'Movement controls',
 }
-
-
-

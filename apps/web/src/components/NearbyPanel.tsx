@@ -573,13 +573,7 @@ interface ConflictRow {
  * gone with it. Here the person can see which table and fields disagreed, which side the merge took,
  * and choose which side to keep.
  */
-function ConflictsSection({
-  t,
-  formatTime,
-}: {
-  t: Translate
-  formatTime: (at: number) => string
-}) {
+function ConflictsSection({ t, formatTime }: { t: Translate; formatTime: (at: number) => string }) {
   const [rows, setRows] = useState<ConflictRow[]>([])
   const [busy, setBusy] = useState<string | null>(null)
   // A refused or broken read is not the same state as a successful empty one (#2995).

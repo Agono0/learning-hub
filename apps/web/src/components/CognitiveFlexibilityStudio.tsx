@@ -510,8 +510,8 @@ export function CognitiveFlexibilityStudio({
                 {/* Student Analysis Workbench Input */}
                 <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                    {t('s4m.cognitiveflexibility.cognitiveAnalysis')} ({activeHat.replace('_', ' ')} ×{' '}
-                    {activeLens.replace('_', ' ')})
+                    {t('s4m.cognitiveflexibility.cognitiveAnalysis')} ({activeHat.replace('_', ' ')}{' '}
+                    × {activeLens.replace('_', ' ')})
                   </span>
                   <textarea
                     rows={4}

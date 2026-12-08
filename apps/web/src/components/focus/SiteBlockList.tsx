@@ -106,7 +106,12 @@ export function SiteBlockList() {
   const atLimit = entries.length >= BLOCKLIST_LIMITS.maxEntries
 
   return (
-    <GlassPanel as="section" radius={18} className="space-y-3 text-xs p-4" aria-labelledby="site-block-title">
+    <GlassPanel
+      as="section"
+      radius={18}
+      className="space-y-3 text-xs p-4"
+      aria-labelledby="site-block-title"
+    >
       <header className="flex items-center gap-2">
         <Ban className="h-4 w-4 text-rose-400" aria-hidden="true" />
         <h2 id="site-block-title" className="font-semibold text-strong">

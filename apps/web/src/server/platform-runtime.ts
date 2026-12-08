@@ -105,4 +105,3 @@ async function fetchJson<T>(base: string, path: string): Promise<FetchResult<T>>
     }
   }
 }
-

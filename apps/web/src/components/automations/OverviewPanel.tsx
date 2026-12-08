@@ -146,7 +146,11 @@ export function OverviewPanel({
                 name: name(n.ruleId),
                 // A number, not `String(n.failures)`: the Arabic notice is an ICU plural.
                 n: n.failures,
-                reason: resolved(t(`l7.ov.class.${n.errorClass}`), 'l7.ov.class.', t('l7.ov.class.unknown')),
+                reason: resolved(
+                  t(`l7.ov.class.${n.errorClass}`),
+                  'l7.ov.class.',
+                  t('l7.ov.class.unknown'),
+                ),
                 action: n.actionType,
               })}
             </span>
@@ -240,7 +244,11 @@ export function OverviewPanel({
             {r.pausedReason !== null && (
               <div className="mt-2 space-y-1">
                 <Callout tone="warning">
-                  {resolved(t(`l7.ov.paused.${r.pausedReason}`), 'l7.ov.paused.', t('l7.ov.state.paused'))}
+                  {resolved(
+                    t(`l7.ov.paused.${r.pausedReason}`),
+                    'l7.ov.paused.',
+                    t('l7.ov.state.paused'),
+                  )}
                 </Callout>
                 {r.missedTriggers > 0 && (
                   <p className="text-sm text-tertiary">

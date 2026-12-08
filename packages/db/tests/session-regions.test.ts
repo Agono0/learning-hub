@@ -127,8 +127,10 @@ describe('the answer', () => {
       { db, now: at(-40 * MIN) },
     )
     noteSessionRegion({ sessionId: 's-revoke', ...cairo }, { db, now: at(-30 * MIN) })
-    const raised = noteSessionRegion({ sessionId: 's-revoke', ...london }, { db, now: at(-20 * MIN) })
-      .challenge!
+    const raised = noteSessionRegion(
+      { sessionId: 's-revoke', ...london },
+      { db, now: at(-20 * MIN) },
+    ).challenge!
     const result = resolveRegionChallenge(
       { challengeId: raised.id, outcome: 'failed' },
       { db, now: at(-20 * MIN) },

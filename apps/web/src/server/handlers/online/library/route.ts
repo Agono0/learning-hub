@@ -49,7 +49,8 @@ export const access = {
  */
 function pinnedOrRefuse(): PinnedSender {
   const send = getPinnedSender()
-  if (!send) throw new Error('The address-pinned transport is not registered, so this request was refused')
+  if (!send)
+    throw new Error('The address-pinned transport is not registered, so this request was refused')
   return send
 }
 

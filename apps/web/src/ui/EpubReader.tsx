@@ -234,11 +234,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
     <section dir={dir} className="flex min-h-0 flex-col gap-3" data-testid="epub-reader">
       {/* The chrome is a pane, the page is not: nothing refracting sits under the body copy,
           because a bending layer under text costs legibility and legibility wins. */}
-      <GlassPanel
-        as="header"
-        radius={18}
-        className="flex flex-wrap items-center gap-2 p-3"
-      >
+      <GlassPanel as="header" radius={18} className="flex flex-wrap items-center gap-2 p-3">
         <h1 className="me-auto text-lg font-semibold">{title}</h1>
         <span className="text-xs opacity-70" data-testid="epub-progress">
           {t('l6.reader.progress', { percent: progress })}

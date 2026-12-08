@@ -134,7 +134,10 @@ export function queueEdit(
 ): number {
   store = {
     state: reduceSync(store.state, { type: 'edit', at }),
-    queue: enqueue(store.queue, pageId, body, { ...descriptor, queuedAt: descriptor.queuedAt ?? at }),
+    queue: enqueue(store.queue, pageId, body, {
+      ...descriptor,
+      queuedAt: descriptor.queuedAt ?? at,
+    }),
     unreadable: store.unreadable,
   }
   persist()

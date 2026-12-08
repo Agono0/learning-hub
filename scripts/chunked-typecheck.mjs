@@ -147,8 +147,10 @@ function pickCompiler() {
   const native = path.join(REPO, 'node_modules/@typescript/typescript-linux-x64/lib/tsc')
   const jsBin = path.join(REPO, 'node_modules/.bin/tsc')
   if (opts.compiler === 'js') return { bin: jsBin, kind: 'js', singleThreaded: false }
-  if (opts.compiler === 'native') return { bin: native, kind: 'native', singleThreaded: acceptsSingleThreaded(native) }
-  if (fs.existsSync(native)) return { bin: native, kind: 'native', singleThreaded: acceptsSingleThreaded(native) }
+  if (opts.compiler === 'native')
+    return { bin: native, kind: 'native', singleThreaded: acceptsSingleThreaded(native) }
+  if (fs.existsSync(native))
+    return { bin: native, kind: 'native', singleThreaded: acceptsSingleThreaded(native) }
   return { bin: jsBin, kind: 'js', singleThreaded: false }
 }
 const compiler = pickCompiler()

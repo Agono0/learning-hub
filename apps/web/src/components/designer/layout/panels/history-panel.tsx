@@ -90,36 +90,36 @@ export function HistoryPanel({
       {/* The queue card is drawn only when it has something to say. Empty, it was a blank
           pane: a rim, the field behind it and no content, which reads as a broken card. */}
       {(order.length > 0 || deleted.hidden || !online) && (
-      <GlassPanel as="section" radius={16} className="p-4">
-        <ul className="flex flex-col gap-1">
-          {order.map((entry) => (
-            <li key={entry.id} className="text-xs text-secondary">
-              #{entry.seq} {entry.kind} {entry.targetId}
-            </li>
-          ))}
-        </ul>
-        {deleted.hidden && (
-          <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-secondary">
-            {deleted.reversible ? 'delete queued, reversible' : 'delete sent'}
-            {deleted.reversible && (
-              <button
-                type="button"
-                onClick={onUndoQueuedDelete}
-                className="rounded-xl px-2 py-0.5 text-xs text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
-              >
-                {t('designerPanels.history.savedOnDevice')}
-              </button>
-            )}
-          </p>
-        )}
-        {!online && (
-          <p className="mt-2 text-xs text-tertiary">
-            {t('designerPanels.history.offline', {
-              reason: capability.reasonKey ?? 'offline',
-            })}
-          </p>
-        )}
-      </GlassPanel>
+        <GlassPanel as="section" radius={16} className="p-4">
+          <ul className="flex flex-col gap-1">
+            {order.map((entry) => (
+              <li key={entry.id} className="text-xs text-secondary">
+                #{entry.seq} {entry.kind} {entry.targetId}
+              </li>
+            ))}
+          </ul>
+          {deleted.hidden && (
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-secondary">
+              {deleted.reversible ? 'delete queued, reversible' : 'delete sent'}
+              {deleted.reversible && (
+                <button
+                  type="button"
+                  onClick={onUndoQueuedDelete}
+                  className="rounded-xl px-2 py-0.5 text-xs text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+                >
+                  {t('designerPanels.history.savedOnDevice')}
+                </button>
+              )}
+            </p>
+          )}
+          {!online && (
+            <p className="mt-2 text-xs text-tertiary">
+              {t('designerPanels.history.offline', {
+                reason: capability.reasonKey ?? 'offline',
+              })}
+            </p>
+          )}
+        </GlassPanel>
       )}
     </div>
   )

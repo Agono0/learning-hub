@@ -75,7 +75,8 @@ export function ChecklistBlock({
           : t('designer.checklist.writeFailed')
 
   return (
-    <GlassPanel radius={18}
+    <GlassPanel
+      radius={18}
       className="w-full p-3 sm:p-4"
       aria-label={t('designer.checklist.label')}
       aria-busy={loading || undefined}

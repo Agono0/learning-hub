@@ -84,11 +84,7 @@ function relativeBucket(day: string, ctx: DateGroupContext): string {
 }
 
 /** The group key for one date value. Keys are stable and, within a mode, chronological. */
-export function dateGroupKey(
-  value: DateValue,
-  mode: DateGroupMode,
-  ctx: DateGroupContext,
-): string {
+export function dateGroupKey(value: DateValue, mode: DateGroupMode, ctx: DateGroupContext): string {
   const day = dateGroupDay(value, ctx.timeZone)
   switch (mode) {
     case 'day':

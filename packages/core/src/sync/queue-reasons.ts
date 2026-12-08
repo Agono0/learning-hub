@@ -140,11 +140,7 @@ export function classifyQueueFailure(input: ClassifyInput): QueueReason {
   return withDetail('unknown', errorCode)
 }
 
-function withDetail(
-  code: QueueReasonCode,
-  errorCode?: string,
-  workspace?: string,
-): QueueReason {
+function withDetail(code: QueueReasonCode, errorCode?: string, workspace?: string): QueueReason {
   const reason: QueueReason = { code, action: QUEUE_REASON_ACTION[code] }
   if (errorCode !== undefined) reason.errorCode = errorCode
   if (workspace !== undefined && code === 'permission-lost') reason.workspace = workspace

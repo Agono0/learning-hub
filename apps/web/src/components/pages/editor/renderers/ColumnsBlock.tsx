@@ -92,59 +92,59 @@ export function ColumnsBlock({
                   <Markdown>{c.body}</Markdown>
                 ) : (
                   splitSegments(c.body).map((segment) => (
-                  <div
-                    key={segment.index}
-                    // A click on a block inside a column edits that block, not the container (#4733):
-                    // the caret goes to that block's own line in the column list's source, and the
-                    // container's own click handler never sees it. A click on one of the block's own
-                    // controls is left alone - the renderers that own one stop the event themselves,
-                    // and this guard covers the rest.
-                    onMouseDown={(event) => {
-                      const target = event.target as HTMLElement
-                      if (
-                        target.closest(
-                          'input, textarea, select, button, a, label, [contenteditable="true"]',
+                    <div
+                      key={segment.index}
+                      // A click on a block inside a column edits that block, not the container (#4733):
+                      // the caret goes to that block's own line in the column list's source, and the
+                      // container's own click handler never sees it. A click on one of the block's own
+                      // controls is left alone - the renderers that own one stop the event themselves,
+                      // and this guard covers the rest.
+                      onMouseDown={(event) => {
+                        const target = event.target as HTMLElement
+                        if (
+                          target.closest(
+                            'input, textarea, select, button, a, label, [contenteditable="true"]',
+                          )
                         )
-                      )
-                        return
-                      const at = atLine(c.body, segment.start, i)
-                      if (at === null) return
-                      event.preventDefault()
-                      event.stopPropagation()
-                      activate(at)
-                    }}
-                  >
-                    <SegmentView
-                      segment={segment}
-                      dir={dir}
-                      renderers={renderers}
-                      // A block inside a column edits itself, not the container (#4733): it gets the
-                      // page's own read-only state, so on an editable page its date picker, media
-                      // form, toggle, table cells and nested containers are live, and on a read-only
-                      // page every one of them is off. The one writer stays this column's `setText`:
-                      // it rewrites that one segment of the column body and that column's lines in the
-                      // block source, and leaves every other byte alone.
-                      readOnly={readOnly}
-                      placeholder=""
-                      taskLabel={t('editor.core.task.toggle')}
-                      activate={(inner) => {
+                          return
                         const at = atLine(c.body, segment.start, i)
-                        if (at === null) activate(inner)
-                        else activate(at + (inner ?? 0))
+                        if (at === null) return
+                        event.preventDefault()
+                        event.stopPropagation()
+                        activate(at)
                       }}
-                      taskCheckboxEditable={!readOnly && setSource !== undefined}
-                      setText={(next) => {
-                        // Refused when the write would change what the list parses to: the column
-                        // would no longer be the column this block is drawing.
-                        const written = setColumnBodyKeepingShape(
-                          source,
-                          i,
-                          replaceSegmentText(c.body, segment.index, next),
-                        )
-                        if (written !== null) setSource?.(written)
-                      }}
-                    />
-                  </div>
+                    >
+                      <SegmentView
+                        segment={segment}
+                        dir={dir}
+                        renderers={renderers}
+                        // A block inside a column edits itself, not the container (#4733): it gets the
+                        // page's own read-only state, so on an editable page its date picker, media
+                        // form, toggle, table cells and nested containers are live, and on a read-only
+                        // page every one of them is off. The one writer stays this column's `setText`:
+                        // it rewrites that one segment of the column body and that column's lines in the
+                        // block source, and leaves every other byte alone.
+                        readOnly={readOnly}
+                        placeholder=""
+                        taskLabel={t('editor.core.task.toggle')}
+                        activate={(inner) => {
+                          const at = atLine(c.body, segment.start, i)
+                          if (at === null) activate(inner)
+                          else activate(at + (inner ?? 0))
+                        }}
+                        taskCheckboxEditable={!readOnly && setSource !== undefined}
+                        setText={(next) => {
+                          // Refused when the write would change what the list parses to: the column
+                          // would no longer be the column this block is drawing.
+                          const written = setColumnBodyKeepingShape(
+                            source,
+                            i,
+                            replaceSegmentText(c.body, segment.index, next),
+                          )
+                          if (written !== null) setSource?.(written)
+                        }}
+                      />
+                    </div>
                   ))
                 )}
               </div>

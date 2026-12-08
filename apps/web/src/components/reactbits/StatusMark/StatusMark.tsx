@@ -1,46 +1,53 @@
-'use client';
+'use client'
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { animate, useMotionValue, useReducedMotion } from 'motion/react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
+import { animate, useMotionValue, useReducedMotion } from 'motion/react'
 
-type StatusMarkStatus = 'pending' | 'running' | 'done' | 'failed' | 'cancelled';
+type StatusMarkStatus = 'pending' | 'running' | 'done' | 'failed' | 'cancelled'
 
 interface StatusMarkProps {
-  status?: StatusMarkStatus;
-  progress?: number;
-  label?: ReactNode;
-  color?: string;
-  doneColor?: string;
-  errorColor?: string;
-  size?: number;
-  strokeWidth?: number;
-  dashes?: number;
-  fontSize?: number;
-  spinDuration?: number;
-  arcLength?: number;
-  drawDuration?: number;
-  fillOpacity?: number;
-  strike?: boolean;
-  strikeDelay?: number;
-  className?: string;
-  style?: CSSProperties;
+  status?: StatusMarkStatus
+  progress?: number
+  label?: ReactNode
+  color?: string
+  doneColor?: string
+  errorColor?: string
+  size?: number
+  strokeWidth?: number
+  dashes?: number
+  fontSize?: number
+  spinDuration?: number
+  arcLength?: number
+  drawDuration?: number
+  fillOpacity?: number
+  strike?: boolean
+  strikeDelay?: number
+  className?: string
+  style?: CSSProperties
 }
 
-const UI = { type: 'spring' as const, duration: 0.3, bounce: 0 };
-const MORPH = { duration: 0.3, ease: [0.77, 0, 0.175, 1] as [number, number, number, number] };
-const CHECK = 'M7.5 12.25 10.5 15.25 16.75 8.75';
-const CROSS = 'M8.5 8.5 15.5 15.5M15.5 8.5 8.5 15.5';
+const UI = { type: 'spring' as const, duration: 0.3, bounce: 0 }
+const MORPH = { duration: 0.3, ease: [0.77, 0, 0.175, 1] as [number, number, number, number] }
+const CHECK = 'M7.5 12.25 10.5 15.25 16.75 8.75'
+const CROSS = 'M8.5 8.5 15.5 15.5M15.5 8.5 8.5 15.5'
 const TEXT: Record<StatusMarkStatus, string> = {
   pending: 'Pending',
   running: 'In progress',
   done: 'Completed',
   failed: 'Failed',
-  cancelled: 'Cancelled'
-};
-const IDLE_DASH = 0.3;
-const STYLE = '@keyframes sm-breathe{50%{opacity:.45}}';
+  cancelled: 'Cancelled',
+}
+const IDLE_DASH = 0.3
+const STYLE = '@keyframes sm-breathe{50%{opacity:.45}}'
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
 const StatusMark: React.FC<StatusMarkProps> = ({
   status = 'pending',
@@ -60,24 +67,25 @@ const StatusMark: React.FC<StatusMarkProps> = ({
   strike = true,
   strikeDelay = 60,
   className = '',
-  style
+  style,
 }) => {
-  const reduce = useReducedMotion();
-  const r = 10 - strokeWidth / 2;
-  const C = 2 * Math.PI * r;
-  const P = C / Math.max(1, dashes);
-  const determinate = status === 'running' && typeof progress === 'number' && Number.isFinite(progress);
-  const indeterminate = status === 'running' && !determinate;
-  const solid = status === 'running' || status === 'done' || status === 'failed';
-  const targetArc = indeterminate ? arcLength : determinate ? clamp01(progress as number) : 1;
+  const reduce = useReducedMotion()
+  const r = 10 - strokeWidth / 2
+  const C = 2 * Math.PI * r
+  const P = C / Math.max(1, dashes)
+  const determinate =
+    status === 'running' && typeof progress === 'number' && Number.isFinite(progress)
+  const indeterminate = status === 'running' && !determinate
+  const solid = status === 'running' || status === 'done' || status === 'failed'
+  const targetArc = indeterminate ? arcLength : determinate ? clamp01(progress as number) : 1
 
-  const mode = useMotionValue(solid ? 1 : 0);
-  const arc = useMotionValue(targetArc);
-  const travel = useMotionValue(0);
-  const ringRef = useRef<SVGCircleElement>(null);
-  const geo = useRef({ C, P });
-  geo.current = { C, P };
-  const gen = useRef(0);
+  const mode = useMotionValue(solid ? 1 : 0)
+  const arc = useMotionValue(targetArc)
+  const travel = useMotionValue(0)
+  const ringRef = useRef<SVGCircleElement>(null)
+  const geo = useRef({ C, P })
+  geo.current = { C, P }
+  const gen = useRef(0)
 
   // Reads the geometry it is handed and the two motion values, nothing else, so it can be a stable
   // callback: the subscription effect below must not re-subscribe on every render, and the layout
@@ -85,58 +93,65 @@ const StatusMark: React.FC<StatusMarkProps> = ({
   // than through the ref, so each dependency list says what its own body reads.
   const writeDash = useCallback(
     (c: number, p: number) => {
-      const m = mode.get();
-      const a = arc.get();
-      const dash = IDLE_DASH * p + (a * c - IDLE_DASH * p) * m;
-      const gap = (1 - IDLE_DASH) * p + ((1 - a) * c - (1 - IDLE_DASH) * p) * m;
-      ringRef.current?.setAttribute('stroke-dasharray', `${Math.max(0, dash)} ${Math.max(0, gap)}`);
+      const m = mode.get()
+      const a = arc.get()
+      const dash = IDLE_DASH * p + (a * c - IDLE_DASH * p) * m
+      const gap = (1 - IDLE_DASH) * p + ((1 - a) * c - (1 - IDLE_DASH) * p) * m
+      ringRef.current?.setAttribute('stroke-dasharray', `${Math.max(0, dash)} ${Math.max(0, gap)}`)
     },
-    [mode, arc]
-  );
+    [mode, arc],
+  )
   useLayoutEffect(() => {
-    writeDash(C, P);
-    ringRef.current?.setAttribute('stroke-dashoffset', String(travel.get()));
-  }, [writeDash, C, P, travel]);
+    writeDash(C, P)
+    ringRef.current?.setAttribute('stroke-dashoffset', String(travel.get()))
+  }, [writeDash, C, P, travel])
   useEffect(() => {
-    const redraw = () => writeDash(geo.current.C, geo.current.P);
+    const redraw = () => writeDash(geo.current.C, geo.current.P)
     const offs = [
       mode.on('change', redraw),
       arc.on('change', redraw),
-      travel.on('change', (v: number) => ringRef.current?.setAttribute('stroke-dashoffset', String(v)))
-    ];
+      travel.on('change', (v: number) =>
+        ringRef.current?.setAttribute('stroke-dashoffset', String(v)),
+      ),
+    ]
     return () => {
-      offs.forEach(off => off());
-      mode.stop();
-      arc.stop();
-      travel.stop();
-    };
-  }, [writeDash, mode, arc, travel]);
+      offs.forEach((off) => off())
+      mode.stop()
+      arc.stop()
+      travel.stop()
+    }
+  }, [writeDash, mode, arc, travel])
 
   useEffect(() => {
-    const g = ++gen.current;
+    const g = ++gen.current
     if (reduce) {
-      mode.jump(solid ? 1 : 0);
-      arc.jump(targetArc);
-      travel.jump(0);
-      return;
+      mode.jump(solid ? 1 : 0)
+      arc.jump(targetArc)
+      travel.jump(0)
+      return
     }
-    if (mode.get() === 0) arc.jump(targetArc);
-    animate(mode, solid ? 1 : 0, MORPH);
-    animate(arc, targetArc, UI);
+    if (mode.get() === 0) arc.jump(targetArc)
+    animate(mode, solid ? 1 : 0, MORPH)
+    animate(arc, targetArc, UI)
     if (indeterminate) {
-      const t0 = travel.get();
-      animate(travel, [t0, t0 - C], { duration: spinDuration / 1000, ease: 'linear', repeat: Infinity });
-      return;
+      const t0 = travel.get()
+      animate(travel, [t0, t0 - C], {
+        duration: spinDuration / 1000,
+        ease: 'linear',
+        repeat: Infinity,
+      })
+      return
     }
-    const unit = determinate ? C : P;
-    const to = Math.floor(travel.get() / unit) * unit;
+    const unit = determinate ? C : P
+    const to = Math.floor(travel.get() / unit) * unit
     animate(travel, to, UI).then(() => {
-      if (gen.current === g) travel.jump(0);
-    });
-  }, [mode, arc, travel, solid, indeterminate, determinate, targetArc, reduce, C, P, spinDuration]);
+      if (gen.current === g) travel.jump(0)
+    })
+  }, [mode, arc, travel, solid, indeterminate, determinate, targetArc, reduce, C, P, spinDuration])
 
-  const spoken = TEXT[status] + (determinate ? `, ${Math.round(clamp01(progress as number) * 100)}%` : '');
-  const hasLabel = label !== undefined && label !== null;
+  const spoken =
+    TEXT[status] + (determinate ? `, ${Math.round(clamp01(progress as number) * 100)}%` : '')
+  const hasLabel = label !== undefined && label !== null
 
   return (
     <span
@@ -156,7 +171,7 @@ const StatusMark: React.FC<StatusMarkProps> = ({
           '--sm-draw': `${drawDuration}ms`,
           '--sm-strike-delay': `${120 + strikeDelay}ms`,
           '--sm-check-delay': '120ms',
-          ...style
+          ...style,
         } as CSSProperties
       }
     >
@@ -207,7 +222,7 @@ const StatusMark: React.FC<StatusMarkProps> = ({
         </span>
       ) : null}
     </span>
-  );
-};
+  )
+}
 
-export default StatusMark;
+export default StatusMark

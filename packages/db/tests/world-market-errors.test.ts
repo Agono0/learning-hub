@@ -41,7 +41,9 @@ function paidItem() {
 
 describe('purchaseMarketItem failures are typed', () => {
   it('reports an unknown item id as MarketItemNotFoundError', () => {
-    expect(() => db.purchaseMarketItem('no_such_item', LOCAL_LEARNER)).toThrow(db.MarketItemNotFoundError)
+    expect(() => db.purchaseMarketItem('no_such_item', LOCAL_LEARNER)).toThrow(
+      db.MarketItemNotFoundError,
+    )
     try {
       db.purchaseMarketItem('no_such_item', LOCAL_LEARNER)
     } catch (err) {

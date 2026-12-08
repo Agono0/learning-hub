@@ -57,7 +57,10 @@ export const inviteAcceptedIdentityMigration: Migration = {
        WHERE id = ?`,
     )
     for (const inv of invites) {
-      let rows = byEmail.all(inv.workspace_id, inv.email) as { id: string; actor_id: string | null }[]
+      let rows = byEmail.all(inv.workspace_id, inv.email) as {
+        id: string
+        actor_id: string | null
+      }[]
       if (rows.length !== 1 && inv.accepted_by) {
         rows = byClaim.all(inv.workspace_id, inv.accepted_by, inv.accepted_by, inv.accepted_by) as {
           id: string

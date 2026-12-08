@@ -221,7 +221,9 @@ export function carriedByRegistry(file, registrySrc = registry()) {
   const ns = new RegExp(`import \\* as (\\w+) from '${spec}'`).exec(registrySrc)
   if (!ns) return false
   const name = ns[1]
-  return new RegExp(`(?:^|[^\\w.])${name}\\.access\\b|add\\([^)]*,\\s*${name}\\)`, 'm').test(registrySrc)
+  return new RegExp(`(?:^|[^\\w.])${name}\\.access\\b|add\\([^)]*,\\s*${name}\\)`, 'm').test(
+    registrySrc,
+  )
 }
 
 /** `ROUTE_CAPABILITIES` name -> id, from the catalog that declares them. */
@@ -256,14 +258,21 @@ function capabilityOfExpression(expr, table) {
 export function capabilityConstants(file, table = routeCapabilityTable()) {
   const src = readFileSync(file, 'utf8')
   const out = {}
-  for (const m of src.matchAll(/(?:export )?const ((?:[A-Z][A-Z0-9_]*)?CAPABILITY)\s*=\s*([^\n]+)/g)) {
+  for (const m of src.matchAll(
+    /(?:export )?const ((?:[A-Z][A-Z0-9_]*)?CAPABILITY)\s*=\s*([^\n]+)/g,
+  )) {
     const id = capabilityOfExpression(m[2], table)
     if (id) out[m[1]] = id
   }
   for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'((?:@\/|\.{1,2}\/)[^']+)'/g)) {
     const names = m[1]
       .split(',')
-      .map((s) => s.trim().split(/\s+as\s+/).pop())
+      .map((s) =>
+        s
+          .trim()
+          .split(/\s+as\s+/)
+          .pop(),
+      )
       .filter((n) => n && /CAPABILITY$/.test(n))
     if (names.length === 0) continue
     const base = m[2].startsWith('@/')
@@ -341,9 +350,7 @@ export function publicPaths() {
     const block = /export const PUBLIC_ROUTES[^=]*=\s*\{([\s\S]*?)\n\}/.exec(
       readFileSync(GUARD_FILE, 'utf8'),
     )
-    PUBLIC_PATHS = new Set(
-      block ? [...block[1].matchAll(/^\s*'([^']+)':/gm)].map((m) => m[1]) : [],
-    )
+    PUBLIC_PATHS = new Set(block ? [...block[1].matchAll(/^\s*'([^']+)':/gm)].map((m) => m[1]) : [])
   } catch {
     PUBLIC_PATHS = new Set()
   }
@@ -485,7 +492,11 @@ export function deriveAccess(file, reason = null) {
     // in the address is a possession, and a surface that exists before anyone has a session is
     // public. A route with neither is ungated, and the caller reports it rather than declaring it.
     const byReason =
-      reason === 'possession-credential' ? 'possession' : reason === 'public-by-design' ? 'public' : null
+      reason === 'possession-credential'
+        ? 'possession'
+        : reason === 'public-by-design'
+          ? 'public'
+          : null
     return {
       public: true,
       scope: possession ? 'possession' : (byReason ?? 'public'),
@@ -831,7 +842,8 @@ export function checkTree(root = 'apps/web/src/server/handlers', exemptions = []
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2)
-  const root = args.find((a) => !a.startsWith('--') && !a.startsWith('/')) ?? 'apps/web/src/server/handlers'
+  const root =
+    args.find((a) => !a.startsWith('--') && !a.startsWith('/')) ?? 'apps/web/src/server/handlers'
   if (!existsSync(root)) {
     console.error(`access declarations: ${root} is not in this tree, so no handler was read`)
     process.exit(2)

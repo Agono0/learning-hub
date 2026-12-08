@@ -164,13 +164,11 @@ export function buildErrorEvent(input: ErrorEventInput): SentryEvent | null {
     sdk: { name: 'learning-hub-telemetry', version: '1' },
   }
   if (input.transaction) event.transaction = input.transaction.slice(0, 200)
-  const crumbs = (input.breadcrumbs ?? [])
-    .slice(-20)
-    .map((crumb) => ({
-      timestamp: Math.floor(crumb.timestamp / 1000),
-      category: stripCrashSecrets(crumb.category).slice(0, 64),
-      message: redactCrashText(stripCrashSecrets(crumb.message), input.known).slice(0, 300),
-    }))
+  const crumbs = (input.breadcrumbs ?? []).slice(-20).map((crumb) => ({
+    timestamp: Math.floor(crumb.timestamp / 1000),
+    category: stripCrashSecrets(crumb.category).slice(0, 64),
+    message: redactCrashText(stripCrashSecrets(crumb.message), input.known).slice(0, 300),
+  }))
   if (crumbs.length > 0) event.breadcrumbs = crumbs
   return event
 }
@@ -215,13 +213,11 @@ export function eventFromCrashPayload(
     exception: { values: [exception] },
     sdk: { name: 'learning-hub-telemetry', version: '1' },
   }
-  const crumbs = (payload.breadcrumbs ?? [])
-    .slice(-20)
-    .map((crumb) => ({
-      timestamp: Math.floor(Number(crumb.timestamp ?? payload.timestamp) / 1000) || 0,
-      category: 'app',
-      message: redactCrashText(stripCrashSecrets(JSON.stringify(crumb))).slice(0, 300),
-    }))
+  const crumbs = (payload.breadcrumbs ?? []).slice(-20).map((crumb) => ({
+    timestamp: Math.floor(Number(crumb.timestamp ?? payload.timestamp) / 1000) || 0,
+    category: 'app',
+    message: redactCrashText(stripCrashSecrets(JSON.stringify(crumb))).slice(0, 300),
+  }))
   if (crumbs.length > 0) event.breadcrumbs = crumbs
   return event
 }

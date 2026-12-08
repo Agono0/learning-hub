@@ -33,10 +33,13 @@ describe('optimizeAndPersistFsrs reschedule vs a review that lands during the re
         elapsed_days: 0,
       }
       for (const c of revlogCols)
-        if (!(c.name in row) && c.notnull && c.dflt_value === null) row[c.name] = /INT|REAL|NUM/i.test(c.type) ? 0 : ''
+        if (!(c.name in row) && c.notnull && c.dflt_value === null)
+          row[c.name] = /INT|REAL|NUM/i.test(c.type) ? 0 : ''
       const names = Object.keys(row)
       raw
-        .prepare(`INSERT INTO revlog (${names.join(',')}) VALUES (${names.map(() => '?').join(',')})`)
+        .prepare(
+          `INSERT INTO revlog (${names.join(',')}) VALUES (${names.map(() => '?').join(',')})`,
+        )
         .run(...Object.values(row))
     }
     review(1)

@@ -134,16 +134,19 @@ export function getExamDate(id: number, opts: ExamDateReadOptions): ExamDate | n
   return row ? toExamDate(row.examDate) : null
 }
 
-export function createExamDate(
-  draft: ExamDateDraft,
-  opts: ExamDateWorkspaceOptions,
-): ExamDate {
+export function createExamDate(draft: ExamDateDraft, opts: ExamDateWorkspaceOptions): ExamDate {
   assertValid(validateExamDate(draft), 'exam date')
   const db = opts.db ?? getDb()
   const at = nowIso(opts)
   const row = db
     .insert(examDates)
-    .values({ ...draft, workspaceId: opts.workspaceId, courseId: null, archivedAt: null, createdAt: at })
+    .values({
+      ...draft,
+      workspaceId: opts.workspaceId,
+      courseId: null,
+      archivedAt: null,
+      createdAt: at,
+    })
     .returning()
     .get()
   return toExamDate(row)

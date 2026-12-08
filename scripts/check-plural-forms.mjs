@@ -198,7 +198,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       : null
     if (windowRecorded && typeof windowRecorded.ceiling === 'number') {
       if (windowUnclassified.length > windowRecorded.ceiling) {
-        for (const id of windowUnclassified.slice(0, 20)) console.error(`plural-unclassified: ${id}`)
+        for (const id of windowUnclassified.slice(0, 20))
+          console.error(`plural-unclassified: ${id}`)
         console.error(
           `plural: ${windowUnclassified.length} value(s) sit beside a counted noun this rule cannot classify, above the recorded ${windowRecorded.ceiling} - each one needs a plural block, or the rule needs widening; a name list is not the instrument`,
         )

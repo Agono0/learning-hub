@@ -8,9 +8,8 @@ import { notFound } from 'next/navigation'
  */
 export default async function AccessibilityControlsPage() {
   if (process.env.NODE_ENV === 'development') {
-    const { ControlAccessibilityFixture } = await import(
-      '@/components/accessibility/ControlAccessibilityFixture'
-    )
+    const { ControlAccessibilityFixture } =
+      await import('@/components/accessibility/ControlAccessibilityFixture')
     return <ControlAccessibilityFixture />
   }
   notFound()

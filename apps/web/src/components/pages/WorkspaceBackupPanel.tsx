@@ -13,7 +13,8 @@ const FALLBACK: Record<string, string> = {
     'A zip with a manifest, one Markdown file per page and the page structure.',
   'backup.workspace.verify': 'Check a backup file',
   'backup.workspace.verifying': 'Checking the file',
-  'backup.workspace.verified': 'Verified: {ok, plural, one {# file matches the manifest} other {# files match the manifest}}.',
+  'backup.workspace.verified':
+    'Verified: {ok, plural, one {# file matches the manifest} other {# files match the manifest}}.',
   'backup.workspace.failed': '{missing} missing, {corrupt} corrupt.',
   'backup.workspace.no-manifest': 'That file has no manifest, so it is not a backup.',
   'backup.workspace.error': 'The file could not be read.',

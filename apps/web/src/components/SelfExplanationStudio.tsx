@@ -173,11 +173,7 @@ export function SelfExplanationStudio({
   const handleCopyCards = async () => {
     hapticMedium()
     const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
-    setCopyStatus(
-      ok
-        ? t('s4m.selfexplanation.copied')
-        : t('s4m.selfexplanation.copyFailed'),
-    )
+    setCopyStatus(ok ? t('s4m.selfexplanation.copied') : t('s4m.selfexplanation.copyFailed'))
     setTimeout(() => setCopyStatus(null), 3000)
   }
 
@@ -213,7 +209,8 @@ export function SelfExplanationStudio({
               setActiveTab('derivation_workbench')
             }}
           >
-            <Brain className="me-1.5 h-4 w-4 text-ac-text" /> {t('s4m.selfexplanation.tab.workbench')}
+            <Brain className="me-1.5 h-4 w-4 text-ac-text" />{' '}
+            {t('s4m.selfexplanation.tab.workbench')}
           </Button>
 
           <Button
@@ -223,7 +220,8 @@ export function SelfExplanationStudio({
               setActiveTab('schema_inversion')
             }}
           >
-            <Zap className="me-1.5 h-4 w-4 text-status-warning-text" /> {t('s4m.selfexplanation.tab.boundary')}
+            <Zap className="me-1.5 h-4 w-4 text-status-warning-text" />{' '}
+            {t('s4m.selfexplanation.tab.boundary')}
           </Button>
 
           <Button
@@ -233,7 +231,8 @@ export function SelfExplanationStudio({
               setActiveTab('proof_chain')
             }}
           >
-            <Layers className="me-1.5 h-4 w-4 text-status-success-text" /> {t('s4m.selfexplanation.tab.proof')}
+            <Layers className="me-1.5 h-4 w-4 text-status-success-text" />{' '}
+            {t('s4m.selfexplanation.tab.proof')}
           </Button>
 
           <Button
@@ -243,13 +242,16 @@ export function SelfExplanationStudio({
               setActiveTab('fsrs_deck')
             }}
           >
-            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" /> {t('s4m.selfexplanation.tab.deck', { count: fsrsCards.length })}
+            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" />{' '}
+            {t('s4m.selfexplanation.tab.deck', { count: fsrsCards.length })}
           </Button>
         </div>
 
         {/* Problem Selector Dropdown */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
-          <span className="text-xs text-tertiary font-medium">{t('s4m.selfexplanation.derivation')}</span>
+          <span className="text-xs text-tertiary font-medium">
+            {t('s4m.selfexplanation.derivation')}
+          </span>
           <select
             className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-(--glass-bg) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
             value={currentProblem.id}
@@ -323,7 +325,8 @@ export function SelfExplanationStudio({
               {/* Aleven & Koedinger (2002) Rule Naming Section */}
               <div className="space-y-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40">
                 <label className="text-xs font-semibold text-strong flex items-center gap-1.5">
-                  <Target className="h-3.5 w-3.5 text-ac-text" /> {t('s4m.selfexplanation.namePrinciple')}
+                  <Target className="h-3.5 w-3.5 text-ac-text" />{' '}
+                  {t('s4m.selfexplanation.namePrinciple')}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {availableRules.map((rule) => {
@@ -462,7 +465,9 @@ export function SelfExplanationStudio({
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-600/10 text-ac-text">
                   <BookOpen className="h-6 w-6" />
                 </div>
-                <h4 className="text-sm font-semibold text-strong">{t('s4m.selfexplanation.primer.title')}</h4>
+                <h4 className="text-sm font-semibold text-strong">
+                  {t('s4m.selfexplanation.primer.title')}
+                </h4>
                 <p className="text-xs text-tertiary max-w-xs">
                   {t('s4m.selfexplanation.primer.body')}
                 </p>
@@ -493,9 +498,7 @@ export function SelfExplanationStudio({
                   <h4 className="text-sm font-semibold text-strong">
                     {t('s4m.selfexplanation.renkl')}
                   </h4>
-                  <p className="text-xs text-tertiary">
-                    {t('s4m.selfexplanation.boundaryTest')}
-                  </p>
+                  <p className="text-xs text-tertiary">{t('s4m.selfexplanation.boundaryTest')}</p>
                 </div>
                 <Badge tone="warning">
                   {currentStep.inversionChallenge.violationType.replace('_', ' ').toUpperCase()}
@@ -598,9 +601,7 @@ export function SelfExplanationStudio({
                 </span>
                 <Badge tone="cyan">{currentStep.ruleCategory.toUpperCase()}</Badge>
               </div>
-              <p className="text-11 text-tertiary">
-                {t('s4m.selfexplanation.inversionNote')}
-              </p>
+              <p className="text-11 text-tertiary">{t('s4m.selfexplanation.inversionNote')}</p>
             </Panel>
           </div>
         </div>
@@ -615,9 +616,7 @@ export function SelfExplanationStudio({
                 <h4 className="text-sm font-semibold text-strong">
                   {t('s4m.selfexplanation.chain', { title: currentProblem.title })}
                 </h4>
-                <p className="text-xs text-tertiary">
-                  {t('s4m.selfexplanation.chainNote')}
-                </p>
+                <p className="text-xs text-tertiary">{t('s4m.selfexplanation.chainNote')}</p>
               </div>
               <Badge tone="cyan">{currentProblem.steps.length} Sequential Steps</Badge>
             </div>
@@ -691,9 +690,7 @@ export function SelfExplanationStudio({
                 <h4 className="text-sm font-semibold text-strong">
                   {t('s4m.selfexplanation.deck.title')}
                 </h4>
-                <p className="text-xs text-tertiary">
-                  {t('s4m.selfexplanation.deck.note')}
-                </p>
+                <p className="text-xs text-tertiary">{t('s4m.selfexplanation.deck.note')}</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -722,7 +719,9 @@ export function SelfExplanationStudio({
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-(--hub-panel-2) text-tertiary">
                   <Brain className="h-6 w-6" />
                 </div>
-                <h5 className="text-sm font-semibold text-strong">{t('s4m.selfexplanation.empty.title')}</h5>
+                <h5 className="text-sm font-semibold text-strong">
+                  {t('s4m.selfexplanation.empty.title')}
+                </h5>
                 <p className="text-xs text-tertiary max-w-sm">
                   {t('s4m.selfexplanation.empty.body')}
                 </p>

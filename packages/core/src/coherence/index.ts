@@ -1,4 +1,3 @@
-
 import type { BreathingProtocol } from './coherence.schema'
 export type { BreathingProtocol } from './coherence.schema'
 
@@ -9,8 +8,6 @@ export type { BreathingProtocol } from './coherence.schema'
  * (LF, HF, Coherence Ratio) heart rate variability metrics, baroreflex resonance breathing pacers,
  * and autonomic balance states for pre-learning cognitive priming.
  */
-
-
 
 export interface BreathingPhaseConfig {
   protocol: BreathingProtocol
@@ -35,11 +32,7 @@ export type HrvNoSignalReason = 'too_few_intervals'
  * Coherence studio printed an English paragraph inside an otherwise Arabic page (S54).
  */
 export type RecommendationCode =
-  | 'no_signal'
-  | 'sympathetic_stress'
-  | 'deep_parasympathetic'
-  | 'fatigued'
-  | 'balanced_readiness'
+  'no_signal' | 'sympathetic_stress' | 'deep_parasympathetic' | 'fatigued' | 'balanced_readiness'
 
 export interface MeasuredHrvMetrics {
   /** This result is a measurement. Narrow on it before reading the numbers below. */
@@ -254,5 +247,3 @@ export interface BreathCycleState {
   phaseTimeRemainingMs: number
   guidanceText: string
 }
-
-

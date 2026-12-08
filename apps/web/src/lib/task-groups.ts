@@ -9,7 +9,13 @@
  * core helper, so it is grouped here with the same shape and the same policy (the empty bucket
  * last, members in the order the caller passed).
  */
-import { groupByDueDay, groupByProject, groupByTag, type GroupableTask as CoreGroupableTask, type TaskGroup } from '@learning-hub/core/tasks/grouping'
+import {
+  groupByDueDay,
+  groupByProject,
+  groupByTag,
+  type GroupableTask as CoreGroupableTask,
+  type TaskGroup,
+} from '@learning-hub/core/tasks/grouping'
 import { type TaskPriority } from '@learning-hub/core/tasks/shared'
 import type { TaskViewSettings } from '@/lib/task-view-settings'
 

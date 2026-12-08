@@ -88,7 +88,10 @@ export function importChannelDeck(
   }
 
   const manifest = manifestViewOf(channelId, row)
-  const deck = findOrCreateDeck({ workspaceId: null }, channelDeckName(manifest), { emoji: '📡', db: database })
+  const deck = findOrCreateDeck({ workspaceId: null }, channelDeckName(manifest), {
+    emoji: '📡',
+    db: database,
+  })
   const due = (opts.now ?? new Date()).toISOString()
 
   let created = 0

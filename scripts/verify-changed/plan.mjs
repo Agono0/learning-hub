@@ -406,7 +406,8 @@ export function parsePartitionLine(line) {
     matchedNothing: false,
     files: number('files'),
     program: number('program'),
-    exit: field('tsc_exit') !== '' ? number('tsc_exit') : field('exit') === '' ? null : number('exit'),
+    exit:
+      field('tsc_exit') !== '' ? number('tsc_exit') : field('exit') === '' ? null : number('exit'),
     wall: number('wall'),
     peakRssMb: number('peakRSS'),
     note: noteMatch ? noteMatch[1] : '',

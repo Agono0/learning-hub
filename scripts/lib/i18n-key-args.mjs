@@ -350,7 +350,9 @@ function ternaryBranches(argument) {
  */
 function mapValues(source, name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const declared = new RegExp('\\bconst\\s+' + escaped + '\\s*(?::[^=]*)?=\\s*\\{([\\s\\S]*?)\\}\\s*(?:as const)?')
+  const declared = new RegExp(
+    '\\bconst\\s+' + escaped + '\\s*(?::[^=]*)?=\\s*\\{([\\s\\S]*?)\\}\\s*(?:as const)?',
+  )
   const match = declared.exec(source)
   if (!match) return null
   const body = match[1]

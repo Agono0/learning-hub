@@ -14,7 +14,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { DND_PRESETS, type DndPreset, type NotificationChannelId } from '@learning-hub/core/notification-center'
+import {
+  DND_PRESETS,
+  type DndPreset,
+  type NotificationChannelId,
+} from '@learning-hub/core/notification-center'
 import { canSnooze } from '@learning-hub/core/notification-center/gate'
 import { detectDeviceZone } from '@learning-hub/core/time-prefs/zone'
 import { ReadOutcome } from '@/components/ReadOutcome'
@@ -120,33 +124,33 @@ export function SnoozedPanel() {
         empty={<p className="text-sm text-tertiary">{t('notifications.snooze.empty')}</p>}
       >
         {(answer) => (
-        <ul className="space-y-2">
-          {answer.snoozes.map((s) => (
-            <li
-              key={s.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-line px-3 py-2"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-sm">{s.title}</p>
-                <p className="text-xs text-tertiary">
-                  {t('notifications.snooze.returns', {
-                    time: new Date(s.until).toLocaleString(locale, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    }),
-                  })}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                disabled={cancel.isPending}
-                onClick={() => cancel.mutate(s.id)}
+          <ul className="space-y-2">
+            {answer.snoozes.map((s) => (
+              <li
+                key={s.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border border-line px-3 py-2"
               >
-                {t('notifications.snooze.cancel')}
-              </Button>
-            </li>
-          ))}
-        </ul>
+                <div className="min-w-0">
+                  <p className="truncate text-sm">{s.title}</p>
+                  <p className="text-xs text-tertiary">
+                    {t('notifications.snooze.returns', {
+                      time: new Date(s.until).toLocaleString(locale, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      }),
+                    })}
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  disabled={cancel.isPending}
+                  onClick={() => cancel.mutate(s.id)}
+                >
+                  {t('notifications.snooze.cancel')}
+                </Button>
+              </li>
+            ))}
+          </ul>
         )}
       </ReadOutcome>
     </section>

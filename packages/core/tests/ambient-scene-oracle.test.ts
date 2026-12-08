@@ -128,27 +128,109 @@ const BACKGROUND_CASES: { label: string; input: unknown }[] = [
   { label: 'color', input: { kind: 'color', value: '#0f172a' } },
   { label: 'color too long', input: { kind: 'color', value: 'x'.repeat(33) } },
   { label: 'color missing value', input: { kind: 'color' } },
-  { label: 'gradient with defaults', input: { kind: 'gradient', stops: [{ color: '#fff', at: 0 }, { color: '#000', at: 1 }] } },
-  { label: 'gradient angle out of range', input: { kind: 'gradient', angleDeg: 361, stops: [{ color: '#fff', at: 0 }, { color: '#000', at: 1 }] } },
+  {
+    label: 'gradient with defaults',
+    input: {
+      kind: 'gradient',
+      stops: [
+        { color: '#fff', at: 0 },
+        { color: '#000', at: 1 },
+      ],
+    },
+  },
+  {
+    label: 'gradient angle out of range',
+    input: {
+      kind: 'gradient',
+      angleDeg: 361,
+      stops: [
+        { color: '#fff', at: 0 },
+        { color: '#000', at: 1 },
+      ],
+    },
+  },
   { label: 'gradient one stop', input: { kind: 'gradient', stops: [{ color: '#fff', at: 0 }] } },
-  { label: 'gradient stop out of range', input: { kind: 'gradient', stops: [{ color: '#fff', at: 0 }, { color: '#000', at: 2 }] } },
-  { label: 'gradient unknown key dropped', input: { kind: 'gradient', extra: 1, stops: [{ color: '#fff', at: 0, extra: 2 }, { color: '#000', at: 1 }] } },
-  { label: 'mesh with defaults', input: { kind: 'mesh', blobs: [{ color: '#fff', at: 0, x: 0.1, y: 0.2, radius: 0.3 }, { color: '#000', at: 1, x: 0, y: 0, radius: 1 }] } },
-  { label: 'mesh blob missing radius', input: { kind: 'mesh', blobs: [{ color: '#fff', at: 0, x: 0.1, y: 0.2 }, { color: '#000', at: 1, x: 0, y: 0, radius: 1 }] } },
+  {
+    label: 'gradient stop out of range',
+    input: {
+      kind: 'gradient',
+      stops: [
+        { color: '#fff', at: 0 },
+        { color: '#000', at: 2 },
+      ],
+    },
+  },
+  {
+    label: 'gradient unknown key dropped',
+    input: {
+      kind: 'gradient',
+      extra: 1,
+      stops: [
+        { color: '#fff', at: 0, extra: 2 },
+        { color: '#000', at: 1 },
+      ],
+    },
+  },
+  {
+    label: 'mesh with defaults',
+    input: {
+      kind: 'mesh',
+      blobs: [
+        { color: '#fff', at: 0, x: 0.1, y: 0.2, radius: 0.3 },
+        { color: '#000', at: 1, x: 0, y: 0, radius: 1 },
+      ],
+    },
+  },
+  {
+    label: 'mesh blob missing radius',
+    input: {
+      kind: 'mesh',
+      blobs: [
+        { color: '#fff', at: 0, x: 0.1, y: 0.2 },
+        { color: '#000', at: 1, x: 0, y: 0, radius: 1 },
+      ],
+    },
+  },
   { label: 'image with defaults', input: { kind: 'image', assetHash: hex('a') } },
   { label: 'image bad hash', input: { kind: 'image', assetHash: 'abc' } },
   { label: 'image blur too large', input: { kind: 'image', assetHash: hex('a'), blur: 41 } },
   { label: 'generated minimal', input: { kind: 'generated', preset: 'aurora', seed: 3 } },
-  { label: 'generated with params', input: { kind: 'generated', preset: 'star-field', seed: 0, params: { speed: 0.5, hueShift: -180 } } },
+  {
+    label: 'generated with params',
+    input: {
+      kind: 'generated',
+      preset: 'star-field',
+      seed: 0,
+      params: { speed: 0.5, hueShift: -180 },
+    },
+  },
   { label: 'generated bad preset', input: { kind: 'generated', preset: 'plasma', seed: 1 } },
   { label: 'generated negative seed', input: { kind: 'generated', preset: 'aurora', seed: -1 } },
   { label: 'generated fractional seed', input: { kind: 'generated', preset: 'aurora', seed: 1.5 } },
-  { label: 'generated hueShift out of range', input: { kind: 'generated', preset: 'aurora', seed: 1, params: { hueShift: 181 } } },
-  { label: 'video valid', input: { kind: 'video', assetHash: hex('b'), loop: true, posterHash: hex('c') } },
-  { label: 'video loop false', input: { kind: 'video', assetHash: hex('b'), loop: false, posterHash: hex('c') } },
-  { label: 'embed valid', input: { kind: 'embed', provider: 'youtube', videoId: 'dQw4w9WgXcQ', fallbackHash: hex('d') } },
-  { label: 'embed wrong provider', input: { kind: 'embed', provider: 'vimeo', videoId: 'dQw4w9WgXcQ', fallbackHash: hex('d') } },
-  { label: 'embed short id', input: { kind: 'embed', provider: 'youtube', videoId: 'abc', fallbackHash: hex('d') } },
+  {
+    label: 'generated hueShift out of range',
+    input: { kind: 'generated', preset: 'aurora', seed: 1, params: { hueShift: 181 } },
+  },
+  {
+    label: 'video valid',
+    input: { kind: 'video', assetHash: hex('b'), loop: true, posterHash: hex('c') },
+  },
+  {
+    label: 'video loop false',
+    input: { kind: 'video', assetHash: hex('b'), loop: false, posterHash: hex('c') },
+  },
+  {
+    label: 'embed valid',
+    input: { kind: 'embed', provider: 'youtube', videoId: 'dQw4w9WgXcQ', fallbackHash: hex('d') },
+  },
+  {
+    label: 'embed wrong provider',
+    input: { kind: 'embed', provider: 'vimeo', videoId: 'dQw4w9WgXcQ', fallbackHash: hex('d') },
+  },
+  {
+    label: 'embed short id',
+    input: { kind: 'embed', provider: 'youtube', videoId: 'abc', fallbackHash: hex('d') },
+  },
   { label: 'unknown kind', input: { kind: 'nope' } },
   { label: 'missing kind', input: { value: '#fff' } },
   { label: 'not an object', input: 42 },
@@ -167,7 +249,10 @@ const OVERLAY_CASES: { label: string; input: unknown }[] = [
 
 const TIMER_CASES: { label: string; input: unknown }[] = [
   { label: 'timer default display', input: { kind: 'pomodoro-25-5' } },
-  { label: 'timer custom with focus', input: { kind: 'custom', focusMinutes: 45, breakMinutes: 15, display: 'ring' } },
+  {
+    label: 'timer custom with focus',
+    input: { kind: 'custom', focusMinutes: 45, breakMinutes: 15, display: 'ring' },
+  },
   { label: 'timer focus out of range', input: { kind: 'custom', focusMinutes: 241 } },
   { label: 'timer break out of range', input: { kind: 'custom', breakMinutes: 0 } },
   { label: 'timer bad display', input: { kind: 'flow', display: 'hologram' } },
@@ -199,31 +284,73 @@ const SCENE_CASES: { label: string; input: unknown }[] = [
   { label: 'id too long', input: { ...defaultScene, id: 'x'.repeat(65) } },
   { label: 'name too long', input: { ...defaultScene, name: 'x'.repeat(121) } },
   { label: 'missing background', input: { ...defaultScene, background: undefined } },
-  { label: 'too many overlays', input: { ...defaultScene, overlays: Array.from({ length: 5 }, () => ({ kind: 'rain', intensity: 0.1 })) } },
-  { label: 'master volume above the cap', input: { ...defaultScene, mixer: { channels: [], masterVolume: 0.81, duckingEnabled: true } } },
-  { label: 'master volume above one', input: { ...defaultScene, mixer: { channels: [], masterVolume: 1.5, duckingEnabled: true } } },
-  { label: 'too many channels', input: { ...defaultScene, mixer: { channels: Array.from({ length: 9 }, () => ({ sound: SOUND, volume: 0.1, on: true })), masterVolume: 0, duckingEnabled: true } } },
-  { label: 'unknown sound id', input: { ...defaultScene, mixer: { channels: [{ sound: 'not-a-sound', volume: 0.1, on: true }], masterVolume: 0, duckingEnabled: true } } },
-  { label: 'ducking defaults on', input: { ...defaultScene, mixer: { channels: [], masterVolume: 0 } } },
-  { label: 'tags too many', input: { ...defaultScene, tags: Array.from({ length: 13 }, (_, i) => `t${i}`) } },
+  {
+    label: 'too many overlays',
+    input: {
+      ...defaultScene,
+      overlays: Array.from({ length: 5 }, () => ({ kind: 'rain', intensity: 0.1 })),
+    },
+  },
+  {
+    label: 'master volume above the cap',
+    input: { ...defaultScene, mixer: { channels: [], masterVolume: 0.81, duckingEnabled: true } },
+  },
+  {
+    label: 'master volume above one',
+    input: { ...defaultScene, mixer: { channels: [], masterVolume: 1.5, duckingEnabled: true } },
+  },
+  {
+    label: 'too many channels',
+    input: {
+      ...defaultScene,
+      mixer: {
+        channels: Array.from({ length: 9 }, () => ({ sound: SOUND, volume: 0.1, on: true })),
+        masterVolume: 0,
+        duckingEnabled: true,
+      },
+    },
+  },
+  {
+    label: 'unknown sound id',
+    input: {
+      ...defaultScene,
+      mixer: {
+        channels: [{ sound: 'not-a-sound', volume: 0.1, on: true }],
+        masterVolume: 0,
+        duckingEnabled: true,
+      },
+    },
+  },
+  {
+    label: 'ducking defaults on',
+    input: { ...defaultScene, mixer: { channels: [], masterVolume: 0 } },
+  },
+  {
+    label: 'tags too many',
+    input: { ...defaultScene, tags: Array.from({ length: 13 }, (_, i) => `t${i}`) },
+  },
   { label: 'tag too long', input: { ...defaultScene, tags: ['x'.repeat(41)] } },
   { label: 'license too long', input: { ...defaultScene, license: 'x'.repeat(201) } },
-  { label: 'unknown keys dropped', input: { ...defaultScene, extra: 1, mixer: { channels: [], masterVolume: 0, extra: 2 } } },
-  { label: 'several bad fields at once', input: { ...defaultScene, id: '', name: '', tags: ['x'.repeat(41)] } },
+  {
+    label: 'unknown keys dropped',
+    input: { ...defaultScene, extra: 1, mixer: { channels: [], masterVolume: 0, extra: 2 } },
+  },
+  {
+    label: 'several bad fields at once',
+    input: { ...defaultScene, id: '', name: '', tags: ['x'.repeat(41)] },
+  },
   { label: 'not an object', input: 'scene' },
 ]
 
 type IssueLike = { path: readonly PropertyKey[]; message: string }
 
-type Answer =
-  | { success: true; data: unknown }
-  | { success: false; issues: IssueLike[] }
+type Answer = { success: true; data: unknown } | { success: false; issues: IssueLike[] }
 
 /** The one method both the zod schema and the hand-written validator expose. */
 interface SchemaLike {
-  safeParse(raw: unknown):
-    | { success: true; data: unknown }
-    | { success: false; error: { issues: readonly IssueLike[] } }
+  safeParse(
+    raw: unknown,
+  ): { success: true; data: unknown } | { success: false; error: { issues: readonly IssueLike[] } }
 }
 
 const answer = (schema: SchemaLike, input: unknown): Answer => {

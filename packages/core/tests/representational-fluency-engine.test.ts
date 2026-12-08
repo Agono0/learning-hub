@@ -6,9 +6,18 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { type RepresentationModality, calculateCrossModalCoherenceScore, calculateRepresentationalCoordinationGap, calculateRepresentationalFluencyIndex, evaluateRepresentationalFluencyTier } from '../src/representation'
-import { CALIBRATED_REPRESENTATIONAL_PROBLEMS, CANONICAL_MODALITY_CATALOG, generateFSRSTranslationDeck } from '../src/representation/representational-fluency-engine.schema'
-
+import {
+  type RepresentationModality,
+  calculateCrossModalCoherenceScore,
+  calculateRepresentationalCoordinationGap,
+  calculateRepresentationalFluencyIndex,
+  evaluateRepresentationalFluencyTier,
+} from '../src/representation'
+import {
+  CALIBRATED_REPRESENTATIONAL_PROBLEMS,
+  CANONICAL_MODALITY_CATALOG,
+  generateFSRSTranslationDeck,
+} from '../src/representation/representational-fluency-engine.schema'
 
 describe('Multi-Representational Fluency & Representational Competence Engine', () => {
   it('calculates Ainsworth representational coordination gap', () => {

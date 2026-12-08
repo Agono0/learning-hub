@@ -181,7 +181,12 @@ export function WorkspaceRolesStudio() {
         }
       />
 
-      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('roles.pick.workspace')}>
+      <GlassPanel
+        as="section"
+        radius={24}
+        className="p-4 sm:p-5"
+        aria-label={t('roles.pick.workspace')}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1">
             <span className="label block">{t('roles.pick.workspace')}</span>

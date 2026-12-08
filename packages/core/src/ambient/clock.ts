@@ -16,13 +16,7 @@
 export type ClockHourFormat = 'h12' | 'h24'
 export type ClockDateStyle = 'none' | 'short' | 'long'
 export type ClockCalendar =
-  | 'gregory'
-  | 'islamic-umalqura'
-  | 'islamic-civil'
-  | 'buddhist'
-  | 'hebrew'
-  | 'japanese'
-  | 'persian'
+  'gregory' | 'islamic-umalqura' | 'islamic-civil' | 'buddhist' | 'hebrew' | 'japanese' | 'persian'
 export type ClockNumerals = 'locale' | 'latn' | 'arab'
 
 /** The clock settings, with every field resolved: the defaults are already applied. */

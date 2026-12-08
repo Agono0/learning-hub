@@ -47,9 +47,10 @@ function database(options: { owner?: boolean; settings?: string } = {}) {
 }
 
 const rows = (sqlite: Database.Database) =>
-  sqlite
-    .prepare('SELECT key, value FROM actor_preferences ORDER BY key')
-    .all() as { key: string; value: string }[]
+  sqlite.prepare('SELECT key, value FROM actor_preferences ORDER BY key').all() as {
+    key: string
+    value: string
+  }[]
 
 describe('migration 749 verification', () => {
   it('copies the owner settings and records a passing verification', () => {
@@ -104,9 +105,7 @@ describe('migration 749 verification', () => {
       sqlite.exec(`CREATE TABLE actor_preferences (
         actor_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, updated_at INTEGER NOT NULL,
         PRIMARY KEY (actor_id, key))`)
-      sqlite.exec(
-        `INSERT INTO actor_preferences VALUES ('actor-owner', 'theme', 'system', 1)`,
-      )
+      sqlite.exec(`INSERT INTO actor_preferences VALUES ('actor-owner', 'theme', 'system', 1)`)
       runMigrations(raw, [actorPreferencesMigration])
       expect(rows(sqlite)).toEqual([
         { key: 'hapticsEnabled', value: 'false' },
@@ -136,7 +135,9 @@ describe('migration 749 verification', () => {
       // The rollback takes the new table with it, so nothing half-copied survives.
       expect(
         sqlite
-          .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'actor_preferences'")
+          .prepare(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'actor_preferences'",
+          )
           .get(),
       ).toBeUndefined()
       expect(sqlite.prepare('SELECT * FROM schema_migrations WHERE id = 749').all()).toEqual([])

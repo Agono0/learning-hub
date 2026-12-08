@@ -33,7 +33,8 @@ beforeAll(async () => {
 
 describe('clearing the sync history', () => {
   it('forgets the history and leaves the synced content there and readable', () => {
-    const created = createNote({ workspaceId: null }, 
+    const created = createNote(
+      { workspaceId: null },
       { title: 'Quarterly plan', content: 'the plan body, which is the person data' },
       { db },
     )

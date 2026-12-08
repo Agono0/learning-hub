@@ -139,7 +139,10 @@ describe('percent sign isolation in the Arabic catalog', () => {
 
   it('holds the percent lines written with literal digits', () => {
     const literal = percentValues
-      .filter(([key, value]) => leakingSigns(key, value) === 0 && barePercents(t.t(key, paramsFor(value))) > 0)
+      .filter(
+        ([key, value]) =>
+          leakingSigns(key, value) === 0 && barePercents(t.t(key, paramsFor(value))) > 0,
+      )
       .map(([key]) => key)
       .sort()
     expect(literal).toEqual(LITERAL_DIGIT_PERCENT_KEYS)
@@ -149,7 +152,11 @@ describe('percent sign isolation in the Arabic catalog', () => {
     // The control: the sign is written apart from its slot, so it is not folded and can
     // cross the digits. If this stops reporting a bare sign, the checks above are blind.
     const control = createTranslator('ar', {
-      ar: { 'bare.space': '{percent} %', 'bare.leading': '%{percent}', folded: FOLDED_SLOT_PERCENT },
+      ar: {
+        'bare.space': '{percent} %',
+        'bare.leading': '%{percent}',
+        folded: FOLDED_SLOT_PERCENT,
+      },
     })
     expect(barePercents(control.t('bare.space', { percent: 42 }))).toBe(1)
     expect(barePercents(control.t('bare.leading', { percent: 42 }))).toBe(1)

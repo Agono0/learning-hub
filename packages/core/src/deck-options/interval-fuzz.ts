@@ -68,8 +68,7 @@ export function fuzzInterval(
   reviewCount: number,
   enabled = true,
 ): FuzzedInterval {
-  if (!Number.isFinite(intervalDays))
-    return { intervalDays: FUZZ_MIN_INTERVAL_DAYS, shiftDays: 0 }
+  if (!Number.isFinite(intervalDays)) return { intervalDays: FUZZ_MIN_INTERVAL_DAYS, shiftDays: 0 }
   if (!enabled) return { intervalDays, shiftDays: 0 }
   const base = Math.round(intervalDays)
   if (base < FUZZ_MIN_INTERVAL_DAYS) return { intervalDays: base, shiftDays: 0 }

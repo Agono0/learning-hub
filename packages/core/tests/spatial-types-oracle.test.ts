@@ -10,11 +10,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import {
-  palace3dSceneSchema,
-  spatialLocusSchema,
-  spatialVector3Schema,
-} from '../src/spatial/types'
+import { palace3dSceneSchema, spatialLocusSchema, spatialVector3Schema } from '../src/spatial/types'
 
 const oracleVector3 = z.tuple([z.number(), z.number(), z.number()])
 
@@ -140,9 +136,9 @@ type IssueLike = { path: readonly PropertyKey[]; message: string }
 type Answer = { success: true; data: unknown } | { success: false; issues: IssueLike[] }
 
 interface SchemaLike {
-  safeParse(raw: unknown):
-    | { success: true; data: unknown }
-    | { success: false; error: { issues: readonly IssueLike[] } }
+  safeParse(
+    raw: unknown,
+  ): { success: true; data: unknown } | { success: false; error: { issues: readonly IssueLike[] } }
 }
 
 interface ValidatorLike extends SchemaLike {

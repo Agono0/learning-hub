@@ -61,7 +61,10 @@ export const RESTORE_KEEPS_TABLES = [
 
 export function restoreKeepingAuth(
   payload: unknown,
-): ReturnType<typeof restoreAll> & { deletions: RestoreDeletionReport; purges: RestorePurgeReport } {
+): ReturnType<typeof restoreAll> & {
+  deletions: RestoreDeletionReport
+  purges: RestorePurgeReport
+} {
   const raw = getRawDb()
   // Read before the replace: the audit rows live in the file being replaced, so afterwards the
   // install would no longer know that anything had been deleted (#3811).
@@ -78,17 +81,19 @@ export function restoreKeepingAuth(
     present.map((t) => [t, raw.prepare(`SELECT * FROM "${t}"`).all() as Row[]]),
   )
   const result = restoreAll(payload)
-  raw.transaction(() => {
-    raw.pragma('defer_foreign_keys = ON')
-    for (const t of present) {
-      raw.prepare(`DELETE FROM "${t}"`).run()
-      const cols = (raw.pragma(`table_info("${t}")`) as { name: string }[]).map((c) => c.name)
-      const insert = raw.prepare(
-        `INSERT INTO "${t}" (${cols.map((c) => `"${c}"`).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
-      )
-      for (const row of kept.get(t)!) insert.run(...cols.map((c) => row[c] ?? null))
-    }
-  }).immediate()
+  raw
+    .transaction(() => {
+      raw.pragma('defer_foreign_keys = ON')
+      for (const t of present) {
+        raw.prepare(`DELETE FROM "${t}"`).run()
+        const cols = (raw.pragma(`table_info("${t}")`) as { name: string }[]).map((c) => c.name)
+        const insert = raw.prepare(
+          `INSERT INTO "${t}" (${cols.map((c) => `"${c}"`).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+        )
+        for (const row of kept.get(t)!) insert.run(...cols.map((c) => row[c] ?? null))
+      }
+    })
+    .immediate()
   // A restore does not undo a deletion. The re-application reads the fresh handle, because the
   // replace reopens the database and the one captured above is no longer the live one.
   const deletions = reapplyRecordedDeletions(deletedRefs)

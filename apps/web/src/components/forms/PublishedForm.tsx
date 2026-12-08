@@ -651,7 +651,10 @@ export function PublishedForm({
                   f.options.map((o, i) => {
                     const chosen = Array.isArray(answers[f.id]) ? (answers[f.id] as string[]) : []
                     return (
-                      <label key={o.id} className="flex min-h-11 items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
+                      <label
+                        key={o.id}
+                        className="flex min-h-11 items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11"
+                      >
                         <input
                           id={i === 0 ? id : undefined}
                           type="checkbox"

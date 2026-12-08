@@ -104,10 +104,7 @@ function host(value: string | undefined): string | null {
  * @param env the environment to read (`process.env`, or an object in a test)
  * @param appVersion the release to fall back to when `GLITCHTIP_RELEASE` is unset
  */
-export function parseTelemetryConfig(
-  env: TelemetryEnv,
-  appVersion = '',
-): TelemetryConfig {
+export function parseTelemetryConfig(env: TelemetryEnv, appVersion = ''): TelemetryConfig {
   const off = env.TELEMETRY_OFF === '1' || env.TELEMETRY_OFF === 'true'
   const problems: string[] = []
 

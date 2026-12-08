@@ -57,7 +57,11 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadTs } from './lib/ts-module.mjs'
 
-const { LEGACY_EN } = await loadTs('../packages/core/src/i18n/catalogs/en.ts', 'check:surface-lanes', import.meta.url)
+const { LEGACY_EN } = await loadTs(
+  '../packages/core/src/i18n/catalogs/en.ts',
+  'check:surface-lanes',
+  import.meta.url,
+)
 const { EAGER_LANE_TAGS } = await loadTs(
   '../packages/core/src/i18n/catalogs/registry.ts',
   'check:surface-lanes',
@@ -488,4 +492,6 @@ const slackFound = reportSlack({
 // eager lane, is wrong whatever the baseline says. They were collected above and never read.
 for (const problem of problems) console.log(`  PROBLEM ${problem}`)
 for (const p of mapProblems) console.log(`  ${p}`)
-process.exit(fresh.length === 0 && problems.length === 0 && mapProblems.length === 0 && !slackFound ? 0 : 1)
+process.exit(
+  fresh.length === 0 && problems.length === 0 && mapProblems.length === 0 && !slackFound ? 0 : 1,
+)

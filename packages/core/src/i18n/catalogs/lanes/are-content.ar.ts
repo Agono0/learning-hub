@@ -61,7 +61,8 @@ export const ar: Record<string, string> = {
   'exam.content.templates.started':
     'تم إنشاء الورقة. ملاحظة المصدر فيها تقول إن الأرقام غير مراجعة.',
   'exam.content.templates.failed': 'لم تنجح العملية.',
-  'exam.content.templates.meta': '{sections, plural, zero {صفر قسم} one {قسم واحد} two {قسمين} few {# أقسام} many {# قسمًا} other {# قسم}}، و{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'exam.content.templates.meta':
+    '{sections, plural, zero {صفر قسم} one {قسم واحد} two {قسمين} few {# أقسام} many {# قسمًا} other {# قسم}}، و{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'exam.content.drill.weakest': 'تدرّب على أضعف قسم',
   'exam.content.drill.weakestNamed': 'تدرّب على أضعف قسم: {name}',
   'exam.content.resume.rule':

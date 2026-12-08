@@ -90,9 +90,7 @@ export function RelatedPanel({
       <div className="label mb-2 flex items-center gap-1.5">
         <Link2 className="h-3 w-3" /> {title ?? t('l6.related.title')}
       </div>
-      {hits === null && !notFound && failed === null && (
-        <div className="text-xs text-faint">…</div>
-      )}
+      {hits === null && !notFound && failed === null && <div className="text-xs text-faint">…</div>}
       {failed !== null && (
         <LoadFailure
           error={failed}
@@ -100,9 +98,7 @@ export function RelatedPanel({
           onRetry={() => setAttempt((n) => n + 1)}
         />
       )}
-      {notFound && (
-        <p className="text-xs text-faint leading-relaxed">{t('l6.related.notFound')}</p>
-      )}
+      {notFound && <p className="text-xs text-faint leading-relaxed">{t('l6.related.notFound')}</p>}
       {hits !== null && hits.length === 0 && (
         <p className="text-xs text-faint">{t('l6.related.empty')}</p>
       )}

@@ -224,4 +224,3 @@ export const en: Record<string, string> = {
   'taskspanels.summary.taskFallback': 'Task #{id}',
   'taskspanels.summary.projectFallback': 'Project #{id}',
 }
-

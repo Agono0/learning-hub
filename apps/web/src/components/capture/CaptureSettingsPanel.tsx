@@ -161,12 +161,7 @@ export function scanRows(
     if (text !== key) return text
     return packs[code as ScanLanguage]?.endonym ?? code
   }
-  const base = (
-    key: string,
-    value: string,
-    consequence: string,
-    labelText?: string,
-  ): PanelRow => ({
+  const base = (key: string, value: string, consequence: string, labelText?: string): PanelRow => ({
     ...row(key, value, consequence, undefined, labelText),
     state: 'ok',
     actionHref: null,

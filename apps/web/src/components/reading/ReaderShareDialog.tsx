@@ -67,8 +67,7 @@ export function ReaderShareDialog({ open, onClose, title, storageKey }: ReaderSh
   const persist = useCallback(
     (next: ShareChoices) => {
       setChoices(next)
-      if (typeof window !== 'undefined')
-        writeDeviceStorage(storageKey, JSON.stringify(next))
+      if (typeof window !== 'undefined') writeDeviceStorage(storageKey, JSON.stringify(next))
     },
     [storageKey],
   )

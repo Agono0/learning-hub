@@ -59,9 +59,8 @@ function insertPageIdRow(table: string, column: string, pageId: string): string 
     const fk = fks.find((f) => f.from === c.name)
     if (fk) {
       const parentCol = fk.to ?? 'id'
-      const parent = raw
-        .prepare(`SELECT "${parentCol}" AS v FROM "${fk.table}" LIMIT 1`)
-        .get() as { v: unknown } | undefined
+      const parent = raw.prepare(`SELECT "${parentCol}" AS v FROM "${fk.table}" LIMIT 1`).get() as
+        { v: unknown } | undefined
       if (!parent) return `no row in ${fk.table} to borrow for ${c.name}`
       names.push(c.name)
       values.push(parent.v)
@@ -101,13 +100,15 @@ function purgeOnePage(): string {
   expect(failed, 'a table the fixture could not build a row for').toEqual([])
   purgeStoredPageOperations(ws.id, [operationId], db)
   const raw = db.$client
-  return PAGE_ID_COLUMNS_WITHOUT_FK.filter(({ table, column }) =>
-    raw.prepare(`SELECT 1 FROM "${table}" WHERE "${column}" = ?`).get(page.id),
+  return (
+    PAGE_ID_COLUMNS_WITHOUT_FK.filter(({ table, column }) =>
+      raw.prepare(`SELECT 1 FROM "${table}" WHERE "${column}" = ?`).get(page.id),
+    )
+      .map((e) => `${e.table}.${e.column}`)
+      // A diagnostic list for a failing expectation, not the report separator: `,` keeps the gate from
+      // reading it as copy.
+      .join(',')
   )
-    .map((e) => `${e.table}.${e.column}`)
-    // A diagnostic list for a failing expectation, not the report separator: `,` keeps the gate from
-    // reading it as copy.
-    .join(',')
 }
 
 describe('the purge of a trashed page', () => {

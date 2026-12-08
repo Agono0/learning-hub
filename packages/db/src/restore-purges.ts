@@ -70,7 +70,9 @@ export function reapplyRecordedPagePurges(
   raw
     .transaction(() => {
       raw.pragma('defer_foreign_keys = ON')
-      const find = raw.prepare('SELECT 1 FROM "workspace_pages" WHERE "id" = ? AND "workspace_id" = ?')
+      const find = raw.prepare(
+        'SELECT 1 FROM "workspace_pages" WHERE "id" = ? AND "workspace_id" = ?',
+      )
       for (const purge of purges) {
         if (find.get(purge.pageId, purge.workspaceId) === undefined) continue
         pageIds.push(purge.pageId)

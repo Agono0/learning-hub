@@ -16,8 +16,13 @@
  * 4. Nelson & Leonesio (1988) — Allocation of Study Time & the Criterion-Dropout Protocol.
  */
 
-
-export type { RelearningItem, RelearningPlan, RelearningSavingsInput, SessionRecord, TrialInput } from './successive-relearning-engine.schema'
+export type {
+  RelearningItem,
+  RelearningPlan,
+  RelearningSavingsInput,
+  SessionRecord,
+  TrialInput,
+} from './successive-relearning-engine.schema'
 
 // ── Canonical Constants ──────────────────────────────────────────────────────
 
@@ -37,15 +42,6 @@ export const CANONICAL_RELEARNING_SCHEDULE_DAYS = [1, 3, 7, 16, 35] as const
 export const BASELINE_FORGETTING_LAMBDA = 0.12
 
 // ── Zod Schemas ─────────────────────────────────────────────────────────────
-
-
-
-
-
-
-
-
-
 
 export interface SessionQueueState {
   activeQueueItemIds: string[]
@@ -275,4 +271,3 @@ export const CALIBRATED_SUCCESSIVE_SUITES: Record<
 }
 
 // ── Route-level input schemas (TD-02) ──────────────────────────────────────
-

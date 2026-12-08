@@ -110,7 +110,12 @@ export const POST = withRoute(async (req: Request) => {
   const language = statedLanguage(body.language)
   if (body.manual !== undefined) {
     const parsed = parseGeneratedCourse(body.manual)
-    const ids = await insertGeneratedCourse(writeScope(principal), parsed, principal.actorId, language)
+    const ids = await insertGeneratedCourse(
+      writeScope(principal),
+      parsed,
+      principal.actorId,
+      language,
+    )
     return Response.json({ ok: true, mode: 'manual', ...ids, course: parsed })
   }
 
@@ -157,7 +162,12 @@ export const POST = withRoute(async (req: Request) => {
     return aiErrorResponse(e)
   }
   const parsed = parseGeneratedCourse(raw)
-  const ids = await insertGeneratedCourse(writeScope(principal), parsed, principal.actorId, language)
+  const ids = await insertGeneratedCourse(
+    writeScope(principal),
+    parsed,
+    principal.actorId,
+    language,
+  )
   return Response.json({ ok: true, ...ids, course: parsed })
 })
 

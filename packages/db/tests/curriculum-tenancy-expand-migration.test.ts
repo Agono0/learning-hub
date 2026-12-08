@@ -49,7 +49,8 @@ describe('migration 770, the curriculum family expand step', () => {
         { id: 770, name: 'curriculum-tenancy-expand' },
       ])
       expect(CURRICULUM_TENANCY_TABLES).toHaveLength(21)
-      for (const table of CURRICULUM_TENANCY_TABLES) expect(workspaceOf(sqlite, table)).toBe('ws-only')
+      for (const table of CURRICULUM_TENANCY_TABLES)
+        expect(workspaceOf(sqlite, table)).toBe('ws-only')
     } finally {
       sqlite.close()
     }

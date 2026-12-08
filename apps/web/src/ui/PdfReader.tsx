@@ -408,18 +408,15 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   // The read is `useReadResult`, not a `catch` that writes `[]`: a rejection used to leave a page that
   // simply had no ink, so the pad and the count both claimed the page was blank when nobody answered
   // (#5662 census).
-  const ink = useReadResult(
-    async () => {
-      const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(strokesUrl)
-      // The stored form is the compact payload, not a stroke: decoding here is what keeps the pad
-      // from being handed a stroke with no points.
-      return body.strokes.flatMap((s) => {
-        const stroke = decodeStroke(s.id, s.payload)
-        return stroke ? [stroke] : []
-      })
-    },
-    strokesUrl,
-  )
+  const ink = useReadResult(async () => {
+    const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(strokesUrl)
+    // The stored form is the compact payload, not a stroke: decoding here is what keeps the pad
+    // from being handed a stroke with no points.
+    return body.strokes.flatMap((s) => {
+      const stroke = decodeStroke(s.id, s.payload)
+      return stroke ? [stroke] : []
+    })
+  }, strokesUrl)
   const inkState = ink.state
   const inkStrokes: InkStroke[] = inkState.status === 'ready' ? inkState.data : []
   // The pad is a controlled component, but the strokes it edits come from a read that only ever
@@ -516,11 +513,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
     >
       {/* The chrome is a pane, the page is not: nothing refracting sits under the body copy,
           because a bending layer under text costs legibility and legibility wins. */}
-      <GlassPanel
-        as="header"
-        radius={18}
-        className="flex flex-wrap items-center gap-2 p-3"
-      >
+      <GlassPanel as="header" radius={18} className="flex flex-wrap items-center gap-2 p-3">
         <h1 className="me-auto text-lg font-semibold">{title}</h1>
         <span className="text-xs opacity-70" data-testid="reader-progress">
           {t('l6.reader.progress', {

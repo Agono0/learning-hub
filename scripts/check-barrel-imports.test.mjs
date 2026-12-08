@@ -128,7 +128,8 @@ test('a subpath the exports map does not reach is counted and not judged', () =>
       'packages/core/src/index.ts': "export * from './thing'\n",
       'packages/core/src/thing.ts': 'export const present = 1\n',
       'packages/core/src/reading/arabic-fonts.ts': 'export const ARABIC_FONTS = 1\n',
-      'apps/web/src/a.ts': "import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'\n",
+      'apps/web/src/a.ts':
+        "import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'\n",
     }
     const written = []
     for (const [name, source] of Object.entries(files)) {

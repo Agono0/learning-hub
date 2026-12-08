@@ -399,7 +399,8 @@ export function PageWorkspace() {
   // One adapter for every panel below, instead of a fresh closure per prop per render. It forwards
   // the key it is handed: the literal that names the sentence lives inside each panel, which is what
   // keeps the surface-catalog generator able to see it.
-  const panelT = (key: string, values?: Record<string, string | number>) => translator.t(key, values)
+  const panelT = (key: string, values?: Record<string, string | number>) =>
+    translator.t(key, values)
   // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -450,7 +451,8 @@ export function PageWorkspace() {
       const r = resolveRef(span)
       if (r.status !== 'resolved') return null
       // A page that embeds itself would only show a copy of what is already on screen.
-      if (r.page.id === detail?.page?.id && !span.parsed.heading && !span.parsed.blockId) return null
+      if (r.page.id === detail?.page?.id && !span.parsed.heading && !span.parsed.blockId)
+        return null
       const id = r.page.id
       let pending = embedCache.current.get(id)
       if (!pending) {
@@ -494,11 +496,7 @@ export function PageWorkspace() {
     if (!loadedId || !workspaceId) return
     const timer = setTimeout(() => {
       const key = `pages-recents:${workspaceId}`
-      const next = recordRecentPage(
-        readRecentPages(readDeviceStorage(key)),
-        loadedId,
-        Date.now(),
-      )
+      const next = recordRecentPage(readRecentPages(readDeviceStorage(key)), loadedId, Date.now())
       setRecents(next)
       writeDeviceStorage(key, JSON.stringify(next))
     }, RECENT_DWELL_MS)
@@ -1724,11 +1722,7 @@ export function PageWorkspace() {
                     onClose={() => setHelpOpen(false)}
                     t={panelT}
                   />
-                  <HistoryPanel
-                    workspaceId={workspaceId}
-                    pageId={detail.page.id}
-                    t={panelT}
-                  />
+                  <HistoryPanel workspaceId={workspaceId} pageId={detail.page.id} t={panelT} />
                   <PageSurgeryPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -1737,10 +1731,7 @@ export function PageWorkspace() {
                     getSelection={() => selectionInBody(editorRef.current, markdown)}
                     t={panelT}
                   />
-                  <LearningPathPanel
-                    workspaceId={workspaceId}
-                    t={panelT}
-                  />
+                  <LearningPathPanel workspaceId={workspaceId} t={panelT} />
                   <GraphInsightsPanel
                     workspaceId={workspaceId}
                     onAction={openInsightAction}
@@ -1752,21 +1743,14 @@ export function PageWorkspace() {
                     requestedReport={insightReport}
                     t={panelT}
                   />
-                  <PathFinderPanel
-                    workspaceId={workspaceId}
-                    from={detail.page.id}
-                    t={panelT}
-                  />
+                  <PathFinderPanel workspaceId={workspaceId} from={detail.page.id} t={panelT} />
                   <CommonContextPanel
                     workspaceId={workspaceId}
                     from={detail.page.id}
                     pair={insightPair}
                     t={panelT}
                   />
-                  <SynthesisPanel
-                    workspaceId={workspaceId}
-                    t={panelT}
-                  />
+                  <SynthesisPanel workspaceId={workspaceId} t={panelT} />
                   <BackupPlanPanel t={panelT} />
                   <StoragePressurePanel t={panelT} />
                   <WorkspaceHomePanel
@@ -1774,10 +1758,7 @@ export function PageWorkspace() {
                     onOpen={(id) => void openPage(id)}
                     t={panelT}
                   />
-                  <HomeCustomizePanel
-                    workspaceId={workspaceId}
-                    t={panelT}
-                  />
+                  <HomeCustomizePanel workspaceId={workspaceId} t={panelT} />
                   <DeadEndsPanel
                     workspaceId={workspaceId}
                     onOpen={(id) => void openPage(id)}
@@ -1805,19 +1786,9 @@ export function PageWorkspace() {
                     canEdit={!readOnly}
                     t={panelT}
                   />
-                  <AuditLogPanel
-                    workspaceId={workspaceId}
-                    pageId={detail.page.id}
-                    t={panelT}
-                  />
-                  <WorkspaceBackupPanel
-                    workspaceId={workspaceId}
-                    t={panelT}
-                  />
-                  <BackupHealthPanel
-                    workspaceId={workspaceId}
-                    t={panelT}
-                  />
+                  <AuditLogPanel workspaceId={workspaceId} pageId={detail.page.id} t={panelT} />
+                  <WorkspaceBackupPanel workspaceId={workspaceId} t={panelT} />
+                  <BackupHealthPanel workspaceId={workspaceId} t={panelT} />
                   <A11yPanel
                     markdown={markdown}
                     onJump={(blockId) => {
@@ -1833,76 +1804,38 @@ export function PageWorkspace() {
                     locale={uiLocale}
                     t={panelT}
                   />
-                  <LinkTypesPanel
-                    workspaceId={workspaceId}
-                    pageId={detail.page.id}
-                    t={panelT}
-                  />
+                  <LinkTypesPanel workspaceId={workspaceId} pageId={detail.page.id} t={panelT} />
                   <PageAliasesSection
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     canEdit={!readOnly}
                   />
-                  <NewPageSettingsPanel
-                    workspaceId={workspaceId}
-                    t={panelT}
-                  />
+                  <NewPageSettingsPanel workspaceId={workspaceId} t={panelT} />
                   <TemplateGalleryPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     onCreatedPage={(id) => void openPage(id)}
                     t={panelT}
                   />
-                  <PageSlugPanel
-                    workspaceId={workspaceId}
-                    pageId={detail.page.id}
-                    t={panelT}
-                  />
-                  <GuestPanel
-                    workspaceId={workspaceId}
-                    pageId={detail.page.id}
-                    t={panelT}
-                  />
+                  <PageSlugPanel workspaceId={workspaceId} pageId={detail.page.id} t={panelT} />
+                  <GuestPanel workspaceId={workspaceId} pageId={detail.page.id} t={panelT} />
                   <PagePresencePanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     canEdit={!readOnly}
                     t={panelT}
                   />
-                  <LiveEditingSwitch
-                    workspaceId={workspaceId}
-                    canChange={!readOnly}
-                    t={panelT}
-                  />
-                  <PageCollabStatus
-                    workspaceId={workspaceId}
-                    pageId={detail.page.id}
-                    t={panelT}
-                  />
-                  <CollabReviewPanel
-                    facts={collabReview}
-                    t={panelT}
-                  />
+                  <LiveEditingSwitch workspaceId={workspaceId} canChange={!readOnly} t={panelT} />
+                  <PageCollabStatus workspaceId={workspaceId} pageId={detail.page.id} t={panelT} />
+                  <CollabReviewPanel facts={collabReview} t={panelT} />
                   <AccessRequestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     t={panelT}
                   />
-                  <ThreadPanel
-                    workspaceId={workspaceId}
-                    pageId={detail.page.id}
-                    t={panelT}
-                  />
-                  <SuggestionPanel
-                    workspaceId={workspaceId}
-                    pageId={detail.page.id}
-                    t={panelT}
-                  />
-                  <DiscussionFooter
-                    workspaceId={workspaceId}
-                    pageId={detail.page.id}
-                    t={panelT}
-                  />
+                  <ThreadPanel workspaceId={workspaceId} pageId={detail.page.id} t={panelT} />
+                  <SuggestionPanel workspaceId={workspaceId} pageId={detail.page.id} t={panelT} />
+                  <DiscussionFooter workspaceId={workspaceId} pageId={detail.page.id} t={panelT} />
                   <LinksPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}

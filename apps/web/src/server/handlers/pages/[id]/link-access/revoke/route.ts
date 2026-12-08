@@ -34,10 +34,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     // working and which one replaced it, in the same transaction as the new address.
     const saved = withTransaction((tx) => {
       const db = tx as unknown as LearningHubDB
-      const written = rotatePageLink(
-        { pageId, address: globalThis.crypto.randomUUID() },
-        { db },
-      )
+      const written = rotatePageLink({ pageId, address: globalThis.crypto.randomUUID() }, { db })
       appendAuditEvent(db, {
         workspaceId,
         actor: requirePrincipal(req, { allowMember: true }).actorId,

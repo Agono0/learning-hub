@@ -115,7 +115,9 @@ export const scenesWorkspaceDimensionMigration: Migration = {
     // 2. the sibling tables: nullable here, stamped where the answer is known.
     for (const table of ['scene_slots', 'scene_prefs'] as const) {
       if (!ctx.addColumn(table, 'workspace_id', 'TEXT')) continue
-      ctx.raw.prepare(`UPDATE "${table}" SET workspace_id = ? WHERE workspace_id IS NULL`).run(workspaceId)
+      ctx.raw
+        .prepare(`UPDATE "${table}" SET workspace_id = ? WHERE workspace_id IS NULL`)
+        .run(workspaceId)
     }
   },
   /**

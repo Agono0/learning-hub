@@ -41,7 +41,10 @@ const payloadSchema = z
     appVersion: z.string().min(1).max(100),
     platform: z.string().max(40),
     deviceAbi: z.string().max(200).optional(),
-    breadcrumbs: z.array(z.record(z.string().max(64), z.unknown())).max(20).optional(),
+    breadcrumbs: z
+      .array(z.record(z.string().max(64), z.unknown()))
+      .max(20)
+      .optional(),
     timestamp: z.union([z.number(), z.string().max(40)]).optional(),
   })
   .strict()

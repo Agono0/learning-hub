@@ -291,7 +291,13 @@ describe('the actor budget refuses failures, not claims (#5865)', () => {
     for (let i = 0; i <= DEFAULT_CLAIM_FAILURE_LIMIT; i++) {
       state = recordRateEvent(state, { nowMs: NOW, windowMs: DEFAULT_CLAIM_WINDOW_MS })
     }
-    expect(checkRate(state, { nowMs: NOW, limit: DEFAULT_CLAIM_FAILURE_LIMIT, windowMs: DEFAULT_CLAIM_WINDOW_MS }).allowed).toBe(false)
+    expect(
+      checkRate(state, {
+        nowMs: NOW,
+        limit: DEFAULT_CLAIM_FAILURE_LIMIT,
+        windowMs: DEFAULT_CLAIM_WINDOW_MS,
+      }).allowed,
+    ).toBe(false)
     return state
   }
 

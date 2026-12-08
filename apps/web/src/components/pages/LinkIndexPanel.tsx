@@ -71,7 +71,8 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.corruption-count-mismatch': '{count} counts disagree with the row table',
   'diagnostics.corruption-foreign-key': '{count} rows fail a foreign key',
   'diagnostics.repair-index': 'Repair the affected pages',
-  'diagnostics.repair-done': 'Repaired {pages, plural, one {# page} other {# pages}}, content untouched.',
+  'diagnostics.repair-done':
+    'Repaired {pages, plural, one {# page} other {# pages}}, content untouched.',
   'diagnostics.repair-full': 'The damage is not localised, so the whole index was rebuilt.',
   'diagnostics.repair-none': 'Nothing to repair.',
   'diagnostics.repair-failed': 'The repair did not finish.',
@@ -282,7 +283,10 @@ export function LinkIndexPanelView({
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             {(corruption.quarantined ?? 0) === 0
               ? t('diagnostics.quarantine-none')
-              : t('diagnostics.quarantine', { count: corruption.quarantined ?? 0, days: QUARANTINE_DAYS })}
+              : t('diagnostics.quarantine', {
+                  count: corruption.quarantined ?? 0,
+                  days: QUARANTINE_DAYS,
+                })}
           </p>
         </div>
       ) : null}
@@ -422,54 +426,57 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
     mismatch: boolean
   } | null>(null)
 
-  const load = useCallback(async (options?: { quiet?: boolean }): Promise<boolean> => {
-    setLoading(true)
-    try {
-      const body = await pagesRequest<{
-        values: DiagnosticsValue[]
-        resolution?: Record<string, number>
-        stale?: { changedPages: number; oldestChangeAt: number | null }
-        corruption?: {
-          total: number
-          quarantined?: number
-          findings: { kind: string }[]
-          repair: CorruptionView['repair']
-        }
-        version?: { stored: number | null; current: number; action: { action: string } }
-        actions?: DiagnosticsAction[]
-      }>('link-index/diagnostics', workspaceId)
-      setValues(body.values)
-      setActions(body.actions ?? null)
-      setResolution(body.resolution ?? null)
-      setStale(body.stale ?? null)
-      setVersion(
-        body.version
-          ? {
-              stored: body.version.stored,
-              current: body.version.current,
-              mismatch: body.version.action.action === 'rebuild',
-            }
-          : null,
-      )
-      setCorruption(
-        body.corruption
-          ? {
-              total: body.corruption.total,
-              quarantined: body.corruption.quarantined ?? 0,
-              kinds: countKinds(body.corruption.findings),
-              repair: body.corruption.repair,
-            }
-          : null,
-      )
-      setError(null)
-      return true
-    } catch {
-      if (!options?.quiet) setError(translate('diagnostics.failed'))
-      return false
-    } finally {
-      setLoading(false)
-    }
-  }, [workspaceId, translate])
+  const load = useCallback(
+    async (options?: { quiet?: boolean }): Promise<boolean> => {
+      setLoading(true)
+      try {
+        const body = await pagesRequest<{
+          values: DiagnosticsValue[]
+          resolution?: Record<string, number>
+          stale?: { changedPages: number; oldestChangeAt: number | null }
+          corruption?: {
+            total: number
+            quarantined?: number
+            findings: { kind: string }[]
+            repair: CorruptionView['repair']
+          }
+          version?: { stored: number | null; current: number; action: { action: string } }
+          actions?: DiagnosticsAction[]
+        }>('link-index/diagnostics', workspaceId)
+        setValues(body.values)
+        setActions(body.actions ?? null)
+        setResolution(body.resolution ?? null)
+        setStale(body.stale ?? null)
+        setVersion(
+          body.version
+            ? {
+                stored: body.version.stored,
+                current: body.version.current,
+                mismatch: body.version.action.action === 'rebuild',
+              }
+            : null,
+        )
+        setCorruption(
+          body.corruption
+            ? {
+                total: body.corruption.total,
+                quarantined: body.corruption.quarantined ?? 0,
+                kinds: countKinds(body.corruption.findings),
+                repair: body.corruption.repair,
+              }
+            : null,
+        )
+        setError(null)
+        return true
+      } catch {
+        if (!options?.quiet) setError(translate('diagnostics.failed'))
+        return false
+      } finally {
+        setLoading(false)
+      }
+    },
+    [workspaceId, translate],
+  )
 
   useEffect(() => {
     void load()
@@ -524,7 +531,9 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
         rows: body.summary.rows,
       })
       setRebuildLine(
-        (await load({ quiet: true })) ? rebuilt : `${rebuilt} ${translate('common.refresh-failed')}`,
+        (await load({ quiet: true }))
+          ? rebuilt
+          : `${rebuilt} ${translate('common.refresh-failed')}`,
       )
     } catch {
       setError(translate('diagnostics.rebuild-failed'))
@@ -548,7 +557,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
         body.findings === 0
           ? translate('diagnostics.repair-none')
           : translate('diagnostics.repair-done', { pages: body.repaired }) +
-              (body.full ? ` ${translate('diagnostics.repair-full')}` : '')
+            (body.full ? ` ${translate('diagnostics.repair-full')}` : '')
       setNotice(
         (await load({ quiet: true }))
           ? repaired

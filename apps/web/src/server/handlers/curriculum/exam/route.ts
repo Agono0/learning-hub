@@ -118,11 +118,11 @@ export const POST = withRoute(async (req: Request) => {
 
   if (action === 'plan') {
     const [exam] = await db
-    .select()
-    .from(examDates)
-    .where(inCurriculumWorkspace(examDates.workspaceId, examScope(req)))
-    .orderBy(desc(examDates.date))
-    .limit(1)
+      .select()
+      .from(examDates)
+      .where(inCurriculumWorkspace(examDates.workspaceId, examScope(req)))
+      .orderBy(desc(examDates.date))
+      .limit(1)
     if (!exam)
       return Response.json({ error: 'no exam set — POST action:set first' }, { status: 404 })
     return Response.json({ ok: true, plan: await buildPlan(exam, examScope(req)) })

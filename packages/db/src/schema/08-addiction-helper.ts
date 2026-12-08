@@ -68,8 +68,8 @@ export const focusAllowlists = table(
   'focus_allowlists',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-  workspaceId: text('workspace_id'),
-  actorId: text('actor_id'),
+    workspaceId: text('workspace_id'),
+    actorId: text('actor_id'),
     name: text('name').notNull(),
     domains: text('domains', { mode: 'json' }).$type<string[]>().notNull(),
     apps: text('apps', { mode: 'json' }).$type<string[]>().notNull(),

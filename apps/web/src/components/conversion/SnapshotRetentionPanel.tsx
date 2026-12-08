@@ -49,10 +49,10 @@ export function formatBytes(bytes: number): string {
 function isSnapshotsView(value: SnapshotsView | undefined): value is SnapshotsView {
   return Boolean(
     value &&
-      value.setting &&
-      typeof value.setting.keepSource === 'boolean' &&
-      typeof value.explainerKey === 'string' &&
-      Array.isArray(value.items),
+    value.setting &&
+    typeof value.setting.keepSource === 'boolean' &&
+    typeof value.explainerKey === 'string' &&
+    Array.isArray(value.items),
   )
 }
 

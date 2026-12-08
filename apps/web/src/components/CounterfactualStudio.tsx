@@ -626,9 +626,7 @@ export function CounterfactualStudio() {
                   <ShieldCheck className="h-4 w-4 text-status-success-text" />
                   {t('s4m.counterfactual.34')}
                 </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  {t('s4m.counterfactual.24')}
-                </p>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.counterfactual.24')}</p>
                 <p className="text-xs text-secondary mt-0.5">{t('s4m.counterfactual.24')}</p>
               </div>
               <Button onClick={handleGradeAssessment}>

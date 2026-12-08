@@ -36,21 +36,27 @@ export {
   CALIBRATED_MISCONCEPTION_SCENARIOS,
 } from './content'
 
-import type { OntologicalBranch, PhenomenologicalPrimitive, ProcessAttribute, ProcessAttributeCategory } from './ontological-shift-engine.schema'
-export type { AttributeContrastPair, ConceptualMisconceptionScenario, MentalModelStage, OntologicalBranch, OntologicalDiagnosisResult, PhenomenologicalPrimitive, PosnerConditions, ProcessAttribute, ProcessAttributeCategory } from './ontological-shift-engine.schema'
+import type {
+  OntologicalBranch,
+  PhenomenologicalPrimitive,
+  ProcessAttribute,
+  ProcessAttributeCategory,
+} from './ontological-shift-engine.schema'
+export type {
+  AttributeContrastPair,
+  ConceptualMisconceptionScenario,
+  MentalModelStage,
+  OntologicalBranch,
+  OntologicalDiagnosisResult,
+  PhenomenologicalPrimitive,
+  PosnerConditions,
+  ProcessAttribute,
+  ProcessAttributeCategory,
+} from './ontological-shift-engine.schema'
 
 // -----------------------------------------------------------------------------
 // Schemas & Types
 // -----------------------------------------------------------------------------
-
-
-
-
-
-
-
-
-
 
 export interface FSRSConceptualShiftCard {
   id: string

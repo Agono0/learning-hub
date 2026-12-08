@@ -68,9 +68,9 @@ describe('a purge leaves a page.purged fact behind', () => {
     const [entry] = ctx.listStoredPageTrash(ctx.workspaceId, Date.now(), '', ctx.db)
     expect(entry).toBeTruthy()
 
-    expect(ctx.purgeStoredPageOperations(ctx.workspaceId, [entry.operationId], ctx.db).sort()).toEqual(
-      [parent.id, child.id].sort(),
-    )
+    expect(
+      ctx.purgeStoredPageOperations(ctx.workspaceId, [entry.operationId], ctx.db).sort(),
+    ).toEqual([parent.id, child.id].sort())
 
     const events = eventsOf(ctx, 'page.purged')
     expect(events).toHaveLength(1)
@@ -86,9 +86,9 @@ describe('a purge leaves a page.purged fact behind', () => {
       { workspaceId: ctx.workspaceId, title: 'Live', markdown: 'body' },
       ctx.db,
     )
-    expect(ctx.purgeStoredPageOperations(ctx.workspaceId, ['op-that-does-not-exist'], ctx.db)).toEqual(
-      [],
-    )
+    expect(
+      ctx.purgeStoredPageOperations(ctx.workspaceId, ['op-that-does-not-exist'], ctx.db),
+    ).toEqual([])
     // The scheduled sweep's own path, on a workspace with no trash at all.
     expect(ctx.purgeExpiredStoredPageTrash(ctx.workspaceId, Date.now(), ctx.db)).toBe(0)
     expect(eventsOf(ctx, 'page.purged')).toHaveLength(0)

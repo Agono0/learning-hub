@@ -151,9 +151,7 @@ export function discoverableCourses(
   const rows = db
     .select()
     .from(courses)
-    .where(
-      and(isNull(courses.retiredAt), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
-    )
+    .where(and(isNull(courses.retiredAt), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
     .orderBy(asc(courses.order))
     .all()
   return rows

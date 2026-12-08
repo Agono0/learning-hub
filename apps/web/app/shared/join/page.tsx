@@ -37,15 +37,10 @@ function JoinPageInner() {
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title={t('share.join.title')}
-        subtitle={t('share.join.subtitle')}
-      />
+      <PageHeader title={t('share.join.title')} subtitle={t('share.join.subtitle')} />
       {channelId === '' ? (
         <Panel title={t('share.join.incomplete.title')}>
-          <Callout tone="warning">
-            {t('share.join.incomplete.body')}
-          </Callout>
+          <Callout tone="warning">{t('share.join.incomplete.body')}</Callout>
           <p className="text-sm">
             <Link className="underline" href="/shared">
               {t('share.join.back')}

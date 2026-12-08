@@ -74,9 +74,11 @@ describe('listCardReports', () => {
   })
 
   it('filters by state in the query', () => {
-    expect(
-      listCardReports(CHANNEL, { database: db, state: 'open' }).map((row) => row.id),
-    ).toEqual(['r3', 'r2', 'r1'])
+    expect(listCardReports(CHANNEL, { database: db, state: 'open' }).map((row) => row.id)).toEqual([
+      'r3',
+      'r2',
+      'r1',
+    ])
   })
 
   it('pages the reports, newest first, without repeating or dropping one', () => {

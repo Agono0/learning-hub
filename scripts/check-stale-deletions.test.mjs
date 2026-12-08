@@ -54,11 +54,17 @@ function commit(dir, files, message, date) {
 }
 
 function run(dir, args = []) {
-  return spawnSync('node', [script, '--base', 'main', '--hours', '12', ...args], { cwd: dir, encoding: 'utf8' })
+  return spawnSync('node', [script, '--base', 'main', '--hours', '12', ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+  })
 }
 
 test('reports a branch that deletes a line the base gained inside the window', () => {
-  const dir = repo({ 'app.ts': 'export const a = 1\nexport const guard = "kept"\n' }, { date: new Date(Date.now() - 3_600_000).toISOString() })
+  const dir = repo(
+    { 'app.ts': 'export const a = 1\nexport const guard = "kept"\n' },
+    { date: new Date(Date.now() - 3_600_000).toISOString() },
+  )
   try {
     const introduced = gitIn(dir, ['rev-parse', '--short', 'HEAD'])
     gitIn(dir, ['checkout', '-q', '-b', 'branch'])
@@ -67,7 +73,10 @@ test('reports a branch that deletes a line the base gained inside the window', (
 
     const result = run(dir)
     assert.equal(result.status, 1, result.stdout + result.stderr)
-    assert.match(result.stdout, /stale-deletions: app\.ts: removes "export const guard = "kept"", which/)
+    assert.match(
+      result.stdout,
+      /stale-deletions: app\.ts: removes "export const guard = "kept"", which/,
+    )
     assert.match(result.stdout, new RegExp(introduced))
     assert.match(result.stderr, /FAIL \(1 removed line/)
   } finally {
@@ -76,7 +85,10 @@ test('reports a branch that deletes a line the base gained inside the window', (
 })
 
 test('passes a branch that deletes a line which landed before the window', () => {
-  const dir = repo({ 'app.ts': 'export const a = 1\nexport const old = 2\n' }, { date: new Date(Date.now() - 3 * 86_400_000).toISOString() })
+  const dir = repo(
+    { 'app.ts': 'export const a = 1\nexport const old = 2\n' },
+    { date: new Date(Date.now() - 3 * 86_400_000).toISOString() },
+  )
   try {
     gitIn(dir, ['checkout', '-q', '-b', 'branch'])
     commit(dir, { 'app.ts': 'export const a = 1\n' }, 'drop an old line', new Date().toISOString())
@@ -90,12 +102,18 @@ test('passes a branch that deletes a line which landed before the window', () =>
 })
 
 test('passes a file that adds as many lines as it removes, a rewrite', () => {
-  const dir = repo({ 'app.ts': 'export const a = 1\nexport const guard = "kept"\n' }, { date: new Date(Date.now() - 3_600_000).toISOString() })
+  const dir = repo(
+    { 'app.ts': 'export const a = 1\nexport const guard = "kept"\n' },
+    { date: new Date(Date.now() - 3_600_000).toISOString() },
+  )
   try {
     gitIn(dir, ['checkout', '-q', '-b', 'branch'])
     commit(
       dir,
-      { 'app.ts': 'export const a = 1\nexport const guard = "kept differently"\nexport const added = 3\n' },
+      {
+        'app.ts':
+          'export const a = 1\nexport const guard = "kept differently"\nexport const added = 3\n',
+      },
       'rewrite the block',
       new Date().toISOString(),
     )
@@ -109,12 +127,20 @@ test('passes a file that adds as many lines as it removes, a rewrite', () => {
 })
 
 test('passes a branch that is simply behind the base', () => {
-  const dir = repo({ 'app.ts': 'export const a = 1\n' }, { date: new Date(Date.now() - 3_600_000).toISOString() })
+  const dir = repo(
+    { 'app.ts': 'export const a = 1\n' },
+    { date: new Date(Date.now() - 3_600_000).toISOString() },
+  )
   try {
     gitIn(dir, ['checkout', '-q', '-b', 'branch'])
     commit(dir, { 'other.ts': 'export const mine = 1\n' }, 'branch work', new Date().toISOString())
     gitIn(dir, ['checkout', '-q', 'main'])
-    commit(dir, { 'app.ts': 'export const a = 1\nexport const theirs = 2\n' }, 'main moves on', new Date().toISOString())
+    commit(
+      dir,
+      { 'app.ts': 'export const a = 1\nexport const theirs = 2\n' },
+      'main moves on',
+      new Date().toISOString(),
+    )
     gitIn(dir, ['checkout', '-q', 'branch'])
 
     const result = run(dir)
@@ -127,7 +153,10 @@ test('passes a branch that is simply behind the base', () => {
 test('skips a generated file named in the manifest', () => {
   const dir = repo(
     { 'gen.txt': 'one\ntwo\n' },
-    { manifest: { files: [{ path: 'gen.txt', generator: 'scripts/gen.mjs' }] }, date: new Date(Date.now() - 3_600_000).toISOString() },
+    {
+      manifest: { files: [{ path: 'gen.txt', generator: 'scripts/gen.mjs' }] },
+      date: new Date(Date.now() - 3_600_000).toISOString(),
+    },
   )
   try {
     gitIn(dir, ['checkout', '-q', '-b', 'branch'])
@@ -144,7 +173,10 @@ test('skips a generated file named in the manifest', () => {
 test('fails loudly rather than green when there is no common ancestor', () => {
   const dir = repo({ 'app.ts': 'export const a = 1\n' })
   try {
-    const result = spawnSync('node', [script, '--base', 'origin/does-not-exist'], { cwd: dir, encoding: 'utf8' })
+    const result = spawnSync('node', [script, '--base', 'origin/does-not-exist'], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
     assert.equal(result.status, 2, result.stdout + result.stderr)
     assert.match(result.stderr, /COULD-NOT-RUN/)
   } finally {

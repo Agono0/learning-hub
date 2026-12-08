@@ -65,7 +65,11 @@ const MEASURE: Record<ReadingMeasure, string> = {
   wide: '80ch',
 }
 const ALIGN: Record<ReadingAlign, string> = { start: 'start', justify: 'justify' }
-const TRACKING: Record<LetterSpacing, string> = { normal: 'normal', wide: '0.02em', wider: '0.05em' }
+const TRACKING: Record<LetterSpacing, string> = {
+  normal: 'normal',
+  wide: '0.02em',
+  wider: '0.05em',
+}
 const PARAGRAPH: Record<ParagraphSpacing, string> = {
   default: 'inherit',
   tight: '0.6em',

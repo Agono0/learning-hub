@@ -93,8 +93,11 @@ function mark(label, startedAt) {
 function reportTiming() {
   if (!timingOn) return
   const total = sections.reduce((sum, entry) => sum + entry.ms, 0)
-  console.log(`land-ready: timing: ${(total / 1000).toFixed(1)}s across ${sections.length} section(s)`)
-  for (const entry of sections) console.log(`land-ready: timing: section ${(entry.ms / 1000).toFixed(1)}s ${entry.label}`)
+  console.log(
+    `land-ready: timing: ${(total / 1000).toFixed(1)}s across ${sections.length} section(s)`,
+  )
+  for (const entry of sections)
+    console.log(`land-ready: timing: section ${(entry.ms / 1000).toFixed(1)}s ${entry.label}`)
   for (const entry of timings.sort((a, b) => b.ms - a.ms).slice(0, 10)) {
     console.log(`land-ready: timing: child ${(entry.ms / 1000).toFixed(1)}s ${entry.label}`)
   }
@@ -104,7 +107,10 @@ function run(command, commandArgs, options = {}) {
   const startedAt = Date.now()
   const result = spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
   timings.push({
-    label: `${command.split('/').pop()} ${commandArgs.map((arg) => (arg.startsWith('/') ? arg.split('/').pop() : arg)).join(' ').slice(0, 90)}`,
+    label: `${command.split('/').pop()} ${commandArgs
+      .map((arg) => (arg.startsWith('/') ? arg.split('/').pop() : arg))
+      .join(' ')
+      .slice(0, 90)}`,
     ms: Date.now() - startedAt,
   })
   return result
@@ -165,7 +171,9 @@ function generatedEntries() {
     return []
   }
   if (!Array.isArray(parsed?.files)) return []
-  return parsed.files.filter((row) => row && typeof row.path === 'string' && typeof row.generator === 'string')
+  return parsed.files.filter(
+    (row) => row && typeof row.path === 'string' && typeof row.generator === 'string',
+  )
 }
 
 /** One repo-relative path against one entry: exact, a directory prefix, or a `*`/`**` pattern. */
@@ -209,7 +217,14 @@ function generatedCollisions(mergeBase) {
   const notes = []
   for (const file of touched) {
     const entry = generatedEntryFor(file, entries)
-    const log = run('git', ['log', '-1', '--format=%h%x09%ct%x09%s', `${mergeBase}..${base}`, '--', file])
+    const log = run('git', [
+      'log',
+      '-1',
+      '--format=%h%x09%ct%x09%s',
+      `${mergeBase}..${base}`,
+      '--',
+      file,
+    ])
     if (log.status !== 0) continue
     const row = log.stdout.trim()
     if (!row) continue
@@ -378,7 +393,10 @@ function recentDeletions({ prBody = '' } = {}) {
         failures.push(
           `this branch deletes ${sentence}. If that is intended, name ${short} in the PR body; if it is not, the file was rebuilt from an older copy and the lines are work already on main`,
         )
-      else notes.push(`${sentence} - below the ${RECENT_MIN_LINES}-line refusal threshold, so this is a note`)
+      else
+        notes.push(
+          `${sentence} - below the ${RECENT_MIN_LINES}-line refusal threshold, so this is a note`,
+        )
     }
 
     if (entry.rewriteLines > 0) {
@@ -644,15 +662,35 @@ function checkTemplateGates() {
     // reads the landing's own files and falls back to the whole tree for every case where that
     // could miss something (the baseline, the rules, biome.json, a deletion, the gate's own
     // scripts). scripts/hooks-rules.mjs names those cases and `scopeDecision` is the list.
-    { label: 'check:hooks', script: 'scripts/check-hooks.mjs', when: true, args: ['--changed-since', from] },
+    {
+      label: 'check:hooks',
+      script: 'scripts/check-hooks.mjs',
+      when: true,
+      args: ['--changed-since', from],
+    },
     // The catalogs. Without these a landing that edits Arabic copy reaches main with no gate
     // reading a catalog at all: check:direction and check:scope-order read markup, not strings.
     // Each one names its own file on failure, which is what lets the inherited-red rule below
     // tell a red this landing caused from one it merely arrived on top of.
-    { label: 'check:arabic', script: 'scripts/check-arabic-quality.mjs', runner: 'tsx', when: true },
-    { label: 'check:i18n-keys-used', script: 'scripts/check-i18n-keys-used.mjs', runner: 'tsx', when: true },
+    {
+      label: 'check:arabic',
+      script: 'scripts/check-arabic-quality.mjs',
+      runner: 'tsx',
+      when: true,
+    },
+    {
+      label: 'check:i18n-keys-used',
+      script: 'scripts/check-i18n-keys-used.mjs',
+      runner: 'tsx',
+      when: true,
+    },
     { label: 'check:copy-literals', script: 'scripts/check-copy-literals.mjs', when: true },
-    { label: 'check:i18n-parity', script: 'scripts/check-i18n-parity.mjs', runner: 'tsx', when: true },
+    {
+      label: 'check:i18n-parity',
+      script: 'scripts/check-i18n-parity.mjs',
+      runner: 'tsx',
+      when: true,
+    },
     // The other half of the surface question: a surface that renders an @/ui component pays for
     // the lanes that component registers itself. A source read with a ratchet baseline, so it
     // runs whenever the landing touches apps/web and costs well under a second.
@@ -676,12 +714,18 @@ function checkTemplateGates() {
       continue
     }
     if (gate.runner === 'tsx' && !existsSync(tsx)) {
-      couldNotRun.push(`${gate.label}: could not run - node_modules/.bin/tsx is missing (${gate.script})`)
+      couldNotRun.push(
+        `${gate.label}: could not run - node_modules/.bin/tsx is missing (${gate.script})`,
+      )
       continue
     }
-    const result = run(gate.runner === 'tsx' ? tsx : process.execPath, [script, ...(gate.args ?? [])], {
-      env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
-    })
+    const result = run(
+      gate.runner === 'tsx' ? tsx : process.execPath,
+      [script, ...(gate.args ?? [])],
+      {
+        env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS },
+      },
+    )
     ran += 1
     if (result.status === 0) continue
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
@@ -727,7 +771,9 @@ function checkCommitIdentity() {
   const range = `${from}..HEAD`
   const script = join(root, 'scripts', 'check-commit-identity.mjs')
   if (!existsSync(script)) {
-    couldNotRun.push(`commit identity: could not run - scripts/check-commit-identity.mjs is missing`)
+    couldNotRun.push(
+      `commit identity: could not run - scripts/check-commit-identity.mjs is missing`,
+    )
     return
   }
   const result = run(process.execPath, [script, '--range', range, '--no-merge-check'])
@@ -764,7 +810,7 @@ async function checkTouchedFiles() {
       `land-ready: could not diff against ${from} (${(diff.stderr ?? '').trim() || `exit ${diff.status}`}), so no touched file was checked`,
     )
     reportTiming()
-  process.exit(2)
+    process.exit(2)
   }
   const touched = diff.stdout
     .split('\n')
@@ -926,7 +972,8 @@ function checkLint(touched) {
   for (const line of (diagnostics.length ? diagnostics : output).slice(0, 5)) {
     failures.push(`eslint: ${line}`)
   }
-  if (failures.length === before) failures.push(`eslint: exited ${result.status} with no diagnostic line`)
+  if (failures.length === before)
+    failures.push(`eslint: exited ${result.status} with no diagnostic line`)
   lines.push(`eslint on the touched files: FAIL (${files.length} file(s), warnings as errors)`)
 }
 
@@ -972,7 +1019,9 @@ if (args.includes('--template-only')) {
   for (const line of lines) console.log(`land-ready: ${line}`)
   for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
   for (const blocked of couldNotRun) console.error(`land-ready: COULD-NOT-RUN ${blocked}`)
-  console.log(`land-ready: template-only pass took ${((Date.now() - startedAt) / 1000).toFixed(1)}s`)
+  console.log(
+    `land-ready: template-only pass took ${((Date.now() - startedAt) / 1000).toFixed(1)}s`,
+  )
   reportTiming()
   process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
 }
@@ -1003,8 +1052,22 @@ if (args.includes('--template-only')) {
  * Everything else a landing carries - images, fonts, wasm, archives - is bytes no gate opens, and
  * reading it here would be disk traffic bought for nothing. */
 const WARM_EXTENSIONS = new Set([
-  'ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs',
-  'json', 'css', 'scss', 'sql', 'md', 'yml', 'yaml', 'toml',
+  'ts',
+  'tsx',
+  'mts',
+  'cts',
+  'js',
+  'jsx',
+  'mjs',
+  'cjs',
+  'json',
+  'css',
+  'scss',
+  'sql',
+  'md',
+  'yml',
+  'yaml',
+  'toml',
 ])
 
 function warmTree() {
@@ -1080,4 +1143,4 @@ if (!failures.length) {
 }
 console.error(`land-ready: ${failures.length} failure(s)`)
 reportTiming()
-  process.exit(1)
+process.exit(1)

@@ -175,7 +175,8 @@ describe('every landed family has a tenancy decision for each of its tables', ()
       }
       if (decision.owns === 'global') {
         if (decision.reason.trim() === '') wrong.push(`${name}: global with no reason`)
-        const columnLine = table.body.split('\n').find((line) => /\bworkspaceId\s*:/.test(line)) ?? ''
+        const columnLine =
+          table.body.split('\n').find((line) => /\bworkspaceId\s*:/.test(line)) ?? ''
         if (columnLine.includes('.notNull()'))
           wrong.push(`${name}: decided global, its column is not nullable`)
         if (writes.includes('value'))

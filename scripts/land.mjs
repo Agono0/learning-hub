@@ -178,7 +178,9 @@ export function composeSquashMessage({ number, title, commits, trailingIssue = f
  * pull request: the refusal is the safe direction, and the lane can fix a title in seconds.
  */
 export async function trailingNumberIsIssue({ api, token, title, number }) {
-  const trailing = String(title ?? '').trim().match(/\(#?(\d+)\)$/)
+  const trailing = String(title ?? '')
+    .trim()
+    .match(/\(#?(\d+)\)$/)
   if (!trailing || Number(trailing[1]) === number) return false
   try {
     const issue = await api(token, `/repos/${REPO}/issues/${trailing[1]}`)
@@ -197,7 +199,8 @@ export const DOOR_TRAILERS = ['Landed-By', 'Landed-Side', 'Landed-PR', 'Landed-H
 export const SIDES = ['instinct', 'bro']
 
 export function landingTrailers({ side, number, headSha }) {
-  if (!SIDES.includes(side)) throw new Error(`side must be one of ${SIDES.join(' or ')}, not ${JSON.stringify(side)}`)
+  if (!SIDES.includes(side))
+    throw new Error(`side must be one of ${SIDES.join(' or ')}, not ${JSON.stringify(side)}`)
   return `Landed-By: Agono0\nLanded-Side: ${side}\nLanded-PR: #${number}\nLanded-Head: ${headSha}`
 }
 
@@ -226,13 +229,19 @@ export function assertOnlyDoorTrailers({ commits }) {
   const found = []
   for (const commit of commits) {
     const raw = commit?.commit?.message ?? commit?.message ?? ''
-    const paragraphs = String(raw).trim().split(/\n\s*\n/)
+    const paragraphs = String(raw)
+      .trim()
+      .split(/\n\s*\n/)
     const last = paragraphs[paragraphs.length - 1] ?? ''
     for (const line of last.split('\n')) {
       const match = line.match(trailer)
       const key = match ? match[1].toLowerCase() : ''
-      const foreign = key && (FOREIGN_TRAILERS.includes(key) || (key.startsWith('landed-') && !DOOR_TRAILERS.map((t) => t.toLowerCase()).includes(key)))
-      if (foreign) found.push(`${match[1]}: (${String(commit?.sha ?? '').slice(0, 10) || 'a commit'})`)
+      const foreign =
+        key &&
+        (FOREIGN_TRAILERS.includes(key) ||
+          (key.startsWith('landed-') && !DOOR_TRAILERS.map((t) => t.toLowerCase()).includes(key)))
+      if (foreign)
+        found.push(`${match[1]}: (${String(commit?.sha ?? '').slice(0, 10) || 'a commit'})`)
     }
   }
   if (found.length) {
@@ -263,13 +272,17 @@ export function assertCommitIsOwner(raw, where = 'the landed commit') {
   const lines = String(raw ?? '').split('\n')
   const [authorName, authorEmail, committerName, committerEmail, ...message] = lines
   const problems = []
-  if (authorEmail !== OWNER_EMAIL) problems.push(`author address ${JSON.stringify(authorEmail)} (${authorName})`)
-  if (committerEmail !== OWNER_EMAIL) problems.push(`committer address ${JSON.stringify(committerEmail)} (${committerName})`)
+  if (authorEmail !== OWNER_EMAIL)
+    problems.push(`author address ${JSON.stringify(authorEmail)} (${authorName})`)
+  if (committerEmail !== OWNER_EMAIL)
+    problems.push(`committer address ${JSON.stringify(committerEmail)} (${committerName})`)
   const body = message.join('\n')
   const trailer = body.split('\n').find((line) => CO_AUTHOR.test(line))
   if (trailer) problems.push(`a co-author trailer: ${JSON.stringify(trailer.trim())}`)
   if (problems.length > 0) {
-    throw new Error(`${where} credits someone other than the owner - ${problems.join('; ')}; refusing to push`)
+    throw new Error(
+      `${where} credits someone other than the owner - ${problems.join('; ')}; refusing to push`,
+    )
   }
   return true
 }
@@ -386,7 +399,8 @@ export const LOCK_MAX_AGE_MS = 45 * 60 * 1000
 
 export function lockBreakReason({ date, now = Date.now(), maxAgeMs = LOCK_MAX_AGE_MS }) {
   const takenAt = Date.parse(date)
-  if (!Number.isFinite(takenAt)) return 'the lock carries no readable time, so its age cannot be trusted'
+  if (!Number.isFinite(takenAt))
+    return 'the lock carries no readable time, so its age cannot be trusted'
   if (now - takenAt > maxAgeMs) {
     return `it was taken ${Math.round((now - takenAt) / 60000)} minutes ago, past the ${maxAgeMs / 60000}-minute limit`
   }
@@ -421,7 +435,10 @@ export async function releaseLandingLock({ api, token, log = () => {} }) {
     // The one write that is safe to repeat: deleting a ref twice either deletes nothing the second
     // time or answers that it is already gone. Retried the same way the reads are, because a release
     // lost to a dead socket leaves the lock behind and refuses every later run inside the window.
-    await retryTransport(() => api(token, path, { method: 'DELETE' }), { method: 'DELETE', url: path })
+    await retryTransport(() => api(token, path, { method: 'DELETE' }), {
+      method: 'DELETE',
+      url: path,
+    })
     log(`landing lock: released ${LOCK_BRANCH}`)
   } catch (err) {
     // Already gone is the state we wanted; anything else is worth a line but must not mask the
@@ -448,11 +465,14 @@ export async function acquireLandingLock({
     const stale = lockBreakReason({ date: held.date })
     const onMain =
       Boolean(held.parent) &&
-      spawnSync('git', ['merge-base', '--is-ancestor', held.parent, 'refs/remotes/origin/main'], { cwd: repo }).status === 0
+      spawnSync('git', ['merge-base', '--is-ancestor', held.parent, 'refs/remotes/origin/main'], {
+        cwd: repo,
+      }).status === 0
     if (stale || !onMain) {
       log(
         `landing lock: breaking the one held at ${held.sha.slice(0, 10)} (${held.message || 'no payload'}) - ${
-          stale || `the main sha it was taken against (${held.parent.slice(0, 10)}) is no longer on main`
+          stale ||
+          `the main sha it was taken against (${held.parent.slice(0, 10)}) is no longer on main`
         }`,
       )
       await releaseLandingLock({ api, token, log })
@@ -486,13 +506,25 @@ export async function acquireLandingLock({
   )
   try {
     // Empty expected value: this succeeds only if the ref does not exist, which is the whole point.
-    git([...creds, 'push', '--quiet', `--force-with-lease=refs/heads/${LOCK_BRANCH}:`, remote, `${lockCommit}:refs/heads/${LOCK_BRANCH}`], { cwd: repo })
+    git(
+      [
+        ...creds,
+        'push',
+        '--quiet',
+        `--force-with-lease=refs/heads/${LOCK_BRANCH}:`,
+        remote,
+        `${lockCommit}:refs/heads/${LOCK_BRANCH}`,
+      ],
+      { cwd: repo },
+    )
   } catch (err) {
     throw new Error(
       `the landing lock was taken between the read and the push (${String(err.message).slice(0, 160)}); nothing was gated or pushed`,
     )
   }
-  log(`landing lock: taken for #${number} at main ${mainSha.slice(0, 10)} (payload "${side} ${new Date().toISOString()} ${headSha}")`)
+  log(
+    `landing lock: taken for #${number} at main ${mainSha.slice(0, 10)} (payload "${side} ${new Date().toISOString()} ${headSha}")`,
+  )
 }
 
 /**
@@ -527,7 +559,10 @@ export function staleBaseCollisions({ repo, mainSha, headSha }) {
     // rebase onto main the branch already carries main's version, and main moves every thirty seconds
     // (2026-12-07: 417192b93 -> 176f6fc523 -> 30be5d06cc in three minutes), so refusing on the move
     // alone refuses every rebased branch. Compare content, not the fact that main touched the file.
-    const differs = git(['diff', '--quiet', mainSha, headSha, '--', file], { cwd: repo, allowFail: true })
+    const differs = git(['diff', '--quiet', mainSha, headSha, '--', file], {
+      cwd: repo,
+      allowFail: true,
+    })
     if (!differs || !differs.failed) continue
     collisions.push({
       file,
@@ -580,8 +615,11 @@ function git(args, { cwd, env, allowFail = false } = {}) {
       maxBuffer: 1 << 28,
     }).trim()
   } catch (err) {
-    if (allowFail) return { failed: true, stdout: String(err.stdout || ''), stderr: String(err.stderr || '') }
-    throw new Error(`git ${args.join(' ')} failed: ${String(err.stderr || err.message).slice(0, 400)}`)
+    if (allowFail)
+      return { failed: true, stdout: String(err.stdout || ''), stderr: String(err.stderr || '') }
+    throw new Error(
+      `git ${args.join(' ')} failed: ${String(err.stderr || err.message).slice(0, 400)}`,
+    )
   }
 }
 
@@ -612,18 +650,25 @@ function assertLandReady(commit, base, log, repo) {
     })
     const output = `${result.stdout || ''}${result.stderr || ''}`.trim()
     if (result.error) {
-      throw new Error(`land-ready could not run (${result.error.message}); refusing to push a tree nothing checked`)
+      throw new Error(
+        `land-ready could not run (${result.error.message}); refusing to push a tree nothing checked`,
+      )
     }
     if (result.status === 0) {
       const ok = output.split('\n').filter((line) => line.includes('land-ready: ok'))[0]
       log(`land-ready: ${(ok || 'ok').replace(/^land-ready: /, '')}`)
       return
     }
-    const lines = output.split('\n').map((line) => line.trim()).filter(Boolean)
+    const lines = output
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
     const failures = lines.filter((line) => line.includes('land-ready: FAIL')).slice(0, 8)
     const detail = failures.length ? failures.join('; ') : lines.slice(-3).join('; ')
     if (result.status === 2) {
-      throw new Error(`land-ready could not run (exit 2): ${detail}; refusing to push a tree nothing checked`)
+      throw new Error(
+        `land-ready could not run (exit 2): ${detail}; refusing to push a tree nothing checked`,
+      )
     }
     throw new Error(`land-ready refused this tree (exit ${result.status}): ${detail}`)
   } finally {
@@ -744,7 +789,10 @@ export function buildMergeTree({ repo, mainSha, headSha, log = () => {} }) {
         allowFail: true,
       })
       if (merged && merged.failed) {
-        const conflicts = git(['diff', '--name-only', '--diff-filter=U'], { cwd: worktree, allowFail: true })
+        const conflicts = git(['diff', '--name-only', '--diff-filter=U'], {
+          cwd: worktree,
+          allowFail: true,
+        })
         git(['merge', '--abort'], { cwd: worktree, allowFail: true })
         const list = (conflicts.stdout || '').split('\n').filter(Boolean)
         throw new Error(
@@ -972,7 +1020,17 @@ export async function land({
   const phase = (what) => log(`land: ${what} (+${((Date.now() - startedAt) / 1000).toFixed(1)}s)`)
   const creds = credentialArgs(tokenFile)
   const fetchRefs = () =>
-    git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+    git(
+      [
+        ...creds,
+        'fetch',
+        '--quiet',
+        remote,
+        `+refs/pull/${number}/head:refs/land/pr-${number}`,
+        '+refs/heads/main:refs/remotes/origin/main',
+      ],
+      { cwd: repo },
+    )
   const readShas = () => ({
     mainSha: git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }),
     headSha: git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo }),
@@ -983,10 +1041,18 @@ export async function land({
   phase('refs fetched')
   const lander = assertLanderIsMain(repo, { override: landerOverride })
   let { mainSha, headSha } = readShas()
-  assertExpectedHead({ expected: expectHead, fetched: headSha, apiHead: pr.head?.sha, branch: pr.head?.ref, number })
+  assertExpectedHead({
+    expected: expectHead,
+    fetched: headSha,
+    apiHead: pr.head?.sha,
+    branch: pr.head?.ref,
+    number,
+  })
   // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
   if (pr.head?.sha && headSha !== pr.head.sha) {
-    log(`fetched head ${headSha.slice(0, 10)} is not the pull request head ${pr.head.sha.slice(0, 10)}; fetching again`)
+    log(
+      `fetched head ${headSha.slice(0, 10)} is not the pull request head ${pr.head.sha.slice(0, 10)}; fetching again`,
+    )
     fetchRefs()
     ;({ mainSha, headSha } = readShas())
     const now = await api(token, `/repos/${REPO}/pulls/${number}`)
@@ -1024,146 +1090,177 @@ export async function land({
       log(`attempt ${attempt} of ${attempts}: rebuilding onto main ${mainSha.slice(0, 10)}`)
     }
     try {
-    assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })
+      assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })
 
-    try {
-      tree = buildMergeTree({ repo, mainSha, headSha, log })
-    } catch (err) {
-      // A stale view of main is indistinguishable from a real conflict until it is fetched again,
-      // and main moves under every lane while it works. One retry after a fetch, then the error
-      // stands and says it retried.
-      log(`merge did not apply: ${err.message.slice(0, 160)}`)
-      log('fetching main once and retrying')
-      fetchRefs()
-      ;({ mainSha, headSha } = readShas())
       try {
         tree = buildMergeTree({ repo, mainSha, headSha, log })
-      } catch (retryErr) {
-        throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
-      }
-    }
-    phase('merge tree built')
-
-    // A stale generated artifact used to be a refusal and nothing more: the gate could only say no, and
-    // a branch whose catalogs were one input behind cost the lane a run (#6283). Regenerate it here,
-    // re-verify with the generator's own --check, and commit the regenerated tree - unless regenerating
-    // would delete a line the branch itself added, in which case the landing stops rather than commit
-    // the generator's answer over a person's work.
-    //
-    // The order is the fix: regenerate, then check, then land. `assertLandReady` below runs the gate in
-    // a worktree of the commit this function is about to push, so the verdict is taken on the merged
-    // tree including this regeneration. Take the verdict before this line and it measures a tree that
-    // is not the one that lands - which is what happened on #6552, whose landing comment says the gates
-    // ran at `b807ef37` (the branch head) while `417192b93` is what landed; that landing left
-    // `gen-surface-catalogs --check` failing on a subset nothing regenerated, and every landing after
-    // it refused on that inconsistency instead of on its own diff. Do not move this call below the
-    // commit or below `assertLandReady` because it looks tidier there.
-      regenerated = []
-    if (!cheapNext) {
-      ;({ tree } = regenerate({
-      repo,
-      tree,
-      mainSha,
-      headSha,
-        log: (line) => {
-          log(line)
-          regenerated.push(line)
-        },
-      }))
-    } else {
-      log('traffic:rebase-only - the commits main gained touch nothing a generator reads, so the artefacts are still current')
-    }
-    phase('artefacts regenerated')
-
-    // Before the commit is written: a squash of a branch whose content is already on main has no diff.
-    assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
-
-    const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
-    const landedTrailers = landingTrailers({ side, number, headSha })
-    writeFileSync(messageFile, `${message.title}\n\n${message.body}\n\n${landedTrailers}\n`)
-    const identity = {
-      GIT_AUTHOR_NAME: OWNER_NAME,
-      GIT_AUTHOR_EMAIL: OWNER_EMAIL,
-      GIT_COMMITTER_NAME: OWNER_NAME,
-      GIT_COMMITTER_EMAIL: OWNER_EMAIL,
-    }
-      commit = git(['commit-tree', tree, '-p', mainSha, '-F', messageFile], { cwd: repo, env: identity })
-
-    // The commit exists and is not pushed yet: this is the last place a wrong identity can be caught
-    // without touching main.
-    assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
-
-    // And the last content gate before main moves: the tree that is about to be pushed, checked out
-    // and checked, so a red stops the landing rather than reporting on one that already happened.
-    // A gate-only run has to tell a refusal apart from a run that never finished: a refusal writes a
-    // verdict that says refused and exits 2, while a run that is killed leaves no verdict at all.
-    // The lock goes on here: everything above (merge tree, regeneration) is independent of main
-    // standing still, everything below is not. Held through the push.
-    await acquireLandingLock({ api, token, repo, remote, creds, mainSha, headSha, number, side, log })
-    lockHeld = true
-    if (!cheapNext) {
-      phase('gate starting')
-      try {
-        gate(commit, mainSha, log, repo)
-        phase('gate passed')
       } catch (err) {
-        if (!gateOnly) throw err
-        const refusalPath = verdictOut || join(tmpdir(), `land-verdict-${number}.json`)
-        writeFileSync(
-          refusalPath,
-          `${JSON.stringify({ schemaVersion: 1, number, headSha, mainSha, tree, commit, verdict: 'refused', reason: String(err.message || err), gatedAt: new Date().toISOString() }, null, 2)}\n`,
+        // A stale view of main is indistinguishable from a real conflict until it is fetched again,
+        // and main moves under every lane while it works. One retry after a fetch, then the error
+        // stands and says it retried.
+        log(`merge did not apply: ${err.message.slice(0, 160)}`)
+        log('fetching main once and retrying')
+        fetchRefs()
+        ;({ mainSha, headSha } = readShas())
+        try {
+          tree = buildMergeTree({ repo, mainSha, headSha, log })
+        } catch (retryErr) {
+          throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
+        }
+      }
+      phase('merge tree built')
+
+      // A stale generated artifact used to be a refusal and nothing more: the gate could only say no, and
+      // a branch whose catalogs were one input behind cost the lane a run (#6283). Regenerate it here,
+      // re-verify with the generator's own --check, and commit the regenerated tree - unless regenerating
+      // would delete a line the branch itself added, in which case the landing stops rather than commit
+      // the generator's answer over a person's work.
+      //
+      // The order is the fix: regenerate, then check, then land. `assertLandReady` below runs the gate in
+      // a worktree of the commit this function is about to push, so the verdict is taken on the merged
+      // tree including this regeneration. Take the verdict before this line and it measures a tree that
+      // is not the one that lands - which is what happened on #6552, whose landing comment says the gates
+      // ran at `b807ef37` (the branch head) while `417192b93` is what landed; that landing left
+      // `gen-surface-catalogs --check` failing on a subset nothing regenerated, and every landing after
+      // it refused on that inconsistency instead of on its own diff. Do not move this call below the
+      // commit or below `assertLandReady` because it looks tidier there.
+      regenerated = []
+      if (!cheapNext) {
+        ;({ tree } = regenerate({
+          repo,
+          tree,
+          mainSha,
+          headSha,
+          log: (line) => {
+            log(line)
+            regenerated.push(line)
+          },
+        }))
+      } else {
+        log(
+          'traffic:rebase-only - the commits main gained touch nothing a generator reads, so the artefacts are still current',
         )
+      }
+      phase('artefacts regenerated')
+
+      // Before the commit is written: a squash of a branch whose content is already on main has no diff.
+      assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
+
+      const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
+      const landedTrailers = landingTrailers({ side, number, headSha })
+      writeFileSync(messageFile, `${message.title}\n\n${message.body}\n\n${landedTrailers}\n`)
+      const identity = {
+        GIT_AUTHOR_NAME: OWNER_NAME,
+        GIT_AUTHOR_EMAIL: OWNER_EMAIL,
+        GIT_COMMITTER_NAME: OWNER_NAME,
+        GIT_COMMITTER_EMAIL: OWNER_EMAIL,
+      }
+      commit = git(['commit-tree', tree, '-p', mainSha, '-F', messageFile], {
+        cwd: repo,
+        env: identity,
+      })
+
+      // The commit exists and is not pushed yet: this is the last place a wrong identity can be caught
+      // without touching main.
+      assertCommitIsOwner(
+        git(['log', '-1', `--format=${record}`, commit], { cwd: repo }),
+        'the commit about to be pushed',
+      )
+
+      // And the last content gate before main moves: the tree that is about to be pushed, checked out
+      // and checked, so a red stops the landing rather than reporting on one that already happened.
+      // A gate-only run has to tell a refusal apart from a run that never finished: a refusal writes a
+      // verdict that says refused and exits 2, while a run that is killed leaves no verdict at all.
+      // The lock goes on here: everything above (merge tree, regeneration) is independent of main
+      // standing still, everything below is not. Held through the push.
+      await acquireLandingLock({
+        api,
+        token,
+        repo,
+        remote,
+        creds,
+        mainSha,
+        headSha,
+        number,
+        side,
+        log,
+      })
+      lockHeld = true
+      if (!cheapNext) {
+        phase('gate starting')
+        try {
+          gate(commit, mainSha, log, repo)
+          phase('gate passed')
+        } catch (err) {
+          if (!gateOnly) throw err
+          const refusalPath = verdictOut || join(tmpdir(), `land-verdict-${number}.json`)
+          writeFileSync(
+            refusalPath,
+            `${JSON.stringify({ schemaVersion: 1, number, headSha, mainSha, tree, commit, verdict: 'refused', reason: String(err.message || err), gatedAt: new Date().toISOString() }, null, 2)}\n`,
+          )
+          await releaseLandingLock({ api, token, log })
+          lockHeld = false
+          log(
+            `gate-only: REFUSED #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)}: ${String(err.message || err).slice(0, 300)}`,
+          )
+          log(`verdict written to ${refusalPath}`)
+          process.exit(2)
+        }
+      }
+
+      if (gateOnly) {
+        const verdictPath = verdictOut || join(tmpdir(), `land-verdict-${number}.json`)
+        const verdict = {
+          schemaVersion: 1,
+          number,
+          headSha,
+          mainSha,
+          tree,
+          commit,
+          verdict: 'pass',
+          gatedAt: new Date().toISOString(),
+        }
+        writeFileSync(verdictPath, `${JSON.stringify(verdict, null, 2)}\n`)
         await releaseLandingLock({ api, token, log })
         lockHeld = false
-        log(`gate-only: REFUSED #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)}: ${String(err.message || err).slice(0, 300)}`)
-        log(`verdict written to ${refusalPath}`)
-        process.exit(2)
+        log(
+          `gate-only: PASS #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`,
+        )
+        log(`verdict written to ${verdictPath}`)
+        return { ...message, commit, tree, mainSha, headSha, verdict: 'pass', verdictPath }
       }
-    }
 
-    if (gateOnly) {
-      const verdictPath = verdictOut || join(tmpdir(), `land-verdict-${number}.json`)
-      const verdict = {
-        schemaVersion: 1,
-        number,
-        headSha,
+      if (dryRun) {
+        await releaseLandingLock({ api, token, log })
+        lockHeld = false
+        log(
+          `dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`,
+        )
+        log(`title: ${message.title}`)
+        log(`body:\n${message.body}`)
+        return { dryRun: true, commit, tree, mainSha, ...message }
+      }
+
+      git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], {
+        cwd: repo,
+      })
+      assertMainUnmoved(
         mainSha,
-        tree,
-        commit,
-        verdict: 'pass',
-        gatedAt: new Date().toISOString(),
-      }
-      writeFileSync(verdictPath, `${JSON.stringify(verdict, null, 2)}\n`)
-      await releaseLandingLock({ api, token, log })
-      lockHeld = false
-      log(`gate-only: PASS #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
-      log(`verdict written to ${verdictPath}`)
-      return { ...message, commit, tree, mainSha, headSha, verdict: 'pass', verdictPath }
-    }
+        git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }),
+        remote,
+      )
 
-    if (dryRun) {
-      await releaseLandingLock({ api, token, log })
-      lockHeld = false
-      log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
-      log(`title: ${message.title}`)
-      log(`body:\n${message.body}`)
-      return { dryRun: true, commit, tree, mainSha, ...message }
-    }
-
-    git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
-    assertMainUnmoved(mainSha, git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }), remote)
-
-    git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
+      git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
       pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
-    if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
-    await releaseLandingLock({ api, token, log })
-    lockHeld = false
-    // The push is verified: this is the attempt that landed, and the loop is done. Without this the
-    // loop went on to rebuild onto the commit it had just pushed, the base check refused because
-    // main had moved to it, and every successful landing ended in "landing did not complete an
-    // attempt" - a door reporting failure after it had already landed (#86fbf595).
-    landedOnAttempt = attempt
-    break
+      if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+      await releaseLandingLock({ api, token, log })
+      lockHeld = false
+      // The push is verified: this is the attempt that landed, and the loop is done. Without this the
+      // loop went on to rebuild onto the commit it had just pushed, the base check refused because
+      // main had moved to it, and every successful landing ended in "landing did not complete an
+      // attempt" - a door reporting failure after it had already landed (#86fbf595).
+      landedOnAttempt = attempt
+      break
     } catch (err) {
       // Only a race is worth another attempt. A refusal about the tree - a stale artefact that would
       // not regenerate, a lost line, a red gate - is a finding about the branch and is thrown as is.
@@ -1171,7 +1268,10 @@ export async function land({
         await releaseLandingLock({ api, token, log })
         lockHeld = false
       }
-      const raced = /main moved|main is at .*expected|expected .*main is at|cannot lock ref|is at [0-9a-f]+ but expected/i.test(err.message)
+      const raced =
+        /main moved|main is at .*expected|expected .*main is at|cannot lock ref|is at [0-9a-f]+ but expected/i.test(
+          err.message,
+        )
       attemptLog.push({ attempt, main: mainSha.slice(0, 10), refused: err.message.slice(0, 200) })
       if (!raced || attempt === attempts) {
         if (attemptLog.length > 1) {
@@ -1211,14 +1311,18 @@ export async function land({
           )
         }
       } catch (classifyErr) {
-        log(`could not classify the traffic refusal (${classifyErr.message.slice(0, 80)}); rebuilding to be safe`)
+        log(
+          `could not classify the traffic refusal (${classifyErr.message.slice(0, 80)}); rebuilding to be safe`,
+        )
       }
       log(`attempt ${attempt} of ${attempts} refused for traffic: ${err.message.slice(0, 160)}`)
     }
   }
   if (!landedOnAttempt) throw new Error('landing did not complete an attempt')
   if (landedOnAttempt > 1) {
-    log(`landed on attempt ${landedOnAttempt} of ${attempts}; main moved between attempts: ${attemptLog.map((a) => a.main).join(' -> ')}`)
+    log(
+      `landed on attempt ${landedOnAttempt} of ${attempts}; main moved between attempts: ${attemptLog.map((a) => a.main).join(' -> ')}`,
+    )
   }
 
   // Post-landing, on what the remote now holds rather than on what was written here. Everything
@@ -1268,23 +1372,37 @@ export async function land({
 
   try {
     await retrying('post-landing fetch', async () => {
-      git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+      git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], {
+        cwd: repo,
+      })
     })
-    assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
+    assertCommitIsOwner(
+      git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }),
+      'the commit now on main',
+    )
     await retrying('landed comment', () =>
-      api(token, `/repos/${REPO}/issues/${number}/comments`, { method: 'POST', body: { body: note } }),
+      api(token, `/repos/${REPO}/issues/${number}/comments`, {
+        method: 'POST',
+        body: { body: note },
+      }),
     )
     await retrying('pull request close', () =>
       api(token, `/repos/${REPO}/pulls/${number}`, { method: 'PATCH', body: { state: 'closed' } }),
     )
   } catch (err) {
-    log(`LANDING SUCCEEDED: ${commit} is on main. The bookkeeping after it did not complete: ${err.message}`)
+    log(
+      `LANDING SUCCEEDED: ${commit} is on main. The bookkeeping after it did not complete: ${err.message}`,
+    )
     log(`Verify with: git fetch origin && git merge-base --is-ancestor ${commit} origin/main`)
-    log(`Then post "ahmed: landed ${commit}" on #${number} and close it yourself. Do not re-land: the content is already on main.`)
+    log(
+      `Then post "ahmed: landed ${commit}" on #${number} and close it yourself. Do not re-land: the content is already on main.`,
+    )
     return { ...message, commit, tree, mainSha, closed: false, bookkeepingFailed: true }
   }
 
-  log(`landed ${number} sha=${commit} stripped_trailers=${message.stripped} tree=${tree.slice(0, 10)}`)
+  log(
+    `landed ${number} sha=${commit} stripped_trailers=${message.stripped} tree=${tree.slice(0, 10)}`,
+  )
   return { ...message, commit, tree, mainSha, closed: true }
 }
 
@@ -1296,23 +1414,37 @@ export async function land({
  * parent is that same main, and its tree is the tree the verdict recorded. A verdict for a different
  * main is not a verdict, and reusing one is how a rebase quietly overwrites newer content.
  */
-async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin', side = 'instinct', log = console.log }) {
+async function landFromVerdict({
+  path,
+  token,
+  tokenFile,
+  repo,
+  remote = 'origin',
+  side = 'instinct',
+  log = console.log,
+}) {
   const verdict = JSON.parse(readFileSync(path, 'utf8'))
   for (const key of ['number', 'headSha', 'mainSha', 'tree', 'commit', 'verdict']) {
     if (!verdict[key]) throw new Error(`the verdict at ${path} has no ${key}`)
   }
   if (verdict.verdict !== 'pass') {
-    throw new Error(`the verdict at ${path} is "${verdict.verdict}", not a pass: ${verdict.reason || 'no reason recorded'}`)
+    throw new Error(
+      `the verdict at ${path} is "${verdict.verdict}", not a pass: ${verdict.reason || 'no reason recorded'}`,
+    )
   }
   const creds = credentialArgs(tokenFile)
-  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], {
+    cwd: repo,
+  })
   const now = git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo })
   if (now !== verdict.mainSha) {
     throw new Error(
       `main moved: the verdict was gated against ${verdict.mainSha} and main is now ${now}. Refusing to reuse a verdict taken against a different main; re-run --gate-only.`,
     )
   }
-  const parents = git(['rev-list', '--parents', '-n1', verdict.commit], { cwd: repo }).split(' ').slice(1)
+  const parents = git(['rev-list', '--parents', '-n1', verdict.commit], { cwd: repo })
+    .split(' ')
+    .slice(1)
   if (parents.length !== 1 || parents[0] !== verdict.mainSha) {
     throw new Error(
       `the gated commit ${verdict.commit} has parents ${parents.join(', ')}; a landing has exactly one, and it is the main the verdict names (${verdict.mainSha})`,
@@ -1320,7 +1452,9 @@ async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin'
   }
   const tree = git(['rev-parse', `${verdict.commit}^{tree}`], { cwd: repo })
   if (tree !== verdict.tree) {
-    throw new Error(`the gated commit's tree is ${tree}, not the ${verdict.tree} the verdict recorded`)
+    throw new Error(
+      `the gated commit's tree is ${tree}, not the ${verdict.tree} the verdict recorded`,
+    )
   }
   assertCommitIsOwner(
     git(['log', '-1', '--format=%an\n%ae\n%cn\n%ce\n%B', verdict.commit], { cwd: repo }),
@@ -1342,7 +1476,10 @@ async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin'
       GIT_COMMITTER_EMAIL: OWNER_EMAIL,
     },
   })
-  assertNoTrailer(git(['log', '-1', '--format=%B', landedCommit], { cwd: repo }), 'the commit about to be pushed')
+  assertNoTrailer(
+    git(['log', '-1', '--format=%B', landedCommit], { cwd: repo }),
+    'the commit about to be pushed',
+  )
   log(
     `verdict pass for #${verdict.number}, head ${verdict.headSha.slice(0, 10)} gated on main ${verdict.mainSha.slice(0, 10)}; pushing ${landedCommit.slice(0, 10)} (stamped)`,
   )
@@ -1365,7 +1502,9 @@ async function landFromVerdict({ path, token, tokenFile, repo, remote = 'origin'
   } finally {
     await releaseLandingLock({ api: call, token, log })
   }
-  log(`landed from verdict: ${verdict.number} sha=${landedCommit} tree=${tree.slice(0, 10)} gated_against=${verdict.mainSha.slice(0, 10)}`)
+  log(
+    `landed from verdict: ${verdict.number} sha=${landedCommit} tree=${tree.slice(0, 10)} gated_against=${verdict.mainSha.slice(0, 10)}`,
+  )
   return { ...verdict, commit: landedCommit, closed: false }
 }
 
@@ -1384,7 +1523,10 @@ if (isMain) {
   const tokenIndex = argv.indexOf('--token-file')
   const tokenFile = tokenIndex >= 0 ? argv[tokenIndex + 1] : null
   const repoIndex = argv.indexOf('--repo-dir')
-  const repo = repoIndex >= 0 ? argv[repoIndex + 1] : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
+  const repo =
+    repoIndex >= 0
+      ? argv[repoIndex + 1]
+      : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
   const reconciledIndex = argv.indexOf('--reconciled')
   const reconciled = reconciledIndex >= 0 ? (argv[reconciledIndex + 1] ?? '') : ''
   const attemptsIndex = argv.indexOf('--attempts')

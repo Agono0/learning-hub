@@ -759,7 +759,11 @@ export function WorkedExampleStudio({
               label={
                 audioMuted ? t('s4m.workedexample.audio.unmute') : t('s4m.workedexample.audio.mute')
               }
-              title={audioMuted ? t('s4m.workedexample.audio.unmuteTitle') : t('s4m.workedexample.audio.muteTitle')}
+              title={
+                audioMuted
+                  ? t('s4m.workedexample.audio.unmuteTitle')
+                  : t('s4m.workedexample.audio.muteTitle')
+              }
               onClick={() => setAudioMuted(!audioMuted)}
               className="rounded-xl border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
             >
@@ -881,7 +885,9 @@ export function WorkedExampleStudio({
                 {currentProblem.problemStatement}
               </p>
               <div className="mt-3 flex flex-wrap gap-2 text-xs text-faint">
-                <span className="font-semibold text-tertiary">{t('s4m.workedexample.problem.prerequisites')}</span>
+                <span className="font-semibold text-tertiary">
+                  {t('s4m.workedexample.problem.prerequisites')}
+                </span>
                 {currentProblem.prerequisites.map((pre, idx) => (
                   <span
                     key={idx}
@@ -969,7 +975,8 @@ export function WorkedExampleStudio({
                             <code>{step.content}</code>
                           </div>
                           <p className="panel-inset text-xs text-secondary leading-relaxed p-3">
-                            <strong>{t('s4m.workedexample.step.justification')}</strong> {step.explanation}
+                            <strong>{t('s4m.workedexample.step.justification')}</strong>{' '}
+                            {step.explanation}
                           </p>
                         </div>
                       ) : null}
@@ -978,8 +985,10 @@ export function WorkedExampleStudio({
                       {status.isOmitted && isCurrent && !isCompleted ? (
                         <div className="flex flex-col gap-4">
                           <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-status-warning-text">
-                            <strong>{t('s4m.workedexample.step.scaffoldedLabel')}</strong> {t('s4m.workedexample.step.scaffoldedBefore')} (
-                            <em>{step.governingPrinciple}</em>){t('s4m.workedexample.step.scaffoldedAfter')}
+                            <strong>{t('s4m.workedexample.step.scaffoldedLabel')}</strong>{' '}
+                            {t('s4m.workedexample.step.scaffoldedBefore')} (
+                            <em>{step.governingPrinciple}</em>)
+                            {t('s4m.workedexample.step.scaffoldedAfter')}
                           </div>
 
                           {/* Multiple Choice Fading Option */}
@@ -1036,7 +1045,9 @@ export function WorkedExampleStudio({
                                 aria-label={t('studio.workedExample.deriveTarget')}
                                 value={clozeInput}
                                 onChange={(e) => setClozeInput(e.target.value)}
-                                placeholder={t('s4m.workedexample.step.targetPlaceholder', { target: step.clozeTarget })}
+                                placeholder={t('s4m.workedexample.step.targetPlaceholder', {
+                                  target: step.clozeTarget,
+                                })}
                                 className="rounded-xl border border-white/10 bg-slate-900 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                               />
                             </div>
@@ -1188,7 +1199,8 @@ export function WorkedExampleStudio({
                   </h4>
                   <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-10 font-mono text-indigo-300">
                     {t('s4m.workedexample.explanation.target', {
-                      step: currentProblem.selfExplanationPrompts[activePromptIndex].targetStepIndex,
+                      step: currentProblem.selfExplanationPrompts[activePromptIndex]
+                        .targetStepIndex,
                     })}
                   </span>
                 </div>
@@ -1346,7 +1358,9 @@ export function WorkedExampleStudio({
 
                 {/* Misconception Category Selector */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-faint">{t('s4m.workedexample.erroneous.category')}</span>
+                  <span className="text-xs font-semibold text-faint">
+                    {t('s4m.workedexample.erroneous.category')}
+                  </span>
                   {(
                     [
                       'invariant_violation',
@@ -1462,7 +1476,9 @@ export function WorkedExampleStudio({
                           })}
                         </span>
                         <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 text-secondary font-mono">
-                          {t('s4m.workedexample.deck.diff', { difficulty: card.suggestedDifficulty })}
+                          {t('s4m.workedexample.deck.diff', {
+                            difficulty: card.suggestedDifficulty,
+                          })}
                         </span>
                       </div>
 

@@ -6,9 +6,11 @@
  */
 export const en: Record<string, string> = {
   'focus.block.title': 'Sites you keep away from',
-  'focus.block.subtitle': 'While a locked session runs, the session allowlist decides. The rest of the day, this list does.',
+  'focus.block.subtitle':
+    'While a locked session runs, the session allowlist decides. The rest of the day, this list does.',
   'focus.block.empty.title': 'Sites you block land here',
-  'focus.block.empty.body': 'Add a site you open without meaning to. Subdomains come with it, so one entry covers the whole site.',
+  'focus.block.empty.body':
+    'Add a site you open without meaning to. Subdomains come with it, so one entry covers the whole site.',
   'focus.block.add': 'Add a site',
   'focus.block.add.placeholder': 'example.com',
   'focus.block.add.note': 'Why (optional)',
@@ -41,7 +43,8 @@ export const en: Record<string, string> = {
   'ambient.scenes.hidden.failed': 'That scene was not brought back. Try again.',
   'focus.allowlist.loading': 'Loading presets…',
   'focus.allowlist.title': 'Allowlist presets',
-  'focus.allowlist.subtitle': 'A preset is frozen into the session when it starts. Edits here apply to future sessions only.',
+  'focus.allowlist.subtitle':
+    'A preset is frozen into the session when it starts. Edits here apply to future sessions only.',
   'focus.allowlist.namePlaceholder': 'New preset name…',
   'focus.allowlist.nameLabel': 'New preset name',
   'focus.allowlist.create': 'Create',
@@ -57,7 +60,8 @@ export const en: Record<string, string> = {
   'focus.allowlist.save': 'Save preset',
   'focus.allowlist.done': 'Done',
   'focus.allowlist.defaultBadge': 'default',
-  'focus.allowlist.counts': '{domains, plural, one {# site} other {# sites}} · {apps, plural, one {# app} other {# apps}}',
+  'focus.allowlist.counts':
+    '{domains, plural, one {# site} other {# sites}} · {apps, plural, one {# app} other {# apps}}',
   'focus.allowlist.edit': 'Edit',
   'focus.allowlist.editLabel': 'Edit preset {name}',
   'focus.allowlist.delete': 'Delete preset {name}',
@@ -67,16 +71,20 @@ export const en: Record<string, string> = {
   'focus.allowlist.addDomainLabel': 'Add an allowed domain',
   'focus.allowlist.addAppLabel': 'Add an allowed desktop app',
   'focus.precheck.title': 'Before you commit',
-  'focus.precheck.reachable': 'Only these stay reachable — every other site and desktop app is blocked:',
+  'focus.precheck.reachable':
+    'Only these stay reachable — every other site and desktop app is blocked:',
   'focus.precheck.appPrefix': 'app: {name}',
   'focus.precheck.noExtras': 'No extras selected yet.',
   'focus.precheck.auditTitle': 'Permission audit:',
   'focus.precheck.checking': 'Checking what this device can enforce…',
   'focus.precheck.granted': 'granted',
   'focus.precheck.needed': 'needed',
-  'focus.precheck.webOnly': 'Web host: the browser extension is the only shield — no OS-level lock. Windows or Android unlocks the stronger tiers.',
-  'focus.precheck.noTier': 'No enforcement tier is fully granted yet — provisioning steps above raise it.',
-  'focus.precheck.confirm': 'I understand: this device stays locked until the timer ends or the 4-hour cap',
+  'focus.precheck.webOnly':
+    'Web host: the browser extension is the only shield — no OS-level lock. Windows or Android unlocks the stronger tiers.',
+  'focus.precheck.noTier':
+    'No enforcement tier is fully granted yet — provisioning steps above raise it.',
+  'focus.precheck.confirm':
+    'I understand: this device stays locked until the timer ends or the 4-hour cap',
   'focus.precheck.perm.device_owner': 'Device Owner provisioning',
   'focus.precheck.perm.lock_task': 'Lock Task Mode pinning',
   'focus.precheck.perm.device_admin': 'Device admin (anti-uninstall)',
@@ -87,18 +95,21 @@ export const en: Record<string, string> = {
   'focus.precheck.perm.extension_bridge': 'Browser extension bridge',
   'focus.exit.request': 'Request early exit - starts a 60-second wait',
   'focus.exit.cooldown': 'Early exit cooldown: {sec}s remaining',
-  'focus.exit.wait': 'Breathe. The wait is the point: it lets the impulse pass before you act on it.',
+  'focus.exit.wait':
+    'Breathe. The wait is the point: it lets the impulse pass before you act on it.',
   'focus.exit.stay': 'Go back to focus',
   'focus.exit.setPin': 'Set your exit PIN (first use)',
   'focus.exit.checkingPin': 'Checking PIN setup…',
-  'focus.exit.pinWhy': 'Leaving early needs this PIN and a written reason. Both stay on this device.',
+  'focus.exit.pinWhy':
+    'Leaving early needs this PIN and a written reason. Both stay on this device.',
   'focus.exit.pinLabel': 'Exit PIN (4-12 digits)',
   'focus.exit.pinRepeat': 'Repeat the PIN',
   'focus.exit.pinMismatch': 'The two PINs do not match yet',
   'focus.exit.savePin': 'Save the PIN and continue',
   'focus.exit.cooldownDone': 'The wait is over. Confirm to end the session',
   'focus.exit.reasonLabel': 'Why are you breaking focus? (at least 20 characters)',
-  'focus.exit.reasonPlaceholder': 'Name the impulse and what you will do instead. This goes into your history.',
+  'focus.exit.reasonPlaceholder':
+    'Name the impulse and what you will do instead. This goes into your history.',
   'focus.exit.pinField': 'Exit PIN',
   'focus.exit.refused': 'Exit refused',
   'focus.exit.confirm': 'Confirm early exit',

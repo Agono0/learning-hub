@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  EMBED_PROVIDERS,
-  decideEmbed,
-  hostMatches,
-  providerFor,
-} from '../src/embeds/hosts'
+import { EMBED_PROVIDERS, decideEmbed, hostMatches, providerFor } from '../src/embeds/hosts'
 import {
   EDGE_LIMIT,
   NODE_DESCRIPTION_LIMIT,

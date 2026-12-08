@@ -192,11 +192,7 @@ export function ExamPrepPlanActions({
             </Button>
           )}
           {confirm && !saved && (
-            <div
-              className="space-y-2"
-              role="group"
-              aria-label={t('exam.profiles.confirmTemplate')}
-            >
+            <div className="space-y-2" role="group" aria-label={t('exam.profiles.confirmTemplate')}>
               <p className="text-sm font-medium">
                 Replace the saved template with {minutes} minutes per week for all active courses?
                 Rest day: {restDay === '' ? 'none' : DAYS[Number(restDay)]}.

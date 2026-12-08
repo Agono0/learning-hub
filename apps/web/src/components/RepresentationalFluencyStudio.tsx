@@ -517,8 +517,8 @@ export function RepresentationalFluencyStudio() {
                   </div>
                   <span dir="auto" className="text-11 text-tertiary">
                     {t('s4m.reprfluency.lesh', {
-                    mode: CANONICAL_MODALITY_CATALOG[secondaryModality].leshEquivalent,
-                  })}
+                      mode: CANONICAL_MODALITY_CATALOG[secondaryModality].leshEquivalent,
+                    })}
                   </span>
                 </div>
 

@@ -53,11 +53,7 @@ test('scan leaves alone the shapes it says it does not see', () => {
 })
 
 test('evaluate reports a new object and a stale entry, and ignores the ones that match', () => {
-  const findings = [
-    { key: 'a.tsx:COPY' },
-    { key: 'b.tsx:COPY' },
-    { key: 'new.tsx:COPY' },
-  ]
+  const findings = [{ key: 'a.tsx:COPY' }, { key: 'b.tsx:COPY' }, { key: 'new.tsx:COPY' }]
   const { added, stale } = evaluate(findings, ['a.tsx:COPY', 'b.tsx:COPY', 'gone.tsx:COPY'])
   assert.deepEqual(
     added.map((f) => f.key),
