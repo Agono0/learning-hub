@@ -1459,4 +1459,5 @@ export const ar: Record<string, string> = {
   'audio.sound.wind.name': 'رياح',
   'audio.sound.wind_chimes.description': 'أجراس ناعمة من حين لآخر.',
   'audio.sound.wind_chimes.name': 'أجراس الريح',
+  'print.refusal.notAllowed': 'الطباعة مقفولة في الـworkspace ده.',
 }
