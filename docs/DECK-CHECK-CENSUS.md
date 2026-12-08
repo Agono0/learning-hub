@@ -112,3 +112,28 @@ The check scan is the gate: `npx vitest run tests/deck-check-baseline.test.ts` f
 
 The scoped-read scan is a source grep: a `select(` chain whose `where` mentions `workspaceId`, over
 `apps/web/src/server/handlers`, twelve sites, plus the scenes repo.
+
+## What the scope-spent check found
+
+A route that threads a workspace into a callee is not scoped unless the callee spends that scope on
+the row it reads or writes. Checked on main `3b9e78684`, one callee at a time, for the routes this
+work calls fixed. Four of them fail it. Each is labelled by how sure the reading is.
+
+- **highlights/cards** (high confidence). `createCardsFromHighlights` reads the highlight by id with
+  no workspace filter, and that highlight's text becomes the card's default back, so a caller can
+  copy another workspace's highlight into their own deck and read it back. `highlights` has no
+  workspace column of its own; it reaches one through `sourceId`, so the join to `sources` is the
+  only way in. Fixed in its own PR.
+- **notes POST** (high confidence). `createNote` spends the scope on the note row and the bullets,
+  then resolves a wikilink by title across every workspace, writes a `note_links` row pointing at
+  that note, and returns its id in `links[]`. Not this lane's file: #7329 and #7331 are in
+  `packages/db/src/repos/notes.ts`.
+- **exam-prep/accept** (high confidence). It checks every deck in `body.deckIds`, but that list is
+  optional and omitted means every deck, which `loadReadinessInputs` takes without a workspace. So
+  the open `exam-prep/plan` row is reached by a second route, and the count below is one short.
+- **self-explanation/cards** (medium). The dedupe read of `cards.sourceKey` is unscoped, but
+  `cards_source_key_idx` is a unique index on `sourceKey` alone, so one workspace's card already
+  blocks another workspace's export - a silent skip today. Scoping that read on its own answers
+  `SQLITE_CONSTRAINT_UNIQUE` as a 500 instead, so the fix is a composite unique index on
+  `(workspaceId, sourceKey)`, the shape `decks_workspace_name_idx` already uses. That is a
+  migration, not a predicate, and it is not in any of the tenancy PRs.
