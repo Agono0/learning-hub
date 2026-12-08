@@ -55,6 +55,8 @@ registerLaneCatalogs({
     "cls.mock.pageTitle": "Curriculum",
     "cls.mock.paperTitle": "{title}: {count, plural, one {# question} other {# questions}}",
     "cls.mock.question": "Question {n}",
+    "cls.mock.recUnlocked": "unlocked, not yet mastered",
+    "cls.mock.recUnlocks": "{count, plural, one {# skill unlocks once this is mastered} other {# skills unlock once this is mastered}}",
     "cls.mock.removeLesson": "Remove lesson",
     "cls.mock.removeUnit": "remove unit",
     "cls.mock.rest": "rest",

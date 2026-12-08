@@ -27,6 +27,7 @@ import {
   purchaseMarketItem,
   recordDialecticDebate,
   submitDialecticVerdict,
+  INSTALL_CONTENT_SCOPE,
 } from '@learning-hub/db'
 import { json, tool, type RegisteredTool } from '../tool-kit'
 
@@ -191,7 +192,7 @@ export const communityTools: RegisteredTool[] = [
     (args) => {
       let targetPalaceId = args.palaceId
       if (!targetPalaceId) {
-        const created = createPalace({ name: args.palaceName ?? 'Memory Palace' })
+        const created = createPalace(INSTALL_CONTENT_SCOPE, { name: args.palaceName ?? 'Memory Palace' })
         targetPalaceId = created.palace.id
       }
 

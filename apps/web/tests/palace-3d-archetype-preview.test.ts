@@ -12,7 +12,7 @@ let palaceId = 0
 
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
-  palaceId = db.createPalace({ name: 'Home' }).palace.id
+  palaceId = db.createPalace(db.INSTALL_CONTENT_SCOPE, { name: 'Home' }).palace.id
   route = await import('../src/server/handlers/spatial/palace-3d/route')
 })
 

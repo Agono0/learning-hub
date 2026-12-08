@@ -32,6 +32,7 @@ import {
   updateIfThenPlan,
   xpEvents,
   type LearningHubDB,
+  INSTALL_CONTENT_SCOPE,
 } from '../src/index'
 
 let testDb: LearningHubDB
@@ -62,7 +63,7 @@ afterAll(() => {
 
 describe('Goals repository (Batch B4)', () => {
   it('creates, lists, updates, and deletes WOOP goals with status transition detection', () => {
-    const g1 = createGoal(
+    const g1 = createGoal(INSTALL_CONTENT_SCOPE,
       {
         wish: 'Master Distributed Systems',
         outcome: 'Lead architecture decisions confidently',
@@ -105,7 +106,7 @@ describe('Goals repository (Batch B4)', () => {
   })
 
   it('manages goal-quote bindings with cascade deletion', () => {
-    const goal = createGoal({ wish: 'Daily writing practice' }, { db: testDb })
+    const goal = createGoal(INSTALL_CONTENT_SCOPE, { wish: 'Daily writing practice' }, { db: testDb })
     linkGoalQuote(goal.id, 42, { db: testDb })
     linkGoalQuote(goal.id, 99, { db: testDb })
 

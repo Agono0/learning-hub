@@ -118,7 +118,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
 
   if (body.action === 'rollback') {
@@ -238,7 +238,7 @@ export const POST = withRoute(async (req: Request) => {
     }
   }
 
-  const row = installTheme({
+  const row = installTheme(writeScope(principal), {
     themeId: manifest.id,
     name: manifest.name,
     version: manifest.version,

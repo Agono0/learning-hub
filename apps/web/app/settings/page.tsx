@@ -172,6 +172,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { GlassPanel } from '@/components/ui/glass-panel'
+import { MemberSettingsPanel } from '@/components/settings/MemberSettingsPanel'
 import './settings-lane-catalogs'
 
 const PROVIDERS: {
@@ -449,14 +450,26 @@ export default function SettingsPage() {
   const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
+  // #7701: the seat, read once, before anything that needs one is asked for. Everything this page
+  // loads is the install's single settings row, which a member session is refused, so the six reads
+  // below are enabled by the answer rather than by the mount.
+  const meQuery = useQuery<{ isOwner?: boolean }>({
+    queryKey: ['me', 'seat'],
+    queryFn: () => apiGet<{ isOwner?: boolean }>('/api/me'),
+    staleTime: 5 * 60_000,
+  })
+  const seatKnown = meQuery.isSuccess
+  const isOwner = meQuery.data?.isOwner === true
   const settingsRead = useQuery<{ settings: SettingsRow }>({
     queryKey: queryKeys.settings,
     queryFn: () => apiGet<{ settings: SettingsRow }>('/api/settings'),
+    enabled: isOwner,
   })
   const data = settingsRead.data
   const fsrsQuery = useQuery<FsrsStatusResponse>({
     queryKey: ['fsrs-status', 'global'],
     queryFn: () => apiGet<FsrsStatusResponse>('/api/fsrs/optimize'),
+    enabled: isOwner,
   })
   // M2-21: while a Max Focus session runs, the device is locked — the server
   // refuses settings PUT (423) and the UI mirrors that rule so saving is
@@ -465,6 +478,7 @@ export default function SettingsPage() {
     queryKey: ['focus-max-lock'],
     queryFn: () => apiGet('/api/focus/max'),
     refetchInterval: 10000,
+    enabled: isOwner,
   })
   // A read that did not answer is not the answer "no session is running". Read as one, it left the
   // form open during a session, the save came back 423, and the taxonomy has no 423 branch - so the
@@ -755,6 +769,21 @@ export default function SettingsPage() {
   }
 
   const meta = PROVIDERS.find((p) => p.key === provider) ?? PROVIDERS[0]!
+
+  // #7701: a member's page is its own render, not the owner's page with holes in it. Everything below
+  // reads the install's single settings row - the AI key among it - and this page already says so
+  // where it branches on `seatRefusalOf(settingsRead.error)` and draws a seat refusal instead of a
+  // retry (#7592). What a member does have is the preferences migration 749 made per-actor, so those
+  // are what the page is for them.
+  if (seatKnown && !isOwner)
+    return (
+      <div className="w-full space-y-5">
+        <MotionSurface id="settings.page">
+          <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
+        </MotionSurface>
+        <MemberSettingsPanel />
+      </div>
+    )
 
   return (
     <div className="w-full space-y-5">

@@ -40,7 +40,7 @@
  *
  * What it does not do, and the run says so when it matters: it does not judge a call whose callee
  * signature it cannot find (`unjudged`, printed and a failure - a call it cannot resolve is not a
- * pass, and the exit says so), it does not follow an id through a
+ * pass, and the run exits 2 rather than 1), it does not follow an id through a
  * helper of the handler's own, and it does not read a body id that arrives as a query string, a
  * header, or a form field - those are other classes.
  *
@@ -682,6 +682,10 @@ function main() {
     console.log('  whose signature carries the workspace')
     return 1
   }
+  // A call this gate could not judge is a could-not-run, not a finding: #7560 settled the same
+  // question for check:row-scope, and the two gates answer one question. Exit 2 is this repo
+  // could-not-run code, which run-checks.mjs reports as COULD-NOT-RUN, so a lane that broke
+  // nothing is not told it broke something and the reds stay readable.
   if (scan.unjudged.length > 0) {
     console.log(
       `  ${scan.unjudged.length} call(s) could not be judged (printed above), and this check cannot answer for them`,
@@ -689,7 +693,7 @@ function main() {
     console.log(
       '  a call whose callee signature cannot be found is not a pass: give the callee a signature this scan can read, or make the call one it can see through',
     )
-    return 1
+    return 2
   }
   return 0
 }

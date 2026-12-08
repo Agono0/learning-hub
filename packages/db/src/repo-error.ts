@@ -60,25 +60,32 @@ export const REPO_ERROR_STATUS: Readonly<Record<string, number>> = {
   invalid_tournament: 400,
   session_invalid_state: 400,
   // The page family: `PageError` in `@learning-hub/core/pages` has taken a code since long before
-  // #6601, and none of them was mapped anywhere, so every page refusal answered 500 while two
-  // handlers worked around it by hand (#7941). These names are unprefixed - `not_found`, `locked` -
-  // so a later family must not reuse one of them for a different cause. `slug_exhausted` is absent
-  // on purpose: retry exhaustion is a fault, and a 4xx would blame the caller for it.
+  // #6601, and none of them was mapped anywhere, so every page refusal answered 500 while the page
+  // routes worked around it by hand in `pageAction` (#7941). These names are unprefixed - `not_found`,
+  // `locked` - so a later family must not reuse one of them for a different cause.
+  //
+  // Every status here is the one `pageAction` already answered with: 404 for absent, 409 for locked,
+  // 400 for everything else. The conflict codes are 400 rather than 409 because that is what the
+  // page surface has always answered and its copy is keyed to the code, not the status
+  // (`workspace-limit-refusal.test.ts` builds from a 400). Whether a duplicate title should be a 409
+  // is a separate decision about that surface, not something this table should change on its own.
+  // `slug_exhausted` is absent on purpose: retry exhaustion is a fault, and a 4xx would blame the
+  // caller for it.
   not_found: 404,
   workspace_unavailable: 404,
-  already_exists: 409,
-  duplicate_id: 409,
-  duplicate_operation: 409,
-  already_undone: 409,
   locked: 409,
-  workspace_protected: 409,
-  read_only_snapshot: 409,
-  stale_link: 409,
-  stale_mention: 409,
-  stale_time: 409,
-  invalid_restore: 409,
-  edited_after_import: 409,
-  workspace_limit: 409,
+  already_exists: 400,
+  duplicate_id: 400,
+  duplicate_operation: 400,
+  already_undone: 400,
+  workspace_protected: 400,
+  read_only_snapshot: 400,
+  stale_link: 400,
+  stale_mention: 400,
+  stale_time: 400,
+  invalid_restore: 400,
+  edited_after_import: 400,
+  workspace_limit: 400,
   cycle: 400,
   depth_limit: 400,
   bad_target: 400,
@@ -103,7 +110,7 @@ export const REPO_ERROR_STATUS: Readonly<Record<string, number>> = {
   invalid_time: 400,
   invalid_title: 400,
   invalid_week_start: 400,
-  file_too_large: 413,
+  file_too_large: 400,
   // The tasks family (#6601): every throw in `repos/tasks.ts` was a refusal of the caller's own
   // request - a row that is absent, a name that is empty, a tag that is taken - and every one of
   // them answered 500. The codes name the row the caller asked for and the value the repo refused.

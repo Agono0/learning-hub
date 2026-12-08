@@ -26,15 +26,20 @@ This body is the index: every task with its id, title, size and dependencies. Ea
 - **Where the spec and the tree disagree, the tree is what is true**, and the spec entry is corrected in the same PR that touches it.
 - **A task is done when its screen has been looked at**: 360 and 1280, light and dark, and Arabic at 360. A DOM test is evidence about behaviour, not about layout. Three lanes could not merge tonight for want of a rendered page, and the runner in RV-10 is what makes it cheap.
 - **Sizes** describe the PR, not the feature: `S` about a day, `M` two to three days, `L` a week or more or a schema change.
+- **Spec citations name a path at commit `42ecf671e`.** `docs/product-spec` is not in the tree; `docs/spec-inventory.md` is the in-tree record of every path it named. A citation carries the commit so a reader can `git show 42ecf671e:<path>` from the row.
 
 ## Start here: the ten things that are worse than unfinished
+
+> **This ranking predates today's landings and is not a work queue until it is re-ranked.** Every row below was checked against the tree at `b6f0121139` on 2026-12-08 and every one is contradicted: nine are done, and the tenth is moot because its work landed. Do not pick from this table. Pick from the ticked task index, or re-rank a row from the tree before you rank it. Every stale number in "What this board corrects" was measured on 2026-12-04 and never re-run, and the two biggest misses are both cases where the code got better and the document did not. Three sections re-ranked; the only thing that needs the owner is the billing cluster: sections 4 and 7 had no owner-decisions at all, and area 8's one decision row, `SUB-1`, is the wrong row for the gap it was meant to cover.
+>
+> **A row that names an artefact decays, and a row that names a behaviour does not.** Across eight sections, the rows that named a missing module, a missing route, a missing screen or a second queue were almost all closed by work that landed before the row was filed - the counts were right when they were written and the tree moved. The rows that survive name a behaviour: nothing notifies, nothing survives a reload, nothing is said when mail is held, a failed read is drawn as an empty one. A commit closes an artefact by accident; it does not close a behaviour.
 
 Each is a screen or a build telling someone something untrue. They are first because a wrong answer costs more than a missing feature.
 
 | # | what | task |
 | --- | --- | --- |
 | 1 | 19 files on main do not typecheck, one of them the exam packs screen (TS2300). Nothing merges onto a tree that does not compile. | `C1` (exam) |
-| 2 | Main is red on `check:design-laws` at `ExamSelfCheck.tsx:72`, which blocks every lane's merge. | `DEF-1` |
+| 2 | Main is red on the design-laws DOM test at `ExamSelfCheck.tsx:72`, which blocks every lane's merge. | `DEF-1` |
 | 3 | A held capture is lost on reload, and the share sheet never says how much room it needed. | `CAP-1` |
 | 4 | The device queue lives in `localStorage` and dies at 5 MB, with no warning before the device is full. | `CAP-4`, `CAP-5` |
 | 5 | "Keep it" on held mail creates no capture: the body is stored and the route only marks the row released. | `CAP-18` |
@@ -46,20 +51,38 @@ Each is a screen or a build telling someone something untrue. They are first bec
 - [x] C1 (Start here item 1) — cleared by `eb1308ac` (Dec 4, 02:25 UTC), which removed the duplicate import block from the 18 real files. The 19th file the board named, `lib/local-graph-layout.ts`, was a false positive: a duplicate import inside a worker template string, not code.
 
 
+
+## The ten rows, checked
+
+| # | the row's claim | what the tree says | the line that settles it |
+| --- | --- | --- | --- |
+| 1 | 19 files do not typecheck, one the exam packs screen | Done, and the board already ticked it below the table | tick line "cleared by `eb1308ac`"; `apps/web/app/exam-sim/packs/page.tsx` has 3 imports, no duplicate. `tsc` cannot run here, so this one rests on the commit and the tick |
+| 2 | design-laws DOM test red at `ExamSelfCheck.tsx:72` | Done | `apps/web/src/components/exam-profiles/ExamSelfCheck.tsx:77` reads `border-danger-strong`; no `border-rose-500` in the file |
+| 3 | a held capture is lost on reload; the sheet never says how much room it needed | Contradicted | `apps/web/app/capture/share-target/route.ts:5` holds files in a bounded on-disk handoff container (ten items, 20 MB, oldest dropped first, `:88-118`); `apps/web/src/lib/capture-outbox-idb.ts:2` is the outbox in IndexedDB |
+| 4 | the queue lives in `localStorage` and dies at 5 MB, with no warning | Contradicted | `apps/web/src/lib/capture-outbox-idb.ts:2-8`: one object store keyed by `clientId`, and the old `lh.capture.outbox.v1` value is migrated in and deleted. The storage warning row exists as `storageRow` in `apps/web/src/components/capture/CaptureSettingsPanel.tsx` |
+| 5 | "Keep it" on held mail creates no capture | Contradicted | `apps/web/src/server/handlers/capture/mail/settings/route.ts:13`: `release-held` "becomes a capture and the row is marked released with the capture id" |
+| 6 | the share target is GET with title/text/url only | Contradicted | `apps/web/public/manifest.webmanifest:31-34` declares `"method": "POST"`, `"enctype": "multipart/form-data"`, and `:39` a `files` field accepting `image/*` and more |
+| 7 | `/settings/capture` prints the key as the label, English only | Contradicted | `apps/web/src/components/capture/CaptureSettingsPanel.tsx:8-12` describes that as the state it used to be in ("It used to render the row's own key as the label"), and every row now takes its label from the catalog |
+| 8 | the automation quota's cap fails open when the limit key is missing | Contradicted, it fails closed | `packages/db/src/repos/automation-quota.ts:36-37` returns `{ limit: null, unreadable: true }` for a missing, non-finite or negative limit; `packages/db/src/automation-engine.ts:197` turns that into `limit_unreadable` and records the drop. `workspaceRunQuota` is passed at the dispatch sites, e.g. `handlers/automations/[id]/backfill/route.ts:72` and `handlers/automations/usage/route.ts:44` |
+| 9 | the vault revocation audits zero wraps because no wrap is ever created | Contradicted | `apps/web/src/server/handlers/vault/epoch/route.ts:10-14`: "until it did, `saveWrap` had no caller anywhere in the tree". The POST that records a device wrap now exists, and wraps are listed at `:98` and `:136` |
+| 10 | the quota branch is 20 commits behind and diverged | Moot | the quota code is on main, at the two files row 8 names |
+
 ## What this board corrects
 
 A board that inherits stale numbers is not trustworthy, so these are stated with where they came from. Most were quoted at the owner tonight and are wrong.
 
-1. **Reading is not "37 modules with no reader".** The studio wired them: 85 of 85 have a reader path. The real gap is 371 exports with no caller, and 651 of the reading spec's 1,139 rule ids in no source file at all.
-2. **The English catalog cost is a named chain, not a suspicion.** `app-translator` passes `undefined` into `createTranslator`'s default, the registry imports `en`, `en` spreads `LANE_EN`, `lanes/index` assigns `LANE_EN_MAPS`, and `en-lanes.ts` is a generated static import of 194 lane files totalling 1,093,848 bytes. The Arabic half was split months ago and the English half never was, and both waived routes in the route-bytes baseline name this split as their own removal condition.
+The gate is a DOM test, not a script. `check:design-laws` is not a script in `package.json`; the gate is `apps/web/tests/design-laws.test.ts`, run with `bun run --filter @learning-hub/web test:dom` (or `npm run test:dom -- tests/design-laws.test.ts` from `apps/web`), with per-file counts in `apps/web/tests/design-laws-dark-token-baseline.json`, `-pale-text-` and `-rose-`, and the recorded quantities in `scripts/baseline-quantities.json`. At `b6f0121139` the dark-token baseline records 0 files, zero-tolerance (measured 2026-12-06), pale-text 4 files, rose 209 files (per-entry, 2026-12-08). A reader who greps for `check:design-laws` finds nothing and concludes the gate was removed.
+
+1. **Reading is not "37 modules with no reader".** The studio wired them: 85 of 85 have a reader path. The real gap is 371 exports with no caller, and 585 of the reading spec's 1,140 rule ids in no source file at all.
+2. **The English catalog cost is a named chain, not a suspicion.** `app-translator` passes `undefined` into `createTranslator`'s default, the registry imports `en`, `en` spreads `LANE_EN`, `lanes/index` assigns `LANE_EN_MAPS`, and `en-lanes.ts` is a generated static import of the lane files, so the lane files are what to measure: 664 files totalling 4,859,441 bytes by `git ls-tree -r -l`. The Arabic half was split months ago and the English half never was, and both waived routes in the route-bytes baseline name this split as their own removal condition.
 3. **zod is 257.6 KB of 443.3 KB in locale tables**, 64 files, Czech strings visible in the minified output, and no import path avoids them, `zod/mini` and `zod/v4/core` included. What is still unmeasured is a real Next build, so BUNDLE-1 is a measurement with an exact probe and the fix follows it.
 4. **`docs/wiring-backlog.md` line 16 is stale**: `plans/enforce.ts` is wired now.
 5. **The spec 24 anchor is stale in every header of that area.**
-6. **Focus rooms are not absent.** A room client exists at `/rooms/[code]` with seats, a queue and chat, and the room object in the worker owns an authoritative shared timer. What is missing is the bridge: the client never reads `room.timer` and no session ever joins a room. An earlier reading that "no room exists" was wrong, and repeating it would cost someone a week rebuilding a room that is already there.
+6. **Focus rooms are not absent.** A room client exists at `/rooms/[code]` with seats, a queue and chat, and the room object in the worker owns an authoritative shared timer. What is missing is not the read: the client does read `room.timer` (`RoomScreen.tsx:333-377`). An earlier reading that "no room exists" was wrong, and repeating it would cost someone a week rebuilding a room that is already there.
 7. **The spec baselines are stale in both directions.** Several things the spec calls unbuilt are built now (the wrap-up panel, the note panel, the notes list), and two are stale the other way. Where they disagree, the tree wins.
-8. **Capture is 23 modules with no reader, not 24**: the quoted 24 came from counting the directory as one module. That domain also carries six stale spec baselines, including a settings section claimed in `CaptureMailPanel.tsx` that does not exist, and caps claimed absent that do exist.
-9. **Focus is 27 of 73 modules with no reader**, measured today with the callers script, not the backlog's older number.
-10. **Almost nothing has been looked at.** `scripts/ux-shots.mjs` audits 19 routes; the route-bytes baseline measures 253; `LIGHT_PAGES` on main is four names (`dashboard`, `review`, `settings`, `decks`). So 15 of the 19 audited routes have never been shot in light mode, and 234 routes are in no shot list at all.
+8. **Capture is 2 of 131 modules with no reader** at `b6f0121139`, not 23 of 24: only `access/audit.ts` and `access/index.ts` are unread, and every core module the CAP rows name by file has a reader at the tip. The quoted 24 came from counting the directory as one module. That domain also carries six stale spec baselines, including a settings section claimed in `CaptureMailPanel.tsx` that does not exist, and caps claimed absent that do exist.
+9. **12 of 75 focus modules have no reader** at `b6f0121139`, not 27 of 73: 19 of the 27 named in the older measurement have a reader now, so the rows below are behaviour questions, not wiring ones.
+10. **Almost every route is now shot in both themes.** `scripts/ux-shots.mjs` no longer carries a fixed route list: it derives every `page.tsx` under `apps/web/app`, 297 files, and shoots `THEMES = ['dark', 'light']` at 360 and 1280. The route-bytes baseline measures 294 routes, not 253, and `LIGHT_PAGES` exists nowhere in `scripts/` or `apps/` - only three roadmap documents mention it. The old "15 of 19 audited routes never shot in light, 234 routes in no shot list" described a harness that no longer exists.
 
 ## The task index
 
@@ -414,7 +437,7 @@ measure this section are reported as read-not-run, not as green.
 | LIB-2 | Onboarding a shared workspace. | M | Library and collaboration |
 | PRINT-1 | The deck print sheet. | L | Print |
 | ONB-1 | The first run that exists, against the spec that describes it. | M | Onboarding |
-| DEF-1 | Main is red on `check:design-laws`. | S | Defects these areas own |
+| DEF-1 | Main is red on the design-laws DOM test. | S | Defects these areas own |
 | DEF-2 | `/print` renders inside the app shell. | S | Defects these areas own |
 | DEF-3 | Route-bytes: the strict failures that are code, and the one that is not. | M | Defects these areas own |
 | AUDIO-1 | Audio layering, and packs behind a marketplace route. | M for layering, L for packs | Audio, conversion and motion |
@@ -439,7 +462,7 @@ Oldest first among mergeable PRs, stack respected, read at 2026-12-04 04:03 EET.
 
 ## Decisions only the owner can make
 
-Six things are not a lane's call. Each is stated with the two readings and what each costs, inside the task named.
+Seven things are not a lane's call. Each is stated with the two readings and what each costs, inside the task named.
 
 | decision | where | why it is not ours |
 | --- | --- | --- |
@@ -449,8 +472,13 @@ Six things are not a lane's call. Each is stated with the two readings and what 
 | The other half of the billing spec, decided once in writing | `B5` (billing) | Price book, discounts, refunds and disputes all need a prerequisite that is deliberately absent (PLN-005). |
 | Ink region marking | the zones note in the product areas | A region is a rectangle with a kind and a label and nothing in the tree marks one; the eight rules are already written. |
 | Source snapshot retention at thirty days | `SNAP-1` | It stores a copy of the person's source for thirty days, which is a privacy decision before it is a schema one. |
+| Seven billing rules no screen can reach: turn them on, or record that they stay off | `BILL-1` (decision; no task row exists) | `dispute.ts`, `payment-links.ts`, `price-change.ts`, `promo-code.ts`, `refund-request.ts`, `spending-cap.ts` and `standing-discount.ts` in `packages/core/src/billing/` have no reader at `b6f0121139` and nothing in `apps/web` imports them. Every one is a money rule, so wiring them decides what the product promises about disputes, payment links, price changes, promos, refunds, caps and standing discounts. `SUB-1` was the nearest row and its premise has closed: `cancellation.ts`, `cancellation-reason.ts`, `pause-subscription.ts` and `subscription-row.ts` are all read now. |
 
 ## What this board does not claim
+
+- **`check:unused` and the route-bytes figures are the issue's numbers, not measurements of the tree.** The re-rank ran with no `node_modules` and no bun, so neither could be re-run here; read a row that quotes one as the issue's figure rather than as something this board measured.
+- **Three of the checks this board relies on ran less than they claimed.** `scripts/module-callers.mjs` seeded reachability from seven hardcoded app entries and missed the Next proxy - fixed with a self-test that requires every Next reserved app-root file to be listed, in `30e03ee2b`, not with the one-line edit; `missingBaselinePaths` assumed a repo-relative path for three path-keyed baselines; and `check:access-declarations` cannot block a merge because nothing runs it before one. The checks here are younger than the code they guard - read a green result as evidence about the check before you read it as evidence about the code.
+- **One blind spot was the reader's, not the tool's.** `scripts/module-callers.mjs:320-340` already counts `import('literal')`, so the dynamic imports that were reported missing were found by a grep that stopped short, not by a gate that cannot see them. A gate that is wrong and a grep that is short produce the same sentence in a document and need opposite fixes.
 
 - **The per-group module counts are upper bounds.** `docs/wiring-backlog.md` was counted when the ratchet stood at 607; it says 468 now. Each task says to measure its own group with `node scripts/module-callers.mjs --json --dir <path>`.
 - **Reachability is name-level.** A module can look unreachable because a name collision hides its reader, or reached by a route that never exercises it. Check before deleting, and never delete a module whose rule a live file already enforces without a parity test.
@@ -488,4 +516,13 @@ Open again, because the tick did not trace:
 - [ ] DEF-2 - half-true, and the half that is wrong is the one the task named. `apps/web/app/print/page.tsx` exists, but `components/AppShell.tsx` still renders its nav with `print:hidden` (lines 307, 447, 701, 751), so the `navigation` landmark the task says `print-shots.spec.ts` finds is still in the DOM on `/print`. The screen exists; the defect is still there.
 - [ ] LIB-2 - not verified in this pass: the onboarding-a-shared-workspace flow the task describes was not found as a surface, and I would rather leave the box empty than carry a tick I did not check.
 
-The board now carries seventeen ticks in one place: these sixteen and C1.
+The board now carries twenty-five ticks in one place: these sixteen, C1, and the eight the Start-here re-rank found, below.
+
+- [x] CAP-1 - the share handoff is a bounded on-disk container, ten items and 20 MB with the oldest dropped first (`apps/web/app/capture/share-target/route.ts:5`, `:88-118`). Landed in `8591fc622`.
+- [x] CAP-4 - the outbox is IndexedDB, one store keyed by `clientId`, and the old `lh.capture.outbox.v1` value is migrated in and deleted (`apps/web/src/lib/capture-outbox-idb.ts:2-8`). Landed in `81782741e`.
+- [x] CAP-5 - the storage warning is the `storageRow` in the settings home (`apps/web/src/components/capture/CaptureSettingsPanel.tsx`). Landed in `81782741e`.
+- [x] CAP-9 - the manifest declares POST, `multipart/form-data` and a `files` field accepting `image/*` and more (`apps/web/public/manifest.webmanifest:31-44`). Landed in `81782741e`.
+- [x] CAP-18 - `release-held` turns a held message into a capture and marks the row released with the capture id (`apps/web/src/server/handlers/capture/mail/settings/route.ts:13`). Landed in `232daf7c0`.
+- [x] CAP-30 - the settings home takes each row's label from the catalog instead of rendering the key, as its own docblock now says (`apps/web/src/components/capture/CaptureSettingsPanel.tsx:7-8`). Landed in `5b6c27d7e`.
+- [x] A1 - the automation quota fails closed on an unreadable limit: `{ limit: null, unreadable: true }` becomes `limit_unreadable` and the drop is recorded (`packages/db/src/repos/automation-quota.ts:36-37`, `packages/db/src/automation-engine.ts:197`). Landed in `9f91cf5be`.
+- [x] D1 - a device records its wrap through `POST /api/vault/epoch`, so the revocation audit has wraps to audit (`apps/web/src/server/handlers/vault/epoch/route.ts:10-14`). Landed in `9f91cf5be`.

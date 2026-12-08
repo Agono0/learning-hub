@@ -63,9 +63,7 @@ import {
   sideloadBuildUnsigned,
   sideloadDiffersFromStore,
 } from '@learning-hub/core/platform-release-edge'
-
-/** The two languages the panel speaks. English is the default so a caller that does not say gets today's text. */
-export type UpdateLang = 'en' | 'ar'
+import type { Translator } from '@learning-hub/core/i18n/index'
 
 /** Which question a line answers, so the panel can head it. */
 export type UpdateGroup = 'verify' | 'apply' | 'install' | 'release'
@@ -154,14 +152,14 @@ const STATE_WORDS: Record<string, string> = {
 }
 
 /** Digits in the reader's own numerals. */
-function num(lang: UpdateLang, n: number): string {
-  return n.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en')
+function num(ar: boolean, n: number): string {
+  return n.toLocaleString(ar ? 'ar-EG' : 'en')
 }
 
 /** A count of days with the Arabic number agreement: one, two, three to ten, then the singular. */
-function days(lang: UpdateLang, n: number): string {
-  if (lang === 'en') return `${n} days`
-  const digits = num(lang, n)
+function days(ar: boolean, n: number): string {
+  if (!ar) return `${n} days`
+  const digits = num(ar, n)
   if (n === 1) return 'يوم واحد'
   if (n === 2) return 'يومان'
   return n >= 3 && n <= 10 ? `${digits} أيام` : `${digits} يومًا`
@@ -172,13 +170,13 @@ function days(lang: UpdateLang, n: number): string {
  * text is returned unchanged. U+2068 and U+2069 are the first-strong isolate pair the app already
  * uses for interpolated values.
  */
-function iso(lang: UpdateLang, text: string): string {
-  return lang === 'ar' ? `\u2068${text}\u2069` : text
+function iso(ar: boolean, text: string): string {
+  return ar ? `\u2068${text}\u2069` : text
 }
 
 /** The decisions that depend on the case in front of us. */
-export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateFact[] {
-  const ar = lang === 'ar'
+export function updateFacts(input: UpdateCase, translator: Translator): UpdateFact[] {
+  const ar = translator.locale === 'ar'
   const t = (en: string, arabic: string) => (ar ? arabic : en)
   const word = (state: string) => (ar ? (STATE_WORDS[state] ?? state) : state)
   const verification = verificationOutcome(input.manifestSignatureOk, input.fileHashesOk)
@@ -206,7 +204,7 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
         verification === 'apply'
           ? t(
               `Verified: ${updateHashAlgorithm()} over every file, and the manifest signature. The update proceeds.`,
-              `تم التحقق: بصمة ${iso(lang, word(updateHashAlgorithm()))} لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث.`,
+              `تم التحقق: بصمة ${iso(ar, word(updateHashAlgorithm()))} لكل ملف، وتوقيع قائمة الملفات. يتابع التحديث.`,
             )
           : t(
               'Aborts and keeps the running version. Nothing is applied.',
@@ -228,7 +226,7 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
       group: 'verify',
       label: t(
         `Offer ${input.offeredVersion} over ${input.runningVersion}`,
-        `عرض النسخة ${num(lang, input.offeredVersion)} فوق النسخة ${num(lang, input.runningVersion)}`,
+        `عرض النسخة ${num(ar, input.offeredVersion)} فوق النسخة ${num(ar, input.runningVersion)}`,
       ),
       value: accepted
         ? t('Accepted: the same version or newer.', 'مقبول: النسخة نفسها أو أحدث منها.')
@@ -278,7 +276,7 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
       group: 'apply',
       label: t(
         `Corrupt download, ${input.refetchesSoFar} re-fetch${input.refetchesSoFar === 1 ? '' : 'es'} so far`,
-        `تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ${num(lang, input.refetchesSoFar)}`,
+        `تنزيل تالف، عدد مرات إعادة الجلب حتى الآن: ${num(ar, input.refetchesSoFar)}`,
       ),
       value:
         corruptDownloadAction(input.refetchesSoFar) === 'refetch'
@@ -291,16 +289,16 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
       group: 'apply',
       label: t(
         `${input.failuresInARow} failure${input.failuresInARow === 1 ? '' : 's'} in a row`,
-        `عدد الإخفاقات المتتالية: ${num(lang, input.failuresInARow)}`,
+        `عدد الإخفاقات المتتالية: ${num(ar, input.failuresInARow)}`,
       ),
       value: autoRetryPaused(input.failuresInARow)
         ? t(
             `Auto-retry pauses after ${FAILURE_PAUSE_THRESHOLD} in a row; the failure is named, not generic (${UPDATE_FAILURES.length} named states).`,
-            `تتوقف إعادة المحاولة التلقائية بعد ${num(lang, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية، ويُسمّى الإخفاق باسمه لا بعبارة عامة (${num(lang, UPDATE_FAILURES.length)} حالة مسمّاة).`,
+            `تتوقف إعادة المحاولة التلقائية بعد ${num(ar, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية، ويُسمّى الإخفاق باسمه لا بعبارة عامة (${num(ar, UPDATE_FAILURES.length)} حالة مسمّاة).`,
           )
         : t(
             `Auto-retry continues; it pauses after ${FAILURE_PAUSE_THRESHOLD} in a row.`,
-            `تستمر إعادة المحاولة التلقائية، وتتوقف بعد ${num(lang, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية.`,
+            `تستمر إعادة المحاولة التلقائية، وتتوقف بعد ${num(ar, FAILURE_PAUSE_THRESHOLD)} إخفاقات متتالية.`,
           ),
       rule: 'platform-updater: autoRetryPaused, PLAT-128 rules 1 and 4',
     },
@@ -323,7 +321,7 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
             }.`,
             `لا يُفرض أبدًا، بل يُعرض. التأجيل ${defer ? 'مسموح' : 'مرفوض'}${
               input.updateKind === 'security'
-                ? ` (تتصاعد التحديثات الأمنية بعد ${days(lang, SECURITY_DEFERRAL_WINDOW_DAYS)})`
+                ? ` (تتصاعد التحديثات الأمنية بعد ${days(ar, SECURITY_DEFERRAL_WINDOW_DAYS)})`
                 : ''
             }.`,
           ),
@@ -335,7 +333,7 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
       label: t('When it looks for an update', 'متى يبحث عن تحديث'),
       value: t(
         `At launch, then every ${HOURS} hours; never per keystroke.`,
-        `عند التشغيل، ثم كل ${num(lang, HOURS)} ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.`,
+        `عند التشغيل، ثم كل ${num(ar, HOURS)} ساعة، ولا يبحث أبدًا مع كل ضغطة مفتاح.`,
       ),
       rule: 'platform-updater: UPDATE_CHECK_INTERVAL_MS, PLAT-125 rule 4',
     },
@@ -369,7 +367,7 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
       ),
       value: t(
         `Data root ${channelDataRoot(coreChannel)}; ${channelsShareDataRoot() ? 'channels share data' : 'channels do not share data'}; its updater offers ${updaterOffersChannel(coreChannel, coreChannel) ? 'only its own builds' : 'every build'}.`,
-        `جذر البيانات ${iso(lang, channelDataRoot(coreChannel))}؛ ${channelsShareDataRoot() ? 'القنوات تتشارك البيانات' : 'القنوات لا تتشارك البيانات'}؛ ومحدّثها يعرض ${updaterOffersChannel(coreChannel, coreChannel) ? 'إصداراته وحدها' : 'كل الإصدارات'}.`,
+        `جذر البيانات ${iso(ar, channelDataRoot(coreChannel))}؛ ${channelsShareDataRoot() ? 'القنوات تتشارك البيانات' : 'القنوات لا تتشارك البيانات'}؛ ومحدّثها يعرض ${updaterOffersChannel(coreChannel, coreChannel) ? 'إصداراته وحدها' : 'كل الإصدارات'}.`,
       ),
       rule: 'platform-install: channelDataRoot, PLAT-343',
     },
@@ -389,7 +387,7 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
       label: t('A first launch', 'التشغيل الأول'),
       value: t(
         `${firstLaunchPermissionAskAllowed() ? 'Permissions are asked' : 'No permission is asked'}, signing in ${signInSkippable() ? 'can be skipped' : 'is required'}, ${firstRunCarouselAllowed() ? 'a carousel runs' : 'no carousel'}; the target is the first interaction within ${FIRST_INTERACTION_TARGET_MS / 1000} seconds.`,
-        `${firstLaunchPermissionAskAllowed() ? 'تُطلب الأذونات' : 'لا تُطلب أي أذونات'}، وتسجيل الدخول ${signInSkippable() ? 'يمكن تخطيه' : 'مطلوب'}، و${firstRunCarouselAllowed() ? 'تظهر شاشات تعريفية' : 'لا شاشات تعريفية'}؛ والهدف أن يبدأ أول تفاعل خلال ${num(lang, FIRST_INTERACTION_TARGET_MS / 1000)} ثوانٍ.`,
+        `${firstLaunchPermissionAskAllowed() ? 'تُطلب الأذونات' : 'لا تُطلب أي أذونات'}، وتسجيل الدخول ${signInSkippable() ? 'يمكن تخطيه' : 'مطلوب'}، و${firstRunCarouselAllowed() ? 'تظهر شاشات تعريفية' : 'لا شاشات تعريفية'}؛ والهدف أن يبدأ أول تفاعل خلال ${num(ar, FIRST_INTERACTION_TARGET_MS / 1000)} ثوانٍ.`,
       ),
       rule: 'platform-install: PLAT-341',
     },
@@ -399,7 +397,7 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
       label: t('Install size', 'حجم التثبيت'),
       value: t(
         `Budgets: ${BUNDLE_MB} MB mobile bundle, ${DESKTOP_MB} MB desktop installer, ${WEB_KB} KB compressed web shell. A release more than ${REGRESSION_PERCENT}% larger than the one before ${sizeRegressionFails(100, 150) ? 'fails the pipeline' : 'passes'}.`,
-        `الحدود: ${num(lang, BUNDLE_MB)} ميغابايت لحزمة الجوال، و${num(lang, DESKTOP_MB)} ميغابايت لمثبّت سطح المكتب، و${num(lang, WEB_KB)} كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ${num(lang, REGRESSION_PERCENT)}٪ ${sizeRegressionFails(100, 150) ? 'يفشل في خط البناء' : 'يمر'}.`,
+        `الحدود: ${num(ar, BUNDLE_MB)} ميغابايت لحزمة الجوال، و${num(ar, DESKTOP_MB)} ميغابايت لمثبّت سطح المكتب، و${num(ar, WEB_KB)} كيلوبايت لواجهة الويب المضغوطة. أي إصدار يزيد حجمه على الذي قبله بأكثر من ${num(ar, REGRESSION_PERCENT)}٪ ${sizeRegressionFails(100, 150) ? 'يفشل في خط البناء' : 'يمر'}.`,
       ),
       rule: 'platform-install: sizeRegressionFails, PLAT-340',
     },
@@ -448,16 +446,16 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
       group: 'release',
       label: t(
         `${input.certDaysRemaining} days on the signing certificate`,
-        `المتبقي من شهادة التوقيع: ${days(lang, input.certDaysRemaining)}`,
+        `المتبقي من شهادة التوقيع: ${days(ar, input.certDaysRemaining)}`,
       ),
       value: certExpiryAlert(input.certDaysRemaining)
         ? t(
             `Alerts, at ${CERT_EXPIRY_ALERT_DAYS.join(', ')} days; renewal never changes the app's identity (${renewalChangesIdentity() ? 'it does' : 'it does not'}).`,
-            `يُنبَّه عند بقاء ${CERT_EXPIRY_ALERT_DAYS.map((d) => num(lang, d)).join(' و')} (بالأيام)؛ والتجديد لا يغيّر هوية التطبيق أبدًا (${renewalChangesIdentity() ? 'يغيّرها' : 'لا يغيّرها'}).`,
+            `يُنبَّه عند بقاء ${CERT_EXPIRY_ALERT_DAYS.map((d) => num(ar, d)).join(' و')} (بالأيام)؛ والتجديد لا يغيّر هوية التطبيق أبدًا (${renewalChangesIdentity() ? 'يغيّرها' : 'لا يغيّرها'}).`,
           )
         : t(
             `No alert yet; alerts start at ${CERT_EXPIRY_ALERT_DAYS[0]} days.`,
-            `لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ${days(lang, CERT_EXPIRY_ALERT_DAYS[0] ?? 0)}.`,
+            `لا تنبيه بعد؛ يبدأ التنبيه عند بقاء ${days(ar, CERT_EXPIRY_ALERT_DAYS[0] ?? 0)}.`,
           ),
       rule: 'platform-release-edge: certExpiryAlert, PLAT-650',
     },
@@ -468,8 +466,8 @@ export function updateFacts(input: UpdateCase, lang: UpdateLang = 'en'): UpdateF
  * The decisions that hold whatever the case is. These are about a release rather than about the
  * machine the page runs on, so they are stated as rules and not as an answer.
  */
-export function standingUpdateRules(lang: UpdateLang = 'en'): UpdateFact[] {
-  const ar = lang === 'ar'
+export function standingUpdateRules(translator: Translator): UpdateFact[] {
+  const ar = translator.locale === 'ar'
   const t = (en: string, arabic: string) => (ar ? arabic : en)
   const word = (state: string) => (ar ? (STATE_WORDS[state] ?? state) : state)
   return [
@@ -479,7 +477,7 @@ export function standingUpdateRules(lang: UpdateLang = 'en'): UpdateFact[] {
       label: t('Where an update lands', 'أين يُوضع التحديث'),
       value: t(
         `In the inactive slot (${otherSlot('a')} while ${'a'} runs); promotion flips the pointer, and an unconfirmed boot rolls back to the slot that was running.`,
-        `في الخانة غير النشطة (${iso(lang, otherSlot('a'))} بينما تعمل ${iso(lang, 'a')})؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.`,
+        `في الخانة غير النشطة (${iso(ar, otherSlot('a'))} بينما تعمل ${iso(ar, 'a')})؛ والترقية تبدّل المؤشر، وأي إقلاع غير مؤكَّد يعود إلى الخانة التي كانت تعمل.`,
       ),
       rule: 'platform-updater: otherSlot, bootReconcile, PLAT-122',
     },
@@ -550,10 +548,11 @@ export function standingUpdateRules(lang: UpdateLang = 'en'): UpdateFact[] {
 }
 
 /** Every line, in one text block, for a support report the person copies themselves. */
-export function updateSummary(input: UpdateCase, lang: UpdateLang = 'en'): string {
-  const facts = [...updateFacts(input, lang), ...standingUpdateRules(lang)]
+export function updateSummary(input: UpdateCase, translator: Translator): string {
+  const ar = translator.locale === 'ar'
+  const facts = [...updateFacts(input, translator), ...standingUpdateRules(translator)]
   return [
-    lang === 'ar'
+    ar
       ? 'ما تقرره طبقة المنصة بشأن التحديث'
       : 'What the platform layer decides about an update',
     ...facts.map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),
