@@ -40,7 +40,7 @@
   "apps/web/src/components/OntologicalShiftStudio.tsx": 65,
   "apps/web/src/components/PeerInstructionStudio.tsx": 52,
   "apps/web/src/components/PrivateVaultStudio.tsx": 1,
-  "apps/web/src/components/ProductiveFailureStudio.tsx": 68,
+  "apps/web/src/components/ProductiveFailureStudio.tsx": 0,
   "apps/web/src/components/PrototypeExemplarStudio.tsx": 0,
   "apps/web/src/components/ReciprocalTeachingStudio.tsx": 9,
   "apps/web/src/components/ReflectiveEquilibriumStudio.tsx": 7,
