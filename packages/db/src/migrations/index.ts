@@ -499,6 +499,7 @@ import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-works
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
 import { studyDayOwnerMigration } from './787-study-day-owner'
+import { taskItemsWorkspaceMigration } from './788-task-items-workspace'
 import { journalEntryOwnerMigration } from './783-journal-entry-owner'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
@@ -1313,6 +1314,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // index per shape, no backfill because a pre-existing day carries nothing that says who wrote it
   // and is shown to nobody rather than attributed by guess. Recorded in docs/migrations/reserved.md.
   studyDayOwnerMigration,
+  // 788: which workspace a task belongs to (#7805). One nullable `workspace_id`, backfilled from the
+  // task's project where the project names one, and left NULL otherwise - the install's own rows,
+  // which no member's read matches. Recorded in docs/migrations/reserved.md.
+  taskItemsWorkspaceMigration,
+
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

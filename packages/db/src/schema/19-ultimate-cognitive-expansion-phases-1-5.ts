@@ -307,6 +307,11 @@ export const taskItems = table(
     notes: text('notes'),
     priority: text('priority').notNull().default('none'), // 'none' | 'low' | 'medium' | 'high'
     estimateMs: integer('estimate_ms'),
+    /**
+     * The workspace that owns this task (#7805). Null is a task written before the column existed, or
+     * one with no project to inherit it from: the install's own, which no member's read matches.
+     */
+    workspaceId: text('workspace_id'),
     /** The import batch that made this task (19.8); null on every task not made by an import. */
     importBatchId: text('import_batch_id'),
     timeSpentOnDay: text('time_spent_on_day', { mode: 'json' })
@@ -336,6 +341,7 @@ export const taskItems = table(
     index('task_items_import_batch_idx').on(t.importBatchId),
     index('task_items_parent_idx').on(t.parentId),
     index('task_items_project_idx').on(t.projectId),
+    index('task_items_workspace_idx').on(t.workspaceId),
     index('task_items_repeat_idx').on(t.repeatCfgId),
   ],
 )
