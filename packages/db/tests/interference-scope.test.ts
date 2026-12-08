@@ -1,0 +1,90 @@
+/**
+ * The interference audit answers for one workspace (issue #8461).
+ *
+ * `GET /api/interference` without a `deckId` is the default path, and it called `loadInfCards(undefined)`
+ * with no workspace filter: an install holding two workspaces got an audit built from both, so one
+ * tenant's cards appeared in another tenant's pair list. Nothing was written across the boundary - the
+ * writes land in tables with no person column - it was the answer that leaked.
+ *
+ * Two assertions, because a filter that is written and not asserted is half a fix:
+ *
+ * 1. The control: with no scope, the loader still sees both workspaces' cards. If this ever stops
+ *    being true the second assertion stops proving anything.
+ * 2. With a scope, the other workspace's card is gone from the loader and from the audit.
+ *
+ * Not run in the lane that wrote it. Command:
+ * `npx vitest run packages/db/tests/interference-scope.test.ts`.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import {
+  cards,
+  decks,
+  initDb,
+  interferenceDrills,
+  interferencePairs,
+  loadInfCards,
+  runInterferenceAuditDb,
+  setDb,
+  type LearningHubDB,
+} from '../src/index'
+
+let db: LearningHubDB
+
+beforeAll(async () => {
+  db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'lh-inf-scope-')), 'i.db') })
+  setDb(db)
+})
+
+beforeEach(() => {
+  db.delete(interferenceDrills).run()
+  db.delete(interferencePairs).run()
+  db.delete(cards).run()
+  db.delete(decks).run()
+  db.insert(decks).values({ id: 1, name: 'Bio' }).run()
+  db.insert(decks).values({ id: 2, name: 'Other' }).run()
+})
+
+function addCard(
+  id: number,
+  front: string,
+  back: string,
+  deckId: number,
+  workspaceId: string | null,
+) {
+  db.insert(cards)
+    .values({
+      id,
+      deckId,
+      type: 'basic',
+      content: { basic: { front, back } },
+      due: '2026-11-21T00:00:00.000Z',
+      workspaceId,
+    })
+    .run()
+}
+
+function twoWorkspaces() {
+  addCard(1, 'Which enzyme unwinds DNA at the fork?', 'Helicase', 1, 'ws-a')
+  addCard(2, 'Which enzyme unwinds RNA at the fork?', 'Topoisomerase', 1, 'ws-a')
+  addCard(3, 'Capital of Peru', 'Lima', 2, 'ws-b')
+}
+
+describe('the interference audit is scoped to one workspace', () => {
+  it('sees both workspaces when no scope is given, which is what makes the next test mean something', () => {
+    twoWorkspaces()
+    expect(loadInfCards(undefined, db).map((c) => c.id)).toEqual([1, 2, 3])
+  })
+
+  it('leaves the other workspace out of the deckId-less default', () => {
+    twoWorkspaces()
+    expect(loadInfCards(undefined, db, 'ws-a').map((c) => c.id)).toEqual([1, 2])
+
+    const run = runInterferenceAuditDb({ workspaceId: 'ws-a' }, db)
+    // The audit's own shape is the repo's business; what matters here is that the other
+    // workspace's card cannot appear anywhere in the answer.
+    expect(JSON.stringify(run)).not.toContain('Capital of Peru')
+  })
+})

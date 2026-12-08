@@ -8,6 +8,7 @@
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../reading/_workspace'
 import {
   InterferenceLimitError,
   InterferenceValidationError,
@@ -33,9 +34,17 @@ const querySchema = z.object({
 
 /** GET /api/interference?deckId&windowDays */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The audit answers from cards, and cards belong to a workspace. Without this the deckId-less
+  // default loaded every card in the install and answered with other workspaces' cards in the pair
+  // list. sourcesWorkspace refuses rather than guessing when it cannot name one.
+  const workspaceId = sourcesWorkspace(principal)
   const q = readQuery(req, querySchema)
-  const run = runInterferenceAuditDb({ deckId: q.deckId, windowDays: q.windowDays })
+  const run = runInterferenceAuditDb({
+    deckId: q.deckId,
+    windowDays: q.windowDays,
+    workspaceId,
+  })
   return Response.json({
     ...run,
     decisions: listPairDecisions(),
