@@ -379,6 +379,10 @@ export const ar: Record<string, string> = {
   's4m.contrastingcases.26': 'مجموعة FSRS-6 المعايَرة (بمقياس CDTS)',
   's4m.contrastingcases.27': 'تولّد بطاقات تكرار متباعد بمعاملات ثبات مقيسة بالتمايز الإدراكي.',
   's4m.contrastingcases.28': 'ولّد بطاقات FSRS',
+  's4m.contrastingcases.rankingAlignment': 'توافق الترتيب:',
+  's4m.contrastingcases.farTransferChallenge': 'تحدّي النقل البعيد:',
+  's4m.contrastingcases.targetPrinciple': 'المبدأ المستهدف:',
+  's4m.contrastingcases.deck': 'الحزمة:',
   's4m.difficultyaudit.01': 'كيف درست فعليًا هذا الأسبوع؟',
   's4m.difficultyaudit.02':
     'سجّل دقائق صادقة لكل تقنية. إعادة القراءة والتظليل غير مرئيتين لقياسات التطبيق، ولا يراهما غيرك، ولهذا بالضبط يحكم عليهما جدول الأدلة بقسوة.',

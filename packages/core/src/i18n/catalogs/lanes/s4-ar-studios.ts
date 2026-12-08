@@ -396,6 +396,10 @@ export const en: Record<string, string> = {
   's4m.contrastingcases.27':
     'Generates spaced repetition cards with stability parameters scaled by perceptual differentiation.',
   's4m.contrastingcases.28': 'Generate FSRS Cards',
+  's4m.contrastingcases.rankingAlignment': 'Ranking Alignment:',
+  's4m.contrastingcases.farTransferChallenge': 'Far Transfer Challenge:',
+  's4m.contrastingcases.targetPrinciple': 'Target Principle:',
+  's4m.contrastingcases.deck': 'Deck:',
   's4m.difficultyaudit.01': 'How did you actually study this week?',
   's4m.difficultyaudit.02':
     "Log honest minutes per technique. Rereading and highlighting are invisible to the app's telemetry — only you can see them, which is exactly why the evidence table judges them so harshly.",
