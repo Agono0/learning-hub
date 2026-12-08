@@ -401,7 +401,18 @@ function main() {
     }
   }
   const has = (path) => existsSync(join(root, path))
-  const policy = JSON.parse(read('apps/web/src/lib/key-route-policy.json') ?? '{"routes":{}}')
+  // A missing policy file used to default to `{"routes":{}}`, which analyses nothing and exits 0: the
+  // check passed having compared zero routes. The policy is the input this gate measures, so not
+  // having it is "could not run" (exit 2), not a clean tree. Same for a policy that parses but names
+  // no mutating route with a capability.
+  const policyText = read('apps/web/src/lib/key-route-policy.json')
+  if (policyText === null) {
+    console.error(
+      'check:mutating-route-capability could not run: apps/web/src/lib/key-route-policy.json is missing or unreadable, so no route was compared',
+    )
+    return 2
+  }
+  const policy = JSON.parse(policyText)
   const exceptions = JSON.parse(
     read('scripts/mutating-route-capability-exceptions.json') ?? '{"rows":[]}',
   )
@@ -409,6 +420,12 @@ function main() {
     read('scripts/mutating-route-capability-no-write.json') ?? '{"rows":[]}',
   )
   const rows = analyse({ policy, read, has })
+  if (rows.length === 0) {
+    console.error(
+      'check:mutating-route-capability could not run: the policy names no mutating route with a capability, so nothing was compared',
+    )
+    return 2
+  }
   const { findings, unresolved, excepted, reasoned, stale, staleReasons } = judge(
     rows,
     exceptions,
