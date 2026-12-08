@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-08",
-  "unreachable": 467,
+  "unreachable": 465,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -460,8 +460,6 @@
     "packages/core/src/watch/health.ts",
     "packages/core/src/watch/index.ts",
     "packages/core/src/watch/naming.ts",
-    "packages/core/src/watch/removal.ts",
-    "packages/core/src/watch/scan.ts",
     "packages/core/src/webhooks/catalog.ts",
     "packages/db/src/driver/sqlite-wasm-drizzle.ts",
     "packages/db/src/migrations/reading-book.ts",
