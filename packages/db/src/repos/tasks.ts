@@ -800,7 +800,7 @@ export function bulkApplyTaskItems(ids: number[], op: BulkOp, database?: DbOrTx)
     const missing = ids.filter((id) => !byId.get(id))
     return {
       applied: result.applied,
-      skipped: [...skipped, ...missing.map((id) => ({ id, reason: 'not found' }))],
+      skipped: [...skipped, ...missing.map((id) => ({ id, reason: { code: 'notFound' as const } }))],
     }
   }, database)
 }

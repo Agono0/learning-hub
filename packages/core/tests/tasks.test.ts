@@ -191,8 +191,8 @@ describe('bulkApply', () => {
     expect(applied.map((t) => t.id)).toEqual([1])
     expect(applied[0]?.isDone).toBe(true)
     expect(skipped).toEqual([
-      { id: 2, reason: 'This task is marked as "won\u2019t do" — unmark it before completing.' },
-      { id: 0, reason: 'not found' },
+      { id: 2, reason: { code: 'domain', domainCode: 'wontdo-cannot-complete' } },
+      { id: 0, reason: { code: 'notFound' } },
     ])
   })
 
@@ -224,7 +224,7 @@ describe('bulkApply', () => {
       NOW,
     )
     expect(applied.map((t) => t.id)).toEqual([3])
-    expect(skipped).toEqual([{ id: 6, reason: 'done tasks cannot be marked won\u2019t do' }])
+    expect(skipped).toEqual([{ id: 6, reason: { code: 'doneCannotWontDo' } }])
   })
 })
 

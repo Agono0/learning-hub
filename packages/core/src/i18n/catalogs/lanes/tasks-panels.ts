@@ -226,4 +226,10 @@ export const en: Record<string, string> = {
   'taskspanels.summary.noProject': 'No project',
   'taskspanels.summary.taskFallback': 'Task #{id}',
   'taskspanels.summary.projectFallback': 'Project #{id}',
+  'taskspanels.bulk-skipped':
+    '{count, plural, one {# task could not be updated} other {# tasks could not be updated}} ({reason})',
+  'taskspanels.bulk-why-not-found': 'not found',
+  'taskspanels.bulk-why-done-wontdo': 'a done task cannot be marked won\u2019t do',
+  'taskspanels.bulk-why-refused': 'the change was refused ({code})',
+  'taskspanels.bulk-why-failed': 'the change failed',
 }
