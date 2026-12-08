@@ -30,6 +30,7 @@ export const ar: Record<string, string> = {
   'l6c.cs.setDue.confirm': 'التحديد إلى {date}',
   'l6c.cs.setDue.done': 'تم تحديد الموعد إلى {date}.',
   'l6c.cs.forget.title': 'نسيان هذه البطاقة',
+  'l6c.cs.forget.preview': 'اعرض ما يترتب على النسيان',
   'l6c.cs.forget.lost':
     'سيُمحى من الذاكرة {reps, plural, zero {لا مراجعات} =0 {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} و{lapses, plural, zero {لا تعثّرات} =0 {لا تعثّرات} one {تعثّر واحد} two {تعثّران} few {# تعثّرات} many {# تعثّرًا} other {# تعثّرًا}}. وتعود البطاقة إلى قائمة البطاقات الجديدة.',
   'l6c.cs.forget.keeps': 'يبقى نص البطاقة ووسومها ومجموعتها. ويبقى سجل مراجعاتك محفوظًا.',
