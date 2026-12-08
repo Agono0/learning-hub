@@ -176,5 +176,7 @@ registerLaneCatalogs({
     "s4.el.sync.source.local-session": "Session merge",
     "s4.el.sync.source.restore-merge": "File merge",
     "s4.el.sync.title": "Sync activity",
+    "s4.failure.seat.capability": "Your seat cannot load {what}.",
+    "s4.failure.seat.ownerOnly": "Only the workspace owner can load {what}.",
   },
 })
