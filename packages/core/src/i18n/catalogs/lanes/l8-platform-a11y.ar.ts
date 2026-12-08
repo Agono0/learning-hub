@@ -371,7 +371,8 @@ export const ar: Record<string, string> = {
   'exam.insights.drillGo': 'ابدأ التدريب',
   'exam.insights.drillFailed': 'لم يبدأ التدريب. حاول مرة أخرى.',
   'settings.motion.heading': 'الحركة',
-  'settings.motion.intro': 'كل حركة في التطبيق، ومدتها، وما تصير إليه عندما تطلب حركة أقل.',
+  'settings.motion.intro':
+    'كل انتقال في الكتالوج، ومدته، وما يصير إليه عندما تطلب حركة أقل. وللمشهد المحيط تلاشيه ونبضه وانسيابه، وهي ليست مدرجة هنا.',
   'settings.motion.reducedLabel': 'الحركة',
   'settings.motion.reducedHint':
     'اتّباع النظام يأخذ الإعداد من جهازك؛ والمدَد أدناه تفترض السماح بالحركة.',
@@ -409,8 +410,8 @@ export const ar: Record<string, string> = {
   'settings.motion.dismiss.escape': 'مفتاح الهروب',
   'settings.motion.dismiss.gesture': 'سحب',
   'settings.motion.budgetOk':
-    'لا يتجاوز أي انتقال {max, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}، ولكل انتقال نسخة مخففة.',
-  'settings.motion.budgetBad': 'تجاوز الحد أو تنقصه نسخة مخففة: {ids}',
+    'لا يتجاوز أي انتقال في الكتالوج {max, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}، ولكل انتقال نسخة مخففة.',
+  'settings.motion.budgetBad': 'تجاوز ميزانية الكتالوج أو تنقصه نسخة مخففة: {ids}',
   'settings.motion.noParallax': 'لا يستخدم التطبيق تأثير المنظور المتوازي أبدا.',
   'note-graph.alt.title': 'مسارات بديلة',
   'note-graph.alt.hint':

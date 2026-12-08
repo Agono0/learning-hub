@@ -273,11 +273,14 @@ export function coverageReport(
   translation: Catalog,
 ): CoverageReport {
   const keys = Object.keys(source)
-  const missing = keys.filter((k) => !(k in translation) || translation[k].trim() === '')
-  const orphans = Object.keys(translation).filter((k) => !(k in source))
+  const missing = keys.filter(
+    (k) => !Object.hasOwn(translation, k) || translation[k].trim() === '',
+  )
+  const orphans = Object.keys(translation).filter((k) => !Object.hasOwn(source, k))
   const placeholderMismatches = keys.filter(
     (k) =>
-      k in translation && placeholders(source[k]).join() !== placeholders(translation[k]).join(),
+      Object.hasOwn(translation, k) &&
+      placeholders(source[k]).join() !== placeholders(translation[k]).join(),
   )
   const translated = keys.length - missing.length
   return {

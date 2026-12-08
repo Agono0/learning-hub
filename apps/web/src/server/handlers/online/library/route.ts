@@ -28,9 +28,24 @@ import { digestHex } from '@learning-hub/core/identity-crypto'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
-import { remoteFetch } from '@/server/net'
+import { getPinnedSender, type PinnedSender } from '@/server/pinned-sender'
 import { signWorkerRequest } from '@/server/online-signing'
 import { marketState } from '@/server/online-status'
+
+/**
+ * The address-pinned transport, or a refusal (#2752).
+ *
+ * The library server is a stored destination: the base URL comes from configuration and is resolved
+ * on every call, so the send has to open its socket to the address that was checked rather than to
+ * whatever the hostname resolves to. Throwing here keeps the existing shape - every caller already
+ * catches and falls back to the local featured list, so an unregistered transport degrades to
+ * offline instead of sending through the global fetch.
+ */
+function pinnedOrRefuse(): PinnedSender {
+  const send = getPinnedSender()
+  if (!send) throw new Error('The address-pinned transport is not registered, so this request was refused')
+  return send
+}
 
 /** A remix names the item and version it came from; an original omits it. */
 const originSchema = z.object({
@@ -130,8 +145,9 @@ export const GET = withRoute(async (req: Request) => {
     if (q) targetUrl.searchParams.set('q', q)
     if (type) targetUrl.searchParams.set('type', type)
 
-    // remoteFetch → native HTTP bridge under Tauri (webview CORS-free).
-    const res = await remoteFetch(targetUrl.toString(), {
+    // pinnedOrRefuse → the address-pinned transport, so the socket opens to the address that was
+    // resolved and checked rather than to whatever the hostname answers with (#2752).
+    const res = await pinnedOrRefuse()(targetUrl.toString(), {
       signal: AbortSignal.timeout(4000),
     })
 
@@ -287,7 +303,7 @@ export const POST = withRoute(async (req: Request) => {
     const publishPath = '/api/v1/library/publish'
     const bodyText = JSON.stringify({ ...item, license, derivedFrom })
     const signed = await signWorkerRequest(server, publishPath, bodyText)
-    const res = await remoteFetch(`${server}${publishPath}`, {
+    const res = await pinnedOrRefuse()(`${server}${publishPath}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(signed ?? {}) },
       body: bodyText,

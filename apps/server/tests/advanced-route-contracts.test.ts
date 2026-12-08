@@ -104,4 +104,16 @@ describe('POST /cognitive/causal/counterfactual', () => {
     expect(unknown.status).toBe(400)
     expect(JSON.stringify(unknown.data)).toContain('no-such-variable')
   })
+
+  it('refuses a prototype name, which is not a variable in the graph either', async () => {
+    // `id in model.variables` walks the prototype chain, so `constructor`, `toString`, `valueOf`,
+    // `hasOwnProperty` and `__proto__` all passed the membership check. The route then conditioned on
+    // a variable that does not exist and answered with an admissibility verdict about a graph the
+    // caller never named.
+    for (const id of ['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__']) {
+      const res = await ask({ conditioningSet: [id] })
+      expect(res.status, `${id} was accepted as a conditioning variable`).toBe(400)
+      expect(JSON.stringify(res.data)).toContain(id)
+    }
+  })
 })

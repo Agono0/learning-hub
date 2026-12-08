@@ -9,7 +9,7 @@ import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'exam.read' })
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const url = new URL(req.url)
   const raw = url.searchParams.get('submissionId')
   if (raw === null) return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })

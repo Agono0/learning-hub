@@ -11,7 +11,7 @@ export const ar: Record<string, string> = {
   'capture.settings.row.audio.label': 'الصوت والتسجيل',
   'capture.settings.row.defaults.label': 'الافتراضي لكل سطح',
   'capture.settings.row.storage.label': 'التخزين',
-  'capture.settings.row.notifications.label': 'التنبيهات',
+  'capture.settings.row.notifications.label': 'الإشعارات',
   'capture.settings.row.extension.label': 'إضافة المتصفح',
   'capture.settings.row.scan-language.label': 'لغات المسح الضوئي',
   'capture.settings.row.scan-handwriting.label': 'الكتابة اليدوية',
@@ -80,7 +80,7 @@ export const ar: Record<string, string> = {
   'capture.settings.waiting': 'منتظرة',
   'capture.settings.storeFailed': 'تعذّر على هذا الجهاز حفظ التغيير، فيسري على هذه الزيارة فقط.',
 
-  'capture.settings.surface.extension': 'الإضافة',
+  'capture.settings.surface.extension': 'إضافة المتصفح',
   'capture.settings.surface.share': 'ورقة المشاركة',
   'capture.settings.surface.quick': 'صندوق الالتقاط',
   'capture.settings.surface.drop': 'ملف مُسقط',
@@ -123,5 +123,5 @@ export const ar: Record<string, string> = {
   'capture.settings.clip.mode': 'احفظ كـ',
   'capture.settings.clip.preview': 'أظهر معاينة',
   'capture.settings.clip.bookmarkSaved': 'حُفظت كإشارة مرجعية. لم تُجلب الصفحة.',
-  'capture.settings.clip.default': 'هذا افتراضي الإضافة. غيّره في إعدادات الالتقاط.',
+  'capture.settings.clip.default': 'هذا افتراضي إضافة المتصفح. غيّره في إعدادات الالتقاط.',
 }

@@ -260,7 +260,10 @@ export function evaluateExpr(e: Expr, env: EvalEnv): EvalResult {
       case 'lit':
         return x.value
       case 'var': {
-        if (!(x.id in env.variables)) throw new Stop('missing')
+        // `Object.hasOwn`, not `in`: `in` walks the prototype chain, so `constructor`, `toString`
+        // and `__proto__` read as supplied variables and the value that came back was a function off
+        // `Object.prototype` rather than anything the template was given.
+        if (!Object.hasOwn(env.variables, x.id)) throw new Stop('missing')
         return env.variables[x.id]
       }
       case 'src': {

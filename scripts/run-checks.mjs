@@ -56,6 +56,10 @@ export const MEMBERS = [
   'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
+  // Its cases were a vitest file in a directory no vitest project includes, so nothing could
+  // collect them; they are node:test now and the runner starts them like any other guard.
+  'test:hub-registry',
+  'test:surface-subsets',
   // A handler's `access` declaration and the gate call beside it are two statements of the same
   // rule, and nothing compared them: the handler kept refusing correctly while the declaration
   // said something else, and the next reader believed the declaration (#2817). The gate shipped
@@ -165,10 +169,13 @@ export const MEMBERS = [
   // check that read 582 single-locale files and found nothing kept passing. It runs under tsx
   // because it loads the lane modules themselves, not a fixture.
   'check:arabic:test',
+  'check:arabic-plural-guards',
+  'check:preview-entries',
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
   'check:touch-targets:test',
+  'check:raw-local-storage',
   'check:route-bytes',
   // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
   // (route-bytes-domains) and check:route-bytes", and neither covered them: check:tooling runs
@@ -345,6 +352,28 @@ export const MEMBERS = [
 export const BUILD = ['web:tauri']
 
 export const GROUPS = { members: MEMBERS, build: BUILD }
+
+/**
+ * Which steps an invocation runs. A member named positionally selects it, because that is what
+ * everyone types and what this wrapper used to ignore: `node scripts/run-checks.mjs check:parses`
+ * ran all 134 steps, and in a call that caps at 120 seconds that reads as a mystery rather than a
+ * defect. A name that is not in the group is refused rather than dropped, so a typo cannot run the
+ * whole sweep either.
+ */
+export function selectSteps(args, group = 'members') {
+  const members = GROUPS[group] ?? []
+  const takesValue = new Set(['--root', '--json', '--group', '--only'])
+  const positional = args.filter((a, i) => !a.startsWith('-') && !takesValue.has(args[i - 1]))
+  const onlyIndex = args.indexOf('--only')
+  const only = onlyIndex >= 0 ? (args[onlyIndex + 1] ?? '').split(',').filter(Boolean) : []
+  const requested = [...positional, ...only]
+  if (!requested.length) return members
+  const unknown = requested.filter((name) => !members.includes(name))
+  if (unknown.length) {
+    throw new Error(`unknown step ${unknown.join(', ')}; --list prints the ${group} group`)
+  }
+  return members.filter((name) => requested.includes(name))
+}
 
 /**
  * check:/test: scripts deliberately outside both groups, with the reason. A guard test fails when
@@ -570,8 +599,13 @@ async function main() {
     console.error(`unknown group ${group}; groups: ${Object.keys(GROUPS).join(', ')}`)
     process.exit(2)
   }
-  const only = opt('--only')?.split(',')
-  const steps = only ?? GROUPS[group]
+  let steps
+  try {
+    steps = selectSteps(args, group)
+  } catch (err) {
+    console.error(err.message)
+    process.exit(2)
+  }
   if (args.includes('--list')) {
     console.log(steps.join('\n'))
     return

@@ -4,8 +4,20 @@
  * reason and a teacher role checked here; the export is CSV with the fixed columns and carries no
  * submission text, files or notes.
  *
- * Every method asks the principal for a capability, so a key minted for another surface cannot act
- * as its owner here (#2816).
+ * The teacher actions - drafting feedback, releasing it, a regrade with a reason and the gradebook
+ * export - decide by the course's teaching roster, through `classroomStaff`: the roster row gives the
+ * role and `can(role, power)` decides, so a rostered co-teacher drafts, releases and regrades while an
+ * assistant drafts only. The route asked for the install-level `courses.staff` capability before this,
+ * which neither of them holds. A key is still held to `courses.staff` by that same helper, so a key
+ * minted for another surface cannot act as its owner here (#2816).
+ *
+ * `request` and `read` are the learner's own two actions, and they keep the staff gate they had because
+ * the ownership check they need does not exist yet: `requestRegrade` and `markFeedbackRead` both take a
+ * submission and no learner, and no exported read answers a submission id with its learner. So a
+ * learner cannot be told apart from a stranger on these two. Whoever writes that read - submission id
+ * in, learner out - is the one who can move them onto `roleFor`, and the test at the bottom of
+ * `apps/web/tests/grading-roster-gate.test.ts` fails with that sentence in it so the gap cannot close
+ * silently.
  */
 import { z } from 'zod'
 import {
@@ -28,8 +40,10 @@ import {
   requestRegrade,
   saveFeedback,
 } from '@learning-hub/db/repos/grading'
-import { withRoute } from '@/lib/api'
-import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { courseOfSubmission } from '@learning-hub/db/repos/submissions'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { classroomCaller, classroomStaff } from '@/server/classroom'
 
 /** This app is single-user: the learner is the local account and the teacher is the operator. */
 const id = z.number().int().positive()
@@ -51,15 +65,15 @@ const bodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('release'),
     submissionId: id,
-    releasedBy: z.string().trim().min(1),
+    releasedBy: z.string().trim().min(1).optional(),
   }),
   z.object({
     action: z.literal('regrade'),
     submissionId: id,
     newTotal: z.number().int().min(0),
     reason: z.string().trim().min(1).max(500),
-    actorId: z.string().trim().min(1),
-    role: z.enum(['assigned_teacher', 'publisher', 'learner', 'other']),
+    actorId: z.string().trim().min(1).optional(),
+    role: z.enum(['assigned_teacher', 'publisher', 'learner', 'other']).optional(),
   }),
   z.object({ action: z.literal('request'), submissionId: id, note: z.string().max(1000) }),
   z.object({ action: z.literal('read'), submissionId: id }),
@@ -80,7 +94,8 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req, 'courses.staff')
+  // Identity first, before the parameter. The roster to ask is the course the submission is on.
+  await classroomCaller(req)
   const url = new URL(req.url)
   const raw = url.searchParams.get('submissionId')
   if (raw === null) return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
@@ -88,6 +103,10 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(submissionId) || submissionId <= 0) {
     return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
   }
+  const where = courseOfSubmission(submissionId)
+  if (!where) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+  // Draft feedback is the teacher's view of the submission, which is `draft-grade` work.
+  await classroomStaff(req, where.courseId, 'draft-grade')
   const released = releasedFeedbackOf(submissionId)
   return Response.json({
     ok: true,
@@ -103,12 +122,41 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  // The gate this route means: every action here is teacher work - drafting feedback, releasing it,
-  // a regrade with a reason, the gradebook export - and `request`/`read` are the learner's two
-  // actions, which no screen calls today. `courses.staff` is asked of the principal, so a key
-  // minted for another surface is refused on its own scopes rather than acting with its owner's
-  // (#2816). A learner surface that needs `request` or `read` needs its own capability first.
-  const body = await readCourseJson(req, bodySchema, 'courses.staff')
+  // Identity first, then the body: the action decides which power the caller's role has to carry.
+  requirePrincipal(req, { allowMember: true })
+  const body = await readJson(req, bodySchema)
+  if (body.action === 'request' || body.action === 'read') {
+    // Unchanged, and deliberately so: see the note at the top of this file. These two are the
+    // learner's own actions and no screen calls them, and moving them needs an ownership check this
+    // route cannot make without a lookup that answers a submission with its learner.
+    requirePrincipal(req, { capability: 'courses.staff' })
+  } else {
+    // Every other action is teacher work on one course: the export names the course, and the rest name
+    // a submission, which resolves to its course first. An assistant drafts and nothing more; a
+    // co-teacher drafts, releases and regrades.
+    const courseId =
+      body.action === 'export' ? body.courseId : (courseOfSubmission(body.submissionId)?.courseId ?? 0)
+    if (courseId === 0) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    const power =
+      body.action === 'draft' ? 'draft-grade' : body.action === 'release' ? 'release' : 'grade'
+    const { actor } = await classroomStaff(req, courseId, power)
+    // The acting person is the verified account. A body that names someone else is refused rather
+    // than rewritten, which is what `readCourseJson` did for this route; a body that leaves the field
+    // out has it filled, which is also what it did.
+    if (body.action === 'release') {
+      if (body.releasedBy !== undefined && body.releasedBy !== actor.actorId) {
+        throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
+      }
+      body.releasedBy = actor.actorId
+    }
+    if (body.action === 'regrade' || body.action === 'export') {
+      if (body.actorId !== undefined && body.actorId !== actor.actorId) {
+        throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
+      }
+      body.actorId = actor.actorId
+    }
+    if (body.action === 'regrade') body.role = actor.role
+  }
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

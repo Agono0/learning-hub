@@ -1,9 +1,18 @@
 /**
  * The course marking scale, its rubrics and the release of a mark (LMS-150 to LMS-152).
  * GET reads the scale for a course or the mark for a submission; POST sets the scale, sets a
- * rubric, or releases a mark. Rounding happens on release, once, in the repo layer. Every method
- * asks the principal for `courses.staff`, so a key minted for another surface cannot read or set a
+ * rubric, or releases a mark. Rounding happens on release, once, in the repo layer.
+ *
+ * Who may do it is the course's teaching roster, through `classroomStaff`: the roster row decides the
+ * role, and the power comes from `can` in `@learning-hub/core/teaching/roles`. The route named the
+ * install-level `courses.staff` capability before this, which a rostered co-teacher does not hold, so
+ * the person the course assigns to mark was refused the scale and the release. A key is still held to
+ * `courses.staff` by that same helper, so a key minted for another surface cannot read or set a
  * marking scale (#2816).
+ *
+ * The request may name a course, an assignment or a submission, and the roster is the course's, so
+ * the assignment and submission branches resolve to their course first. A row that does not exist
+ * answers the same 404 the repo would.
  */
 import { z } from 'zod'
 import {
@@ -14,8 +23,11 @@ import {
   setRubric,
   setScale,
 } from '@learning-hub/db/repos/marks'
-import { withRoute } from '@/lib/api'
-import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { getAssignment } from '@learning-hub/db/repos/assignments'
+import { courseOfSubmission } from '@learning-hub/db/repos/submissions'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { classroomCaller, classroomStaff } from '@/server/classroom'
 
 const id = z.number().int().positive()
 const band = z.object({ from: z.number(), to: z.number(), label: z.string().trim().min(1).max(80) })
@@ -39,7 +51,7 @@ const bodySchema = z.discriminatedUnion('action', [
     rounding: z.enum(['half_up', 'half_even']).default('half_up'),
     halfMarks: z.boolean().default(false),
     passThreshold: z.number().int().min(0).nullable().default(null),
-    actorId: z.string().trim().min(1),
+    actorId: z.string().trim().min(1).optional(),
   }),
   z.object({ action: z.literal('rubric'), assignmentId: id, criteria: z.array(criterion).min(1) }),
   z.object({
@@ -47,7 +59,7 @@ const bodySchema = z.discriminatedUnion('action', [
     submissionId: id,
     raw: z.number().min(0).optional(),
     picks: z.array(z.object({ criterionId: z.string(), levelId: z.string() })).optional(),
-    actorId: z.string().trim().min(1),
+    actorId: z.string().trim().min(1).optional(),
   }),
 ])
 
@@ -72,8 +84,11 @@ const STATUS: Record<string, number> = {
   over_total: 400,
 }
 
+const missing = () => Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req, 'courses.staff')
+  // Identity first, before any parameter is read, so an anonymous caller is refused for who it is.
+  await classroomCaller(req)
   const url = new URL(req.url)
   const course = url.searchParams.get('courseId')
   const submission = url.searchParams.get('submissionId')
@@ -83,6 +98,10 @@ export const GET = withRoute(async (req: Request) => {
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
       return Response.json({ ok: false, error: 'pass assignmentId' }, { status: 400 })
     }
+    // The rubric is one per assessment, so the roster to ask is the course the assessment is on.
+    const row = getAssignment(assignmentId)
+    if (!row) return missing()
+    await classroomStaff(req, row.courseId, 'grade')
     return Response.json({ ok: true, rubric: getRubric(assignmentId) })
   }
   if (course !== null) {
@@ -90,6 +109,7 @@ export const GET = withRoute(async (req: Request) => {
     if (!Number.isInteger(courseId) || courseId <= 0) {
       return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
     }
+    await classroomStaff(req, courseId, 'grade')
     return Response.json({ ok: true, ...scaleView(courseId) })
   }
   if (submission !== null) {
@@ -97,15 +117,47 @@ export const GET = withRoute(async (req: Request) => {
     if (!Number.isInteger(submissionId) || submissionId <= 0) {
       return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
     }
+    const where = courseOfSubmission(submissionId)
+    if (!where) return missing()
+    await classroomStaff(req, where.courseId, 'grade')
     const view = markView(submissionId)
-    if (!view) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    if (!view) return missing()
     return Response.json({ ok: true, ...view })
   }
   return Response.json({ ok: false, error: 'pass courseId or submissionId' }, { status: 400 })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'courses.staff')
+  // Identity first, then the body: the action decides which course's roster to ask and which power.
+  requirePrincipal(req, { allowMember: true })
+  const body = await readJson(req, bodySchema)
+  // Every action names something other than a course except the scale, so the roster to ask is the
+  // course the assignment or the submission is on.
+  let courseId: number
+  if (body.action === 'scale') {
+    courseId = body.courseId
+  } else if (body.action === 'rubric') {
+    const row = getAssignment(body.assignmentId)
+    if (!row) return missing()
+    courseId = row.courseId
+  } else {
+    const where = courseOfSubmission(body.submissionId)
+    if (!where) return missing()
+    courseId = where.courseId
+  }
+  // The scale is one per course and reshapes how every mark is read, so it asks for the owner's
+  // `settings` power. Setting a rubric and releasing a mark are marking work, which a co-teacher does.
+  const { actor } = await classroomStaff(
+    req,
+    courseId,
+    body.action === 'scale' ? 'settings' : 'grade',
+  )
+  // The actor is the verified account. A body that names someone else is refused rather than
+  // rewritten, which is what `readCourseJson` did for this route.
+  if (body.actorId !== undefined && body.actorId !== actor.actorId) {
+    throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
+  }
+  const actorId = actor.actorId
   const fail = (error: { code: string; detail?: string; affected?: number }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
@@ -122,7 +174,7 @@ export const POST = withRoute(async (req: Request) => {
           halfMarks: body.halfMarks,
           passThreshold: body.passThreshold,
         },
-        body.actorId,
+        actorId,
       )
       return res.ok ? Response.json({ ok: true, ...res.view }) : fail(res)
     }
@@ -131,7 +183,7 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ok: true, rubric: res.rubric }) : fail(res)
     }
     case 'release': {
-      const res = releaseMark(body.submissionId, { raw: body.raw, picks: body.picks }, body.actorId)
+      const res = releaseMark(body.submissionId, { raw: body.raw, picks: body.picks }, actorId)
       return res.ok ? Response.json({ ok: true, ...res.view }) : fail(res)
     }
   }

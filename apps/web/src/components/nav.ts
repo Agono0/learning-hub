@@ -692,7 +692,7 @@ export const NAV: NavGroup[] = [
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
       { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
-      { href: '/private-vault', label: 'Private vault', icon: KeyRound },
+      { href: '/secrets', label: 'Secrets', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText, capability: 'audit.read' },
       // MXP-001 and 15.09: the members screen and the settings admin console were reachable only
       // by typing the path. Both are entries now, and AppShell expands the group that holds the

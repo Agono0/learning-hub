@@ -64,7 +64,7 @@ same way, so they feed analytics and the weakness radar rather than sitting in a
 `/schedule`, `/projects`, `/habits`, `/journal` and `/motivation`.
 
 **Create & Analyze.** `/analytics`, `/ideas`, `/quotes`, `/automations`, `/sites` (publish a page
-tree), `/exports`, `/backup`, and the settings and security pages (`/permissions`, `/private-vault`,
+tree), `/exports`, `/backup`, and the settings and security pages (`/permissions`, `/secrets`,
 `/workspace-members`, `/workspace-audit`, `/sessions`, `/telemetry`).
 
 Screenshots of the current UI, generated from a production build by `scripts/readme-shots.mjs`, are in

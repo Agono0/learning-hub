@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/core/grading'
 import { getDb, type LearningHubDB } from '../client'
 import { assignments, attemptMarks, courseScales, rubrics, submissions } from '../schema'
+import { courseOfSubmission } from './submissions'
 
 /** A refusal, named plainly: the route maps the code to a status. */
 export interface MarksFailure {
@@ -190,17 +191,16 @@ function courseOf(
   submissionId: number,
   db: LearningHubDB,
 ): { courseId: number; assignmentId: number; pointsMax: number | null } | null {
+  const where = courseOfSubmission(submissionId, db)
+  if (!where) return null
+  // The submission resolves to its course and assignment; the points come from the assignment, which
+  // is the only place they live.
   const row = db
-    .select({
-      courseId: assignments.courseId,
-      assignmentId: assignments.id,
-      pointsMax: assignments.pointsMax,
-    })
-    .from(submissions)
-    .innerJoin(assignments, eq(assignments.id, submissions.assignmentId))
-    .where(eq(submissions.id, submissionId))
+    .select({ pointsMax: assignments.pointsMax })
+    .from(assignments)
+    .where(eq(assignments.id, where.assignmentId))
     .all()[0]
-  return row ?? null
+  return { courseId: where.courseId, assignmentId: where.assignmentId, pointsMax: row?.pointsMax ?? null }
 }
 
 /**

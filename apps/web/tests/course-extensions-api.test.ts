@@ -63,7 +63,7 @@ beforeAll(async () => {
 describe('the extensions route', () => {
   it('declares its access and refuses a missing assignment id', async () => {
     expect(R.access.visibility).toBe('workspace')
-    expect(R.access.capability).toBe('courses.staff')
+    expect(R.access.capability).toBe('content.read')
     const res = await R.GET(new Request('http://x/api'))
     expect(res.status).toBe(400)
   })

@@ -1,0 +1,4 @@
+{
+  "note": "The number of values that sit beside a counted noun this rule cannot classify, measured on main after the registry refresh (#7040, #7041). It is a ceiling that only ratchets down: when the count falls, lower this number in the same change; when it would rise, the value needs a plural block or the rule needs widening, and a name list is not the instrument. Do not raise it to make a run green.",
+  "ceiling": 103
+}

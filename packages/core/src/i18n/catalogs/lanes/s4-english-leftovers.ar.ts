@@ -37,7 +37,6 @@ export const ar: Record<string, string> = {
   's4.el.analytics.forecast.label': 'التوقع — البطاقات المستحقة في الثلاثين يومًا القادمة',
   's4.el.analytics.forecast.axisToday': 'اليوم',
   's4.el.analytics.forecast.axisLater': 'لاحقًا ←',
-  's4.el.analytics.heatmap.label': 'خريطة المراجعات الحرارية — آخر 30 يومًا',
   's4.el.analytics.heatmap.cell':
     '⁨{date}⁩: {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
 

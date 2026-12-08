@@ -620,8 +620,6 @@ export const en: Record<string, string> = {
   'semantic.kind.goal': 'Goals',
   'semantic.kind.capture': 'Captures',
   'permission.push.enable.0': 'Offline reminder delivery',
-  'permission.battery_optimization.denied.1':
-    'Background reminders can be delayed by up to 15 minutes',
   'permission.status.granted': 'Granted',
   'permission.status.denied': 'Denied',
   'permission.status.undetermined': 'Not asked yet',
@@ -1023,8 +1021,6 @@ export const en: Record<string, string> = {
   'ambient.share.download': 'Download file',
   'ambient.share.tooLarge': 'This scene is too large for share text. Download the file instead.',
   'ambient.share.note.video-not-included': 'The video is not included. Its still frame is kept.',
-  'ambient.share.note.image-too-large':
-    'The image is over 2 MB, so a gradient from its colors is used.',
   'ambient.share.note.image-not-attached':
     'The image is not attached. It shows only where the same image exists.',
   'ambient.share.importHeading': 'Import a scene',

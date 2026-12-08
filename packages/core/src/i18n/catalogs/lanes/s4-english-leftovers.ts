@@ -38,7 +38,6 @@ export const en: Record<string, string> = {
   's4.el.analytics.forecast.label': 'Forecast — cards due, next 30 days',
   's4.el.analytics.forecast.axisToday': 'today',
   's4.el.analytics.forecast.axisLater': 'later →',
-  's4.el.analytics.heatmap.label': 'Review heatmap — last 30 days',
   's4.el.analytics.heatmap.cell': '⁨{date}⁩: {count} reviews',
 
   // ---- /analytics review heatmap, year / month / week (RH-001) ----

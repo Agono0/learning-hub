@@ -434,7 +434,7 @@ export function UniversalIngestStudio() {
                   onClick={() => selectAll(true)}
                   className="text-xs text-ac-text hover:underline"
                 >
-                  Select All
+                  {t('studios.ingest.selectAll')}
                 </button>
                 <span className="text-faint">·</span>
                 <button
@@ -442,7 +442,7 @@ export function UniversalIngestStudio() {
                   onClick={() => selectAll(false)}
                   className="text-xs text-tertiary hover:underline"
                 >
-                  Deselect All
+                  {t('studios.ingest.deselectAll')}
                 </button>
               </div>
             </div>
@@ -568,7 +568,7 @@ export function UniversalIngestStudio() {
                       <div className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-800">
                         <div>
                           <label className="text-10 font-semibold text-tertiary uppercase">
-                            Question / Front
+                            {t('studios.ingest.cardFront')}
                           </label>
                           <textarea
                             value={card.front}
@@ -579,7 +579,7 @@ export function UniversalIngestStudio() {
                         </div>
                         <div>
                           <label className="text-10 font-semibold text-tertiary uppercase">
-                            Answer / Back
+                            {t('studios.ingest.cardBack')}
                           </label>
                           <textarea
                             value={card.back}

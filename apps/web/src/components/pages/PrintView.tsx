@@ -60,6 +60,8 @@ export function PrintView() {
     setWithSubpages(q.get('subpages') === '1')
   }, [setWorkspaceId])
   useEffect(() => {
+    // `readAgain` is the retry trigger: read here so a retry re-runs this read.
+    void readAgain
     if (!workspaceId) return
     pagesRequest<{ pages: Page[] }>('pages', workspaceId)
       .then((r) => {
@@ -74,6 +76,8 @@ export function PrintView() {
     [pages, rootId, withSubpages],
   )
   useEffect(() => {
+    // `readAgain` is the retry trigger: read here so a retry re-runs the sheet's reads.
+    void readAgain
     let alive = true
     setError('')
     setLoadError(null)

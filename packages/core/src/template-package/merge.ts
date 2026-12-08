@@ -226,7 +226,7 @@ export function mergeUpdate(
 
   const varValues = { ...install.varValues }
   for (const v of Object.values(doc.variables))
-    if (v.renamedFrom && v.renamedFrom in varValues && !(v.id in varValues))
+    if (v.renamedFrom && Object.hasOwn(varValues, v.renamedFrom) && !Object.hasOwn(varValues, v.id))
       varValues[v.id] = varValues[v.renamedFrom]
 
   const check = validateTemplateDocument(doc)

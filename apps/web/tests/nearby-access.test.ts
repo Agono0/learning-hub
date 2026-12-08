@@ -8,11 +8,19 @@
  * asserted the guard was called could not see that: the call was there, and its argument was gone.
  * The tests below therefore drive the routes with a real owner-minted key, so dropping the argument
  * again fails on the status a caller gets rather than on a line of source.
+ *
+ * The same seam then turned out to have the defect one layer up: the guard was called
+ * `requireOwnerPrincipal` and performed no owner check at all, so the surface answered an
+ * owner-minted key, with any scope, as the owner. A version of this file that drove the routes with
+ * a key and expected it to pass was written for the first defect and hid the second. Every route is
+ * now driven three ways - an owner session, a member session and a key - so a guard that stops
+ * refusing any one of them fails here instead of shipping as a call that is present.
  */
 import { mkdtempSync, readdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import type { TestOwner } from './helpers/principal'
 
 const NEARBY_DIR = join(__dirname, '../src/server/handlers/nearby')
 
@@ -49,6 +57,39 @@ const asKey = (
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   })
 
+type Handler = (req: Request) => Promise<Response>
+
+/** One owner, one member and one key for the whole file: the three credentials, built once. */
+let fixtures: { owner: TestOwner; member: TestOwner; key: { headers: Record<string, string> } } | null =
+  null
+
+async function three(): Promise<NonNullable<typeof fixtures>> {
+  if (fixtures) return fixtures
+  const { makeTestOwner } = await import('./helpers/principal')
+  const { makeTestMember } = await import('./helpers/member-session')
+  const { mintRestrictedKey } = await import('./helpers/restricted-principal')
+  const owner = await makeTestOwner()
+  // `page:write` carries the content capabilities, so a refusal below is the owner-session rule and
+  // not a capability the key happens to lack.
+  const key = mintRestrictedKey(owner, { scopes: ['page:write'], origin: ORIGIN })
+  const member = await makeTestMember()
+  fixtures = { owner, member, key }
+  return fixtures
+}
+
+/** Every nearby route and the methods it exports, so a new route cannot skip the three cases. */
+const NEARBY_ROUTES: ReadonlyArray<{ dir: string; methods: ReadonlyArray<string> }> = [
+  { dir: 'conflicts', methods: ['GET', 'POST'] },
+  { dir: 'discovery', methods: ['GET', 'POST'] },
+  { dir: 'events', methods: ['GET', 'POST'] },
+  { dir: 'history', methods: ['GET', 'POST'] },
+  { dir: 'history/search', methods: ['GET'] },
+  { dir: 'pairing', methods: ['GET', 'POST'] },
+  { dir: 'peers', methods: ['GET', 'PATCH', 'DELETE'] },
+  { dir: 'preview', methods: ['GET', 'POST'] },
+  { dir: 'session', methods: ['GET', 'POST'] },
+]
+
 describe('nearby access seam', () => {
   it('has at least the pairing and peers routes', () => {
     const names = routeFiles().map((path) => path.split('/').at(-2))
@@ -56,32 +97,79 @@ describe('nearby access seam', () => {
     expect(names).toContain('peers')
   })
 
-  it('refuses a page:read key on a nearby write and allows it on the same family read', async () => {
-    const { makeTestOwner } = await import('./helpers/principal')
+  it('covers every nearby route in the three-credential table', () => {
+    // Every directory under `nearby/` has to appear in the table, and every entry in the table has
+    // to be a route module on disk: a new route, or a renamed one, fails here instead of skipping
+    // the three cases.
+    const dirs = readdirSync(NEARBY_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort()
+    const tops = [...new Set(NEARBY_ROUTES.map((route) => route.dir.split('/')[0]))].sort()
+    expect(tops).toEqual(dirs)
+    for (const route of NEARBY_ROUTES) {
+      expect(() => readFileSync(join(NEARBY_DIR, route.dir, 'route.ts')), route.dir).not.toThrow()
+    }
+  })
+
+  it.each(NEARBY_ROUTES)(
+    '$dir: the owner session passes, a member session is refused, a key is refused',
+    async ({ dir, methods }) => {
+      const { owner, member, key } = await three()
+      const mod = (await import(`@/server/handlers/nearby/${dir}/route`)) as Record<string, Handler>
+      for (const method of methods) {
+        const handler = mod[method]
+        expect(handler, `${method} ${dir} is exported`).toBeTypeOf('function')
+        const path = `/api/nearby/${dir}`
+        const init =
+          method === 'GET'
+            ? {}
+            : { method, body: '{}', headers: { 'content-type': 'application/json' } }
+
+        const asOwner = await handler!(owner.request(path, init))
+        // Past the guard is enough: a write with an empty body answers 400 at its schema, which is
+        // after the check this test is about.
+        expect([401, 403], `${method} ${path} as the owner`).not.toContain(asOwner.status)
+
+        const asMember = await handler!(member.request(path, init))
+        expect(asMember.status, `${method} ${path} as a member`).toBe(403)
+
+        const asApiKey = await handler!(
+          asKey(key.headers, path, method === 'GET' ? {} : { method, body: {} }),
+        )
+        expect(asApiKey.status, `${method} ${path} as a key`).toBe(403)
+        expect(await code(asApiKey), `${method} ${path} as a key`).toBe('session_required')
+      }
+    },
+  )
+
+  it('refuses a page:read key on the family read as well as on the write', async () => {
+    const { owner } = await three()
     const { mintRestrictedKey } = await import('./helpers/restricted-principal')
-    const owner = await makeTestOwner()
-    // `page:read` carries `content.read` and nothing else, so the read below is a real grant and the
-    // write is a real refusal. Before the seam forwarded its options both answered 200.
+    // `page:read` carries `content.read` and nothing else, so this key could read peers on
+    // capability. It is refused because it is a key, which is the check the name promised.
     const key = mintRestrictedKey(owner, { scopes: ['page:read'], origin: ORIGIN })
-    const peers = await import('@/server/handlers/nearby/peers/route')
+    const peers = (await import('@/server/handlers/nearby/peers/route')) as Record<string, Handler>
 
-    const read = await peers.GET(asKey(key.headers, '/api/nearby/peers'))
-    expect(read.status, 'GET /api/nearby/peers with a page:read key').toBe(200)
+    const read = await peers.GET!(asKey(key.headers, '/api/nearby/peers'))
+    expect(read.status, 'GET /api/nearby/peers with a page:read key').toBe(403)
+    expect(await code(read)).toBe('session_required')
 
-    const write = await peers.PATCH(
+    const write = await peers.PATCH!(
       asKey(key.headers, '/api/nearby/peers', {
         method: 'PATCH',
         body: { pairId: 'pair_not_real', alias: 'kitchen' },
       }),
     )
     expect(write.status, 'PATCH /api/nearby/peers with a page:read key').toBe(403)
-    expect(await code(write)).toBe('capability_missing')
+    // Before the guard did its job this answered `capability_missing`: the refusal depended on the
+    // key's scope. It no longer does.
+    expect(await code(write)).toBe('session_required')
   })
 
   it('refuses a key where the caller has to be a person: pairing, session start, account row', async () => {
-    const { makeTestOwner } = await import('./helpers/principal')
+    const { owner } = await three()
     const { mintRestrictedKey } = await import('./helpers/restricted-principal')
-    const owner = await makeTestOwner()
     // `page:write` carries the content capabilities, so each gate below passes on capability and the
     // session-only rule is what answers. A refusal on capability alone would not prove the rule.
     const key = mintRestrictedKey(owner, { scopes: ['page:write'], origin: ORIGIN })
@@ -117,9 +205,8 @@ describe('nearby access seam', () => {
   })
 
   it('keeps sync history clear and prune session-only', async () => {
-    const { makeTestOwner } = await import('./helpers/principal')
+    const { owner } = await three()
     const { mintRestrictedKey } = await import('./helpers/restricted-principal')
-    const owner = await makeTestOwner()
     const key = mintRestrictedKey(owner, { scopes: ['page:write'], origin: ORIGIN })
     const history = await import('@/server/handlers/nearby/history/route')
     for (const action of ['clear', 'prune']) {
@@ -152,12 +239,17 @@ describe('nearby access seam', () => {
   })
 
   it('answers the owner with their own actor id', async () => {
-    const { requireOwnerActorId } = await import('@/server/handlers/nearby/access')
-    const { ownerHeaders } = await import('./helpers/principal')
-    const got = requireOwnerActorId(
-      new Request(`${ORIGIN}/api/nearby/peers`, { headers: ownerHeaders() }),
+    const { requireOwnerActorId, requireOwnerPrincipal } = await import(
+      '@/server/handlers/nearby/access'
     )
+    const { ownerHeaders } = await import('./helpers/principal')
+    const req = () =>
+      new Request(`${ORIGIN}/api/nearby/peers`, { headers: ownerHeaders() })
+    const got = requireOwnerActorId(req())
     expect(got.length).toBeGreaterThan(0)
     expect(got).not.toBe('local')
+    // The id the actor-id helper returns is the one the principal guard resolved: one check, read
+    // two ways.
+    expect(requireOwnerPrincipal(req()).actorId).toBe(got)
   })
 })

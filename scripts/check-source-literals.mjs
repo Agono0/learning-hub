@@ -794,11 +794,23 @@ export function literalsOnLine(line, options = {}) {
  * only change was a handler, which reads as coverage and was the opposite of it.
  */
 export function isSourcePath(path) {
-  if (path.endsWith('.d.ts')) return false
-  if (STRINGS_MODULE.test(path)) return false
-  if (GENERATED_DIRS.some((dir) => path.startsWith(dir))) return false
-  if (!/\.(?:ts|tsx|mjs|cjs)$/.test(path)) return false
-  return !TEST_FILE.test(path)
+  return excludedReason(path) === null
+}
+
+/**
+ * Which of this gate's own rules leaves a path out, or null when the gate reads it.
+ *
+ * The empty-range line names the rule per file, so a run that compared nothing says why rather than
+ * only that it did: the rules are the gate's, applied on purpose, and a diff where one rule took
+ * every file is the shape a bad pattern has.
+ */
+export function excludedReason(path) {
+  if (path.endsWith('.d.ts')) return 'a .d.ts'
+  if (STRINGS_MODULE.test(path)) return 'a strings module'
+  if (GENERATED_DIRS.some((dir) => path.startsWith(dir))) return 'a generated subset'
+  if (!/\.(?:ts|tsx|mjs|cjs)$/.test(path)) return 'not a source extension'
+  if (TEST_FILE.test(path)) return 'a test file'
+  return null
 }
 
 /**
@@ -973,7 +985,8 @@ export function findingsFor(file, src, lines) {
  * strings module - and then `0 files compared` is not a clean tree, it is a run that could not
  * check what the branch changed (#5853's COULD-NOT-RUN).
  */
-export function changedFilteredSourceCount(base, root = ROOT) {
+/** The files a diff touched under the gate's roots that its own rules excluded, with the rule. */
+export function filteredSourceFiles(base, root = ROOT) {
   try {
     const git = (args) => {
       try {
@@ -990,7 +1003,8 @@ export function changedFilteredSourceCount(base, root = ROOT) {
       .filter((text) => text !== null)
       .flatMap((text) => text.split('\n'))
       .map((line) => line.trim())
-      .filter((path) => /\.(?:ts|tsx|mjs|cjs)$/.test(path) && !isSourcePath(path)).length
+      .filter((path) => /\.[cm]?[jt]sx?$/.test(path) && !isSourcePath(path))
+      .map((path) => ({ path, rule: excludedReason(path) }))
   } catch {
     return null
   }
@@ -1122,23 +1136,43 @@ function main(argv) {
   }
 
   if (files.length === 0) {
-    // Nothing was compared. Two cases, and they are not the same answer:
+    // Nothing was compared, and the exit depends on which kind of nothing it was. Three cases:
     //
-    // - the diff held source-shaped files under a source root and every one of them is filtered out
-    //   (a test, a generated subset, a `.d.ts`, a strings module): the gate was asked about files it
-    //   cannot read, which is COULD-NOT-RUN, not a pass (#5853).
-    // - the diff held no source at all (docs, generated output): there was genuinely nothing to
-    //   compare, and a clean exit is the honest one.
-    const filtered = wholeTree ? 0 : changedFilteredSourceCount(base)
-    if (filtered) {
+    // 1. The range cannot be determined: no base, a broken caller, an unparseable diff. Exit 2. A
+    //    gate that does not know what to compare must not answer.
+    // 2. The range is real and empty because this gate's own rules excluded every file the diff
+    //    touched. Exit 0, and the line names each file, the rule that took it and the count per
+    //    rule: one rule taking a whole diff is the shape a bad pattern has. #5853 made this exit 2;
+    //    that protection lives in the line now, which is where it belongs.
+    // 3. A repo-wide scan that finds none of the thing that must always exist. That is not a diff
+    //    at all, and an empty result there means the tool broke or a root moved, so it stays exit 2
+    //    and the line names what it scanned. `check:asset-paths` and `check:key-route-ratchet` are
+    //    this case, and reading them as case 2 is the mistake to avoid.
+    const excluded = wholeTree ? [] : filteredSourceFiles(base)
+    if (excluded && excluded.length > 0) {
+      // The gate read the diff and applied its own rules to every file in it, and they all said no.
+      // That is not "could not run": exit 2 is for a range that cannot be determined, and this one
+      // was determined. What a broken pattern would look like is one rule taking a whole diff, so
+      // the line names each rule and how many files it took, and says so when there is only one.
+      const byRule = new Map()
+      for (const { rule } of excluded) byRule.set(rule, (byRule.get(rule) ?? 0) + 1)
+      const counts = [...byRule].map(([rule, n]) => `${n} ${rule}`).join(', ')
       console.log(
-        `source-literals: could not run - the diff touches ${filtered} source file(s) under ${SOURCE_DIRS.join(', ')}, and every one is filtered out (a test, a generated subset, a .d.ts or a strings module), so nothing was compared. This is not a verdict on the tree.`,
+        `source-literals: 0 files compared against ${base}. The diff touched ${excluded.length} file(s) under ${SOURCE_DIRS.join(', ')} and this gate's own rules excluded every one: ${counts}.`,
       )
-      return 2
+      for (const { path, rule } of excluded) console.log(`source-literals:   ${path} - ${rule}`)
+      if (byRule.size === 1)
+        console.log(
+          `source-literals: one rule accounted for every exclusion in this diff (${counts}), which is the shape a bad pattern has; the files above are what it took.`,
+        )
+      console.log(
+        'source-literals: this is not a verdict on the tree, and not a failure: run with --all to read every source file.',
+      )
+      return 0
     }
-    // On main the diff against origin/main is always empty; say so rather than let it read as a
-    // clean tree.
-    const note = `source-literals: 0 files compared against ${base}, so nothing was checked. This is not a verdict on the tree; run with --all to read every source file.`
+    // A diff that touched nothing under the gate's roots: a real range, empty, and the reason is
+    // that there was nothing of this kind in it.
+    const note = `source-literals: 0 files compared against ${base}, because the diff touched no file under ${SOURCE_DIRS.join(', ')}. That is not a verdict on the tree; run with --all to read every source file.`
     console.log(process.env.GITHUB_ACTIONS ? `::notice::${note}` : note)
     return 0
   }

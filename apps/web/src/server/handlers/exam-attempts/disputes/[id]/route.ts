@@ -66,7 +66,6 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
         // Both fields: the transport reads `code`, and `error` stays the human sentence.
         error: result.code,
         code: result.code,
-        ...(result.params ? { detail: { params: result.params } } : {}),
       },
       { status: 409 },
     )
@@ -74,9 +73,13 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
   // A regrade retires what an already-shared code answered: revoked, with its reason class.
   const revoked =
     result.resultVersion !== null
-      ? examCertificatesRepo.revokeCertificatesForAttempt(result.dispute.attemptId, 'score_changed', {
-          workspaceId,
-        })
+      ? examCertificatesRepo.revokeCertificatesForAttempt(
+          result.dispute.attemptId,
+          'score_changed',
+          {
+            workspaceId,
+          },
+        )
       : 0
   return Response.json({
     dispute: result.dispute,

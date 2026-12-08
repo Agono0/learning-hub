@@ -145,7 +145,9 @@ export function mute(
   if (!a || !can(a.role, 'mute_member')) return { ok: false, error: { code: 'forbidden' } }
   const t = find(members, target)
   if (!t) return { ok: false, error: { code: 'not_member' } }
-  if (!(period in MUTE_PERIODS_MS)) return { ok: false, error: { code: 'bad_period' } }
+  // `period` arrives from the caller and `MUTE_PERIODS_MS` is a plain object, so an inherited
+  // name (`constructor`) reads as a period and a function becomes the mute duration.
+  if (!Object.hasOwn(MUTE_PERIODS_MS, period)) return { ok: false, error: { code: 'bad_period' } }
   const p = period as MutePeriod
   // An officer cannot mute a leader, and an officer only mutes below their own rank.
   if (t.role === 'leader' || (a.role === 'officer' && t.role === 'officer')) {

@@ -370,7 +370,7 @@ export const en: Record<string, string> = {
   'exam.insights.drillFailed': 'The drill did not start. Try again.',
   'settings.motion.heading': 'Motion',
   'settings.motion.intro':
-    'Every animation the app uses, how long it runs, and what it becomes when you ask for less motion.',
+    'Every transition in the catalog, how long it runs, and what it becomes when you ask for less motion. The ambient scene has its own fades, pulse and drift, and they are not listed here.',
   'settings.motion.reducedLabel': 'Motion',
   'settings.motion.reducedHint':
     'Following the system takes the setting from your device; the durations below then assume motion is allowed.',
@@ -406,8 +406,8 @@ export const en: Record<string, string> = {
   'settings.motion.dismiss.escape': 'the escape key',
   'settings.motion.dismiss.gesture': 'a drag',
   'settings.motion.budgetOk':
-    'No transition runs longer than {max} ms, and every one has a reduced version.',
-  'settings.motion.budgetBad': 'Over the budget or missing a reduced version: {ids}',
+    'No transition in the catalog runs longer than {max} ms, and every one has a reduced version.',
+  'settings.motion.budgetBad': 'Over the catalog budget or missing a reduced version: {ids}',
   'settings.motion.noParallax': 'The app never uses parallax.',
   'note-graph.alt.title': 'Alternate routes',
   'note-graph.alt.hint':
