@@ -125,7 +125,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
     } catch {
       setState('error')
     }
-  }, [alias])
+  }, [])
 
   const loadCap = useCallback(async () => {
     try {

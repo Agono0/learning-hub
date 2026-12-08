@@ -243,7 +243,7 @@ export function CommunityItemsPanel({
     } catch {
       setState('error')
     }
-  }, [guildId, alias])
+  }, [guildId])
 
   useEffect(() => {
     setState('loading')

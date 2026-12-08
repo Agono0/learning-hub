@@ -91,7 +91,7 @@ export function ModerationLogPanel({
     } catch {
       setState('error')
     }
-  }, [guildId, alias])
+  }, [guildId])
 
   useEffect(() => {
     if (!canRead) return

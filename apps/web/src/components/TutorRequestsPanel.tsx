@@ -181,7 +181,7 @@ export function TutorRequestsPanel({
     } catch {
       setState('error')
     }
-  }, [alias])
+  }, [])
 
   useEffect(() => {
     setState('loading')

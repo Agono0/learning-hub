@@ -119,7 +119,7 @@ export function GuildRolesPanel({
     } catch (e) {
       setState((e as { status?: number })?.status === 404 ? 'not_member' : 'error')
     }
-  }, [guildId, alias])
+  }, [guildId])
 
   useEffect(() => {
     setState('loading')

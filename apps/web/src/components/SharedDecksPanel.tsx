@@ -117,7 +117,7 @@ export function SharedDecksPanel({
     } catch (e) {
       setState((e as { status?: number })?.status === 404 ? 'not_member' : 'error')
     }
-  }, [guildId, alias])
+  }, [guildId])
 
   const loadMine = useCallback(() => {
     setMineError(null)

@@ -88,7 +88,7 @@ export function PresencePanel({
     } catch {
       setState('error')
     }
-  }, [guildId, alias])
+  }, [guildId])
 
   useEffect(() => {
     setState('loading')

@@ -111,7 +111,7 @@ export function JoinByCodeForm({ alias, t }: { alias: string; t: Translator }) {
         setBusy(false)
       }
     },
-    [alias, busy, code, t],
+    [busy, code, t],
   )
 
   return (
@@ -171,7 +171,7 @@ export function ManageInvites({
     } catch (e) {
       setError(/not allowed|403/i.test(String(e)) ? 'denied' : 'load')
     }
-  }, [guildId, alias])
+  }, [guildId])
 
   useEffect(() => {
     void load()

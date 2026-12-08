@@ -81,7 +81,7 @@ export function SocialLimitsPanel({
     } catch {
       setState('error')
     }
-  }, [alias])
+  }, [])
 
   useEffect(() => {
     setState('loading')

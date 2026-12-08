@@ -191,7 +191,7 @@ export function TutorCounterPanel({ alias, locale }: { alias: string; locale?: s
     } catch {
       setState('error')
     }
-  }, [alias])
+  }, [])
 
   useEffect(() => {
     setState('loading')
