@@ -514,6 +514,8 @@ export const en: Record<string, string> = {
   's4.el.preview.newDeck': 'A new deck will be created: ⁨{name}⁩',
   's4.el.preview.reason.field':
     'This card does not match its format: the ⁨{field}⁩ field is not what that format expects.',
+  's4.el.preview.reason.unknownFormat':
+    'This card is in a format this app does not know, so it was not imported.',
   's4.el.preview.reason.whole': 'This card does not match the format it claims.',
   's4.el.preview.firstCards': 'First cards',
   's4.el.preview.typeCard': '{type} card',

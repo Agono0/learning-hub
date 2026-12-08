@@ -106,12 +106,16 @@ export function ImportPreview({
                   <span className="min-w-0 break-words text-secondary">
                     {/* A refusal that carries issue codes is worded here, in the reader's language.
                         The validator's English sentence stays the fallback for the refusals that
-                        carry no code - the JSON path parses elsewhere and reports only its words. */}
-                    {row.codes && row.codes.length > 0
-                      ? row.path
-                        ? t('s4.el.preview.reason.field', { field: row.path })
-                        : t('s4.el.preview.reason.whole')
-                      : row.reason}
+                        carry no code - the JSON path parses elsewhere and reports only its words.
+                        An unknown format is named as such: "does not match the format it claims"
+                        is untrue when the format itself is the thing the app cannot read. */}
+                    {row.codes?.includes('unknown_format')
+                      ? t('s4.el.preview.reason.unknownFormat')
+                      : row.codes && row.codes.length > 0
+                        ? row.path
+                          ? t('s4.el.preview.reason.field', { field: row.path })
+                          : t('s4.el.preview.reason.whole')
+                        : row.reason}
                   </span>
                 </li>
               ))}

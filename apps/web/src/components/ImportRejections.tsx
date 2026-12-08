@@ -32,6 +32,7 @@ export function ImportRejections({
   moreLabel,
   reasonFieldLabel,
   reasonWholeLabel,
+  reasonUnknownLabel,
   className,
 }: {
   rejections: ImportRejectionRow[]
@@ -49,6 +50,11 @@ export function ImportRejections({
   reasonFieldLabel?: (field: string) => string
   /** Wording for a coded refusal whose issue named no field. */
   reasonWholeLabel?: string
+  /**
+   * Wording for a refusal whose format this build does not know. Separate from the two above
+   * because the card may be perfectly well formed in a format this app simply cannot read.
+   */
+  reasonUnknownLabel?: string
   className?: string
 }) {
   if (rejections.length === 0) return null
@@ -66,12 +72,15 @@ export function ImportRejections({
               <span className="shrink-0 tabular-nums text-tertiary">{row.index}</span>
               <span className="min-w-0 break-words text-secondary">
                 {/* A coded refusal is worded by the caller in the reader's language; the
-                    validator's English sentence is the fallback for refusals that carry no code. */}
-                {row.codes && row.codes.length > 0 && reasonWholeLabel
-                  ? row.path && reasonFieldLabel
-                    ? reasonFieldLabel(row.path)
-                    : reasonWholeLabel
-                  : row.reason}
+                    validator's English sentence is the fallback for refusals that carry no code.
+                    An unknown format is named as such, not as a card that does not match one. */}
+                {row.codes?.includes('unknown_format') && reasonUnknownLabel
+                  ? reasonUnknownLabel
+                  : row.codes && row.codes.length > 0 && reasonWholeLabel
+                    ? row.path && reasonFieldLabel
+                      ? reasonFieldLabel(row.path)
+                      : reasonWholeLabel
+                    : row.reason}
               </span>
             </li>
           ))}
