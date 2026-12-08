@@ -65,6 +65,26 @@ export function requireDeckRowInCallerWorkspace(
 }
 
 /**
+ * A deck named by a request whose workspace is resolved as a string rather than as the principal's
+ * own workspace - the reading family, where the install's own content is `local` and every read
+ * and write names it explicitly.
+ *
+ * A deck in another named workspace is refused. A deck that predates workspaces carries `null` and
+ * belongs to the install, which every workspace on the install already has, so it is admitted: the
+ * cards created into it are shared content, not a leak.
+ */
+export function requireDeckInReadingWorkspace(deckId: number, workspaceId: string): void {
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+  if (deck.workspaceId !== null && deck.workspaceId !== workspaceId)
+    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+}
+
+/**
  * A card id in a request body is checked the same way, through the deck the card belongs to.
  *
  * A card in another workspace and a card that is not there answer alike: 404 `card_not_found`. A

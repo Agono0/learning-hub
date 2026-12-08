@@ -27,6 +27,7 @@ import {
   type TeachingLine,
 } from '@learning-hub/core/courses'
 import { effectivePassMark } from './pass-marks'
+import { appendAuditEvent } from './workspace-audit-trail'
 import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../client'
 import {
@@ -761,7 +762,8 @@ export function recordExamAttempt(
   // The core rule, not a comparison here: with no pass mark the stored result is null, never a fail.
   const passed = decidePassed(score, passScore)
   withTransaction((tx) => {
-    tx.insert(courseExamAttempts)
+    const row = tx
+      .insert(courseExamAttempts)
       .values({
         courseId,
         score,
@@ -773,7 +775,36 @@ export function recordExamAttempt(
         bankId: options.bank?.bankId ?? null,
         bankVersion: options.bank?.bankVersion ?? null,
       })
-      .run()
+      .returning()
+      .all()[0]!
+    // The outcome is what a certificate is decided on, and the attempt belongs to the learner rather
+    // than to a course or a workspace, so the chain row is keyed to the learner. An attempt with no
+    // learner has no principal to key to, and writes no row rather than a row under a guessed key:
+    // the attempt itself still records the null, and the reads that decide eligibility already leave
+    // those rows out.
+    if (options.learner) {
+      const title =
+        tx.select({ title: courses.title }).from(courses).where(eq(courses.id, courseId)).all()[0]
+          ?.title ?? null
+      appendAuditEvent(tx as unknown as LearningHubDB, {
+        scope: 'principal',
+        scopeKey: options.learner,
+        workspaceId: null,
+        actor: options.learner,
+        action: 'exam_attempt.recorded',
+        target: String(courseId),
+        targetTitle: title,
+        oldValue: null,
+        newValue: {
+          attemptId: row.id,
+          score,
+          passed,
+          passScore,
+          questionCount: options.questionCount,
+          bank: options.bank ?? null,
+        },
+      })
+    }
   }, options.database)
   return { ok: true, score, passed }
 }

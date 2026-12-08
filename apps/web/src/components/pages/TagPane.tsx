@@ -31,6 +31,11 @@ function filterTree(nodes: readonly TagNode[], needle: string): TagNode[] {
  * selected tag. A tag such as `project/alpha` sits under `project`; selecting a parent lists the
  * notes of every tag below it unless "include nested tags" is off.
  */
+/** True when the tag tree already holds this key, which is what makes a rename a merge. */
+function hasTag(nodes: TagNode[], key: string): boolean {
+  return nodes.some((node) => node.key === key || hasTag(node.children, key))
+}
+
 export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, onError }: Props) {
   const { t } = useNotesText()
   const [tree, setTree] = useState<TagNode[]>([])
@@ -110,9 +115,12 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
     if (!from || !to || to === from) return
     try {
       const r = await noteTags.rename(workspaceId, from, to)
-      const renamed = r.locked
-        ? `${t('notes.tags.renamed')} ${t('notes.tags.renameLocked')}`
-        : t('notes.tags.renamed')
+      // Renaming onto a tag that already exists merges the two, and that is the part a person
+      // would want to know: the tree already holds every tag, so the merge is known here without
+      // asking the server for a second fact.
+      const merged = hasTag(tree, to)
+      const done = t(merged ? 'notes.tags.renamedMerged' : 'notes.tags.renamed')
+      const renamed = r.locked ? `${done} ${t('notes.tags.renameLocked')}` : done
       setStatus(renamed)
       setSelected(to)
       setRenameTo('')

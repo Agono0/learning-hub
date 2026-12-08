@@ -75,6 +75,22 @@ export function formInScope(req: Request, need?: string): FormRow | null {
   return formScopeFor(principal, req)?.form ?? null
 }
 
+/**
+ * The same row and check as {@link formInScope}, plus the actor a write has to name.
+ *
+ * `formInScope` answers "which form, and may this caller touch it". A write also has to say who
+ * did it, and the principal that passed the seat check is the only source for that: the form row
+ * carries the workspace the audit row is keyed on, and the principal carries the actor.
+ */
+export function formInScopeWithActor(
+  req: Request,
+  need: string,
+): { form: FormRow; actor: string } | null {
+  const principal = requirePrincipal(req, { capability: need })
+  const scoped = formScopeFor(principal, req)
+  return scoped ? { form: scoped.form, actor: principal.actorId } : null
+}
+
 /** Path helper for the public /api/f/:publicId routes. */
 export function publicIdParam(req: Request): string {
   const url = new URL(req.url)

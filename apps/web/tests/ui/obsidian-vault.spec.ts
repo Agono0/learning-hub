@@ -35,7 +35,7 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
   const panel = page.getByTestId('vault-panel')
   await panel.locator('summary').click()
   await panel
-    .getByLabel('Import vault (.zip)', { exact: true })
+    .getByLabel('Import pages (.zip)', { exact: true })
     .setInputFiles({ name: 'vault.zip', mimeType: 'application/zip', buffer: vaultZip() })
   await expect(panel.getByTestId('vault-preview')).toContainText('2 pages, 1 files, 1 canvases')
   // The chosen file name shows on the styled field, and the picker is reachable by keyboard.
@@ -83,7 +83,7 @@ test('imports a vault, shows the embed, and opens the canvas', async ({ page }) 
   await panel.getByLabel('Export layout', { exact: true }).selectOption('flat')
   await panel.getByLabel('Link style', { exact: true }).selectOption('markdown')
   const download = page.waitForEvent('download')
-  await panel.getByRole('button', { name: 'Download vault (.zip)', exact: true }).click()
+  await panel.getByRole('button', { name: 'Download pages (.zip)', exact: true }).click()
   expect((await download).suggestedFilename()).toMatch(/\.zip$/)
   await page.screenshot({ path: 'ui-screenshots/vault-embed-390-light.png' })
   const printHref = await panel

@@ -159,3 +159,8 @@ apps/web/public/hub/worker.js
 apps/web/public/hub/chunks/
 apps/web/public/hub/*/
 apps/web/render-preview/sweep/gen-live/
+
+# ── Page-frame harness scratch (scripts/render-page-frame.mjs) ──────────────
+apps/web/.frame-harness.cjs
+apps/web/.frame-nav-stub.tsx
+.page-frames/
