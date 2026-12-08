@@ -17,6 +17,7 @@ import { Gauge, RefreshCw } from 'lucide-react'
 import { Badge, Button, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface CapabilityItem {
   id: string
@@ -63,13 +64,14 @@ function Bench({
   onRun: () => void
   result: string | null
 }) {
+  const t = useAppTranslator()
   return (
     <div className="mt-3 rounded-lg border border-(--ac-soft)/70 p-3">
       <p className="text-xs font-medium uppercase tracking-wider text-tertiary">{label}</p>
       <div className="mt-2 flex flex-wrap items-end gap-2">
         {children}
         <Button size="sm" variant="secondary" onClick={onRun}>
-          Check
+          {t('platform.caps.ask')}
         </Button>
       </div>
       {result ? <p className="mt-2 font-mono text-xs text-secondary">{result}</p> : null}
@@ -108,6 +110,7 @@ function Field({
 }
 
 export function PlatformCapabilitiesPanel() {
+  const t = useAppTranslator()
   const [data, setData] = useState<CapabilityEnvelope | null>(null)
   const [error, setError] = useState<{ cause: unknown } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -194,17 +197,18 @@ export function PlatformCapabilitiesPanel() {
             className="flex items-center gap-2 text-lg font-semibold"
           >
             <Gauge aria-hidden className="size-5 text-tertiary" />
-            What this device does
+            {t('platform.caps.title')}
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-tertiary">
-            Every line below is the answer of the rule the app runs on this device:{' '}
-            {data.input.formFactor} on {data.input.os}, notifications {data.input.permission},{' '}
-            {data.input.dueCount} cards due.
+            {t('platform.caps.preamble')} {data.input.formFactor}{' '}
+            {t('platform.caps.runningOn')} {data.input.os},{' '}
+            {t('platform.caps.notifications')} {data.input.permission},{' '}
+            {data.input.dueCount} {t('platform.caps.cardsDue')}.
           </p>
         </div>
         <Button size="sm" variant="secondary" onClick={() => void load()}>
           <RefreshCw aria-hidden className="size-4" />
-          Re-read
+          {t('platform.caps.reread')}
         </Button>
       </div>
 
@@ -228,7 +232,7 @@ export function PlatformCapabilitiesPanel() {
 
           {section.id === 'lock' ? (
             <Bench
-              label="Try the lock rules"
+              label={t('platform.caps.bench.lock')}
               onRun={() =>
                 void ask('lock', {
                   idleTimeoutMinutes: Number(idleMinutes),
@@ -242,7 +246,7 @@ export function PlatformCapabilitiesPanel() {
               result={answers.lock ?? null}
             >
               <Field
-                label="Idle minutes"
+                label={t('platform.caps.field.idleMinutes')}
                 value={idleMinutes}
                 onChange={setIdleMinutes}
                 type="number"
@@ -250,14 +254,14 @@ export function PlatformCapabilitiesPanel() {
                 max={60}
               />
               <Field
-                label="Idle for (min)"
+                label={t('platform.caps.field.idleFor')}
                 value={idleFor}
                 onChange={setIdleFor}
                 type="number"
                 min={0}
               />
               <Field
-                label="Failed unlocks"
+                label={t('platform.caps.field.failedUnlocks')}
                 value={failures}
                 onChange={setFailures}
                 type="number"
@@ -269,7 +273,7 @@ export function PlatformCapabilitiesPanel() {
           {section.id === 'security' ? (
             <>
               <Bench
-                label="Check text for a secret"
+                label={t('platform.caps.bench.secret')}
                 onRun={() => void ask('redaction', { action: 'redact', text: secretText })}
                 result={answers.redaction ?? null}
               >
@@ -277,11 +281,11 @@ export function PlatformCapabilitiesPanel() {
                   className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={secretText}
                   onChange={(event) => setSecretText(event.target.value)}
-                  aria-label="Text to check"
+                  aria-label={t('platform.caps.aria.secretText')}
                 />
               </Bench>
               <Bench
-                label="Where a link opens"
+                label={t('platform.caps.bench.navigation')}
                 onRun={() => void ask('navigation', { action: 'navigation', url })}
                 result={answers.navigation ?? null}
               >
@@ -289,7 +293,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={url}
                   onChange={(event) => setUrl(event.target.value)}
-                  aria-label="Link to check"
+                  aria-label={t('platform.caps.aria.link')}
                 />
               </Bench>
             </>
@@ -298,7 +302,7 @@ export function PlatformCapabilitiesPanel() {
           {section.id === 'locale' ? (
             <>
               <Bench
-                label="Read a typed time"
+                label={t('platform.caps.bench.time')}
                 onRun={() =>
                   void ask('time', {
                     action: 'time',
@@ -312,11 +316,11 @@ export function PlatformCapabilitiesPanel() {
                   className="w-32 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={timeText}
                   onChange={(event) => setTimeText(event.target.value)}
-                  aria-label="Typed time"
+                  aria-label={t('platform.caps.aria.time')}
                 />
               </Bench>
               <Bench
-                label="Read an ambiguous date"
+                label={t('platform.caps.bench.date')}
                 onRun={() =>
                   void ask('date', {
                     action: 'date',
@@ -327,7 +331,7 @@ export function PlatformCapabilitiesPanel() {
                 result={answers.date ?? null}
               >
                 <Field
-                  label="First"
+                  label={t('platform.caps.field.first')}
                   value={dateFirst}
                   onChange={setDateFirst}
                   type="number"
@@ -335,7 +339,7 @@ export function PlatformCapabilitiesPanel() {
                   max={31}
                 />
                 <Field
-                  label="Second"
+                  label={t('platform.caps.field.second')}
                   value={dateSecond}
                   onChange={setDateSecond}
                   type="number"
@@ -348,18 +352,24 @@ export function PlatformCapabilitiesPanel() {
 
           {section.id === 'print' ? (
             <Bench
-              label="Plan a PDF"
+              label={t('platform.caps.bench.print')}
               onRun={() => void ask('print', { action: 'print', pageCount: Number(pages) })}
               result={answers.print ?? null}
             >
-              <Field label="Pages" value={pages} onChange={setPages} type="number" min={1} />
+              <Field
+                label={t('platform.caps.field.pages')}
+                value={pages}
+                onChange={setPages}
+                type="number"
+                min={1}
+              />
             </Bench>
           ) : null}
 
           {section.id === 'notifications' ? (
             <>
               <Bench
-                label="Would a notification post now?"
+                label={t('platform.caps.bench.notification')}
                 onRun={() =>
                   void ask('delivery', {
                     action: 'delivery',
@@ -370,7 +380,7 @@ export function PlatformCapabilitiesPanel() {
                 result={answers.delivery ?? null}
               >
                 <Field
-                  label="Posted this hour"
+                  label={t('platform.caps.field.postedThisHour')}
                   value={posts}
                   onChange={setPosts}
                   type="number"
@@ -378,18 +388,24 @@ export function PlatformCapabilitiesPanel() {
                 />
               </Bench>
               <Bench
-                label="Badge for a due count"
+                label={t('platform.caps.bench.badge')}
                 onRun={() => void ask('badge', { action: 'badge', dueCount: Number(due) })}
                 result={answers.badge ?? null}
               >
-                <Field label="Due cards" value={due} onChange={setDue} type="number" min={0} />
+                <Field
+                  label={t('platform.caps.field.dueCards')}
+                  value={due}
+                  onChange={setDue}
+                  type="number"
+                  min={0}
+                />
               </Bench>
             </>
           ) : null}
 
           {section.id === 'input' ? (
             <Bench
-              label="Paste markup into a plain-text field"
+              label={t('platform.caps.bench.paste')}
               onRun={() => void ask('paste', { action: 'paste', markup })}
               result={answers.paste ?? null}
             >
@@ -397,7 +413,7 @@ export function PlatformCapabilitiesPanel() {
                 className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                 value={markup}
                 onChange={(event) => setMarkup(event.target.value)}
-                aria-label="Markup to paste"
+                aria-label={t('platform.caps.aria.markup')}
               />
             </Bench>
           ) : null}
@@ -405,8 +421,8 @@ export function PlatformCapabilitiesPanel() {
       ))}
 
       <p className="flex items-center gap-2 text-xs text-tertiary">
-        <Badge tone="neutral">read only</Badge>
-        The bench asks the rules; it saves nothing and sends nothing anywhere else.
+        <Badge tone="neutral">{t('platform.caps.readOnly')}</Badge>
+        {t('platform.caps.benchNote')}
       </p>
     </section>
   )

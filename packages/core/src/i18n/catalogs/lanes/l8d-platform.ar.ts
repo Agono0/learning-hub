@@ -355,4 +355,64 @@ export const ar: Record<string, string> = {
   'platform.outbox.stale': 'أقدم من شهر',
   'platform.outbox.state.pending': 'قيد الانتظار',
   'platform.outbox.state.failed': 'فشلت',
+  'platform.caps.title':
+    'ما يفعله هذا الجهاز',
+  'platform.caps.preamble':
+    'كل سطر أدناه هو جواب القاعدة التي يشغّلها التطبيق على هذا الجهاز:',
+  'platform.caps.runningOn':
+    'يعمل على',
+  'platform.caps.notifications':
+    'الإشعارات',
+  'platform.caps.cardsDue':
+    'بطاقة مستحقة',
+  'platform.caps.reread':
+    'أعد القراءة',
+  'platform.caps.ask':
+    'اسأل القاعدة',
+  'platform.caps.readOnly':
+    'للقراءة فقط',
+  'platform.caps.benchNote':
+    'المنصة تسأل القواعد فقط؛ لا تحفظ شيئًا ولا ترسل شيئًا إلى أي مكان آخر.',
+  'platform.caps.bench.lock':
+    'جرّب قواعد القفل',
+  'platform.caps.field.idleMinutes':
+    'دقائق الخمول',
+  'platform.caps.field.idleFor':
+    'خامل منذ (دقيقة)',
+  'platform.caps.field.failedUnlocks':
+    'محاولات فتح فاشلة',
+  'platform.caps.bench.secret':
+    'افحص نصًا بحثًا عن سر',
+  'platform.caps.aria.secretText':
+    'النص المطلوب فحصه',
+  'platform.caps.bench.navigation':
+    'أين يُفتح الرابط',
+  'platform.caps.aria.link':
+    'الرابط المطلوب فحصه',
+  'platform.caps.bench.time':
+    'اقرأ وقتًا مكتوبًا',
+  'platform.caps.aria.time':
+    'الوقت المكتوب',
+  'platform.caps.bench.date':
+    'اقرأ تاريخًا غامضًا',
+  'platform.caps.field.first':
+    'الأول',
+  'platform.caps.field.second':
+    'الثاني',
+  'platform.caps.bench.print':
+    'خطّط لملف PDF',
+  'platform.caps.field.pages':
+    'عدد الصفحات',
+  'platform.caps.bench.notification':
+    'هل يُرسل إشعار الآن؟',
+  'platform.caps.field.postedThisHour':
+    'أُرسل في هذه الساعة',
+  'platform.caps.bench.badge':
+    'شارة لعدد المستحق',
+  'platform.caps.field.dueCards':
+    'البطاقات المستحقة',
+  'platform.caps.bench.paste':
+    'الصق ترميزًا في حقل نص عادي',
+  'platform.caps.aria.markup':
+    'الترميز المطلوب لصقه',
 }

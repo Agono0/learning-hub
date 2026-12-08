@@ -361,4 +361,64 @@ export const en: Record<string, string> = {
   'platform.outbox.stale': 'older than a month',
   'platform.outbox.state.pending': 'pending',
   'platform.outbox.state.failed': 'failed',
+  'platform.caps.title':
+    'What this device does',
+  'platform.caps.preamble':
+    'Every line below is the answer of the rule the app runs on this device:',
+  'platform.caps.runningOn':
+    'running on',
+  'platform.caps.notifications':
+    'notifications',
+  'platform.caps.cardsDue':
+    'cards due',
+  'platform.caps.reread':
+    'Re-read',
+  'platform.caps.ask':
+    'Ask the rule',
+  'platform.caps.readOnly':
+    'read only',
+  'platform.caps.benchNote':
+    'The bench asks the rules; it saves nothing and sends nothing anywhere else.',
+  'platform.caps.bench.lock':
+    'Try the lock rules',
+  'platform.caps.field.idleMinutes':
+    'Idle minutes',
+  'platform.caps.field.idleFor':
+    'Idle for (min)',
+  'platform.caps.field.failedUnlocks':
+    'Failed unlocks',
+  'platform.caps.bench.secret':
+    'Check text for a secret',
+  'platform.caps.aria.secretText':
+    'Text to check',
+  'platform.caps.bench.navigation':
+    'Where a link opens',
+  'platform.caps.aria.link':
+    'The link to check',
+  'platform.caps.bench.time':
+    'Read a typed time',
+  'platform.caps.aria.time':
+    'Typed time',
+  'platform.caps.bench.date':
+    'Read an ambiguous date',
+  'platform.caps.field.first':
+    'First',
+  'platform.caps.field.second':
+    'Second',
+  'platform.caps.bench.print':
+    'Plan a PDF',
+  'platform.caps.field.pages':
+    'Page count',
+  'platform.caps.bench.notification':
+    'Would a notification post now?',
+  'platform.caps.field.postedThisHour':
+    'Posted this hour',
+  'platform.caps.bench.badge':
+    'Badge for a due count',
+  'platform.caps.field.dueCards':
+    'Due cards',
+  'platform.caps.bench.paste':
+    'Paste markup into a plain-text field',
+  'platform.caps.aria.markup':
+    'Markup to paste',
 }

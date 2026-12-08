@@ -269,7 +269,6 @@ export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>
   // the fix is to translate these names, and it is tracked in #6778.
   'src/components/DualCodingAnalyzer.tsx': { 'english-name-needs-lang': 1 },
   'src/components/EmergencyDialerTile.tsx': { 'english-name-needs-lang': 1 },
-  'src/components/PlatformCapabilitiesPanel.tsx': { 'english-name-needs-lang': 4 },
   'src/components/PretestingLab.tsx': { 'english-name-needs-lang': 2 },
   'src/components/journal/StudyLogPanel.tsx': { 'english-name-needs-lang': 5 },
   'src/components/pages/ShareDialog.tsx': { 'english-name-needs-lang': 1 },
