@@ -1,6 +1,6 @@
 {
   "apps/web/src/components/AdaptiveExamStudio.tsx": 30,
-  "apps/web/src/components/AnalogicalTransferStudio.tsx": 35,
+  "apps/web/src/components/AnalogicalTransferStudio.tsx": 0,
   "apps/web/src/components/AnchoredInstructionStudio.tsx": 6,
   "apps/web/src/components/ArgumentationStudio.tsx": 6,
   "apps/web/src/components/AudioCommuteStudio.tsx": 0,
