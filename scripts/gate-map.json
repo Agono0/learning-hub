@@ -52,6 +52,7 @@
         "check:anonymous-refusal",
         "check:api",
         "check:arabic",
+        "check:arabic-plural-guards",
         "check:arabic:test",
         "check:arg-order",
         "check:asset-paths",
@@ -129,6 +130,7 @@
         "check:plural-calls",
         "check:plural-calls:test",
         "check:plural:test",
+        "check:preview-entries",
         "check:prop-names",
         "check:raw-local-storage",
         "check:render-manifest",
@@ -314,6 +316,7 @@
         "check:anonymous-refusal",
         "check:api",
         "check:arabic",
+        "check:arabic-plural-guards",
         "check:arabic:test",
         "check:arg-order",
         "check:asset-paths",
@@ -392,6 +395,7 @@
         "check:plural-calls",
         "check:plural-calls:test",
         "check:plural:test",
+        "check:preview-entries",
         "check:prop-names",
         "check:raw-local-storage",
         "check:render-manifest",
@@ -939,6 +943,13 @@
       "directScriptReferences": []
     },
     {
+      "path": "scripts/check-preview-entries.mjs",
+      "sha256": "de8cbac601ccdfcc31f2dec3d89046aed0e5fa3d5d7f308c25068c48f2d27fba",
+      "directScriptReferences": [
+        "check:preview-entries"
+      ]
+    },
+    {
       "path": "scripts/check-prop-names.mjs",
       "sha256": "08f411b60468f9ac0bb21aafab0b68b6ca3326f006c5e18d73aef63483fc9738",
       "directScriptReferences": [
@@ -1222,6 +1233,18 @@
     {
       "name": "check:arabic",
       "command": "tsx scripts/check-arabic-quality.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:arabic-plural-guards",
+      "command": "node scripts/web-vitest.mjs tests/arabic-plural-guards.test.ts",
       "groups": [
         "members"
       ],
@@ -2185,6 +2208,18 @@
     {
       "name": "check:plural:test",
       "command": "node --test scripts/check-plural-forms.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:preview-entries",
+      "command": "node scripts/check-preview-entries.mjs",
       "groups": [
         "members"
       ],
