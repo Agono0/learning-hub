@@ -1065,6 +1065,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
             habitId={habitId}
             locale={locale}
             legacyRunning={running}
+            enginePhase={timer.state.phase}
             onTask={setTask}
             hideTaskField
             onRequestLegacyStart={(draft) =>
