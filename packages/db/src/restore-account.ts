@@ -318,19 +318,28 @@ function handBackKeptWorkspaces(
   const candidates = keptWorkspaceRows(tables, ref)
   if (candidates.length === 0) return { handedBack: 0, leftAlone: 0 }
   const read = raw.prepare(
-    'SELECT created_by AS createdBy, state AS state FROM workspaces WHERE id = ?',
+    'SELECT created_by AS createdBy, state AS state, deleted_at AS deletedAt FROM workspaces WHERE id = ?',
   )
   const clear = raw.prepare(
     `UPDATE workspaces SET created_by = ?, state = ?
-      WHERE id = ? AND created_by = ? AND state = 'read-only-deleting'`,
+      WHERE id = ? AND created_by = ? AND state = 'read-only-deleting' AND deleted_at IS NULL`,
   )
   let handedBack = 0
   let leftAlone = 0
   for (const row of candidates) {
     const id = row['id']
     if (typeof id !== 'string') continue
-    const live = read.get(id) as { createdBy: string | null; state: string } | undefined
-    if (!live || live.createdBy !== ref || live.state !== 'read-only-deleting') {
+    const live = read.get(id) as
+      | { createdBy: string | null; state: string; deletedAt: string | null }
+      | undefined
+    // A purged row is not handed back: the purge deleted the tenant and released the slug, so
+    // clearing its marker would produce an empty workspace nobody asked for (#8156).
+    if (
+      !live ||
+      live.createdBy !== ref ||
+      live.state !== 'read-only-deleting' ||
+      live.deletedAt !== null
+    ) {
       leftAlone += 1
       continue
     }
