@@ -24,7 +24,6 @@ export const ar: Record<string, string> = {
   'focPhone.running.gateNote': 'كلاهما يسألك سؤالًا أولًا.',
   'focPhone.running.forest3d': 'الغابة ثلاثية الأبعاد',
   'focPhone.running.calm2d': 'هدوء ثنائي الأبعاد',
-  'focPhone.running.sanctuary': 'الملاذ ثلاثي الأبعاد',
   // الاتجاه الأول: بلوك واحد.
   'focPhone.block.title': 'التركيز',
   'focPhone.block.task': 'على ماذا ستعمل (اختياري)',

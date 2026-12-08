@@ -26,7 +26,6 @@ export const en: Record<string, string> = {
   'focPhone.running.gateNote': 'Either one asks you a question first.',
   'focPhone.running.forest3d': '3D Forest',
   'focPhone.running.calm2d': '2D Calm',
-  'focPhone.running.sanctuary': '3D Sanctuary',
   // Direction 1, "One block" (docs/renders/focus-directions.md).
   'focPhone.block.title': 'Focus',
   'focPhone.block.task': 'What you are working on (optional)',
