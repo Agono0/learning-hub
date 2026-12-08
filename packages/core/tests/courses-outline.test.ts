@@ -91,7 +91,10 @@ describe('auditCourseOutline', () => {
     const codes = findings.map((f) => f.code)
     expect(codes).toContain('untitled_module')
     expect(codes).toContain('empty_module')
-    expect(findings.find((f) => f.code === 'empty_module')!.moduleId).toBe(5)
+    const empty = findings.find((f) => f.code === 'empty_module')!
+    expect(empty.moduleId).toBe(5)
+    expect(empty.params).toEqual({ title: 'Module 2' })
+    expect(findings.find((f) => f.code === 'untitled_module')!.params).toEqual({ position: 1 })
   })
 
   it('flags a lesson with no cards and a lesson with no objective', () => {

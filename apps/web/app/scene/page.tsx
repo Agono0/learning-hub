@@ -19,6 +19,11 @@ import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { type Scene } from '@learning-hub/core/ambient/scene'
 import { restoreScene, retryOffer } from '@learning-hub/core/ambient/scene-states'
+import {
+  isNoopTransition,
+  mixerFromScene,
+  planSceneTransition,
+} from '@learning-hub/core/ambient/scene-engine'
 import { apiGet } from '@/lib/transport'
 import { SceneScreen } from '@/components/ambient/SceneScreen'
 import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
@@ -117,7 +122,18 @@ export default function ScenePage() {
     if (preferencesOpen) setPreferencesMounted(true)
   }, [preferencesOpen])
 
+  /**
+   * Picking the scene that is already playing is not a switch. `planSceneTransition` says what the
+   * audio layer would do with the pick and `isNoopTransition` says whether any of it is audible;
+   * when none of it is, the screen keeps the scene it has instead of handing the same mixer back to
+   * the engine and restarting a fade on every channel (AMB-103 rule 3). This is the use the rule
+   * module documents in its own comment, and the page did not ask it before.
+   */
   const select = (scene: Scene) => {
+    if (current && isNoopTransition(planSceneTransition(mixerFromScene(current), scene))) {
+      setSwitching(false)
+      return
+    }
     setCurrent(scene)
     setSavedMissing(false)
     writeCurrentScene(scene.id)
