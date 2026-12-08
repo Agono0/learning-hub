@@ -948,6 +948,13 @@
       ]
     },
     {
+      "path": "scripts/check-import-exports.mjs",
+      "sha256": "0a8f9ea618a37462fb703964c0c1877bd86eca81050bbba6c5b96d48791b45bb",
+      "directScriptReferences": [
+        "check:import-exports"
+      ]
+    },
+    {
       "path": "scripts/check-ink-on-fill.mjs",
       "sha256": "5a32a71f7a4e2071b554b854650272b25dc408aa14c12a27e6011d5787af54dd",
       "directScriptReferences": [
@@ -2383,6 +2390,20 @@
         ".github/workflows/commit-identity.yml",
         ".github/workflows/pr-checks.yml"
       ]
+    },
+    {
+      "name": "check:import-exports",
+      "command": "node scripts/check-import-exports.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
+    },
+    {
+      "name": "check:import-exports:test",
+      "command": "node --test scripts/check-import-exports.test.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
     },
     {
       "name": "check:ink-on-fill",
