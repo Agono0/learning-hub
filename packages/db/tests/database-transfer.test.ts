@@ -4,16 +4,23 @@ import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { initDb, type LearningHubDB, workspacePages } from '../src/index'
+import { workspacePageBodies } from '../src/schema'
 import { createPageWorkspace } from '../src/repos/workspaces'
 import {
   createStoredDatabase,
   getStoredDatabase,
   changeStoredProperty,
 } from '../src/repos/databases'
-import { importStoredDatabase, exportStoredDatabase } from '../src/repos/database-transfer'
+import {
+  importStoredDatabase,
+  exportStoredDatabase,
+  importTransferDocument,
+} from '../src/repos/database-transfer'
+import { bumpEpoch } from '../src/repos/workspace-vault-epochs'
 import { createStoredDatabaseRow } from '../src/repos/database-rows'
 import { getStoredPage, updateStoredPage } from '../src/repos/pages'
 import type { DatabaseImportInput } from '@learning-hub/core/databases/csv-import'
+import type { TransferDoc } from '@learning-hub/core/databases/index'
 let db: LearningHubDB
 beforeAll(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'database-transfer-')), 'db.sqlite') })
@@ -110,4 +117,53 @@ it('imports blank typed cells as absent values rather than SQL NULL', () => {
   expect(preview.plan.issues).toEqual([])
   expect(importStoredDatabase(d.id, w.id, blank, preview.plan.fingerprint, db).committed).toBe(true)
   expect(getStoredDatabase(d.id, w.id, db).rows[0].values[d.properties[1].id]).toBeUndefined()
+})
+
+/** The epoch stamped on a page's stored body. */
+const bodyEpoch = (pageId: string): number | undefined =>
+  db
+    .select({ epoch: workspacePageBodies.vaultEpoch })
+    .from(workspacePageBodies)
+    .where(eq(workspacePageBodies.pageId, pageId))
+    .get()?.epoch
+
+const bump = (workspaceId: string) =>
+  bumpEpoch(
+    { workspaceId, actorId: 'me', reason: 'rotation', at: new Date().toISOString() },
+    { db },
+  )
+
+/**
+ * The trigger, not the writer (#7990).
+ *
+ * `importStoredDatabase` inserts each row page's body with `{ pageId, blocks, updatedAt }` and no
+ * epoch (`database-transfer.ts:109`, an empty body for a CSV row), and `importTransferDocument`
+ * does the same with the row's own blocks (`database-transfer.ts:278`). Neither names an epoch, so
+ * `workspace_page_bodies_vault_epoch_ins` is the only thing that can put the epoch in force on those
+ * rows. The bump happens before the import, so a row that came back at the old epoch would mean the
+ * trigger did not fire.
+ */
+it('stamps the row bodies an import appends with the epoch in force', () => {
+  const { workspace: w, database: d, input } = setup()
+  const bumped = bump(w.id)
+  const preview = importStoredDatabase(d.id, w.id, input, undefined, db)
+  expect(importStoredDatabase(d.id, w.id, input, preview.plan.fingerprint, db).committed).toBe(true)
+  const imported = getStoredDatabase(d.id, w.id, db).rows
+  expect(imported.length).toBeGreaterThan(0)
+  for (const row of imported) expect(bodyEpoch(row.pageId)).toBe(bumped.epoch)
+})
+
+it('stamps the row bodies of a database created from a transfer document', () => {
+  const { workspace: w, database: d, input } = setup()
+  const preview = importStoredDatabase(d.id, w.id, input, undefined, db)
+  importStoredDatabase(d.id, w.id, input, preview.plan.fingerprint, db)
+  // Round-trip through the repo's own exporter so the document is one the importer already accepts.
+  const doc = JSON.parse(
+    exportStoredDatabase(d.id, w.id, { format: 'json' }, db),
+  ) as TransferDoc
+  const bumped = bump(w.id)
+  const created = importTransferDocument(w.id, doc, 'json', db)
+  const imported = getStoredDatabase(created.databaseId, w.id, db).rows
+  expect(imported.length).toBeGreaterThan(0)
+  for (const row of imported) expect(bodyEpoch(row.pageId)).toBe(bumped.epoch)
 })
