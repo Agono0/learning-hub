@@ -47,7 +47,7 @@ import {
   isCardAnswerCorrect,
   pickBasicFront,
   pickCardPrompt,
-} from '@learning-hub/core/cards'
+} from '@learning-hub/core/cards-text'
 import { isSpeechAvailable, speak } from '@/lib/speech'
 import { plainMathText } from '@learning-hub/core/notation'
 import { MathText } from '@/ui/MathText'
