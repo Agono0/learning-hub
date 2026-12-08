@@ -70,7 +70,7 @@
   "apps/web/src/components/capture/ShareStudio.tsx": 0,
   "apps/web/src/components/cards/CardScheduleStudio.tsx": 0,
   "apps/web/src/components/course-authoring/ChangelogFeedbackStudio.tsx": 0,
-  "apps/web/src/components/course-authoring/CourseAuthoringStudio.tsx": 33,
+  "apps/web/src/components/course-authoring/CourseAuthoringStudio.tsx": 0,
   "apps/web/src/components/course-authoring/HandMarksStudio.tsx": 0,
   "apps/web/src/components/course-path/CoursePathStudio.tsx": 32,
   "apps/web/src/components/exam-prep/ExamPrepStudio.tsx": 27,
