@@ -250,6 +250,7 @@ import { ar as ar_lms_discussion } from './lms-discussion.ar'
 import { ar as ar_lms_feedback } from './lms-feedback.ar'
 import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_mindmap_page } from './mindmap-page.ar'
+import { ar as ar_offline_banner } from './offline-banner.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
@@ -584,6 +585,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_lms_feedback,
   ar_m1_state_messages,
   ar_mindmap_page,
+  ar_offline_banner,
   ar_onboarding_tips_S6_G,
   ar_online_hub,
   ar_p1_designer_panels,

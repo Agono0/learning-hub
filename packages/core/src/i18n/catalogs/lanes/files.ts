@@ -252,6 +252,7 @@ import { en as en_lms_discussion } from './lms-discussion'
 import { en as en_lms_feedback } from './lms-feedback'
 import { en as en_m1_state_messages } from './m1-state-messages'
 import { en as en_mindmap_page } from './mindmap-page'
+import { en as en_offline_banner } from './offline-banner'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
@@ -584,6 +585,7 @@ import { ar as ar_lms_discussion } from './lms-discussion.ar'
 import { ar as ar_lms_feedback } from './lms-feedback.ar'
 import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_mindmap_page } from './mindmap-page.ar'
+import { ar as ar_offline_banner } from './offline-banner.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
@@ -927,6 +929,7 @@ export const LANE_FILES: Record<
   'lms-feedback': { en: en_lms_feedback, ar: ar_lms_feedback },
   'm1-state-messages': { en: en_m1_state_messages, ar: ar_m1_state_messages },
   'mindmap-page': { en: en_mindmap_page, ar: ar_mindmap_page },
+  'offline-banner': { en: en_offline_banner, ar: ar_offline_banner },
   'onboarding-tips-S6-G': { en: en_onboarding_tips_S6_G, ar: ar_onboarding_tips_S6_G },
   'online-hub': { en: en_online_hub, ar: ar_online_hub },
   'p1-designer-panels': { en: en_p1_designer_panels, ar: ar_p1_designer_panels },
