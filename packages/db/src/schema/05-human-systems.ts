@@ -61,6 +61,12 @@ export const habitLogs = table(
       .references(() => habits.id),
     date: text('date').notNull(), // YYYY-MM-DD
     note: text('note'),
+    /**
+     * Who ticked it (#8244). NULL means the row predates 808, which backfilled nothing here: neither
+     * this table nor `habits` carries anything that says whose tick it was, so an existing row is
+     * unattributed on purpose rather than attributed by a guess.
+     */
+    actorId: text('actor_id'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
