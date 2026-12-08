@@ -22,6 +22,10 @@ export const sources = table(
     title: text('title').notNull(),
     url: text('url'),
     content: text('content').notNull(), // extracted full text
+    // The length of `content` in words, kept where the body is written so a list can show a
+    // document's size without reading the body (migration 761, #5806). Written by
+    // `createSource` and by `updateSource` whenever the text changes; 0 on an empty body.
+    wordCount: integer('word_count').notNull().default(0),
     priority: real('priority').notNull().default(50), // SuperMemo-style 0-100
     position: integer('position').notNull().default(0), // reading position %
     // Exact word offset the next chunk starts at (migration 514); null on older rows.
