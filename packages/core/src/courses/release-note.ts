@@ -67,20 +67,23 @@ export function noteBlock(note: ReleaseNote): { text: string; above: 'changes' }
 }
 
 /** Words that turn a note into a promise about work that does not exist yet. */
-const PROMISES = [
-  'coming soon',
-  'will be added',
-  'stay tuned',
-  'in a future',
-  'قريبا',
-  'سيتم إضافة',
-]
+const PROMISES = ['coming soon', 'will be added', 'stay tuned', 'قريبا', 'سيتم إضافة']
+
+/**
+ * `in a future` is a promise only when it names something that is coming - "in a future release",
+ * "in a future update". Hyphenated it is a description, "in a future-proof design", and a refusal
+ * an author cannot get past teaches people to avoid the check, so the phrase has to carry an object
+ * that is not part of a compound.
+ */
+const PROMISE_PATTERNS = [/\bin a future(?![\w-])/]
 
 /**
  * Arabic is matched without its marks, because the corpus writes the word with them: the catalog
  * says «قريبًا» and a substring test for «قريبا» misses it. Alef forms and alef maqsura are folded
  * for the same reason - an author typing «اضافه» makes the same promise as one typing «إضافة» -
- * and nothing else is, so a legitimate sentence stays unmatched.
+ * and nothing else is, so a legitimate sentence stays unmatched. Any phrase added to `PROMISES`
+ * below must be written the way the app writes it: the fold is what lets a bare form match a marked
+ * one, and it cannot rescue a phrase that is spelled differently in the two places.
  */
 const foldArabic = (text: string) =>
   text
@@ -91,5 +94,6 @@ const foldArabic = (text: string) =>
 
 export function promisesFeature(text: string): boolean {
   const folded = foldArabic(text)
-  return PROMISES.some((word) => folded.includes(foldArabic(word)))
+  if (PROMISES.some((word) => folded.includes(foldArabic(word)))) return true
+  return PROMISE_PATTERNS.some((pattern) => pattern.test(folded))
 }

@@ -68,6 +68,11 @@ describe('release notes', () => {
     expect(promisesFeature('Fixed a wrong answer key.')).toBe(false)
   })
 
+  it('wants an object before it calls "in a future" a promise', () => {
+    expect(promisesFeature('Offline mode is in a future release.')).toBe(true)
+    expect(promisesFeature('The layout is in a future-proof shape.')).toBe(false)
+  })
+
   it('reads the Arabic word with the marks the catalog writes it with', () => {
     expect(promisesFeature('قريبًا: وضع عدم الاتصال')).toBe(true)
     expect(promisesFeature('قريبا: وضع عدم الاتصال')).toBe(true)
