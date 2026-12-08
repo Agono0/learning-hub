@@ -98,21 +98,23 @@ function lintTree(paths = null) {
     { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   )
   if (run.error) {
-    console.error(`hooks: could not run ${BIN}: ${run.error.message}`)
-    process.exit(1)
+    console.error(`hooks: could not run ${BIN}: ${run.error.message} - nothing was measured (exit 2)`)
+    process.exit(2)
   }
   const text = run.stdout?.trim()
   if (!text) {
     console.error(
-      `hooks: Biome printed no report (exit ${run.status}). ${run.stderr?.trim() ?? ''}`,
+      `hooks: Biome printed no report (exit ${run.status}). ${run.stderr?.trim() ?? ''} - nothing was measured (exit 2)`,
     )
-    process.exit(1)
+    process.exit(2)
   }
   try {
     return JSON.parse(text).diagnostics ?? []
   } catch {
-    console.error(`hooks: Biome's report was not JSON: ${text.slice(0, 300)}`)
-    process.exit(1)
+    console.error(
+      `hooks: Biome's report was not JSON: ${text.slice(0, 300)} - nothing was measured (exit 2)`,
+    )
+    process.exit(2)
   }
 }
 
@@ -232,9 +234,9 @@ console.log(
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
     console.error(
-      `check-hooks: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+      `check-hooks: no ${what} at ${file} - refusing to report "no findings" against nothing, which is a could-not-run (exit 2)`,
     )
-    process.exit(1)
+    process.exit(2)
   }
   return JSON.parse(readFileSync(file, 'utf8'))
 }
