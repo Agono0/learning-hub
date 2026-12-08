@@ -430,7 +430,7 @@ export function CheckedPreview({
       </details>
       {checked.warnings.length > 0 && (
         <details className="text-sm">
-          <summary className="flex cursor-pointer items-center gap-1 text-status-warning-text dark:text-status-warning-text">
+          <summary className="flex cursor-pointer items-center gap-1 text-status-warning-text">
             <AlertTriangle className="h-4 w-4" />{' '}
             {t('l51.courseNew.warnings.summary', { count: checked.warnings.length })}
           </summary>

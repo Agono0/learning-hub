@@ -361,7 +361,7 @@ export function CollaborativeScriptsStudio() {
                       <strong>{t('s4m.collaborative.dilemma.evidence')}</strong>{' '}
                       {persp.primaryEvidence}
                     </div>
-                    <div className="text-status-warning-text dark:text-status-warning-text">
+                    <div className="text-status-warning-text">
                       <strong>{t('s4m.collaborative.dilemma.vulnerability')}</strong>{' '}
                       {persp.vulnerability}
                     </div>

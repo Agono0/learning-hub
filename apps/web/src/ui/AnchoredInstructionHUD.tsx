@@ -223,7 +223,7 @@ export function AnchoredInstructionHUD({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {evaluation.strengths.length > 0 && (
           <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-1.5">
-            <h4 className="text-xs font-semibold text-status-success-text dark:text-status-success-text flex items-center gap-1">
+            <h4 className="text-xs font-semibold text-status-success-text flex items-center gap-1">
               <CheckCircle2 className="h-3.5 w-3.5" />
               {t('s54.anchored.strengths')}
             </h4>
@@ -239,7 +239,7 @@ export function AnchoredInstructionHUD({
 
         {evaluation.vulnerabilities.length > 0 && (
           <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) p-3 space-y-1.5">
-            <h4 className="text-xs font-semibold text-status-warning-text dark:text-status-warning-text flex items-center gap-1">
+            <h4 className="text-xs font-semibold text-status-warning-text flex items-center gap-1">
               <AlertTriangle className="h-3.5 w-3.5" />
               {t('s54.anchored.vulnerabilities')}
             </h4>

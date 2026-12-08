@@ -134,7 +134,7 @@ export function SelfExplanationHUD({
               </span>
               <span>{t('s57.selfexplanationhud.13')}</span>
             </div>
-            <span className="font-mono text-base font-bold text-status-success-text dark:text-status-success-text">
+            <span className="font-mono text-base font-bold text-status-success-text">
               {telemetry ? `${telemetry.retentionPotentiationMultiplier}x` : '1.00x'}
             </span>
           </div>

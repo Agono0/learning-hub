@@ -179,7 +179,7 @@ export default function TextDisplaySettingsPage() {
         </p>
         <p
           role="alert"
-          className={`text-sm ${contrastOk ? 'text-tertiary' : 'text-danger-text dark:text-danger-text'}`}
+          className={`text-sm ${contrastOk ? 'text-tertiary' : 'text-danger-text'}`}
         >
           {contrastOk ? t('l23.marks.contrastOk') : t('l23.marks.contrastFail')}
         </p>

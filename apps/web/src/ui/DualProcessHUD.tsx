@@ -62,7 +62,7 @@ export function DualProcessHUD({
         {/* Top Banner: Scenario Context & Reflective Tier */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-violet-50 dark:bg-violet-950/40 text-ac-text dark:text-ac-text flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-violet-50 dark:bg-violet-950/40 text-ac-text flex items-center justify-center font-bold">
               <Brain className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -169,7 +169,7 @@ export function DualProcessHUD({
                 <ShieldAlert
                   className={`w-3.5 h-3.5 ${
                     metrics.biasVulnerabilityScore > 0.4
-                      ? 'text-danger-text dark:text-danger-text'
+                      ? 'text-danger-text'
                       : 'text-status-success-text'
                   }`}
                 />
@@ -178,8 +178,8 @@ export function DualProcessHUD({
               <span
                 className={`text-xs font-bold ${
                   metrics.biasVulnerabilityScore > 0.4
-                    ? 'text-danger-text dark:text-danger-text'
-                    : 'text-status-success-text dark:text-status-success-text'
+                    ? 'text-danger-text'
+                    : 'text-status-success-text'
                 }`}
               >
                 {formatAppPercent(metrics.biasVulnerabilityScore)}

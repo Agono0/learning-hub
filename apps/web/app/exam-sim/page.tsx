@@ -820,7 +820,7 @@ export default function ExamSimulatorPage() {
                 </div>
                 <div>
                   <div
-                    className={`text-4xl font-extrabold ${passed ? 'text-status-success-text' : 'text-status-warning-text dark:text-status-warning-text'}`}
+                    className={`text-4xl font-extrabold ${passed ? 'text-status-success-text' : 'text-status-warning-text'}`}
                   >
                     <CountUp value={gradedReport.score} />%
                   </div>
@@ -871,7 +871,7 @@ export default function ExamSimulatorPage() {
                   <h3 className="text-sm font-bold text-amber-900 dark:text-amber-200">
                     {t('examsim.misses.title')}
                   </h3>
-                  <p className="text-xs text-status-warning-text dark:text-status-warning-text">
+                  <p className="text-xs text-status-warning-text">
                     {t('examsim.misses.found', { count: gradedReport.missedCards.length })}
                     {gradedReport.practice.unavailable.length > 0 &&
                       ` ${t('exam.review.practiceUnavailable', {

@@ -190,7 +190,7 @@ function StatsWidget({ data: d }: WidgetProps) {
         label={c('dash.stats.dailyQuest', 'Daily quest')}
         value={
           questDone ? (
-            <span className="text-status-success-text dark:text-status-success-text">
+            <span className="text-status-success-text">
               {c('dash.stats.done', 'Done')}
             </span>
           ) : d.quest ? (

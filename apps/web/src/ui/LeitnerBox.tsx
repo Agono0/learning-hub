@@ -36,13 +36,13 @@ export interface LeitnerProgressionProps {
 const TIER_ACCENTS: Record<number, { bg: string; text: string; ring: string; border: string }> = {
   1: {
     bg: 'bg-rose-500/10 dark:bg-rose-500/15',
-    text: 'text-danger-text dark:text-danger-text',
+    text: 'text-danger-text',
     ring: 'focus-visible:ring-rose-500',
     border: 'border-rose-500/20 hover:border-rose-500/40',
   },
   2: {
     bg: 'bg-amber-500/10 dark:bg-amber-500/15',
-    text: 'text-status-warning-text dark:text-status-warning-text',
+    text: 'text-status-warning-text',
     ring: 'focus-visible:ring-amber-500',
     border: 'border-amber-500/20 hover:border-amber-500/40',
   },
@@ -60,7 +60,7 @@ const TIER_ACCENTS: Record<number, { bg: string; text: string; ring: string; bor
   },
   5: {
     bg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
-    text: 'text-status-success-text dark:text-status-success-text',
+    text: 'text-status-success-text',
     ring: 'focus-visible:ring-emerald-500',
     border: 'border-emerald-500/20 hover:border-emerald-500/40',
   },
@@ -201,7 +201,7 @@ export function LeitnerProgression({
               {/* Footer details */}
               <div className="mt-3 pt-2.5 border-t border-neutral-200/40 dark:border-neutral-800/60 flex items-center justify-between text-11">
                 {box.dueCount && box.dueCount > 0 ? (
-                  <span className="text-danger-text dark:text-danger-text font-medium">
+                  <span className="text-danger-text font-medium">
                     {box.dueCount} due
                   </span>
                 ) : (

@@ -719,7 +719,7 @@ export function ElementInteractivityStudio() {
                               }
                               className={`w-full text-start rounded-md px-3 py-2 text-xs transition-colors border ${
                                 isAnswered && opt === el.correctSolution
-                                  ? 'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
+                                  ? 'bg-emerald-500/15 border-emerald-500/40 text-status-success-text font-medium'
                                   : 'bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 border-neutral-200/60 dark:border-(--hub-border)/60 text-tertiary hover:text-strong bg-neutral-100/80 dark:bg-(--hub-panel-2)/80'
                               }`}
                             >
@@ -737,7 +737,7 @@ export function ElementInteractivityStudio() {
             {/* Phase 2: Pairwise Coupling */}
             {currentPhase === 'pairwise_coupling' && (
               <div className="space-y-4">
-                <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-status-warning-text dark:text-status-warning-text">
+                <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-status-warning-text">
                   <strong>{t('m1.interactivity.phase2.goal')}</strong>{' '}
                   {t('m1.interactivity.phase2.body')}
                 </div>
@@ -776,7 +776,7 @@ export function ElementInteractivityStudio() {
                               }
                               className={`w-full text-start rounded-md px-3 py-2 text-xs transition-colors border ${
                                 isAnswered && opt === edge.correctCouplingAnswer
-                                  ? 'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
+                                  ? 'bg-emerald-500/15 border-emerald-500/40 text-status-success-text font-medium'
                                   : 'bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 border-neutral-200/60 dark:border-(--hub-border)/60 text-tertiary hover:text-strong bg-neutral-100/80 dark:bg-(--hub-panel-2)/80'
                               }`}
                             >
@@ -794,7 +794,7 @@ export function ElementInteractivityStudio() {
             {/* Phase 3: Systemic Synthesis */}
             {currentPhase === 'systemic_synthesis' && (
               <div className="space-y-4">
-                <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-3 text-xs text-status-success-text dark:text-status-success-text">
+                <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-3 text-xs text-status-success-text">
                   <strong>{t('m1.interactivity.phase3.goal')}</strong>{' '}
                   {t('m1.interactivity.phase3.body')}
                 </div>
@@ -839,7 +839,7 @@ export function ElementInteractivityStudio() {
                               onClick={() => handleSystemicAnswer(scen.id, opt.isCorrect)}
                               className={`w-full text-start rounded-md px-3.5 py-2.5 text-xs transition-colors border ${
                                 isAnswered && opt.isCorrect
-                                  ? 'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
+                                  ? 'bg-emerald-500/15 border-emerald-500/40 text-status-success-text font-medium'
                                   : 'bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 border-neutral-200/60 dark:border-(--hub-border)/60 text-tertiary hover:text-strong bg-neutral-100/80 dark:bg-(--hub-panel-2)/80'
                               }`}
                             >

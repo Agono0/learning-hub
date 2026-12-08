@@ -723,7 +723,7 @@ export function CognitiveApprenticeshipStudio() {
               {/* Rejected Alternatives */}
               {currentTrace.rejectedAlternatives.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-xs font-semibold text-danger-text dark:text-danger-text flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-danger-text flex items-center gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5" />
                     {t('s4m.apprenticeship.trace.rejected')}
                   </span>
@@ -733,7 +733,7 @@ export function CognitiveApprenticeshipStudio() {
                         key={i}
                         className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 space-y-1 text-xs"
                       >
-                        <div className="font-semibold text-danger-text dark:text-danger-text">
+                        <div className="font-semibold text-danger-text">
                           {t('s4m.apprenticeship.trace.alternative', {
                             alternative: rej.alternative,
                           })}
@@ -1061,7 +1061,7 @@ export function CognitiveApprenticeshipStudio() {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="font-semibold text-danger-text dark:text-danger-text">
+                    <span className="font-semibold text-danger-text">
                       {t('s4m.apprenticeship.deck.trap')}
                     </span>
                     <p className="text-secondary text-11">{card.commonNoviceTrap}</p>

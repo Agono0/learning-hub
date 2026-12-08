@@ -437,7 +437,7 @@ export function OntologicalShiftStudio() {
               onClick={() => setSelectedScenarioId(sc.id)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 sc.id === selectedScenarioId
-                  ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/40 text-ac-text dark:text-ac-text shadow-xs'
+                  ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/40 text-ac-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
@@ -746,7 +746,7 @@ export function OntologicalShiftStudio() {
                 <span className="text-10 text-tertiary block mb-1">
                   {t('s4m.ontologicalshift.24')}
                 </span>
-                <span className="text-11 font-semibold text-status-warning-text dark:text-status-warning-text">
+                <span className="text-11 font-semibold text-status-warning-text">
                   {t('s4m.ontologicalshift.25')}
                 </span>
               </div>
@@ -954,7 +954,7 @@ export function OntologicalShiftStudio() {
                     </div>
                     <p className="text-xs text-secondary leading-relaxed">{anomaly}</p>
                     <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-                      <span className="text-10 text-ac-text dark:text-ac-text font-semibold">
+                      <span className="text-10 text-ac-text font-semibold">
                         {isInspected ? t('s4m.ontologicalshift.64') : t('s4m.ontologicalshift.65')}
                       </span>
                     </div>
@@ -1044,7 +1044,7 @@ export function OntologicalShiftStudio() {
               <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-violet-500/10 dark:bg-violet-500/20 text-ac-text dark:text-ac-text font-bold text-10 flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-md bg-violet-500/10 dark:bg-violet-500/20 text-ac-text font-bold text-10 flex items-center justify-center">
                       {idx + 1}
                     </span>
                     <span className="text-xs font-bold text-strong uppercase">

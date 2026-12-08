@@ -211,7 +211,7 @@ export function RepresentationalFluencyHUD({
                 <Layers
                   className={`w-3.5 h-3.5 ${
                     isCoordinationGapHigh
-                      ? 'text-danger-text dark:text-danger-text'
+                      ? 'text-danger-text'
                       : 'text-status-success-text'
                   }`}
                 />
@@ -221,8 +221,8 @@ export function RepresentationalFluencyHUD({
                 dir="auto"
                 className={`text-xs font-bold ${
                   isCoordinationGapHigh
-                    ? 'text-danger-text dark:text-danger-text'
-                    : 'text-status-success-text dark:text-status-success-text'
+                    ? 'text-danger-text'
+                    : 'text-status-success-text'
                 }`}
               >
                 {formatAppPercent(metrics.representationalCoordinationGap)}

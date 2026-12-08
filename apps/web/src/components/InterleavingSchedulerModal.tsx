@@ -57,7 +57,7 @@ const DOMAIN_COLORS = [
   },
   {
     bg: 'bg-amber-500',
-    text: 'text-status-warning-text dark:text-status-warning-text',
+    text: 'text-status-warning-text',
     pill: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800',
   },
   {

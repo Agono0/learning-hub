@@ -388,7 +388,7 @@ export function InquiryStudio() {
                             className={`flex items-center gap-1 font-semibold ${
                               trial.votatCompliantWithPrevious
                                 ? 'text-status-success-text'
-                                : 'text-status-warning-text dark:text-status-warning-text'
+                                : 'text-status-warning-text'
                             }`}
                           >
                             {trial.votatCompliantWithPrevious ? (
@@ -470,7 +470,7 @@ export function InquiryStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text">
                   {t('s4m.inquiry.18')}
                 </span>
                 <h2 className="text-base font-bold text-strong">

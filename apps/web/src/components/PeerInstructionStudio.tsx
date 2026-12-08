@@ -470,7 +470,7 @@ export function PeerInstructionStudio() {
                     </div>
 
                     <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-strong space-y-1">
-                      <strong className="flex items-center gap-1.5 text-status-warning-text dark:text-status-warning-text">
+                      <strong className="flex items-center gap-1.5 text-status-warning-text">
                         <Sparkles className="w-3.5 h-3.5" />
                         {t('s4m.peerinstruction.peer.counter')}
                       </strong>
@@ -803,7 +803,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text">
                   {t('s4m.peerinstruction.deck.kicker')}
                 </span>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">

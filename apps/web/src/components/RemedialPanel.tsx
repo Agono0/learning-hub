@@ -159,7 +159,7 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
       )}
       {q.isError && (
         <div className="flex items-center gap-2">
-          <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
+          <p role="alert" className="text-xs text-danger-text">
             {t('curriculum.remedial.failed')}
           </p>
           <button
@@ -174,10 +174,10 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
       {/* The route's own answer when it cannot judge yet: never an empty card. */}
       <div role="status" aria-live="polite" className="space-y-2">
         {messageSentence !== null && (
-          <p className="text-xs text-secondary dark:text-secondary">{messageSentence}</p>
+          <p className="text-xs text-secondary">{messageSentence}</p>
         )}
         {q.data?.prereqs && q.data.prereqs.length > 0 && (
-          <ul className="space-y-1 text-xs text-secondary dark:text-secondary">
+          <ul className="space-y-1 text-xs text-secondary">
             {q.data.prereqs.map((prereq) => (
               <li key={prereq.name} className="flex items-center justify-between gap-2">
                 <span className="truncate">{prereq.name}</span>
@@ -192,8 +192,8 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
           className={cx(
             'flex items-start gap-2.5 rounded-xl border p-3 text-xs',
             q.data.result.blocked
-              ? 'border-amber-500/30 bg-amber-500/5 text-status-warning-text dark:text-status-warning-text'
-              : 'border-emerald-500/30 bg-emerald-500/5 text-status-success-text dark:text-status-success-text',
+              ? 'border-amber-500/30 bg-amber-500/5 text-status-warning-text'
+              : 'border-emerald-500/30 bg-emerald-500/5 text-status-success-text',
           )}
         >
           {q.data.result.blocked ? (
@@ -230,7 +230,7 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
       {/* A pause is advice, never a lock: the learner's choice is kept for 24 hours. */}
       {override && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-300 p-3 text-xs dark:border-(--hub-border)">
-          <span className="text-secondary dark:text-secondary">
+          <span className="text-secondary">
             {t('curriculum.remedial.chose')}{' '}
             {override.prereq
               ? `${t('curriculum.remedial.weak', {

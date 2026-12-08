@@ -468,7 +468,7 @@ export function InformationGapStudio() {
 
             {/* Initial Folk Intuition Trap */}
             <div className="rounded-xl border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-4 space-y-1.5 text-xs">
-              <span className="font-semibold text-danger-text dark:text-danger-text flex items-center gap-1.5">
+              <span className="font-semibold text-danger-text flex items-center gap-1.5">
                 <AlertCircle className="h-4 w-4" />
                 {t('studios.igap.hook.trap')}
               </span>
@@ -659,8 +659,8 @@ export function InformationGapStudio() {
                     <span
                       className={`font-bold ${
                         resolutionResult.isAccurate
-                          ? 'text-status-success-text dark:text-status-success-text'
-                          : 'text-danger-text dark:text-danger-text'
+                          ? 'text-status-success-text'
+                          : 'text-danger-text'
                       }`}
                     >
                       {resolutionResult.isAccurate
@@ -884,7 +884,7 @@ export function InformationGapStudio() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-danger-text dark:text-danger-text">
+                  <span className="font-semibold text-danger-text">
                     {t('studios.igap.deck.trap')}
                   </span>
                   <p className="text-secondary text-11">{card.counterIntuitiveTwist}</p>
