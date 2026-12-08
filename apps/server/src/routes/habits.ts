@@ -12,7 +12,6 @@ import { asc, eq } from 'drizzle-orm'
 import {
   TZ_OFFSET_MAX,
   TZ_OFFSET_MIN,
-  tzOffsetQueryValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -24,7 +23,7 @@ import { validateHabit } from '@learning-hub/core/habits'
 import { dayKey } from '@learning-hub/core/streaks'
 import { habitContextFor, getHabitPlan, listHabitEntries } from '@learning-hub/db/repos/habit-plans'
 import { computeHabitStreak, type HabitEntryState } from '@learning-hub/core/habits/streak'
-import { jsonError, sendJson, readJson, readQuery } from '../http'
+import { jsonError, sendJson, readJson, readQuery, readTzOffsetQuery } from '../http'
 import type { Route } from './shared'
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
@@ -32,7 +31,6 @@ import type { Route } from './shared'
 /** GET /habits?all=1&tzOffset=N — all=1 includes archived habits; tz shifts the day key. */
 const habitsQuerySchema = z.object({
   all: z.coerce.number().int().optional(),
-  tzOffset: tzOffsetQueryValueSchema.optional(),
 })
 
 /** Habit creation (Atomic Habits 4-law loop; cue + response required via validateHabit). */
@@ -91,7 +89,7 @@ async function getHabits(_req: IncomingMessage, res: ServerResponse, url: URL): 
   // listHabits returns 90-day logDates + Lally solidifying stage per habit and
   // orders the chain (anchored habits first, stackChainOrder).
   const q = readQuery(url, habitsQuerySchema)
-  const result = listHabits({ includeArchived: q.all === 1, tzOffset: q.tzOffset })
+  const result = listHabits({ includeArchived: q.all === 1, tzOffset: readTzOffsetQuery(url) })
   sendJson(res, 200, {
     ok: true,
     today: result.today,

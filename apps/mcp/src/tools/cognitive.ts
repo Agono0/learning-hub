@@ -11,7 +11,6 @@
 import {
   TZ_OFFSET_MAX,
   TZ_OFFSET_MIN,
-  tzOffsetQueryValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {

@@ -7,7 +7,6 @@ import { asc, eq } from 'drizzle-orm'
 import {
   TZ_OFFSET_MAX,
   TZ_OFFSET_MIN,
-  tzOffsetQueryValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -93,7 +92,7 @@ import {
   evaluateStructureMappingAttempt,
   unknownBaseAnalogError,
 } from '@learning-hub/core/analogy'
-import { ApiError, sendJson, jsonError, readJson, readQuery } from '../http'
+import { ApiError, sendJson, jsonError, readJson, readQuery, readTzOffsetQuery } from '../http'
 import type { Route } from './shared'
 import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 
@@ -226,8 +225,7 @@ async function getDifficultyAudit(
   res: ServerResponse,
   url: URL,
 ): Promise<void> {
-  const q = readQuery(url, z.object({ tzOffset: tzOffsetQueryValueSchema.optional() }))
-  const measured = deriveMeasuredBehavior(q.tzOffset ?? 0, 7)
+  const measured = deriveMeasuredBehavior(readTzOffsetQuery(url), 7)
   sendJson(res, 200, {
     ok: true,
     measured,

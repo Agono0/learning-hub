@@ -23,8 +23,10 @@ import { redactText, redactValue } from '@learning-hub/core/permissions/redact'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   TZ_OFFSET_DEFAULT,
+  TZ_OFFSET_MAX,
+  TZ_OFFSET_MIN,
   tzOffsetQueryValueSchema,
-  tzOffsetValueSchema,
+  validateUtcOffsetQueryText,
 } from '@learning-hub/core/platform-api-envelope'
 import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invite-errors'
 import {
@@ -96,6 +98,27 @@ export function tzOffsetFromQuery(req: Request, param = 'tzOffset'): number {
   if (raw === null || raw === '') return 0
   const parsed = tzOffsetQueryValueSchema.safeParse(raw)
   return parsed.success ? parsed.data : 0
+}
+
+/**
+ * Read an east-positive offset (`UTC_OFFSET_MIN..MAX`) from the query string, or `undefined` when
+ * the parameter is absent - the caller decides what no offset means for it. The value is narrowed
+ * by the core validator rather than by a schema field, so the window and the decimal-digits rule
+ * stay in one module (#6934).
+ */
+export function utcOffsetFromQuery(req: Request, param = 'tz'): number | undefined {
+  const raw = new URL(req.url).searchParams.get(param)
+  if (raw === null) return undefined
+  const result = validateUtcOffsetQueryText(raw)
+  if ('issues' in result) {
+    throw new ApiError(
+      400,
+      INVALID_QUERY_MESSAGE,
+      result.issues.map((issue) => ({ path: issue.path.map(String).join('.'), message: issue.message })),
+      INVALID_QUERY_CODE,
+    )
+  }
+  return result.data
 }
 
 /**
