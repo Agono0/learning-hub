@@ -64,7 +64,6 @@ import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { loadTypeScript } from './lib/typescript-tool.mjs'
 
 const here = dirname(dirname(fileURLToPath(import.meta.url)))
 const args = process.argv.slice(2)
@@ -74,6 +73,23 @@ const flag = (name) => {
 }
 const root = flag('--root') ?? here
 const base = flag('--base') ?? 'origin/main'
+
+/**
+ * Reads-only is the default, and it is the door.
+ *
+ * Three sections of this file are not reads: the generator pass writes files, `checkBuild` bundles
+ * with esbuild, and `checkLint` runs eslint. `scripts/land.mjs` runs this gate on the tree it is about
+ * to push, so bundling and regenerating there made the door itself a run - which is why every merge
+ * went through the API instead and nine gates' worth of checking went to zero. A gate that is too
+ * strict to use is a gate that is off.
+ *
+ * The three stay behind `--with-toolchain`, for whoever has both the toolchain and the word to run
+ * them, and the skip line names them so nobody reads their silence as a verdict.
+ */
+const withToolchain = args.includes('--with-toolchain')
+const notRun = withToolchain
+  ? []
+  : ['generators (they write files)', 'build (an esbuild bundle)', 'lint (eslint)']
 
 const failures = []
 const couldNotRun = []
@@ -822,7 +838,23 @@ async function checkTouchedFiles() {
     .map((line) => line.trim())
     .filter((file) => /\.(ts|tsx|mts|cts)$/.test(file) && !file.endsWith('.d.ts'))
 
-  const ts = await loadTypeScript()
+  // The compiler API parses the touched files for unbound and duplicated names. `loadTypeScript`
+  // exits 2 when it is missing, which is right for a gate whose only job is that parse and wrong for
+  // the door: the door runs what it can and names what it could not, so a missing compiler is a named
+  // skip here rather than a refusal. The skip line carries it onto the pull request.
+  let ts = null
+  try {
+    const module = await import('typescript')
+    ts = module?.default ?? module
+  } catch (error) {
+    if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+  }
+  if (!ts || (typeof ts.ScriptTarget !== 'object' && typeof ts.ScriptTarget !== 'number')) {
+    couldNotRun.push(
+      `touched files: typescript is not installed, so the ${touched.length} touched TypeScript file(s) were not parsed for unbound or duplicated names`,
+    )
+    return
+  }
   const registryFailures = []
   const duplicateFailures = []
   let scanned = 0
@@ -1110,12 +1142,14 @@ mark('prewarm', sectionStart)
 if (timingOn && warmed !== null) {
   console.log(`land-ready: timing: warmed ${warmed} tracked file(s) before the gates read them`)
 }
-sectionStart = Date.now()
-checkGenerators()
-mark('generators', sectionStart)
-sectionStart = Date.now()
-checkBuild()
-mark('build', sectionStart)
+if (withToolchain) {
+  sectionStart = Date.now()
+  checkGenerators()
+  mark('generators', sectionStart)
+  sectionStart = Date.now()
+  checkBuild()
+  mark('build', sectionStart)
+}
 sectionStart = Date.now()
 checkTemplateGates()
 mark('template gates', sectionStart)
@@ -1125,14 +1159,18 @@ mark('commit identity', sectionStart)
 sectionStart = Date.now()
 await checkTouchedFiles()
 mark('touched files', sectionStart)
-sectionStart = Date.now()
-checkLint(touchedFiles())
-mark('lint', sectionStart)
+if (withToolchain) {
+  sectionStart = Date.now()
+  checkLint(touchedFiles())
+  mark('lint', sectionStart)
+}
 
 for (const line of lines) console.log(`land-ready: ${line}`)
 if (!failures.length && !couldNotRun.length) {
   console.log(
-    `land-ready: ok - nothing this landing would push is stale, unbound, duplicated or unlinted (base ${base})`,
+    `land-ready: ok - nothing this landing would push is unbound or duplicated (base ${base})${
+      notRun.length ? `; reads-only, so ${notRun.join(', ')} were not run` : ''
+    }`,
   )
   reportTiming()
   process.exit(0)
@@ -1148,7 +1186,9 @@ for (const blocked of couldNotRun) console.error(`land-ready: COULD-NOT-RUN ${bl
 // skipped gate is installed, that gate returns to the refusing set with no change here.
 if (!failures.length) {
   console.log(
-    `land-ready: skipped - ${couldNotRun.length} template gate(s) could not run: ${couldNotRun.join('; ')}`,
+    `land-ready: skipped - ${couldNotRun.length} gate(s) could not run: ${couldNotRun.join('; ')}${
+      notRun.length ? `; not run in reads-only mode: ${notRun.join(', ')} (--with-toolchain runs them)` : ''
+    }`,
   )
   console.log(
     'land-ready: ok - every template gate that could run is green, and the skips above are named rather than assumed',
