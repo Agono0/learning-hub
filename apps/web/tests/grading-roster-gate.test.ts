@@ -6,9 +6,9 @@
  * assigned to draft and release. `classroomStaff` reads the roster row and asks `can(role, power)`,
  * which is also what makes an assistant draft-only without a second check.
  *
- * The two learner actions (`request`, `read`) keep the staff gate they had, and the case at the end
- * pins that: they are the learner's own and no screen calls them, and moving them needs an ownership
- * check this route cannot make yet.
+ * The two learner actions (`request`, `read`) are checked against the submission's learner, not a
+ * capability (#7803): the learner reaches their own, and a co-teacher on the course is refused it,
+ * because the action belongs to the person the mark is about rather than to the course.
  *
  * The key half of #2816 is kept and asserted: a key minted for another surface is still refused,
  * because `classroomStaff` holds a key to `courses.staff` before the roster is read.
@@ -28,6 +28,8 @@ let submissionId = 0
 let coTeacher: TestMember
 let assistant: TestMember
 let stranger: TestMember
+let learner: TestMember
+let learnerSubmissionId = 0
 let key: RestrictedKey
 
 const get = (who: TestMember) =>
@@ -93,6 +95,24 @@ beforeAll(async () => {
     actorId: owner.actorId,
   })
   stranger = await makeTestMember({ role: 'viewer' })
+  learner = await makeTestMember({ role: 'viewer' })
+  // A submission of the learner's own, so the two learner actions have work that is theirs and a
+  // regrade request of their own to open.
+  learnerSubmissionId = client
+    .insert(db.submissions)
+    .values({
+      assignmentId,
+      userId: learner.actorId,
+      kind: 'text',
+      text: 'my own notes',
+      files: [],
+      checksum: 'f'.repeat(64),
+      reference: 'RS56-TV78',
+      submittedAt: Date.now(),
+      versionNo: 1,
+    })
+    .returning()
+    .all()[0]!.id
   key = mintRestrictedKey(owner, { scopes: ['page:read'], origin: 'http://localhost:3000' })
   R = await import('@/server/handlers/curriculum/grading/route')
 })
@@ -158,21 +178,40 @@ describe('a key minted for another surface', () => {
 })
 
 describe('the learner actions', () => {
-  it('keep the staff gate they had, which is not the roster', async () => {
-    // A co-teacher is staff on this course and still does not reach `request`. The reason is not
-    // symmetry: `requestRegrade` and `markFeedbackRead` take a submission and no learner, and no
-    // exported read answers a submission id with its learner, so a learner cannot be told apart from a
-    // stranger on these two. Moving them needs that read first; this case fails with that sentence so
-    // the lane that moves it knows what it is unblocking.
-    const why =
-      'request/read keep the staff gate because no exported read answers a submission with its ' +
-      'learner, so a learner cannot be told apart from a stranger here'
+  it('the learner requests a regrade of their own work and marks it read', async () => {
+    const requested = await post(learner, {
+      action: 'request',
+      submissionId: learnerSubmissionId,
+      note: 'please look again',
+    })
+    expect(requested.status).toBe(200)
+    const read = await post(learner, { action: 'read', submissionId: learnerSubmissionId })
+    expect(read.status).toBe(200)
+  })
+
+  it('a co-teacher of the course is refused the learner action on somebody else work', async () => {
+    // Not symmetry: `request` and `read` belong to the person the mark is about. A co-teacher has
+    // `draft`, `release` and `regrade` for the same submission and does not act as its learner.
     const res = await post(coTeacher, {
       action: 'request',
       submissionId,
       note: 'please look again',
     })
-    expect(res.status, why).toBe(403)
-    expect(((await res.json()) as { code?: string }).code, why).toBe('not_owner')
+    expect(res.status).toBe(403)
+    expect(((await res.json()) as { code?: string }).code).toBe('not_your_submission')
+  })
+
+  it('a stranger is refused the learner action on somebody else work', async () => {
+    const res = await post(stranger, {
+      action: 'read',
+      submissionId: learnerSubmissionId,
+    })
+    expect(res.status).toBe(403)
+    expect(((await res.json()) as { code?: string }).code).toBe('not_your_submission')
+  })
+
+  it('answers not_found for a submission that does not exist', async () => {
+    const res = await post(learner, { action: 'request', submissionId: 987654321, note: 'hello' })
+    expect(res.status).toBe(404)
   })
 })
