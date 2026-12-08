@@ -13,7 +13,7 @@ import { savePlanVersion } from '@learning-hub/db/repos/prep-plan-versions'
 import { saveExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
-import { examInWorkspace } from '../_shared'
+import { examInWorkspace } from '../../_shared'
 
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
