@@ -47,6 +47,7 @@
 import { readdirSync, readFileSync, existsSync, statSync, writeFileSync } from 'node:fs'
 import { join, dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { requireScanned } from './lib/require-scanned.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT) : dirname(here)
@@ -544,6 +545,13 @@ function main() {
     return 2
   }
   const { findings, skipped, counts } = scanTree(ROOT)
+  // The root check above catches a missing packages/. This catches one that is there and empty,
+  // which used to print "0 app files + 0 package files" and exit 0.
+  requireScanned({
+    label: 'check:arg-order',
+    roots: ['apps/', 'packages/'],
+    found: counts.apps + counts.packages,
+  })
   const { entries } = readBaseline(ROOT)
   const { unexcused, stale } = compare(findings, entries, ROOT)
   const growth = skippedGrowth(skipped, readSkippedBaseline(ROOT))

@@ -24,6 +24,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { requireScanned } from './lib/require-scanned.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const REPO = resolve(HERE, '..')
@@ -94,6 +95,8 @@ function main(argv) {
     console.error(`check-core-barrel-imports: could not read apps/web: ${error.message}`)
     process.exit(2)
   }
+  // No app file read is not the same as no app file importing the barrel.
+  requireScanned({ label: 'check-core-barrel-imports', roots: ['apps/web'], found: appFiles().length })
   if (found.length === 0) {
     if (!quiet) console.log('check-core-barrel-imports: no app file imports the core barrel')
     process.exit(0)
