@@ -89,14 +89,14 @@ function App() {
           <Card label="tuned, over a hard edge">
             <div className="relative h-44">
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-500 via-sky-400 to-emerald-400" />
-              <div className="absolute top-1/2 right-0 left-0 h-1 bg-neutral-900" />
+              <div className="absolute top-1/2 inset-x-0 h-1 bg-neutral-900" />
               <GlassPanel radius={18} className="absolute inset-4" {...TUNED} />
             </div>
           </Card>
           <Card label="default, over a hard edge">
             <div className="relative h-44">
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-500 via-sky-400 to-emerald-400" />
-              <div className="absolute top-1/2 right-0 left-0 h-1 bg-neutral-900" />
+              <div className="absolute top-1/2 inset-x-0 h-1 bg-neutral-900" />
               <GlassPanel radius={18} className="absolute inset-4" />
             </div>
           </Card>
