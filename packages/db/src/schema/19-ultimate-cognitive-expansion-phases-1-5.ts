@@ -229,11 +229,21 @@ export const prototypeExemplarSessions = table(
     metricsJson: text('metrics_json').notNull().default('{}'),
     /** Overall classification accuracy 0-100 (denormalized from metrics). */
     accuracy: real('accuracy').notNull().default(0),
+    /**
+     * The seat whose session this is (#7089). Nullable for the reason 754 and 766 give: the column
+     * has to exist before a writer can name a seat, and a row written before it existed carries
+     * NULL, which the readers treat as the install owner's.
+     */
+    actorId: text('actor_id'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('prototype_exemplar_sessions_created_idx').on(t.createdAt)],
+  (t) => [
+    index('prototype_exemplar_sessions_created_idx').on(t.createdAt),
+    // The read this column serves: one seat's own ledger, newest first.
+    index('prototype_exemplar_sessions_actor_idx').on(t.actorId, t.createdAt),
+  ],
 )
 
 /** ─── SP parity: task system (S3-01 batch A; Super Productivity model) ─── */
