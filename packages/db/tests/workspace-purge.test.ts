@@ -51,8 +51,8 @@ beforeAll(async () => {
   ).run()
   c.prepare(
     `INSERT INTO workspace_legal_holds
-       (workspace_id, authority_ref, ends_at_ms, open_ended, since_ms, set_by)
-     VALUES ('ws-held', 'court-order-1', NULL, 1, 1, 'operator')`,
+       (id, workspace_id, authority_ref, ends_at_ms, open_ended, since_ms, set_by)
+     VALUES ('hold-purge', 'ws-held', 'court-order-1', NULL, 1, 1, 'operator')`,
   ).run()
   first = purgeKeptWorkspaces({ createdByRef: REF, now: NOW })
 })

@@ -6769,7 +6769,8 @@ CREATE TABLE IF NOT EXISTS `workspace_key_wraps` (
   `created_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `workspace_legal_holds` (
-  `workspace_id` text PRIMARY KEY NOT NULL,
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `authority_ref` text NOT NULL,
   `ends_at_ms` integer,
   `open_ended` integer NOT NULL DEFAULT false,
@@ -7681,6 +7682,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `workspace_invites_token_idx` ON `workspace_in
 CREATE INDEX IF NOT EXISTS `workspace_invites_ws_email_idx` ON `workspace_invites` (`workspace_id`, `email`);
 CREATE UNIQUE INDEX IF NOT EXISTS `workspace_key_wraps_uq` ON `workspace_key_wraps` (`workspace_id`, `custodian_id`, `device_id`, `epoch`);
 CREATE INDEX IF NOT EXISTS `workspace_key_wraps_ws_custodian_idx` ON `workspace_key_wraps` (`workspace_id`, `custodian_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `workspace_legal_holds_workspace_uq` ON `workspace_legal_holds` (`workspace_id`) WHERE "workspace_id" IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS `workspace_members_ws_email_idx` ON `workspace_members` (`workspace_id`, `email`);
 CREATE INDEX IF NOT EXISTS `workspace_members_ws_idx` ON `workspace_members` (`workspace_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `workspace_members_ws_handle_idx` ON `workspace_members` (`workspace_id`, `handle`);

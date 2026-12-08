@@ -1,5 +1,6 @@
 /** Split from schema.ts — // ─── Workspace tenancy and admin (bundle 9 slice 9g, spec 15.4/15.12/15.14) ── */
 
+import { sql } from 'drizzle-orm'
 import {
   sqliteTable as table,
   index,
@@ -302,16 +303,35 @@ export const workspaceSuspensions = table('workspace_suspensions', {
   setBy: text('set_by').notNull(),
 })
 
-export const workspaceLegalHolds = table('workspace_legal_holds', {
-  workspaceId: text('workspace_id')
-    .primaryKey()
-    .references(() => workspaces.id),
-  authorityRef: text('authority_ref').notNull(),
-  endsAtMs: integer('ends_at_ms'),
-  openEnded: integer('open_ended', { mode: 'boolean' }).notNull().default(false),
-  sinceMs: integer('since_ms').notNull(),
-  setBy: text('set_by').notNull(),
-})
+/**
+ * A legal hold: the state that freezes deletion and retention for what it names (#6371). It names
+ * either one workspace or the install itself, so the row is keyed on a surrogate `id` and
+ * `workspace_id` is nullable, NULL meaning the install. While `workspace_id` was the primary key the
+ * install had no row it could carry at all: a primary key cannot be null.
+ *
+ * One hold per workspace is the index below. At most one install row is the partial unique index
+ * migration 820 creates over the constant `1` where `workspace_id` IS NULL; it is written there
+ * rather than here because this schema's renderer maps an index's columns to column names
+ * (`createIndexSql` in `schema-ddl.ts`), and a constant has no name to map.
+ */
+export const workspaceLegalHolds = table(
+  'workspace_legal_holds',
+  {
+    id: text('id').primaryKey(),
+    /** The workspace the hold names, or NULL when it names the install. */
+    workspaceId: text('workspace_id').references(() => workspaces.id),
+    authorityRef: text('authority_ref').notNull(),
+    endsAtMs: integer('ends_at_ms'),
+    openEnded: integer('open_ended', { mode: 'boolean' }).notNull().default(false),
+    sinceMs: integer('since_ms').notNull(),
+    setBy: text('set_by').notNull(),
+  },
+  (t) => [
+    uniqueIndex('workspace_legal_holds_workspace_uq')
+      .on(t.workspaceId)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
+)
 
 export const workspaceTerms = table(
   'workspace_terms',

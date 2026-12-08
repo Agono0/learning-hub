@@ -32,18 +32,19 @@
  * rows it cannot identify.
  */
 import { and, eq, isNull } from 'drizzle-orm'
+import { retentionPaused } from '@learning-hub/core/workspace/suspension'
 import { getDb, type LearningHubDB } from '../client'
 import {
   workspaceDeletions,
   workspaceDomains,
   workspaceInvites,
-  workspaceLegalHolds,
   workspaceMembers,
   workspaceRoles,
   workspaceSettings,
   workspaceSlugRedirects,
   workspaces,
 } from '../schema'
+import { readLegalHold } from './workspace-rules'
 
 export interface KeptWorkspacePurge {
   /** Workspaces purged by this call, by id. */
@@ -83,12 +84,8 @@ export function purgeKeptWorkspaces(
   const purged: string[] = []
   const held: string[] = []
   for (const { id } of kept) {
-    const hold = db
-      .select({ openEnded: workspaceLegalHolds.openEnded, endsAtMs: workspaceLegalHolds.endsAtMs })
-      .from(workspaceLegalHolds)
-      .where(eq(workspaceLegalHolds.workspaceId, id))
-      .get()
-    if (hold && (hold.openEnded || (hold.endsAtMs !== null && hold.endsAtMs > nowMs))) {
+    // The hold that covers this workspace: its own row, or the install's (#6371).
+    if (retentionPaused(readLegalHold(id, { db }), nowMs)) {
       held.push(id)
       continue
     }

@@ -53,26 +53,46 @@ export function readSuspension(workspaceId: string, opts: Opts = {}): Suspension
     : null
 }
 
+type HoldRow = typeof workspaceLegalHolds.$inferSelect
+
+/** The four stored facts a hold decision reads, from whichever row carries them. */
+function toLegalHold(row: HoldRow): LegalHold {
+  return {
+    authorityRef: row.authorityRef,
+    endsAtMs: row.endsAtMs,
+    openEnded: row.openEnded,
+    sinceMs: row.sinceMs,
+  }
+}
+
 /**
- * The one hold row for a workspace, or null. Null is the only answer this tree can give in
- * production: nothing writes `workspace_legal_holds` (`LEGAL_HOLD_HAS_WRITER` in
- * `core/workspace/suspension`), so a row exists only where a test seeded it.
+ * The hold that covers what was asked about, or null (#6371).
+ *
+ * A hold names one workspace or the install, and a hold on the install covers every workspace, so a
+ * workspace asks for its own row first and the install's after that: its own row is the specific
+ * answer, and the install's covers a workspace that has none. `readLegalHold(null)` asks about the
+ * install itself.
+ *
+ * Null is still the only answer this tree gives in production: nothing writes
+ * `workspace_legal_holds` (`LEGAL_HOLD_HAS_WRITER` in `core/workspace/suspension`), so a row exists
+ * only where a test seeded it. Both halves are read here so every refusal asks the same question.
  */
-export function readLegalHold(workspaceId: string, opts: Opts = {}): LegalHold | null {
+export function readLegalHold(workspaceId: string | null, opts: Opts = {}): LegalHold | null {
   const db = opts.db ?? getDb()
-  const row = db
+  if (workspaceId !== null) {
+    const own = db
+      .select()
+      .from(workspaceLegalHolds)
+      .where(eq(workspaceLegalHolds.workspaceId, workspaceId))
+      .get()
+    if (own) return toLegalHold(own)
+  }
+  const install = db
     .select()
     .from(workspaceLegalHolds)
-    .where(eq(workspaceLegalHolds.workspaceId, workspaceId))
+    .where(isNull(workspaceLegalHolds.workspaceId))
     .get()
-  return row
-    ? {
-        authorityRef: row.authorityRef,
-        endsAtMs: row.endsAtMs,
-        openEnded: row.openEnded,
-        sinceMs: row.sinceMs,
-      }
-    : null
+  return install ? toLegalHold(install) : null
 }
 
 /**
@@ -92,15 +112,26 @@ export function workspacesWithRetentionPaused(nowMs: number, opts: Opts = {}): S
   const rows = db.select().from(workspaceLegalHolds).all()
   const paused = new Set<string>()
   for (const row of rows) {
-    const hold: LegalHold = {
-      authorityRef: row.authorityRef,
-      endsAtMs: row.endsAtMs,
-      openEnded: row.openEnded,
-      sinceMs: row.sinceMs,
-    }
-    if (retentionPaused(hold, nowMs)) paused.add(row.workspaceId)
+    // The install's own row names no workspace; `installRetentionPaused` answers for it.
+    if (row.workspaceId === null) continue
+    if (retentionPaused(toLegalHold(row), nowMs)) paused.add(row.workspaceId)
   }
   return paused
+}
+
+/**
+ * True when the install itself is under a hold that is pausing retention right now (#6371). A hold
+ * that names the install covers every workspace, so a sweep that asks the per-workspace set above
+ * has to ask this too, or an install-wide hold would pause nothing.
+ */
+export function installRetentionPaused(nowMs: number, opts: Opts = {}): boolean {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(workspaceLegalHolds)
+    .where(isNull(workspaceLegalHolds.workspaceId))
+    .get()
+  return row ? retentionPaused(toLegalHold(row), nowMs) : false
 }
 
 export function readCurrentTerms(workspaceId: string, opts: Opts = {}): WorkspaceTerms | null {
