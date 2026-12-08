@@ -658,12 +658,12 @@
       "unit": "entries",
       "shape": "entries",
       "path": "unscoped",
-      "count": 4,
+      "count": 0,
       "measuredBy": "scripts/check-row-scope.mjs",
       "command": "node scripts/check-row-scope.mjs",
       "measured": "2026-12-08",
       "compared": "per-entry",
-      "note": "The file lists the route-methods whose row selector cannot scope and whose table carries an owner column to scope on (a repository call whose signature has no workspace or owner parameter, or an inline where(eq(<table>.id, id)) with no workspace predicate). The check compares the SET, so a swap at the same count is a finding, and the file may only shrink: a pair it holds that the file at the merge base did not is a finding in the commit that added it. The 33 findings that no predicate can fix are in unscopableUntilSchema with the reason per table, and the 6 where the row is real but is not the caller's row to scope (a share token the route reads no session for, a shared collection the route exists to install, a moderation decision, a staff-level authoring action) are in explainedOtherwise with the reason per pair: the check prints both as explained, keeps them out of this count, and fails if one of them stops being a finding while its entry stays."
+      "note": "The file lists the route-methods whose row selector cannot scope and whose table carries an owner column to scope on (a repository call whose signature has no workspace or owner parameter, or an inline where(eq(<table>.id, id)) with no workspace predicate). The check compares the SET, so a swap at the same count is a finding, and the file may only shrink: a pair it holds that the file at the merge base did not is a finding in the commit that added it. The counted list is empty since #7330 and #7334 landed the four predicates it held: the gate now fails on the first new one rather than on a remembered four. The 33 findings that no predicate can fix are in unscopableUntilSchema with the reason per table, and the 6 where the row is real but is not the caller's row to scope (a share token the route reads no session for, a shared collection the route exists to install, a moderation decision, a staff-level authoring action) are in explainedOtherwise with the reason per pair: the check prints both as explained, keeps them out of this count, and fails if one of them stops being a finding while its entry stays."
     }
   },
   "unstated": {
