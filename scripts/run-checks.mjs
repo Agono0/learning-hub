@@ -112,6 +112,11 @@ export const MEMBERS = [
   // present once in the set and invisible to it. This step asks the within-file question.
   'check:i18n-duplicate-keys',
   'check:i18n-coverage',
+  // The per-file English-string ratchet over scripts/i18n-coverage-baseline.json, which AGENTS.md
+  // tells every lane to rewrite. It cannot be called check:i18n-coverage: that name runs
+  // scripts/i18n-coverage.mjs, a different gate (per-locale catalog coverage), so the ratchet ran
+  // nowhere while check:i18n-coverage:test tested the file nothing ran (#8054).
+  'check:i18n-studio-strings',
   'check:i18n-keys-used',
   // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
   // warn-only and unnamed here, so a namespace defined nowhere in a catalog read as green; the

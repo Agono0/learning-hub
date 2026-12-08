@@ -19,6 +19,10 @@
  *   node scripts/check-i18n-coverage.mjs            # check against the baseline, exit 1 on growth
  *   node scripts/check-i18n-coverage.mjs --write    # rewrite the baseline from the tree
  *   node scripts/check-i18n-coverage.mjs --table    # print the table, change nothing
+ *
+ * The runner step is `check:i18n-studio-strings`. It cannot be called `check:i18n-coverage`: that
+ * name runs `scripts/i18n-coverage.mjs`, which counts a different thing (per-locale catalog
+ * coverage), and the collision is why this ratchet ran in no runner step until #8054.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
