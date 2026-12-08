@@ -77,7 +77,12 @@ if (!keyLanes.size) {
 
 const KEY = /\bt\(\s*['"]([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)['"]/g
 const UI_IMPORT = /from\s+['"]@\/ui\/([^'"]+)['"]/g
-const REGISTRATION = /(?:lane-catalogs\/(?:subsets\/)?([a-z0-9-]+)|registerLaneCatalogs\s*\(\s*\{\s*['"]([a-z0-9-]+)['"])/g
+const LANE_MODULE = /lane-catalogs\/(?:subsets\/)?([a-z0-9-]+)/g
+// A registrar lists its lanes as an object literal, and the first version of this read only the
+// first key of it: a surface that registered a lane third was invisible, so the gap it closed
+// stayed in the findings and the entry stayed in the baseline. Read every key in the block.
+const REGISTER_BLOCK = /registerLaneCatalogs\s*\(\s*\{([\s\S]*?)\}\s*\)/g
+const REGISTERED_KEY = /['"]([a-z0-9-]+)['"]\s*:/g
 
 /** Surfaces: a directory holding a `*-lanes.ts` manifest, owning its subtree down to the next one. */
 const surfaces = new Map()
@@ -113,7 +118,9 @@ for (const [surface, manifestLanes] of surfaces) {
   for (const file of files) {
     if (owner(file) !== surface || /-lanes\.ts$/.test(basename(file))) continue
     const text = readFileSync(file, 'utf8')
-    for (const match of text.matchAll(REGISTRATION)) own.add(match[1] ?? match[2])
+    for (const match of text.matchAll(LANE_MODULE)) own.add(match[1])
+    for (const block of text.matchAll(REGISTER_BLOCK))
+      for (const key of block[1].matchAll(REGISTERED_KEY)) own.add(key[1])
     for (const match of text.matchAll(UI_IMPORT)) {
       const target = resolveUi(match[1])
       if (target) uiFiles.add(target)

@@ -44,6 +44,7 @@ import { accountRef } from '../deletion-ref'
 import { DELETION_INVENTORY } from '../deletion-inventory'
 import { getDb, type LearningHubDB } from '../client'
 import { revokeAccountAccess } from '../deletion-revoke'
+import { purgeKeptWorkspaces } from './workspace-purge'
 import {
   deletionAudit,
   deletionPauses,
@@ -538,11 +539,17 @@ export function runDueDeletions(
     // Absent a caller's own step, the three needs-revocation tables are still revoked: a deletion
     // that leaves a friend's plan or workspace open to the deleted account is the defect (#3793).
     input.revokeAccount ??
-      ((accountId) =>
-        revokeAccountAccess(db, accountId, {
+      ((accountId) => {
+        const revoke = revokeAccountAccess(db, accountId, {
           ms: Date.parse(input.now),
           iso: input.now,
-        })),
+        })
+        // #8156: the workspace the revocation kept for the window goes in the same run, on the same
+        // schedule as the rest of the account's data, rather than being marked and left. A legal
+        // hold refuses it instead of letting a partial delete through.
+        purgeKeptWorkspaces({ createdByRef: accountRef(accountId), now: input.now }, { db })
+        return revoke
+      }),
   )
   const summary = runDue(runnable, store, {
     now: input.now,
