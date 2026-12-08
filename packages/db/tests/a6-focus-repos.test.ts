@@ -116,26 +116,26 @@ describe('scene catalog repo (AMB-1203, AMB-1206)', () => {
     const b = createDefaultScene('scene-b', 'Beta')
     db.saveScene(a, { workspaceId: 'local' })
     db.saveScene(b, { workspaceId: 'local' })
-    const before = db.listScenes().map((row) => row.id)
+    const before = db.listScenes('local').map((row) => row.id)
     expect(before.indexOf('scene-a')).toBeLessThan(before.indexOf('scene-b'))
-    db.setSceneOrder(['scene-b', 'scene-a'])
+    db.setSceneOrder(['scene-b', 'scene-a'], 'local')
     const after = db
-      .listScenes()
+      .listScenes('local')
       .map((row) => row.id)
       .filter((id) => id.startsWith('scene-'))
     expect(after).toEqual(['scene-b', 'scene-a'])
   })
 
   it('moves one scene and returns the new order', () => {
-    const order = db.moveSceneTo('scene-a', 0)
+    const order = db.moveSceneTo('scene-a', 0, 'local')
     expect(order.indexOf('scene-a')).toBeLessThan(order.indexOf('scene-b'))
   })
 
   it('binds a scene to a part of the day and clears it', () => {
     db.setSceneSlot('morning', 'scene-a', 'local')
-    expect(db.listSceneSlots().morning).toBe('scene-a')
+    expect(db.listSceneSlots('local').morning).toBe('scene-a')
     db.setSceneSlot('morning', null, 'local')
-    expect(db.listSceneSlots().morning).toBeNull()
+    expect(db.listSceneSlots('local').morning).toBeNull()
   })
 
   it('gives each workspace its own slot row, so a write in one leaves the other alone', () => {
@@ -178,9 +178,24 @@ describe('scene catalog repo (AMB-1203, AMB-1206)', () => {
     expect(db.listScenes('ws-seed-a')).toHaveLength(a.length)
   })
 
+  it('throws rather than reading across workspaces when a call names none', () => {
+    // 771 made the key `(workspace_id, id)`, so a query without a workspace matches one row per
+    // workspace. The repo refuses instead of returning whichever row the planner reached first.
+    expect(() => db.listScenes(undefined as unknown as string)).toThrow(/a workspace is required/)
+    expect(() => db.getScene('scene-a', undefined as unknown as string)).toThrow(
+      /a workspace is required/,
+    )
+    expect(() => db.listHiddenSceneIds(undefined as unknown as string)).toThrow(
+      /a workspace is required/,
+    )
+    expect(() => db.listSceneSlots(undefined as unknown as string)).toThrow(
+      /a workspace is required/,
+    )
+  })
+
   it('records when a scene was last opened', () => {
-    db.touchScene('scene-a', '2026-12-01T06:00:00.000Z')
-    const row = db.getScene('scene-a')
+    db.touchScene('scene-a', '2026-12-01T06:00:00.000Z', 'local')
+    const row = db.getScene('scene-a', 'local')
     expect(row?.lastUsedAt).toBe('2026-12-01T06:00:00.000Z')
   })
 })

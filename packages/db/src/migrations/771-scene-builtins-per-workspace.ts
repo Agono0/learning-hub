@@ -48,8 +48,19 @@ const SCENES_COLUMNS = [
   'last_used_at',
 ] as const
 
-/** The workspace stamped onto rows that predate the required column, and the count the copy made. */
-const copiedInto = new WeakMap<MigrationContext, { workspaceId: string; rows: number } | null>()
+/**
+ * What the copy expects to find afterwards: rows per table, counted before the rebuild and raised by
+ * the built-ins the copy adds. `verify()` compares the counts against these.
+ *
+ * A check on `workspace_id IS NULL` cannot fail once the rebuild has made the column required, so it
+ * would prove nothing about a row the copy lost. Counting does: a copy that carried 40 rows into a
+ * table of 39 is a mismatch, and the runner rolls the whole rebuild back on one.
+ */
+interface CopyCapture {
+  readonly expected: ReadonlyMap<string, number>
+}
+
+const captured = new WeakMap<MigrationContext, CopyCapture>()
 
 function resolveWorkspace(ctx: MigrationContext): string {
   if (!ctx.hasTable('workspaces')) return INSTALL_WORKSPACE_ID
@@ -62,133 +73,162 @@ export const sceneBuiltinsPerWorkspaceMigration: Migration = {
   id: 771,
   name: MIGRATION,
   up(ctx) {
-    copiedInto.set(ctx, null)
     const workspaceId = resolveWorkspace(ctx)
-    let rows = 0
+    const expected = new Map<string, number>()
+    const countRows = (table: string): number => {
+      const row = ctx.raw.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get() as { n?: number }
+      return Number(row?.n ?? 0)
+    }
 
     // 1. scenes: key (workspace_id, id), then the built-ins into every workspace.
-    if (ctx.hasTable('scenes') && !hasCompositeKey(ctx, 'scenes', 'workspace_id', 'id')) {
-      const columns = SCENES_COLUMNS.join(', ')
-      ctx.raw.exec(`CREATE TABLE "scenes_new" (
-        "id" TEXT NOT NULL,
-        "name" TEXT NOT NULL,
-        "document" TEXT NOT NULL,
-        "built_in" INTEGER NOT NULL DEFAULT false,
-        "created_at" TEXT NOT NULL,
-        "updated_at" TEXT NOT NULL,
-        "deleted_at" TEXT,
-        "workspace_id" TEXT NOT NULL,
-        "sort_order" INTEGER NOT NULL DEFAULT 0,
-        "last_used_at" TEXT,
-        PRIMARY KEY ("workspace_id", "id")
-      );`)
-      ctx.raw
-        .prepare(`INSERT INTO "scenes_new" (${columns}) SELECT ${columns} FROM "scenes"`)
-        .run()
-      if (ctx.hasTable('workspaces')) {
-        // A shipped scene is every workspace's, so each workspace that does not hold the row gets
-        // its own copy with the same id. A person's own scene is not copied: it belongs where it is.
-        ctx.raw
-          .prepare(
-            `INSERT INTO "scenes_new" (${columns})
-             SELECT s.id, s.name, s.document, s.built_in, s.created_at, s.updated_at, s.deleted_at,
-                    w.id, s.sort_order, s.last_used_at
-             FROM "scenes_new" s
-             CROSS JOIN "workspaces" w
-             WHERE s.built_in = 1 AND s.workspace_id <> w.id
-               AND NOT EXISTS (
-                 SELECT 1 FROM "scenes_new" x WHERE x.workspace_id = w.id AND x.id = s.id
-               )`,
-          )
-          .run()
-      }
-      ctx.raw.exec('DROP TABLE "scenes";')
-      ctx.raw.exec('ALTER TABLE "scenes_new" RENAME TO "scenes";')
-      ctx.createIndex('scenes_updated_idx', 'scenes', ['updated_at'])
-      ctx.createIndex('scenes_sort_idx', 'scenes', ['sort_order'])
-    }
     if (ctx.hasTable('scenes')) {
-      const total = ctx.raw.prepare('SELECT COUNT(*) AS n FROM "scenes"').get() as { n?: number }
-      rows += Number(total?.n ?? 0)
+      const before = countRows('scenes')
+      let copies = 0
+      if (!hasCompositeKey(ctx, 'scenes', 'workspace_id', 'id')) {
+        const columns = SCENES_COLUMNS.join(', ')
+        ctx.raw.exec(`CREATE TABLE "scenes_new" (
+          "id" TEXT NOT NULL,
+          "name" TEXT NOT NULL,
+          "document" TEXT NOT NULL,
+          "built_in" INTEGER NOT NULL DEFAULT false,
+          "created_at" TEXT NOT NULL,
+          "updated_at" TEXT NOT NULL,
+          "deleted_at" TEXT,
+          "workspace_id" TEXT NOT NULL,
+          "sort_order" INTEGER NOT NULL DEFAULT 0,
+          "last_used_at" TEXT,
+          PRIMARY KEY ("workspace_id", "id")
+        );`)
+        ctx.raw
+          .prepare(`INSERT INTO "scenes_new" (${columns}) SELECT ${columns} FROM "scenes"`)
+          .run()
+        if (ctx.hasTable('workspaces')) {
+          // A shipped scene is every workspace's, so each workspace that does not hold the row gets
+          // its own copy with the same id. A person's own scene is not copied: it belongs where it is.
+          const copied = ctx.raw
+            .prepare(
+              `INSERT INTO "scenes_new" (${columns})
+               SELECT s.id, s.name, s.document, s.built_in, s.created_at, s.updated_at, s.deleted_at,
+                      w.id, s.sort_order, s.last_used_at
+               FROM "scenes_new" s
+               CROSS JOIN "workspaces" w
+               WHERE s.built_in = 1 AND s.workspace_id <> w.id
+                 AND NOT EXISTS (
+                   SELECT 1 FROM "scenes_new" x WHERE x.workspace_id = w.id AND x.id = s.id
+                 )`,
+            )
+            .run()
+          copies = Number(copied.changes ?? 0)
+        }
+        ctx.raw.exec('DROP TABLE "scenes";')
+        ctx.raw.exec('ALTER TABLE "scenes_new" RENAME TO "scenes";')
+        ctx.createIndex('scenes_updated_idx', 'scenes', ['updated_at'])
+        ctx.createIndex('scenes_sort_idx', 'scenes', ['sort_order'])
+      }
+      // Every row that was there plus one per workspace the built-ins were copied into.
+      expected.set('scenes', before + copies)
     }
 
     // 2. scene_slots: key (workspace_id, slot), workspace required.
-    if (ctx.hasTable('scene_slots') && !hasCompositeKey(ctx, 'scene_slots', 'workspace_id', 'slot')) {
-      ctx.raw.exec(`CREATE TABLE "scene_slots_new" (
-        "slot" TEXT NOT NULL,
-        "workspace_id" TEXT NOT NULL,
-        "scene_id" TEXT,
-        "start_minute" INTEGER NOT NULL DEFAULT 360,
-        "updated_at" TEXT NOT NULL,
-        PRIMARY KEY ("workspace_id", "slot")
-      );`)
-      ctx.raw
-        .prepare(
-          `INSERT INTO "scene_slots_new" ("slot", "workspace_id", "scene_id", "start_minute", "updated_at")
-           SELECT "slot", COALESCE("workspace_id", ?), "scene_id", "start_minute", "updated_at"
-           FROM "scene_slots"`,
-        )
-        .run(workspaceId)
-      ctx.raw.exec('DROP TABLE "scene_slots";')
-      ctx.raw.exec('ALTER TABLE "scene_slots_new" RENAME TO "scene_slots";')
-      ctx.createIndex('scene_slots_scene_idx', 'scene_slots', ['scene_id'])
+    if (ctx.hasTable('scene_slots')) {
+      const before = countRows('scene_slots')
+      if (!hasCompositeKey(ctx, 'scene_slots', 'workspace_id', 'slot')) {
+        ctx.raw.exec(`CREATE TABLE "scene_slots_new" (
+          "slot" TEXT NOT NULL,
+          "workspace_id" TEXT NOT NULL,
+          "scene_id" TEXT,
+          "start_minute" INTEGER NOT NULL DEFAULT 360,
+          "updated_at" TEXT NOT NULL,
+          PRIMARY KEY ("workspace_id", "slot")
+        );`)
+        ctx.raw
+          .prepare(
+            `INSERT INTO "scene_slots_new" ("slot", "workspace_id", "scene_id", "start_minute", "updated_at")
+             SELECT "slot", COALESCE("workspace_id", ?), "scene_id", "start_minute", "updated_at"
+             FROM "scene_slots"`,
+          )
+          .run(workspaceId)
+        ctx.raw.exec('DROP TABLE "scene_slots";')
+        ctx.raw.exec('ALTER TABLE "scene_slots_new" RENAME TO "scene_slots";')
+        ctx.createIndex('scene_slots_scene_idx', 'scene_slots', ['scene_id'])
+      }
+      expected.set('scene_slots', before)
     }
 
     // 3. scene_prefs: key (workspace_id, scene_id), workspace required.
-    if (ctx.hasTable('scene_prefs') && !hasCompositeKey(ctx, 'scene_prefs', 'workspace_id', 'scene_id')) {
-      ctx.raw.exec(`CREATE TABLE "scene_prefs_new" (
-        "scene_id" TEXT NOT NULL,
-        "workspace_id" TEXT NOT NULL,
-        "hidden" INTEGER NOT NULL DEFAULT false,
-        "updated_at" TEXT NOT NULL,
-        PRIMARY KEY ("workspace_id", "scene_id")
-      );`)
-      ctx.raw
-        .prepare(
-          `INSERT INTO "scene_prefs_new" ("scene_id", "workspace_id", "hidden", "updated_at")
-           SELECT "scene_id", COALESCE("workspace_id", ?), "hidden", "updated_at" FROM "scene_prefs"`,
-        )
-        .run(workspaceId)
-      ctx.raw.exec('DROP TABLE "scene_prefs";')
-      ctx.raw.exec('ALTER TABLE "scene_prefs_new" RENAME TO "scene_prefs";')
-      ctx.createIndex('scene_prefs_hidden_idx', 'scene_prefs', ['hidden'])
+    if (ctx.hasTable('scene_prefs')) {
+      const before = countRows('scene_prefs')
+      if (!hasCompositeKey(ctx, 'scene_prefs', 'workspace_id', 'scene_id')) {
+        ctx.raw.exec(`CREATE TABLE "scene_prefs_new" (
+          "scene_id" TEXT NOT NULL,
+          "workspace_id" TEXT NOT NULL,
+          "hidden" INTEGER NOT NULL DEFAULT false,
+          "updated_at" TEXT NOT NULL,
+          PRIMARY KEY ("workspace_id", "scene_id")
+        );`)
+        ctx.raw
+          .prepare(
+            `INSERT INTO "scene_prefs_new" ("scene_id", "workspace_id", "hidden", "updated_at")
+             SELECT "scene_id", COALESCE("workspace_id", ?), "hidden", "updated_at" FROM "scene_prefs"`,
+          )
+          .run(workspaceId)
+        ctx.raw.exec('DROP TABLE "scene_prefs";')
+        ctx.raw.exec('ALTER TABLE "scene_prefs_new" RENAME TO "scene_prefs";')
+        ctx.createIndex('scene_prefs_hidden_idx', 'scene_prefs', ['hidden'])
+      }
+      expected.set('scene_prefs', before)
     }
 
-    copiedInto.set(ctx, { workspaceId, rows })
+    captured.set(ctx, { expected })
   },
+
   /**
-   * Every row in the three tables must hold a workspace after the copy, checked with `IS NULL` so a
-   * row the stamp missed is a mismatch rather than an unknown. The count compared is the number of
-   * rows the rebuild carried, so the run reports what it actually looked at.
+   * The check counts rows, because that is the only question a copy can get wrong in a way nothing
+   * else notices: every row the table held before the rebuild, plus one per workspace a built-in was
+   * copied into, must be there afterwards. A lost row, an extra row and a row the stamp missed are
+   * each a mismatch, and one mismatch throws in the runner and rolls the whole rebuild back. The
+   * `workspace_id IS NULL` count is still taken, but as a second signal rather than the only one: on
+   * its own it cannot fail once the column is required, so it proves nothing about the copy.
    */
   verify(ctx): BackfillRun {
-    if (!copiedInto.has(ctx)) throw new Error('771: missing pre-copy capture')
-    const capture = copiedInto.get(ctx) ?? null
-    copiedInto.delete(ctx)
+    const capture = captured.get(ctx)
+    captured.delete(ctx)
+    if (!capture) throw new Error('771: missing pre-copy capture')
+    const countRows = (table: string): number => {
+      const row = ctx.raw.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get() as { n?: number }
+      return Number(row?.n ?? 0)
+    }
+    const countNullWorkspace = (table: string): number => {
+      const row = ctx.raw
+        .prepare(`SELECT COUNT(*) AS n FROM "${table}" WHERE "workspace_id" IS NULL`)
+        .get() as { n?: number }
+      return Number(row?.n ?? 0)
+    }
     let compared = 0
     let mismatched = 0
     const sampleIds: string[] = []
-    for (const table of ['scenes', 'scene_slots', 'scene_prefs'] as const) {
-      if (!ctx.hasTable(table)) continue
-      const total = ctx.raw.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get() as { n?: number }
-      compared += Number(total?.n ?? 0)
-      const bad = ctx.raw
-        .prepare(`SELECT rowid AS id FROM "${table}" WHERE workspace_id IS NULL`)
-        .all() as { id: unknown }[]
-      mismatched += bad.length
-      for (const row of bad.slice(0, Math.max(0, 5 - sampleIds.length))) {
-        sampleIds.push(`${table}/${String(row.id)}`)
-      }
+    const batches: number[] = []
+    for (const [table, expected] of capture.expected) {
+      const actual = countRows(table)
+      const nulls = countNullWorkspace(table)
+      batches.push(actual)
+      // A lost row and an extra row are both mismatches, and a row the stamp missed is one more, so
+      // the two numbers stay comparable: `compared` counts every row either side could account for.
+      compared += Math.max(expected, actual) + nulls
+      mismatched += Math.abs(actual - expected) + nulls
+      if (actual !== expected)
+        sampleIds.push(`${table}: expected ${expected} rows after the copy, found ${actual}`)
+      if (nulls > 0) sampleIds.push(`${table}: ${nulls} rows carry no workspace`)
     }
     const ranAt = new Date().toISOString()
-    const batches = compared === 0 ? [] : [compared]
+    const batchesRun = batches.length === 0 ? [] : batches
     return {
       result: verifyBackfill({
         migration: MIGRATION,
         compared,
         mismatched,
         sampleIds,
-        batches,
+        batches: batchesRun,
         onCopy: false,
         ranAt,
       }),
@@ -196,7 +236,7 @@ export const sceneBuiltinsPerWorkspaceMigration: Migration = {
       truncated: false,
       complete: true,
       onCopy: false,
-      batches,
+      batches: batchesRun,
       ranAt,
     }
   },

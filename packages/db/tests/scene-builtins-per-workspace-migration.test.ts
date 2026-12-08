@@ -11,7 +11,7 @@
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
 import { sceneBuiltinsPerWorkspaceMigration } from '../src/migrations/771-scene-builtins-per-workspace'
-import { runMigrations } from '../src/migrations/runner'
+import { runMigrations, type MigrationContext } from '../src/migrations/runner'
 import type { RawSqliteHandle } from '../src/index'
 
 /** The three tables as 760 left them: scene id, slot and scene id are each the whole key. */
@@ -170,6 +170,58 @@ describe('migration 771, per-workspace built-in scenes', () => {
       expect(indexes(sqlite, 'scenes')).toEqual(['scenes_sort_idx', 'scenes_updated_idx'])
       expect(indexes(sqlite, 'scene_slots')).toEqual(['scene_slots_scene_idx'])
       expect(indexes(sqlite, 'scene_prefs')).toEqual(['scene_prefs_hidden_idx'])
+    } finally {
+      sqlite.close()
+    }
+  })
+
+  it('fails when a row the copy should have carried is gone', () => {
+    // The point of counting rather than testing `workspace_id IS NULL`: after the rebuild that
+    // column is required, so a NULL check is zero by construction and a lost row would pass it.
+    const { sqlite } = database({ workspaces: ['ws-a', 'ws-b'] })
+    try {
+      const ctx = {
+        raw: sqlite as unknown as RawSqliteHandle,
+        hasTable: (table: string) =>
+          sqlite
+            .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
+            .get(table) !== undefined,
+        hasColumn: () => true,
+        addColumn: () => false,
+        createIndex: (name: string, table: string, columns: string[]) =>
+          sqlite.exec(`CREATE INDEX IF NOT EXISTS "${name}" ON "${table}" (${columns.join(', ')})`),
+      } as unknown as MigrationContext
+      sceneBuiltinsPerWorkspaceMigration.up(ctx)
+      sqlite.prepare('DELETE FROM scene_slots WHERE slot = ?').run('morning')
+      const run = sceneBuiltinsPerWorkspaceMigration.verify!(ctx)
+      expect(run.result.mismatched).toBeGreaterThan(0)
+      expect(run.result.blocksContractStep).toBe(true)
+      expect(run.result.sampleIds.join(' ')).toMatch(/scene_slots/)
+    } finally {
+      sqlite.close()
+    }
+  })
+
+  it('passes its own check when the copy carried every row', () => {
+    const { sqlite } = database({ workspaces: ['ws-a', 'ws-b'] })
+    try {
+      const ctx = {
+        raw: sqlite as unknown as RawSqliteHandle,
+        hasTable: (table: string) =>
+          sqlite
+            .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
+            .get(table) !== undefined,
+        hasColumn: () => true,
+        addColumn: () => false,
+        createIndex: (name: string, table: string, columns: string[]) =>
+          sqlite.exec(`CREATE INDEX IF NOT EXISTS "${name}" ON "${table}" (${columns.join(', ')})`),
+      } as unknown as MigrationContext
+      sceneBuiltinsPerWorkspaceMigration.up(ctx)
+      const run = sceneBuiltinsPerWorkspaceMigration.verify!(ctx)
+      expect(run.result.mismatched).toBe(0)
+      expect(run.result.blocksContractStep).toBe(false)
+      // Two scenes of ws-a plus the built-in copied into ws-b, one slot, one hidden flag.
+      expect(run.result.compared).toBe(5)
     } finally {
       sqlite.close()
     }

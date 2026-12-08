@@ -38,18 +38,31 @@ export function sceneWorkspaceId(workspaceId: string | null | undefined): string
 }
 
 /**
+ * A scene read or write names the workspace it is for (#7052). Since 771 the key is
+ * `(workspace_id, id)`, so a query that omits the workspace matches one row per workspace and
+ * returns whichever the planner reaches first. A caller with no workspace is a bug at the call
+ * site, not a licence to read across tenants, so this throws instead of falling back.
+ */
+function requireWorkspace(workspaceId: string | undefined, fn: string): string {
+  if (typeof workspaceId !== 'string' || workspaceId.length === 0)
+    throw new Error(
+      `scenes.${fn}: a workspace is required - 771 made a built-in one row per workspace (#7052)`,
+    )
+  return workspaceId
+}
+
+/**
  * All installed (not deleted) scenes, oldest first so the picker is stable.
  *
- * With a workspace, exactly that workspace's rows: since 771 (#7052) a built-in is one row per
- * workspace, so there is no "visible everywhere" half to add, and a workspace that never seeded its
- * built-ins has none until `ensureBuiltinScenes` writes them. Without a workspace, every row - the
- * admin and test read, not a route's.
+ * Exactly one workspace's rows: since 771 (#7052) a built-in is one row per workspace, so there is
+ * no "visible everywhere" half to add, and a workspace that never seeded its built-ins has none
+ * until `ensureBuiltinScenes` writes them. The workspace is required; a read that names none would
+ * mix every workspace's scenes into one catalog.
  */
-export function listScenes(workspaceId?: string, database?: LearningHubDB): SceneRow[] {
+export function listScenes(workspaceId: string, database?: LearningHubDB): SceneRow[] {
   const conn = database ?? getDb()
-  const live = workspaceId
-    ? and(isNull(scenes.deletedAt), eq(scenes.workspaceId, workspaceId))
-    : isNull(scenes.deletedAt)
+  const scope = requireWorkspace(workspaceId, 'listScenes')
+  const live = and(isNull(scenes.deletedAt), eq(scenes.workspaceId, scope))
   return (
     conn
       .select()
@@ -66,17 +79,19 @@ export function listScenes(workspaceId?: string, database?: LearningHubDB): Scen
 /** One scene by id, or undefined when missing or deleted. */
 export function getScene(
   id: string,
-  workspaceId?: string,
+  workspaceId: string,
   database?: LearningHubDB,
 ): SceneRow | undefined {
   const conn = database ?? getDb()
   // The key is `(workspace_id, id)` since 771 (#7052): the same id is a different row in each
-  // workspace a built-in was seeded into, so a caller that names no workspace gets the first row
-  // holding that id, which is the admin and test read and not a route's.
-  const where = workspaceId
-    ? and(eq(scenes.workspaceId, workspaceId), eq(scenes.id, id), isNull(scenes.deletedAt))
-    : and(eq(scenes.id, id), isNull(scenes.deletedAt))
-  return conn.select().from(scenes).where(where).get()
+  // workspace a built-in was seeded into, so the workspace is part of the question. Without it the
+  // read would return whichever workspace's row the planner reached first.
+  const scope = requireWorkspace(workspaceId, 'getScene')
+  return conn
+    .select()
+    .from(scenes)
+    .where(and(eq(scenes.workspaceId, scope), eq(scenes.id, id), isNull(scenes.deletedAt)))
+    .get()
 }
 
 /**
@@ -87,6 +102,7 @@ export function getScene(
  */
 export function ensureBuiltinScenes(workspaceId: string, database?: LearningHubDB): void {
   const conn = database ?? getDb()
+  const scope = requireWorkspace(workspaceId, 'ensureBuiltinScenes')
   const nowIso = new Date().toISOString()
   for (const scene of BUILTIN_SCENES) {
     // One row per workspace (#7052): the question is whether THIS workspace holds the built-in, not
@@ -95,7 +111,7 @@ export function ensureBuiltinScenes(workspaceId: string, database?: LearningHubD
     const existing = conn
       .select()
       .from(scenes)
-      .where(and(eq(scenes.workspaceId, workspaceId), eq(scenes.id, scene.id)))
+      .where(and(eq(scenes.workspaceId, scope), eq(scenes.id, scene.id)))
       .get()
     if (existing) continue
     conn
@@ -107,7 +123,7 @@ export function ensureBuiltinScenes(workspaceId: string, database?: LearningHubD
         builtIn: true,
         createdAt: nowIso,
         updatedAt: nowIso,
-        workspaceId,
+        workspaceId: scope,
       })
       .run()
   }
@@ -214,22 +230,19 @@ export function deleteScene(id: string, workspaceId: string, database?: Learning
  */
 export function setSceneOrder(
   ids: string[],
-  workspaceId?: string,
+  workspaceId: string,
   database?: LearningHubDB,
 ): void {
   const conn = database ?? getDb()
+  const scope = requireWorkspace(workspaceId, 'setSceneOrder')
   const order = assignSortOrders(ids)
   withTransaction((tx) => {
     for (const [id, sortOrder] of Object.entries(order)) {
-      // A built-in id exists once per workspace (#7052), so an order write names the workspace it
-      // is for; without one it is the install-wide read's order and every row of that id moves.
+      // A built-in id exists once per workspace (#7052), so the write names the workspace whose
+      // order it is rewriting rather than moving every row that carries the id.
       tx.update(scenes)
         .set({ sortOrder, updatedAt: new Date().toISOString() })
-        .where(
-          workspaceId
-            ? and(eq(scenes.workspaceId, workspaceId), eq(scenes.id, id))
-            : eq(scenes.id, id),
-        )
+        .where(and(eq(scenes.workspaceId, scope), eq(scenes.id, id)))
         .run()
     }
   }, conn)
@@ -243,7 +256,7 @@ export function setSceneOrder(
 export function moveSceneTo(
   id: string,
   toIndex: number,
-  workspaceId?: string,
+  workspaceId: string,
   database?: LearningHubDB,
 ): string[] {
   const conn = database ?? getDb()
@@ -256,23 +269,22 @@ export function moveSceneTo(
 /** Records that the user opened a scene, for the picker's recent row. */
 export function touchScene(
   id: string,
-  at: string = new Date().toISOString(),
-  workspaceId?: string,
+  at: string,
+  workspaceId: string,
   database?: LearningHubDB,
 ): void {
   const conn = database ?? getDb()
+  const scope = requireWorkspace(workspaceId, 'touchScene')
   conn
     .update(scenes)
     .set({ lastUsedAt: at })
-    .where(
-      workspaceId ? and(eq(scenes.workspaceId, workspaceId), eq(scenes.id, id)) : eq(scenes.id, id),
-    )
+    .where(and(eq(scenes.workspaceId, scope), eq(scenes.id, id)))
     .run()
 }
 
 /** The scene bound to each part of the day, `null` when the slot is empty. */
 export function listSceneSlots(
-  workspaceId?: string,
+  workspaceId: string,
   database?: LearningHubDB,
 ): Record<SceneSlot, string | null> {
   const conn = database ?? getDb()
@@ -282,12 +294,10 @@ export function listSceneSlots(
     evening: null,
     night: null,
   }
-  // One workspace's slots since 771 (#7052): the key is `(workspace_id, slot)`, so a caller that
-  // names no workspace is reading every workspace's bindings and the last row of a slot wins.
-  const slotQuery = conn.select().from(sceneSlots)
-  const slotRows = workspaceId
-    ? slotQuery.where(eq(sceneSlots.workspaceId, workspaceId)).all()
-    : slotQuery.all()
+  // One workspace's slots since 771 (#7052): the key is `(workspace_id, slot)`, so the workspace is
+  // part of the question and a read without one would mix every workspace's bindings together.
+  const scope = requireWorkspace(workspaceId, 'listSceneSlots')
+  const slotRows = conn.select().from(sceneSlots).where(eq(sceneSlots.workspaceId, scope)).all()
   for (const row of slotRows) {
     if (
       row.slot === 'morning' ||
@@ -312,15 +322,13 @@ export function listSceneSlots(
  * database written before migration 325 reads exactly as it behaved before.
  */
 export function listSceneSlotBoundaries(
-  workspaceId?: string,
+  workspaceId: string,
   database?: LearningHubDB,
 ): SlotBoundaries {
   const conn = database ?? getDb()
+  const scope = requireWorkspace(workspaceId, 'listSceneSlotBoundaries')
   const out: SlotBoundaries = { ...SLOT_BOUNDARY_MINUTES }
-  const boundaryQuery = conn.select().from(sceneSlots)
-  const boundaryRows = workspaceId
-    ? boundaryQuery.where(eq(sceneSlots.workspaceId, workspaceId)).all()
-    : boundaryQuery.all()
+  const boundaryRows = conn.select().from(sceneSlots).where(eq(sceneSlots.workspaceId, scope)).all()
   for (const row of boundaryRows) {
     if (
       row.slot === 'morning' ||
@@ -396,13 +404,12 @@ export function setSceneSlot(
  * of the write so a caller that only needs the set does not pay for a sort the
  * list already knows how to do.
  */
-export function listHiddenSceneIds(workspaceId?: string, database?: LearningHubDB): string[] {
+export function listHiddenSceneIds(workspaceId: string, database?: LearningHubDB): string[] {
   const conn = database ?? getDb()
   // Hidden is one workspace's opinion since 771 (#7052): a built-in hidden in one workspace is
-  // still on offer in another, so a route names the workspace it is listing for.
-  const hidden = workspaceId
-    ? and(eq(scenePrefs.hidden, true), eq(scenePrefs.workspaceId, workspaceId))
-    : eq(scenePrefs.hidden, true)
+  // still on offer in another, so the read names the workspace it is listing for.
+  const scope = requireWorkspace(workspaceId, 'listHiddenSceneIds')
+  const hidden = and(eq(scenePrefs.hidden, true), eq(scenePrefs.workspaceId, scope))
   return conn
     .select({ id: scenePrefs.sceneId })
     .from(scenePrefs)
