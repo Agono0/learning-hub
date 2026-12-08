@@ -158,7 +158,6 @@
     },
     {
       "method": "POST",
-
       "route": "/api/curiosity",
       "reason": "runtime-neutral handler for the Epistemic Curiosity & Information Gap Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
     },
@@ -166,11 +165,6 @@
       "method": "POST",
       "route": "/api/curriculum/graph/remedial",
       "reason": "Evaluates remedial prerequisite blocks. GET ?conceptId= → honest verdict from REAL skill mastery (matched by name); POST → caller-supplied nodes…. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
-    },
-    {
-      "method": "POST",
-      "route": "/api/curriculum/learner-export",
-      "reason": "exportLearnerRecord in packages/db/src/repos/learner-export.ts reads a learner’s record and returns it; the module holds no insert, update, delete or query chain. The capability it binds, content.delete, is the id the export is filed under rather than a write the route performs."
     },
     {
       "method": "POST",

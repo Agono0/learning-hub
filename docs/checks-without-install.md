@@ -149,7 +149,7 @@ vitest. The remaining 33 need an install, a token or the build output, and the l
    1.8s  verify:changed:test               node --test scripts/verify-changed.test.mjs
 ```
 
-### The 24 that need `tsx`
+### The 22 that need `tsx`
 
 Their npm command starts with `tsx`, so they need `node_modules` even when the script they run
 would not.
@@ -165,8 +165,6 @@ check:i18n-duplicate-keys  tsx scripts/check-i18n-duplicate-keys.mjs
 check:i18n-key-families    tsx scripts/check-i18n-key-families.mjs
 check:i18n-keys-used       tsx scripts/check-i18n-keys-used.mjs
 check:i18n-parity          tsx scripts/check-i18n-parity.mjs
-check:migration-ids        tsx scripts/check-migration-registry-ids.ts
-check:migration-order      tsx scripts/check-migration-order.ts
 check:mounts               tsx scripts/check-mount-count.mjs --strict
 check:plural               tsx scripts/check-plural-forms.mjs
 check:plural-args          tsx scripts/check-plural-args.mjs
