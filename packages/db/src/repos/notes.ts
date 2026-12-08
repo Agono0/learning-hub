@@ -212,7 +212,16 @@ export function createNote(
   const targets = wikilinkParse(content)
   const resolved: { target: string; noteId: number }[] = []
   for (const target of targets) {
-    const [hit] = db.select().from(notes).where(eq(notes.title, target)).limit(1).all()
+    // The title is resolved inside the caller's own workspace: a body that says [[a title that
+    // exists in another workspace]] must not link to it, and must not hand this workspace the id of
+    // a note it cannot open. Same scope the row was written under, so an install-level note
+    // (workspaceId null) links only to other install-level notes (#7089).
+    const [hit] = db
+      .select()
+      .from(notes)
+      .where(and(eq(notes.title, target), sameNoteWorkspace(workspaceId)))
+      .limit(1)
+      .all()
     if (hit && hit.id !== note!.id) {
       db.insert(noteLinks)
         .values({ workspaceId, fromNoteId: note!.id, toNoteId: hit.id, type: 'related' })
@@ -304,7 +313,13 @@ export function updateNote(
     const targets = wikilinkParse(content)
     const autoCreated: number[] = []
     for (const target of targets) {
-      const hit = tx.select().from(notes).where(eq(notes.title, target)).limit(1).get()
+      // Resolved in the caller's workspace, for the reason createNote gives above (#7089).
+      const hit = tx
+        .select()
+        .from(notes)
+        .where(and(eq(notes.title, target), sameNoteWorkspace(workspaceId)))
+        .limit(1)
+        .get()
       if (hit && hit.id !== id) {
         const existingLink = tx
           .select()

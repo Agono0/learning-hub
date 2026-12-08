@@ -124,3 +124,56 @@ describe('a note patched by an id from the address', () => {
     expect(getNoteDetail(note.note.id, { db })?.note.title).toBe('patched')
   })
 })
+
+describe('a wikilink resolved while writing a note', () => {
+  it('does not reach a title that exists only in another workspace', () => {
+    const inB = createNote({ workspaceId: workspaceB }, { title: 'Cross title' }, { db })
+    const inA = createNote(
+      { workspaceId: workspaceA },
+      { title: 'Linker in A', content: 'see [[Cross title]]' },
+      { db },
+    )
+    // Neither the returned links nor the stored edge may name a row this workspace cannot open: a
+    // link written to B's note is the cross-workspace read with a graph edge on top.
+    expect(inA.links).toEqual([])
+    expect(getNoteDetail(inA.note.id, { db })?.links).toEqual([])
+    expect(getNoteDetail(inB.note.id, { db })?.links).toEqual([])
+  })
+
+  it('links a title that exists in the writer’s own workspace', () => {
+    // The control: the case above is the scope answering, not wikilink parsing having stopped.
+    const sibling = createNote({ workspaceId: workspaceA }, { title: 'A sibling' }, { db })
+    const linker = createNote(
+      { workspaceId: workspaceA },
+      { title: 'Linker in A again', content: 'see [[A sibling]]' },
+      { db },
+    )
+    expect(linker.links).toEqual([{ target: 'A sibling', noteId: sibling.note.id }])
+  })
+
+  it('does not link a title from another workspace when a patch rewrites the body', () => {
+    const inB = createNote({ workspaceId: workspaceB }, { title: 'Cross title on patch' }, { db })
+    const inA = createNote({ workspaceId: workspaceA }, { title: 'Patched linker' }, { db })
+    const res = updateNoteInScope(
+      { workspaceId: workspaceA },
+      inA.note.id,
+      { content: 'now see [[Cross title on patch]]' },
+      { db },
+    )
+    expect(res.linksCreated).toEqual([])
+    expect(getNoteDetail(inA.note.id, { db })?.links).toEqual([])
+    expect(getNoteDetail(inB.note.id, { db })?.links).toEqual([])
+  })
+
+  it('links a title from its own workspace when a patch rewrites the body', () => {
+    const sibling = createNote({ workspaceId: workspaceA }, { title: 'A sibling on patch' }, { db })
+    const linker = createNote({ workspaceId: workspaceA }, { title: 'Patched linker 2' }, { db })
+    const res = updateNoteInScope(
+      { workspaceId: workspaceA },
+      linker.note.id,
+      { content: 'now see [[A sibling on patch]]' },
+      { db },
+    )
+    expect(res.linksCreated).toEqual([sibling.note.id])
+  })
+})
