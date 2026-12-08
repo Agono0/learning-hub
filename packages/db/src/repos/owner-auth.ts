@@ -41,18 +41,14 @@ import {
   workspaces,
 } from '../schema'
 import { authenticateKey } from './api-keys'
+import { liveMemberRow, todayUtc } from './seat-liveness'
 
 type Opts = { db?: LearningHubDB; now?: number }
 const DAY_MS = 86_400_000
 
-/**
- * The calendar day in UTC, `YYYY-MM-DD`. One definition, imported by every door that has to agree
- * about what "today" is - a second copy is how two doors come to disagree about the same member on
- * the same day.
- */
-export function todayUtc(now: Date | string = new Date()): string {
-  return new Date(now).toISOString().slice(0, 10)
-}
+// `todayUtc` moved to ./seat-liveness, with the liveness rule that reads it (#8305), and is
+// re-exported here so every door that already imports it keeps the same name.
+export { todayUtc }
 
 export function getOwnerActorId(opts: Opts = {}): string | null {
   const db = opts.db ?? getDb()
@@ -346,9 +342,9 @@ export function principalLookup(opts: Opts = {}): PrincipalLookup {
           and(
             eq(workspaceMembers.workspaceId, workspaceId),
             or(eq(workspaceMembers.actorId, actorId), eq(workspaceMembers.id, actorId)),
-            eq(workspaceMembers.state, 'active'),
-            isNull(workspaceMembers.removedAt),
-            or(isNull(workspaceMembers.endsAt), gt(workspaceMembers.endsAt, todayUtc())),
+            // The same liveness rule the gate asks (#8305): a lapsed or suspended seat holds no
+            // capabilities here either.
+            liveMemberRow(),
           ),
         )
         .get()
@@ -408,12 +404,9 @@ function principalActive(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         or(eq(workspaceMembers.actorId, principalId), eq(workspaceMembers.id, principalId)),
-        eq(workspaceMembers.state, 'active'),
-        isNull(workspaceMembers.removedAt),
-        // MXP-001: an end date that has arrived ends the seat, and it does so here, at the gate,
-        // rather than depending on a sweep having run. The column is a calendar day, so the
-        // comparison is a day comparison: a member is seated while their end date is still ahead.
-        or(isNull(workspaceMembers.endsAt), gt(workspaceMembers.endsAt, todayUtc())),
+        // MXP-001: one liveness rule, asked here and by every helper that answers a question about a
+        // member row (#8305).
+        liveMemberRow(),
       ),
     )
     .get()

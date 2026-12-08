@@ -76,6 +76,8 @@ import {
 } from './invites'
 import { ValidationError, refusalCodeFor } from '../review-service'
 import { HandleTakenError } from './principal-errors'
+import { getOwnerActorId } from './owner-auth'
+import { liveMemberRow } from './seat-liveness'
 import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
   inviteMailEvents,
@@ -410,8 +412,9 @@ export function changeWorkspaceSlug(
 // ─── Members (ADX-001/003/004) ──────────────────────────────────────────────
 
 /**
- * The account actor a member row may be assumed by: `undefined` when there is no such row in the
- * workspace, `null` when the row has no actor id (no session can act as it).
+ * The account actor a member row may be assumed by: `undefined` when there is no live row in the
+ * workspace (no row at all, or a row that was removed or suspended), `null` when the row has no
+ * actor id (no session can act as it).
  */
 export function memberActorId(
   workspaceId: string,
@@ -422,7 +425,14 @@ export function memberActorId(
   const row = db
     .select({ actorId: workspaceMembers.actorId })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, memberId)))
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.id, memberId),
+        // A removed or suspended row is not a seat a member claim may be made as (#8305).
+        liveMemberRow(),
+      ),
+    )
     .get()
   return row === undefined ? undefined : row.actorId
 }
@@ -469,10 +479,15 @@ export function memberWorkspaces(
   opts: { db?: LearningHubDB } = {},
 ): { workspaceId: string; role: string }[] {
   const db = opts.db ?? getDb()
+  // The install owner acts in every workspace the gate admits, and `principalActive` grants them one
+  // whatever their own seat row says (#7089), so their scope must not disappear because a seat row
+  // lapsed. Everyone else gets the one liveness rule (#8305).
+  const seat =
+    actorId === getOwnerActorId({ db }) ? isNull(workspaceMembers.removedAt) : liveMemberRow()
   return db
     .select({ workspaceId: workspaceMembers.workspaceId, role: workspaceMembers.role })
     .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.actorId, actorId), isNull(workspaceMembers.removedAt)))
+    .where(and(eq(workspaceMembers.actorId, actorId), seat))
     .orderBy(asc(workspaceMembers.joinedAt))
     .all()
 }
@@ -2559,7 +2574,8 @@ export function memberIdForActor(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.actorId, actorId),
-        isNull(workspaceMembers.removedAt),
+        // A suspended or lapsed seat is not a seat the admin panel may act as (#8305).
+        liveMemberRow(),
       ),
     )
     .get()
