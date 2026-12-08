@@ -9,7 +9,7 @@ export const ar: Record<string, string> = {
   'privatevault.error.network': 'لا يوجد اتصال. تعديلاتك محفوظة على هذا الجهاز.',
   'privatevault.error.service': 'الخدمة لا تستجيب. حاول مرة أخرى بعد قليل.',
   'privatevault.error.refused': 'رفضت الخدمة هذا الطلب. تواصل مع الدعم.',
-  'privatevault.status.serviceTrouble': 'قد تكون بعض ميزات الخزانة بطيئة الآن.',
+  'privatevault.status.serviceTrouble': 'قد تكون بعض ميزات الأسرار بطيئة الآن.',
   'privatevault.resume.done': 'عاد الاتصال. تمت مزامنة كل شيء.',
-  'privatevault.ceremony.incomplete': 'توقف إعداد خزنتك. حاول مرة أخرى.',
+  'privatevault.ceremony.incomplete': 'توقف إعداد أسرارك. حاول مرة أخرى.',
 }
