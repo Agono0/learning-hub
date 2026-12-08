@@ -1208,7 +1208,7 @@ export const en: Record<string, string> = {
   's4m.knownspace.10': 'Optimal Half-Split Target',
   's4m.knownspace.11': 'Knowledge State Assessment Complete!',
   's4m.knownspace.12': 'Belief distribution has converged to state',
-  's4m.knownspace.13': 'with {percent}% Bayesian confidence',
+  's4m.knownspace.13': 'with {percent} Bayesian confidence',
   's4m.knownspace.14': 'Inspect Generated FSRS-6 Flashcards',
   's4m.knownspace.15': 'Select Best Answer:',
   's4m.knownspace.16': 'Submit Answer Choice',
@@ -1243,7 +1243,7 @@ export const en: Record<string, string> = {
   's4m.knownspace.44':
     'Audits curriculum DAGs for dead-end cycles, bottleneck lessons, and well-graded gradations',
   's4m.knownspace.45': 'LHCF Contract',
-  's4m.knownspace.46': 'Curriculum Audit Status: {percent}% Well-Graded',
+  's4m.knownspace.46': 'Curriculum Audit Status: {percent} Well-Graded',
   's4m.knownspace.47':
     'The curriculum graph satisfies Jordan-Hölder learning paths with zero circular dead-ends. Every lesson can be reached via incremental single-skill steps.',
   's4m.knownspace.48': 'Correct! Response Bayesian likelihood applied. Slip parameter β = {slip}.',
