@@ -209,12 +209,33 @@ const GATES = [
     // 2026-12-07), so a baseline entry the tree no longer reaches is a report, not a failure.
     stale: null,
   },
+  {
+    name: 'check-access-declarations',
+    script: 'check-access-declarations.mjs',
+    // No baseline file: this gate reads handlers one at a time and decides on each.
+    baseline: null,
+    // A handler that calls the gate and declares what it proves.
+    clean: {
+      'apps/web/src/server/handlers/notes/route.ts':
+        "import { requirePrincipal } from '@/lib/auth'\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})\n\nconst access = { public: false, scope: 'actor', capability: 'content.read' }\n",
+    },
+    // The same handler with the declaration gone: it gates, and nothing says what the gate proves,
+    // which is #6667. The gate's own test proves checkTree() returns this problem; what has never
+    // been read is the exit code of the script that decides the landing.
+    planted: {
+      'apps/web/src/server/handlers/notes/route.ts':
+        "import { requirePrincipal } from '@/lib/auth'\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: 'content.read' })\n  return Response.json({})\n})\n",
+    },
+    stale: null,
+  },
 ]
 
 for (const gate of GATES) {
-  const [baselinePath, encode] = gate.baseline
+  // A gate that decides on what it reads rather than on a baseline has no file to write.
+  const [baselinePath, encode] = gate.baseline ?? []
   const args = gate.args ?? []
-  const build = (files, entries = []) => scratch({ ...files, [baselinePath]: encode(entries) })
+  const build = (files, entries = []) =>
+    scratch(baselinePath ? { ...files, [baselinePath]: encode(entries) } : files)
 
   test(`${gate.name}: a clean tree passes (the control)`, () => {
     const root = build(gate.clean)
@@ -310,4 +331,14 @@ test('check-load-failure-adoption: a baseline entry whose file renders the compo
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, `a baseline entry with no finding passed:\n${out}`)
   assert.match(out, /Ok\.tsx/)
+})
+
+test('check-access-declarations: a gated handler that declares nothing exits 1 and names the paste', () => {
+  const gate = GATES.find((g) => g.name === 'check-access-declarations')
+  assert.ok(gate, 'the access-declarations gate is in GATES')
+  const root = scratch(gate.planted)
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 1, out)
+  assert.match(out, /declares no access: add/)
 })
