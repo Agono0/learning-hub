@@ -147,7 +147,7 @@ describe('the route answers the honest null cases', () => {
 
 describe('panel markup carries the states', () => {
   it('shows the route message when it cannot judge yet', () => {
-    expect(PANEL_SOURCE).toContain('q.data.message')
+    expect(PANEL_SOURCE).toContain('q.data.messageCode')
     expect(PANEL_SOURCE).toContain('role="status"')
   })
 

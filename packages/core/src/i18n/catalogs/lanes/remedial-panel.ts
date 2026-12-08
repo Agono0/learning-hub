@@ -30,5 +30,13 @@ export const en: Record<string, string> = {
   'curriculum.remedial.attempts': '{count, plural, one {# attempt} other {# attempts}}',
   'curriculum.remedial.hidden':
     '{hours, plural, one {Hidden for another hour.} other {Hidden for another # hours.}}',
+  'curriculum.remedial.noPrereqs':
+    'No prerequisites registered for this concept. Add edges in the DAG builder first.',
+  'curriculum.remedial.noMastery':
+    'No mastery data yet for these prerequisites. Verdicts need practice data.',
+  'curriculum.remedial.belowBar':
+    'Prerequisite "{title}" mastery ({mastery}%) is below required {required}%.',
+  'curriculum.remedial.lapses':
+    'Prerequisite "{title}" has {count, plural, one {# recent lapse} other {# recent lapses}}. Refresh this foundation before continuing.',
   'search.tips.heading': 'Search tips — {title}',
 }

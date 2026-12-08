@@ -47,7 +47,7 @@ interface RemedialResponse {
   result: RemedialCheckResult | null
   prereqs?: PrereqRow[]
   coverage?: { withData: number; total: number }
-  message?: string
+  messageCode?: 'noPrerequisites' | 'noMasteryData'
 }
 
 /**
@@ -67,6 +67,26 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
         `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(conceptId)}`,
       ),
   })
+
+  // The route answers with codes and their facts, never a sentence (#7903): the words are composed
+  // here, in the reader's language.
+  const messageSentence =
+    q.data?.messageCode === undefined
+      ? null
+      : q.data.messageCode === 'noPrerequisites'
+        ? t('curriculum.remedial.noPrereqs')
+        : t('curriculum.remedial.noMastery')
+  const blockedReasonText = (block: NonNullable<RemedialCheckResult['blockedBy']>): string =>
+    block.code === 'masteryBelowBar'
+      ? t('curriculum.remedial.belowBar', {
+          title: block.prerequisiteTitle,
+          mastery: block.masteryPercent,
+          required: block.requiredPercent,
+        })
+      : t('curriculum.remedial.lapses', {
+          title: block.prerequisiteTitle,
+          count: block.lapses,
+        })
 
   // "Continue anyway" is local and per browser: read it after mount, never during render.
   const [overrides, setOverrides] = useState<OverrideMap>({})
@@ -153,8 +173,8 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
       )}
       {/* The route's own answer when it cannot judge yet: never an empty card. */}
       <div role="status" aria-live="polite" className="space-y-2">
-        {q.data && !q.data.result && q.data.message && (
-          <p className="text-xs text-secondary dark:text-secondary">{q.data.message}</p>
+        {messageSentence !== null && (
+          <p className="text-xs text-secondary dark:text-secondary">{messageSentence}</p>
         )}
         {q.data?.prereqs && q.data.prereqs.length > 0 && (
           <ul className="space-y-1 text-xs text-secondary dark:text-secondary">
@@ -191,7 +211,9 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
                 t,
               )}
             </strong>
-            {q.data.result.reason && <p className="mt-1 leading-relaxed">{q.data.result.reason}</p>}
+            {q.data.result.blockedBy && (
+              <p className="mt-1 leading-relaxed">{blockedReasonText(q.data.result.blockedBy)}</p>
+            )}
             {q.data.result.blocked && (
               <button
                 type="button"
