@@ -37,7 +37,7 @@ export const ar: Record<string, string> = {
   'designerPanels.settings.level.basic': 'أساسي',
   'designerPanels.settings.level.standard': 'قياسي',
   'designerPanels.settings.level.advanced': 'متقدم',
-  'designerPanels.settings.raise': 'هذه الأداة تحتاج أدوات تحكم {level}.',
+  'designerPanels.settings.raise': 'هذه الأداة تحتاج {level, plural, zero {صفر أدوات تحكم} one {أداة تحكم واحدة} two {أداتين تحكم} few {# أدوات تحكم} many {# أداة تحكم} other {# أداة تحكم}}.',
   'designerPanels.settings.inspector': 'إعدادات JSON',
   'designerPanels.settings.noSelection': 'اختر أداة لتغيير إعداداتها.',
   'designerPanels.settings.density': 'الكثافة',

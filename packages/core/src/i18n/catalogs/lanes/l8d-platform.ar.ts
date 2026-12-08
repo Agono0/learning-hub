@@ -140,7 +140,7 @@ export const ar: Record<string, string> = {
   'platform.device.title': 'هذا الجهاز',
   'platform.device.subtitle':
     'ما سيفعله التطبيق على الجهاز الذي يعمل عليه، مأخوذًا من القواعد نفسها التي يطبّقها. لا شيء هنا يغيّر بياناتك.',
-  'platform.device.summary': '{rows} قاعدة على {sections} أجزاء من الجهاز.',
+  'platform.device.summary': '{rows, plural, zero {صفر قواعد} one {قاعدة واحدة} two {قاعدتين} few {# قواعد} many {# قاعدة} other {# قاعدة}} على {sections, plural, zero {صفر أجزاء} one {جزء واحد} two {جزئين} few {# أجزاء} many {# جزءًا} other {# جزء}} من الجهاز.',
   'platform.device.find.label': 'ابحث عن قاعدة',
   'platform.device.find.placeholder': 'ابحث في هذه الصفحة',
   'platform.device.find.count':

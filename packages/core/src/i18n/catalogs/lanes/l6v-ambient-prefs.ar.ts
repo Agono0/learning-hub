@@ -51,7 +51,7 @@ export const ar: Record<string, string> = {
   'ambient.shortcut.help': 'إظهار قائمة الاختصارات',
   'ambient.shortcut.exit-fullscreen': 'الخروج من ملء الشاشة',
   'ambient.quality.budget':
-    '{level}: {particles} جسيمًا، الطبقات {overlay} إطارًا/ث، الخلفية {background} إطارًا/ث',
+    '{level}: {particles, plural, zero {صفر جسيمات} one {جسيم واحد} two {جسيمين} few {# جسيمات} many {# جسيمًا} other {# جسيم}}، الطبقات {overlay, plural, zero {صفر إطارات/ث} one {إطار/ث واحد} two {إطارين/ث} few {# إطارات/ث} many {# إطارًا/ث} other {# إطار/ث}}، الخلفية {background, plural, zero {صفر إطارات/ث} one {إطار/ث واحد} two {إطارين/ث} few {# إطارات/ث} many {# إطارًا/ث} other {# إطار/ث}}',
   'ambient.quality.level.full': 'جودة كاملة',
   'ambient.quality.level.saver': 'توفير الطاقة',
   'ambient.quality.level.poster': 'ملصق ساكن',

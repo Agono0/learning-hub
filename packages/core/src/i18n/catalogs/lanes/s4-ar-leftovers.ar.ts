@@ -162,7 +162,7 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} لبطاقات راسخة · الهدف {target}٪',
   's4l.weekly.streak': 'الأفضل {best} · {freezes} تجميد',
   's4l.weekly.atRisk': ' · في خطر اليوم!',
-  's4l.weekly.dayTip': '{date}: {reviews} مراجعة، {correct} صحيحة',
+  's4l.weekly.dayTip': '{date}: {reviews, plural, zero {صفر مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}}، {correct} صحيحة',
   's4l.weekly.dueTip':
     '{date}: {count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   's4l.weekly.ai': 'مدرّب بالذكاء الاصطناعي',
