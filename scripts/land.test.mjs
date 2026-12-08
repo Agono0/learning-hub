@@ -25,6 +25,7 @@ import {
   OWNER_NAME,
   regeneratedNote,
   regenerationSkipNote,
+  gateSkipNote,
   staleBaseCollisions,
   stripCoAuthors,
   generatedPathMatches,
@@ -466,6 +467,13 @@ test('the landing comment names every generator that could not run, and counts t
 
 test('a landing where every generator ran says nothing about generators that did not', () => {
   assert.deepEqual(regenerationSkipNote([]), [])
+})
+
+test('a reused verdict still carries the skips the gate printed on the earlier attempt', () => {
+  const note = gateSkipNote('land-ready: skipped - 5 gate(s) could not run: check:arabic: could not run')
+  assert.match(note, /could not run 5 gate\(s\) could not run: check:arabic/)
+  assert.doesNotMatch(note, /Every template gate/)
+  assert.match(gateSkipNote(null), /Every template gate in the landing door ran on this tree/)
 })
 
 test("a file main moved is not a collision when the branch already carries main's copy", () => {
