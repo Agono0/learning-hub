@@ -367,6 +367,17 @@ export const MEMBERS = [
   'check:jsx-entities',
   'check:prop-names',
   'check:zod-doors',
+  // Seven test files under `scripts/` had no route: five had no `:test` script at all, and the two
+  // i18n pairs were named only by a package.json script no step and no workflow runs - a name, not
+  // a run, which is the state check:unrun-tests exists to fail (#3224). Each was run green at main
+  // 940d57df7 before it was wired: 6, 10, 2, 8 and 5 cases in the first five, 6 and 6 in the pair.
+  'check:branch-base:test',
+  'check:gen-app-icons:test',
+  'check:i18n-coverage:test',
+  'check:i18n-duplicate-keys:test',
+  'check:i18n-keys:test',
+  'check:plural-coverage:test',
+  'check:preview-entries:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
