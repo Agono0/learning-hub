@@ -9,14 +9,15 @@
  * the two are running, whether it ended, and the planned end. It never asks for anything else about
  * the other person, because the frame is the whole of what crosses.
  *
- * Two limits this card is honest about rather than working around:
+ * The other person's name comes from the pairing's own record - `GET /api/focus/pairings/:id`, which
+ * answers only to its two people - joined to the roster this card already fetches. It is deliberately
+ * not on the poll frame: the frame says whether the two are running, and a name there would be a
+ * disclosure to the other side rather than a fact about the pairing.
  *
- * - **It does not learn who invited it.** That is the invite's own record, and widening the poll
- *   envelope to carry a name would be the fourth fact `privacy.ts` refuses. The inviter knows who
- *   they named; the person who was invited knows who asked them.
- * - **A confirmation is remembered in this tab only.** `status` stays `invited` until both people
- *   have confirmed, so after a reload the button says "Start together" again. Pressing it twice is
- *   harmless: the route records one confirmation per person.
+ * One limit this card is honest about rather than working around: **a confirmation is remembered in
+ * this tab only.** `status` stays `invited` until both people have confirmed, so after a reload the
+ * button says "Start together" again. Pressing it twice is harmless: the route records one
+ * confirmation per person.
  */
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -52,6 +53,15 @@ interface RosterMember {
   name: string
 }
 
+/** The pairing's own record, as its two people may read it. */
+interface PairingRecord {
+  pairingId: string
+  status: string
+  invitedBy: string
+  peerActorId: string
+  startsAtMs: number | null
+}
+
 interface ConfirmResponse {
   ok: boolean
   status?: string
@@ -84,7 +94,19 @@ export function StudyWithSomeone() {
   const roster = useQuery({
     queryKey: ['focus-pairing-roster'],
     queryFn: () => apiGet<{ ok: boolean; members: RosterMember[] }>('/api/focus/pairings/members'),
-    enabled: pairing.data?.pairingId === undefined,
+    // Fetched while a pairing is live too: the card names the other person by joining the pairing's
+    // own record to this list, so the list has to be there when there is a pairing.
+  })
+
+  // Who the other side is, from the invite's own record. Only its two people may read it, and the
+  // name itself comes from the roster above - the record carries the actor id and no name.
+  const invitation = useQuery({
+    queryKey: ['focus-pairing-record', pairing.data?.pairingId],
+    queryFn: () =>
+      apiGet<{ ok: boolean; pairing: PairingRecord }>(
+        `/api/focus/pairings/${pairing.data?.pairingId ?? ''}`,
+      ),
+    enabled: typeof pairing.data?.pairingId === 'string',
   })
 
   // One ticker for the countdown, running only while there is an instant ahead of us.
@@ -141,6 +163,10 @@ export function StudyWithSomeone() {
     },
   })
 
+  const peerName =
+    (roster.data?.members ?? []).find(
+      (member) => member.actorId === invitation.data?.pairing.peerActorId,
+    )?.name ?? null
   const status = pairing.data?.status
   const frame = pairing.data?.frame
   const plannedEnd = frame !== undefined && frame.plannedEndMs > 0 ? frame.plannedEndMs : null
@@ -174,18 +200,23 @@ export function StudyWithSomeone() {
       {pairing.isError ? (
         <LoadFailure error={pairing.error} what={t('focPhone.pair.title')} onRetry={refresh} />
       ) : status === 'invited' ? (
-        confirmedLocally ? (
-          <p className="text-tertiary">{t('focPhone.pair.confirmedWaiting')}</p>
-        ) : (
-          <button
-            type="button"
-            onClick={() => confirm.mutate()}
-            disabled={confirm.isPending}
-            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
-          >
-            {t('focPhone.pair.confirm')}
-          </button>
-        )
+        <div className="space-y-2">
+          {peerName !== null && (
+            <p className="text-tertiary">{t('focPhone.pair.invitedBy', { name: peerName })}</p>
+          )}
+          {confirmedLocally ? (
+            <p className="text-tertiary">{t('focPhone.pair.confirmedWaiting')}</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => confirm.mutate()}
+              disabled={confirm.isPending}
+              className="inline-flex items-center gap-1.5 rounded-md bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
+            >
+              {t('focPhone.pair.confirm')}
+            </button>
+          )}
+        </div>
       ) : status === 'running' ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-medium text-strong">

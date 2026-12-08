@@ -78,6 +78,7 @@ export const en: Record<string, string> = {
   'focPhone.pair.pick': 'Choose someone from your workspace',
   'focPhone.pair.invite': 'Invite',
   'focPhone.pair.confirm': 'Start together',
+  'focPhone.pair.invitedBy': 'Invited by {name}',
   'focPhone.pair.confirmedWaiting': 'Confirmed. Waiting for the other person',
   'focPhone.pair.running': 'You are both in it',
   'focPhone.pair.ended': 'The pairing ended',
