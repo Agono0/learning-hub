@@ -30,6 +30,7 @@ import {
 } from '@learning-hub/core/capture'
 import { ShareStudio } from '@/components/capture/ShareStudio'
 import { CaptureTools } from '@/components/capture/CaptureTools'
+import { useOutboxScope } from '@/lib/outbox-scope'
 import { apiGet } from '@/lib/transport'
 import { writeClipboardText } from '@/lib/clipboard'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -97,6 +98,9 @@ function newClientId(): string {
 }
 
 export default function CaptureSharePage() {
+  // CAP-007: every capture panel reaches the app through `CaptureTools`, which this page
+  // renders, so this one call covers the whole live capture surface.
+  useOutboxScope()
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir, locale: activeLocale } = useAppTranslator(locale)
 
