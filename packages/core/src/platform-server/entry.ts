@@ -59,19 +59,25 @@ export function bootDbLine(dbPath: string): string {
 }
 
 /**
- * The warning a widened bind prints when no token is configured. The two forms
- * differ: with the opt-out set and no token the server serves every request and
- * says so; without it every request is refused with 401. A configured token
- * returns null here because it is checked whatever the opt-out says.
+ * The refusal a server with no token prints instead of listening (#7810).
+ *
+ * The token stopped being optional, so the bind no longer decides anything: loopback and a widened
+ * bind both stop at boot, and the reason is the same one. `LEARNING_HUB_ALLOW_UNAUTHENTICATED` used to
+ * make a widened bind serve every request with no principal; it no longer changes the outcome, and the
+ * message says so rather than leaving an operator to wonder why their escape hatch stopped working.
+ * A configured token returns null, because there is nothing to refuse.
  */
 export function exposedBindWarning(input: {
   allowUnauthenticated: boolean
   hasToken: boolean
 }): string | null {
   if (input.hasToken) return null
-  return input.allowUnauthenticated
-    ? '[server] WARNING: listening beyond loopback with no LEARNING_HUB_API_TOKEN and ' +
-        'LEARNING_HUB_ALLOW_UNAUTHENTICATED set: anyone who can reach this port can read and write your data.'
-    : '[server] listening beyond loopback with no LEARNING_HUB_API_TOKEN: every request is refused ' +
-        'with 401. Set a token (see docs/api-server.md).'
+  return (
+    '[server] refusing to start: LEARNING_HUB_API_TOKEN is not set. This server has no login, so the ' +
+    'token is the only thing that identifies a caller; without one every request would reach the ' +
+    'database with no principal. Set a token (see docs/api-server.md).' +
+    (input.allowUnauthenticated
+      ? ' LEARNING_HUB_ALLOW_UNAUTHENTICATED is set and no longer changes that.'
+      : '')
+  )
 }

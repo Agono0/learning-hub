@@ -28,6 +28,7 @@ import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
 // The filesystem plugin scan is a Node capability: register it here, where the host is Node.
 setPluginSourceStorage(createNodeSourceStorage())
 import { loadConfig } from './config'
+import { exposedBindWarning } from '@learning-hub/core/platform-server/entry'
 import { isLoopbackBind, readGuardConfig, withGuard } from './guard'
 import { dispatch, routes } from './routes'
 import { reportServerError } from './crash'
@@ -61,13 +62,33 @@ async function main(): Promise<void> {
   setupPagePurges()
 
   const guard = { ...readGuardConfig(process.env), exposed: !isLoopbackBind(config.host) }
-  if (guard.exposed && !guard.token) {
-    console.warn(
-      guard.allowUnauthenticated
-        ? '[server] WARNING: listening beyond loopback with no token: anyone who can reach this port has full database authority, with no principal.'
-        : '[server] listening beyond loopback with no LEARNING_HUB_API_TOKEN: every request is refused ' +
-            'with 401. Set a token (see docs/api-server.md).',
+
+  // The token is not optional (#7810). This host resolves no principal - every route in `routes/`
+  // reads and writes without a workspace or an actor - so the shared bearer token is the only thing
+  // that can say a caller is allowed here at all. `requiresToken` is `Boolean(config.token)`, so a
+  // token at boot is exactly what makes every request carry one; without it the server would listen
+  // and answer every request with a 401 that reads like a client bug rather than a missing setting.
+  const refusal = exposedBindWarning({
+    allowUnauthenticated: guard.allowUnauthenticated === true,
+    hasToken: Boolean(guard.token),
+  })
+  if (refusal !== null) {
+    console.error(refusal)
+    process.exit(1)
+  }
+
+  // And it refuses a multi-seat install rather than guessing which seat it means (#7810). Nothing in
+  // this host names a workspace, so on an install that holds more than one "the" workspace is not a
+  // thing this surface can name, and picking one would read and write another seat's rows.
+  const { listWorkspacesForAdmin } = await import('@learning-hub/db/repos/workspace-admin')
+  const workspaces = listWorkspacesForAdmin()
+  if (workspaces.length > 1) {
+    console.error(
+      `[server] refusing to start: this install holds ${workspaces.length} workspaces and this server ` +
+        'resolves no principal, so it cannot say which one a request means. Use the web host, where a ' +
+        'seat signs in (see docs/api-server.md).',
     )
+    process.exit(1)
   }
 
   const server = createServer(
