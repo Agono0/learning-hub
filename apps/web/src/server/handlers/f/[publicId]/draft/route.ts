@@ -5,7 +5,9 @@
  * seat and no session, so the published form's id is the address, and the token the save answers
  * with is the only handle that reads the answers back (`POST /api/forms/draft`). The token is
  * issued here, stored hashed, and bound to this form by `saveFormDraft`: the same token sent for
- * another form is refused rather than rewriting that form's answers (#3518 item 3).
+ * another form is refused rather than rewriting that form's answers (#3518 item 3), and a token
+ * this route never issued is refused instead of stored, so the caller never chooses the
+ * credential that reads the answers back (#3518 item 2).
  *
  * A timed form refuses save and resume outright (TMF-001 rule 6, `l7.forms.timed.no.resume`): a
  * draft that outlives its clock is a way around the clock. A closed or unopened form answers the
@@ -35,7 +37,10 @@ const publicHeaders = {
 }
 
 const bodySchema = z.object({
-  /** The token a previous save answered with. A save that brings none is issued a fresh one. */
+  /**
+   * The token a previous save answered with. A save that brings none is issued a fresh one; a
+   * save that brings a token this route never issued is refused (#3518 item 2).
+   */
   token: z.string().trim().min(16).max(300).optional(),
   answers: z.record(z.string(), z.unknown()),
 })
@@ -83,15 +88,18 @@ export const POST = withRoute(async (req: Request) => {
     FORM_LIMITS.draftRetentionDays,
   )
   if (!saved.ok)
-    return saved.reason === 'draft_token_taken'
-      ? Response.json(
-          { error: 'That draft token is already in use', code: 'draft_token_taken' },
-          { status: 409, headers: publicHeaders },
-        )
-      : Response.json(
-          { error: 'A draft token could not be issued', code: 'draft_token_unavailable' },
-          { status: 503, headers: publicHeaders },
-        )
+    return Response.json(
+      {
+        error:
+          saved.reason === 'draft_token_taken'
+            ? 'That draft token is already in use'
+            : saved.reason === 'draft_token_unknown'
+              ? 'That draft token was not issued for this form'
+              : 'A draft token could not be issued',
+        code: saved.reason,
+      },
+      { status: saved.reason === 'draft_token_unavailable' ? 503 : 409, headers: publicHeaders },
+    )
   return Response.json(
     { saved: true, token: saved.token, retentionDays: FORM_LIMITS.draftRetentionDays },
     { status: 201, headers: publicHeaders },
