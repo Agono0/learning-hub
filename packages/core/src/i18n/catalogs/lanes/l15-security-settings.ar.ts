@@ -7,7 +7,7 @@ export const ar: Record<string, string> = {
   'security.policy.retry': 'أعد المحاولة',
   'security.readFailed': 'تعذّرت قراءة هذا.',
   'security.readFailed.retry': 'أعد المحاولة',
-  'security.saved': 'تم الحفظ.',
+  'security.saved': 'اتحفظ.',
   'security.twoFactor.title': 'تسجيل الدخول بعاملين',
   'security.twoFactor.body':
     'اطلب عاملًا ثانيًا من كل عضو. يحتفظ الأعضاء الحاليون بمهلة السماح التي تختارها قبل أن يرفض تسجيل الدخول.',

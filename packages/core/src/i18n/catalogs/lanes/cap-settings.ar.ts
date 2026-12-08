@@ -59,7 +59,7 @@ export const ar: Record<string, string> = {
   'capture.settings.unpin': 'ألغِ التثبيت',
   'capture.settings.pinned': 'ثُبّتت.',
   'capture.settings.unpinned': 'أُلغي تثبيتها.',
-  'capture.settings.renamed': 'أُعيدت التسمية. عنوان المجموعة لم يتغير.',
+  'capture.settings.renamed': 'اتسمّت من جديد. عنوان المجموعة ما اتغيّرش.',
   'capture.settings.forget': 'انسَ',
   'capture.settings.forgetNote': 'هذا ينسى الوجهة. لا يُحذف شيء.',
   'capture.settings.forgotten': 'نُسيت. ما زال بإمكانك إيجادها بالبحث.',
@@ -74,7 +74,7 @@ export const ar: Record<string, string> = {
   'capture.settings.reset': 'أعد الضبط',
   'capture.settings.cancel': 'إلغاء',
   'capture.settings.copyReport': 'انسخ التقرير',
-  'capture.settings.copied': 'نُسخ. لم يُرفع شيء.',
+  'capture.settings.copied': 'اتنسخ. ما اترفعش حاجة.',
   'capture.settings.noAttempts': 'لا محاولات منتظرة أو فاشلة على هذا الجهاز.',
   'capture.settings.attemptLine': '{kind}، {size} بايت، {result}',
   'capture.settings.waiting': 'منتظرة',
@@ -113,15 +113,14 @@ export const ar: Record<string, string> = {
   'capture.settings.transfer.previewTitle': 'ما سيتغير',
   'capture.settings.transfer.noChanges': 'لن يتغير شيء.',
   'capture.settings.transfer.unknown': 'تُجوهلت لأن هذه النسخة لا تعرفها: {keys}',
-  'capture.settings.transfer.applied':
-    '{count, plural, zero {لم تُطبّق أي قيمة.} one {طُبّقت قيمة واحدة.} two {طُبّقت قيمتان.} few {طُبّقت # قيم.} many {طُبّقت # قيمة.} other {طُبّقت # قيمة.}}',
+  'capture.settings.transfer.applied': '{count, plural, zero {مااتطبّقش أي قيمة.} one {اتطبّقت قيمة واحدة.} two {اتطبّقت قيمتين.} few {اتطبّقت # قيم.} many {اتطبّقت # قيمة.} other {اتطبّقت # قيمة.}}',
   'capture.settings.transfer.exported': 'حُفظ {fileName}.',
-  'capture.settings.transfer.limit': 'يجب أن يكون الملف أقل من ٢٥٦ كيلوبايت.',
+  'capture.settings.transfer.limit': 'لازم الملف يبقى أقل من ٢٥٦ كيلوبايت.',
   'capture.settings.transfer.forbidden':
     'لا يدخل هذا الملف أبدًا: عنوان الالتقاط ولا قوائم المرسلين ولا أي رمز ولا عبارة المزامنة.',
 
   'capture.settings.clip.mode': 'احفظ كـ',
   'capture.settings.clip.preview': 'أظهر معاينة',
-  'capture.settings.clip.bookmarkSaved': 'حُفظت كإشارة مرجعية. لم تُجلب الصفحة.',
+  'capture.settings.clip.bookmarkSaved': 'اتحفظت كإشارة مرجعية. الصفحة ما اتجابتش.',
   'capture.settings.clip.default': 'هذا افتراضي الإضافة. غيّره في إعدادات الالتقاط.',
 }
