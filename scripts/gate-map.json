@@ -1126,7 +1126,7 @@
     },
     {
       "path": "scripts/check-stray-python.mjs",
-      "sha256": "ab24f10189d0bb2a5f89cef7d978483f0e37db2b99514b73785660d259bb57d9",
+      "sha256": "1f19ddcd09c571a8c7f0a1b19aa79bb08fa16912e807aab2044561b0ecac82d8",
       "directScriptReferences": [
         "check:stray-python"
       ]
