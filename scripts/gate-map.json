@@ -2031,7 +2031,7 @@
     },
     {
       "name": "check:i18n",
-      "command": "npm run check:i18n-parity && npm run check:i18n-coverage && npm run check:i18n-keys-used && npm run check:surface-lanes",
+      "command": "npm run check:i18n-parity && npm run check:i18n-coverage && npm run check:i18n-keys-used && npm run check:surface-lanes && npm run check:arabic",
       "groups": [],
       "exclusionReason": "human-facing chain of the three i18n steps the runner runs separately",
       "workflowReferences": []
