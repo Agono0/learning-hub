@@ -4784,7 +4784,7 @@ CREATE TABLE IF NOT EXISTS `reading_positions` (
   FOREIGN KEY (`source_id`) REFERENCES `sources`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `reading_prefs` (
-  `id` text PRIMARY KEY NOT NULL DEFAULT 'default',
+  `workspace_id` text PRIMARY KEY NOT NULL,
   `settings` text NOT NULL DEFAULT '{}',
   `updated_at` text NOT NULL
 );

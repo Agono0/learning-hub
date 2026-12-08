@@ -158,6 +158,7 @@ function notesDeleteCommand(args: string[]): void {
     process.exitCode = 1
     return
   }
+  // Single-user surface: one local workspace, no per-request principal (#7810).
   if (deleteNote(id)) console.log(`✔ Deleted note #${id} (bullets and links cascaded).`)
   else {
     console.error(`✖ Note #${id} not found.`)

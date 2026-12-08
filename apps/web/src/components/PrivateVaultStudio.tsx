@@ -307,7 +307,7 @@ export function PrivateVaultStudio() {
         />
       )}
 
-      <LimitsPanel t={t} onExport={status === 'unlocked' ? downloadEnvelope : undefined} />
+      <LimitsPanel t={t} onExport={downloadEnvelope} vault={status} />
     </MotionSurface>
   )
 }
@@ -1295,7 +1295,15 @@ function CaptureNote({ t }: { t: T }) {
   )
 }
 
-function LimitsPanel({ t, onExport }: { t: T; onExport?: () => void }) {
+function LimitsPanel({
+  t,
+  onExport,
+  vault,
+}: {
+  t: T
+  onExport?: () => void
+  vault: VaultStatus
+}) {
   return (
     <section className="panel-inset rounded-2xl px-4 py-4" aria-labelledby="pv-limits-h">
       <h2 id="pv-limits-h" className="label">
@@ -1306,12 +1314,27 @@ function LimitsPanel({ t, onExport }: { t: T; onExport?: () => void }) {
           <li key={n}>{t(`secrets.limits.${n}`)}</li>
         ))}
       </ul>
-      {/* #2383: the one copy that survives clearing site data, offered only while the vault is open
-          so the person has just proved they hold the passphrase. */}
-      {onExport && (
-        <Button variant="secondary" className="mt-3" onClick={onExport}>
-          {t('secrets.export.action')}
-        </Button>
+      {/* #2383: the one copy that survives clearing site data. #5936: the control stays on screen
+          while the vault is locked, disabled, with the reason under it, rather than disappearing -
+          a reader who is locked has to be able to see that the copy exists and what unlocks it. */}
+      {onExport && vault !== 'none' && (
+        <>
+          <Button
+            variant="secondary"
+            className="mt-3"
+            onClick={onExport}
+            disabled={vault !== 'unlocked'}
+            aria-describedby={vault === 'unlocked' ? 'pv-export-note' : 'pv-export-locked'}
+          >
+            {t('secrets.export.action')}
+          </Button>
+          <p
+            id={vault === 'unlocked' ? 'pv-export-note' : 'pv-export-locked'}
+            className="mt-2 text-xs text-tertiary"
+          >
+            {t(vault === 'unlocked' ? 'secrets.export.note' : 'secrets.export.locked')}
+          </p>
+        </>
       )}
     </section>
   )

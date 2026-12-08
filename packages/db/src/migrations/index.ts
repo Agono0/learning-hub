@@ -495,6 +495,7 @@ import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
 import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
+import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
 import { studyDayOwnerMigration } from './787-study-day-owner'
@@ -1295,16 +1296,23 @@ export const MIGRATIONS: readonly Migration[] = [
   // docs/migrations/reserved.md.
   journalEntryOwnerMigration,
 
+  // 785: the reader's settings belong to a workspace (#7771). `reading_prefs` was keyed on the literal
+  // `'default'`, one row for the install, so one seat's font changed the other seat's screen. The key
+  // becomes the workspace id, `'local'` for an install with no workspace row, and the existing row
+  // moves to the install's one workspace where there is exactly one. Table rebuild: SQLite cannot
+  // alter a primary key. Recorded in docs/migrations/reserved.md.
+  readingPrefsPerWorkspaceMigration,
+
   // 786: the revlog workspace backfill (#7771). Data only, no DDL: a review row written before
   // `revlog.workspace_id` existed takes the workspace of the card it graded (the card's own, else the
   // card's deck's - the same COALESCE the review service resolves when it inserts), and stays NULL
   // when neither names one. Recorded in docs/migrations/reserved.md.
   revlogWorkspaceBackfillMigration,
+
   // 787: whose study day it is (#7803). One nullable `user_id` and the day key split into a partial
   // index per shape, no backfill because a pre-existing day carries nothing that says who wrote it
   // and is shown to nobody rather than attributed by guess. Recorded in docs/migrations/reserved.md.
   studyDayOwnerMigration,
-
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

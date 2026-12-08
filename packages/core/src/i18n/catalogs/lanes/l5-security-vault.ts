@@ -107,6 +107,10 @@ export const en: Record<string, string> = {
   'secrets.limits.6':
     "These notes live in this browser's site data. Clearing site data, a storage eviction, or opening the app in another browser or profile loses them. The encrypted copy is how you keep one.",
   'secrets.export.action': 'Download an encrypted copy',
+  'secrets.export.note':
+    'This file is the sealed copy this device keeps. It opens with your passphrase and nothing else. To carry the notes to another device as a documented archive, use the archive panel above.',
+  'secrets.export.locked':
+    'Unlock the vault to download the backup. The file opens with your passphrase and nothing else.',
   'audit.title': 'Audit log',
   'audit.subtitle':
     'Who changed what in this workspace, newest first. Admin and owner read everything; everyone else sees only events about themselves.',
