@@ -6,6 +6,8 @@
  * settle. A void keeps the document (marked VOID), consumes the number, appends a ledger row and tells
  * the billing contact once. Pure.
  */
+
+import type { InvoicePayState } from './pay-state'
 import { message, type Message } from '../i18n/message'
 
 export interface VoidInput {
@@ -13,7 +15,7 @@ export interface VoidInput {
   reauthenticated: boolean
   invoice: {
     number: string
-    payState: 'unpaid' | 'paid' | 'hand-settled' | 'void'
+    payState: InvoicePayState
     hasAnySettlement: boolean
   }
   /** A provider payment attempt that has not settled yet (a settled-failed attempt does not count). */

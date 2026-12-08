@@ -19,14 +19,11 @@
  *   payable-looking link on a closed invoice collects money that is not owed.
  */
 
-export const INVOICE_PAY_STATES = [
-  'unpaid',
-  'paid',
-  'hand-settled',
-  'void',
-  'credited-zero',
-] as const
-export type InvoicePayState = (typeof INVOICE_PAY_STATES)[number]
+import type { InvoicePayState } from './pay-state'
+
+// The state and its five members live in `pay-state` since #8083: one rule, one home, so this
+// module's rules and the screens that read the same invoice cannot answer differently.
+export type { InvoicePayState } from './pay-state'
 
 export type PaymentLinkDecision =
   | {

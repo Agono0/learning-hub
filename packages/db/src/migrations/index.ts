@@ -500,6 +500,7 @@ import { commitmentsOwnerMigration } from './793-commitments-owner'
 import { taskItemsWontDoColumnMigration } from './794-task-items-wont-do-column'
 import { cardLearnerStateMigration } from './795-card-learner-state'
 import { cardAttemptImageActorMigration } from './796-card-attempt-image-actor'
+import { invoiceCreditAppliedMigration } from './797-invoice-credit-applied'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1362,6 +1363,15 @@ export const MIGRATIONS: readonly Migration[] = [
   // the card while a multi-seat install's starts new. Recorded in docs/migrations/reserved.md.
   cardLearnerStateMigration,
   cardAttemptImageActorMigration,
+
+  // 797: an invoice says how much credit was applied to it (#8083). `decideIssue` computed the
+  // credit and the net due after it, the issue response returned both, and `recordInvoice` stored
+  // neither - so a covered invoice read unpaid at its gross total, took a hand mark for money
+  // nobody owed, and would have carried a payment link for the full gross. One column holding the
+  // fact; net due stays arithmetic at read time so the two cannot disagree. No backfill: a row
+  // issued by a tree that dropped the figure cannot say what it was. Recorded in
+  // docs/migrations/reserved.md.
+  invoiceCreditAppliedMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

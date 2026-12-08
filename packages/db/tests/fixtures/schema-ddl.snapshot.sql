@@ -3186,6 +3186,7 @@ CREATE TABLE IF NOT EXISTS `invoices` (
   `net_minor` integer NOT NULL DEFAULT 0,
   `tax_minor` integer NOT NULL DEFAULT 0,
   `total_minor` integer NOT NULL DEFAULT 0,
+  `credit_applied_minor` integer NOT NULL DEFAULT 0,
   `status` text NOT NULL DEFAULT 'open',
   `issued_at` text NOT NULL,
   `due_at` text,

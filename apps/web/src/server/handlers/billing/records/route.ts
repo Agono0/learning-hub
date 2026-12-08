@@ -161,6 +161,7 @@ function storedRecords(workspaceId: string): StoredRecord[] {
       netMinor: row.netMinor,
       taxMinor: row.taxMinor,
       totalMinor: row.totalMinor,
+      creditAppliedMinor: row.creditAppliedMinor,
       status: row.status,
       issuedAt: row.issuedAt,
       dueAt: row.dueAt ?? null,
@@ -299,6 +300,9 @@ export const POST = withRoute(async (req: Request) => {
       netMinor: plan.netMinor,
       taxMinor: plan.taxMinor,
       totalMinor: plan.totalMinor,
+      // The figure the plan computed and the response shows. It used to stop at the response, so a
+      // covered invoice was stored with no record that anything had been credited (#8083).
+      creditAppliedMinor: plan.creditAppliedMinor,
       status: 'open',
       issuedAt: input.now,
       dueAt: plan.dueAt,

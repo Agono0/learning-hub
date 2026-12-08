@@ -35,6 +35,8 @@ export interface InvoiceInput {
   netMinor: number
   taxMinor: number
   totalMinor: number
+  /** The credit the provider applied to this invoice, in minor units (#8083). */
+  creditAppliedMinor?: number
   status?: string
   issuedAt: string
   dueAt?: string | null
@@ -68,6 +70,7 @@ export function recordInvoice(
         netMinor: input.netMinor,
         taxMinor: input.taxMinor,
         totalMinor: input.totalMinor,
+        creditAppliedMinor: input.creditAppliedMinor ?? 0,
         status: input.status ?? 'open',
         issuedAt: input.issuedAt,
         dueAt: input.dueAt ?? null,

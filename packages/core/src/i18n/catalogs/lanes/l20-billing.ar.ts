@@ -218,6 +218,7 @@ export const ar: Record<string, string> = {
   'billing.records.state.hand-settled': 'سُدّدت يدويًا',
   'billing.records.state.unpaid': 'غير مدفوعة',
   'billing.records.state.void': 'ملغاة',
+  'billing.records.state.credited-zero': 'مغطاة بالرصيد',
   'billing.records.archive.preset.this-year': 'هذه السنة',
   'billing.records.archive.preset.last-year': 'السنة الماضية',
   'billing.records.archive.preset.this-quarter': 'هذا الربع',
