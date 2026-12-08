@@ -5602,6 +5602,7 @@ CREATE TABLE IF NOT EXISTS `sync_merge_reports` (
   `tombstoned` integer NOT NULL DEFAULT 0,
   `rescheduled_cards` integer NOT NULL DEFAULT 0,
   `error` text,
+  `error_code` text,
   `details` text
 );
 CREATE TABLE IF NOT EXISTS `sync_sessions` (

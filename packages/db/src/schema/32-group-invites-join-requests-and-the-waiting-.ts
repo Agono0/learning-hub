@@ -152,6 +152,13 @@ export const syncMergeReports = table(
     /** The refusal or failure message when ok is false. Never row content. */
     error: text('error'),
     /**
+     * The code beside that message (migration 758, #6445 class 2): a stable key a translated
+     * sentence is built from, while `error` keeps the driver's or validator's own text for
+     * support. NULL on rows written before 758, which fall back to a generic sentence and keep
+     * their text.
+     */
+    errorCode: text('error_code'),
+    /**
      * Per-table breakdown of the merge (migration 217, HIS-049): inserted, updated, tombstoned
      * and conflict counts plus duration per table. JSON, counts only. NULL on rows from before
      * 217 and on refused merges.
