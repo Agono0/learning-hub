@@ -3,6 +3,7 @@
  * and unlock evaluations citing Clear's immediate rewards and Ryan & Deci's SDT competence.
  */
 import { and, eq, gte, lt, lte, sql } from 'drizzle-orm'
+import { sameWorkspace, type ContentScope } from './content-scope'
 import { notUndoneReview } from './cards'
 import {
   ACHIEVEMENTS,
@@ -82,6 +83,8 @@ export function getOrCreateDailyQuests(
     tzOffset?: number
     now?: Date
     db?: LearningHubDB
+    /** Whose quests (#7089). Omitted means every workspace. */
+    scope?: ContentScope
   } = {},
 ): DailyQuestsResult {
   const db = opts.db ?? getDb()
@@ -94,13 +97,24 @@ export function getOrCreateDailyQuests(
   const [dueRow] = db
     .select({ n: sql<number>`count(*)` })
     .from(cards)
-    .where(and(lte(cards.due, nowIso), eq(cards.suspended, false)))
+    .where(
+      and(
+        lte(cards.due, nowIso),
+        eq(cards.suspended, false),
+        opts.scope ? sameWorkspace(cards.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
 
   const [habitsRow] = db
     .select({ n: sql<number>`count(*)` })
     .from(habits)
-    .where(eq(habits.archived, false))
+    .where(
+      and(
+        eq(habits.archived, false),
+        opts.scope ? sameWorkspace(habits.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
 
   const [settings] = db.select().from(userSettings).limit(1).all()
