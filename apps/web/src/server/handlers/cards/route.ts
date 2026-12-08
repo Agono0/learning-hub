@@ -17,6 +17,8 @@ import { cardPreviewText } from '@learning-hub/core/cards'
 import { sortCardsByText } from '@learning-hub/core/cards/collation'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
 import { requireDeckInCallerScope } from '@/server/deck-scope'
 
 export const access = {
@@ -392,15 +394,24 @@ export const PUT = withRoute(async (req: Request) => {
  * `missing` say which ids went and which named nothing.
  */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const ids = parseIdList(new URL(req.url).searchParams.get('ids'))
   if (ids.length === 0) throw new ApiError(400, 'ids required')
   if (ids.length > MAX_CARD_ID_LIST) throw tooManyIds()
+  // The ids come from the query, so `content.delete` says nothing about these cards (#7855). Without
+  // the scope predicate this deleted every card any workspace named by id, and the tombstones below
+  // then carried those deletions to every synced device. An id in another workspace now matches no
+  // row, so it lands in `missing` rather than being removed.
+  const scope = writeScope(principal)
   // RETURNING is what makes the count honest and what the tombstone needs: the key is computed from
   // what the row was, and after the delete there is nothing left to read it from. The clear and the
   // delete share one transaction, so a failure leaves neither half done.
   const removed = withTransaction((tx) => {
-    const rows = tx.delete(cards).where(inArray(cards.id, ids)).returning().all()
+    const rows = tx
+      .delete(cards)
+      .where(and(inArray(cards.id, ids), inCallerWorkspace(cards.workspaceId, scope.workspaceId)))
+      .returning()
+      .all()
     if (rows.length > 0)
       clearNoteBulletCardLinksForCards(
         tx,
