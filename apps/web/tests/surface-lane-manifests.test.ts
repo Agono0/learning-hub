@@ -533,6 +533,34 @@ const CATALOGS_NOT_NEEDED: Record<string, Record<string, string>> = {
  * module belongs to the surface whose manifest is nearest at or above it - the same rule the
  * derivation uses for the files themselves.
  */
+/** The generator's slug, kept identical so the test cannot look in the wrong file. */
+const subsetSlug = (dir: string): string =>
+  relative(WEB, dir)
+    .split(sep)
+    .join('-')
+    .replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
+
+const surfaceBySlug = new Map(
+  [...surfaces.values()].map((surface) => [subsetSlug(surface.dir), surface.dir]),
+)
+
+/**
+ * A subset belongs to the surface its own filename names, not to the manifest nearest above it.
+ *
+ * The subsets live under `src/ui/lane-catalogs/subsets`, whose nearest manifest at or above is
+ * `src/ui`'s, so attributing by directory made all 583 of them `src/ui` registrations: the `src/ui`
+ * row could never fail, and a subset belonging to one surface silently satisfied another surface's
+ * assertion. The filename already carries the surface - `app--failure-what`, `src-components--l16-foo`
+ * - so the surface comes from the slug before the last `--`.
+ */
+const subsetOwner = (file: string): string | undefined => {
+  const match = /lane-catalogs[\\/]subsets[\\/](.+)\.ts$/.exec(file)
+  if (!match) return undefined
+  const stem = match[1]
+  const cut = stem.lastIndexOf('--')
+  return cut > 0 ? surfaceBySlug.get(stem.slice(0, cut)) : undefined
+}
+
 const catalogsFiles = files.filter(
   (file) =>
     /-lane-catalogs\.ts$/.test(file.split(sep).pop() ?? '') ||
@@ -540,7 +568,7 @@ const catalogsFiles = files.filter(
 )
 const registrations = new Map<string, string[]>()
 for (const file of catalogsFiles) {
-  const surface = owner(file)
+  const surface = subsetOwner(file) ?? owner(file)
   if (!surface) continue
   const text = readFileSync(file, 'utf8')
   const registered = registrations.get(surface) ?? []
@@ -667,13 +695,6 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
  * in a lane its subset declares, must be in that subset. Deleting a key from a subset fails here.
  */
 const SUBSETS = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets')
-/** The generator's slug, kept identical so the test cannot look in the wrong file. */
-const subsetSlug = (dir: string): string =>
-  relative(WEB, dir)
-    .split(sep)
-    .join('-')
-    .replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
-
 for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
   const prefix = `${subsetSlug(surface.dir)}--`
   const files = existsSync(SUBSETS)
