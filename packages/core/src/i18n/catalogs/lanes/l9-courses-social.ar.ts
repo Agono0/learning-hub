@@ -1828,7 +1828,7 @@ export const ar: Record<string, string> = {
   'l9.bank.versions': 'النسخ',
   'l9.bank.reach.title': 'من يصله هذا',
   'l9.bank.reach.none': 'لا مقرر يقرأ هذا البنك بعد.',
-  'l9.bank.reach.line': '{course} يقرأ النسخة {version} · {attempts} محاولة مصحّحة',
+  'l9.bank.reach.line': '{course} يقرأ النسخة {version} · {attempts, plural, zero {صفر محاولات} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}} مصحّحة',
   'l9.bank.reach.current': 'الحالية',
   'l9.bank.reach.behind': 'متأخرة',
   'l9.bank.reach.marks': 'هذا يغيّر إجابة.',

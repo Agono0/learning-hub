@@ -56,7 +56,7 @@ export const ar: Record<string, string> = {
   'pageCanvas.tagsEmpty': 'لا توجد وسوم بعد.',
   'pageCanvas.tagUnused': 'غير مستخدم',
   'pageCanvas.hub': 'المحور',
-  'pageCanvas.hubOn': '{pages} صفحة في {sections} أقسام',
+  'pageCanvas.hubOn': '{pages, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} في {sections, plural, zero {صفر أقسام} one {قسم واحد} two {قسمين} few {# أقسام} many {# قسمًا} other {# قسم}}',
   'pageCanvas.hubOff': 'هذه الصفحة ليست محورًا بعد.',
   'pageCanvas.hubEmpty': 'لا توجد صفحة لإضافتها بعد.',
   'pageCanvas.hubAdd': 'أضف',

@@ -97,7 +97,7 @@ export const ar: Record<string, string> = {
   'audioPacks.refuse.remote': 'الحزمة مش بتشير لحاجة بعيدة. دي بتشير لرابط: {files}.',
   'audioPacks.refuse.claims': 'الإدراج فيه ادعاء القواعد بتمنعه: {claims}.',
   'audioPacks.refuse.benefit': 'الإدراج بيذكر فايدة صحية أو للنوم أو للتركيز. اشيلها.',
-  'audioPacks.refuse.layerChecks': 'الإعلان بيعدّد {declared} طبقات، لكن المقيسة {measured}.',
+  'audioPacks.refuse.layerChecks': 'الإعلان بيعدّد {declared, plural, zero {صفر طبقات} one {طبقة واحدة} two {طبقتين} few {# طبقات} many {# طبقة} other {# طبقة}}، لكن المقيسة {measured}.',
   'audioPacks.refuse.audio': 'الطبقة {layer} فشلت: {failures}.',
   'audioPacks.refuse.sceneCheck': 'حزمة المشهد محتاجة قياسات المشهد.',
   'audioPacks.refuse.scene': 'فشل المشهد: {failures}.',

@@ -102,7 +102,7 @@ export const ar: Record<string, string> = {
     'الاسم الذي تعرضه الأجهزة الأخرى لهذا الجهاز. حتى {max, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، والحد نفسه في كل كتابة.',
   'settings.discovery.instanceName.placeholder': 'استخدم اسم هذا الجهاز',
   'settings.discovery.instanceName.saved': 'تم الحفظ.',
-  'settings.discovery.instanceName.tooLong': 'طويل جداً: {chars} حرفاً والحد {max}.',
+  'settings.discovery.instanceName.tooLong': 'طويل جداً: {chars, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} والحد {max}.',
   'settings.discovery.instanceName.tooManyBytes':
     'طويل جداً بهذه الكتابة: {bytes} بايت والحد {max}.',
   'settings.discovery.backgroundScan.label': 'البحث في الخلفية',

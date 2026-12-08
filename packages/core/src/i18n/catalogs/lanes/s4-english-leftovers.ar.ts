@@ -100,7 +100,7 @@ export const ar: Record<string, string> = {
   's4.el.analytics.leaks.cell':
     '⁨{date}⁩: {leaks, plural, zero {صفر تسريبة} one {تسريبة واحدة} two {تسريبتان} few {# تسريبات} many {# تسريبة} other {# تسريبة}} في {sessions, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4.el.analytics.leaks.row':
-    '⁨{date}⁩: {leaks} تسريبة / {sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
+    '⁨{date}⁩: {leaks, plural, zero {صفر تسريبات} one {تسريبة واحدة} two {تسريبتين} few {# تسريبات} many {# تسريبة} other {# تسريبة}} / {sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4.el.analytics.leaks.rowAvg': '· متوسط {avg}',
 
   // ---- /forms ----
