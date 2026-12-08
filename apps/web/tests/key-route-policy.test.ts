@@ -191,7 +191,9 @@ describe('the classification matches what the handlers do', () => {
     expect(identityOnly.length).toBe(78)
     expect(refusedEveryKey.length).toBe(11)
     expect(committed.counts.refuse).toBe(identityOnly.length + refusedEveryKey.length)
-    expect(unmeasured.length).toBe(50)
+    // 49, not 50: POST /api/backup gates through a helper the generator can now read, so it is a
+    // `scopes` row rather than an unmeasured one (#3196).
+    expect(unmeasured.length).toBe(49)
     expect(committed.counts.unrecognised).toBe(unmeasured.length)
     // The last control: the public form submit was never a hole. It refuses an API key outright
     // (`key_route_ungated`) before it reads the body, and `PUBLIC_ROUTES` in core lists the route,

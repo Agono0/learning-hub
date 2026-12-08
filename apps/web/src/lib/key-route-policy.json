@@ -5,10 +5,10 @@
     "methods": 1750,
     "refuse": 89,
     "public": 2,
-    "scopes": 321,
+    "scopes": 323,
     "seat": 71,
-    "capability": 1248,
-    "unrecognised": 50
+    "capability": 1247,
+    "unrecognised": 49
   },
   "bounds": {
     "POST /api/ai/ask": {
@@ -2361,8 +2361,8 @@
       "POST": "scopes:pageScope"
     },
     "/api/backup": {
-      "GET": "capability:backup.read",
-      "POST": "unrecognised"
+      "GET": "scopes:requireSessionOnly",
+      "POST": "scopes:createBackupPost"
     },
     "/api/backup/run": {
       "GET": "scopes:pageScope",
