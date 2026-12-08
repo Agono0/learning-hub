@@ -488,6 +488,7 @@ import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspa
 import { focusSessionNoteWorkspaceScopeMigration } from './773-focus-session-note-workspace-scope'
 import { masteryKeyWorkspaceMigration } from './774-mastery-key-workspace'
 import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-project-workspace-backfill'
+import { billingQuotesMigration } from './776-billing-quotes'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1241,6 +1242,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // rather than guessed; a project with no idea, or an idea with none, is left as it is. Number 775:
   // 774 is the mastery key's, landed. Recorded in docs/migrations/reserved.md.
   promotedProjectWorkspaceBackfillMigration,
+  // 776: written quotes, on its own table and its own number, taken because 775 is the promotion
+  // backfill above (#7636, landed first). Additive and idempotent.
+  billingQuotesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
