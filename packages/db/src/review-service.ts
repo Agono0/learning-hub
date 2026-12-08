@@ -360,6 +360,9 @@ function executeReviewInTx(
       correct: isCorrect,
       learnerAttempts: card.reps,
       atMs: now.getTime(),
+      // The row this grades belongs to the deck's workspace, the same one the revlog row above
+      // carries: a mastery row written with no workspace is invisible to every scoped read (#7072).
+      workspaceId: cardDeck?.workspaceId ?? null,
     })
 
     eloResult = {
