@@ -39,6 +39,18 @@ function frontOf(content: unknown, type: string): string {
   return text.length > FRONT_MAX ? `${text.slice(0, FRONT_MAX - 1)}…` : text
 }
 
+/**
+ * The image an occlusion card draws its front from, and null for every other format (#7690).
+ *
+ * `cardFrontText` answers null for these on purpose - the front is a picture and region rects, not
+ * text - so the row can only draw the card if it carries the id the picture lives under. This is
+ * the id the review screen already reads at `apps/web/app/review/page.tsx:2962`.
+ */
+function occlusionImageId(content: unknown): number | null {
+  const image = (content as { occlusion?: { imageId?: unknown } } | null)?.occlusion?.imageId
+  return typeof image === 'number' && Number.isInteger(image) && image > 0 ? image : null
+}
+
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const scope = writeScope(principal)
@@ -66,6 +78,7 @@ export const GET = withRoute(async (req: Request) => {
       ? frontOf(byId.get(s.cardId)!.content, byId.get(s.cardId)!.type)
       : '(card removed)',
     format: byId.get(s.cardId)?.type ?? null,
+    imageId: occlusionImageId(byId.get(s.cardId)?.content),
   })
 
   return Response.json({

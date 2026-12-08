@@ -5,6 +5,7 @@ const card = (over: Partial<NemesisCard> = {}): NemesisCard => ({
   cardId: 1,
   front: 'q',
   format: 'basic',
+  imageId: null,
   attempts: 5,
   correct: 2,
   misses: 3,

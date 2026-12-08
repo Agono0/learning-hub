@@ -28,6 +28,18 @@ function frontOf(content: unknown, type: string): string {
   return text.length > FRONT_MAX ? `${text.slice(0, FRONT_MAX - 1)}…` : text
 }
 
+/**
+ * The image an occlusion card draws its front from, and null for every other format (#7690).
+ *
+ * The same field the nemesis list carries, for the same reason: `cardFrontText` answers null for
+ * these cards because their front is a picture, so a caller that wants to draw the card needs the id
+ * the picture lives under - the one the review screen reads at `apps/web/app/review/page.tsx:2962`.
+ */
+function occlusionImageId(content: unknown): number | null {
+  const image = (content as { occlusion?: { imageId?: unknown } } | null)?.occlusion?.imageId
+  return typeof image === 'number' && Number.isInteger(image) && image > 0 ? image : null
+}
+
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const id = Number(new URL(req.url).pathname.split('/').pop())
@@ -51,5 +63,6 @@ export const GET = withRoute(async (req: Request) => {
     ...timeline,
     front: row ? frontOf(row.content, row.type) : '(card removed)',
     format: row?.type ?? null,
+    imageId: row ? occlusionImageId(row.content) : null,
   })
 })
