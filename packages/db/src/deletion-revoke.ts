@@ -23,16 +23,26 @@
  *
  * The workspace the account created is the same class (#6163): `workspaces.created_by` is not one of
  * the personal key columns the inventory reads, so no registry line reaches it, and what to do with
- * the row depends on who is still in it. Where other members remain, the creator is replaced with the
- * ref an anonymised row carries and the workspace is otherwise untouched.
+ * the row depends on who is still in it. Where other members remain, `created_by` moves to one of
+ * them and the workspace is otherwise untouched; where none remain, the row is kept and marked.
  *
- * Where the account was the last member, the row is left alone, and that is the decision on #6163
- * rather than an omission: a workspace survives its last member. Purging the workspace with them is
- * the destination, and it is not reachable from here yet - a cascade would have to name which of the
- * 30 `created_by` tables in #7608 outlive a workspace, and a wrong guess deletes a legal hold or an
- * invoice. What the surviving row leaves behind is a memberless workspace, so the follow-up the
- * decision commits to is an admin path that lists those and assigns an owner. Until that path exists
- * the row is a tombstone, which is only acceptable because it is a named one.
+ * The two cases are decided on #6163 and they do not share an answer. Where other members remain,
+ * ownership moves to the earliest surviving member, so the workspace can never be left with nobody
+ * able to administer it - the defect that made the creator a tombstone in the first place. Where the
+ * account was the last member, the row is kept for the thirty-day window, because recovering from a
+ * mistaken deletion is worth more than the slug, and the slug is held for the window rather than
+ * forever because the purge takes the workspace with the account. `state = 'read-only-deleting'` is
+ * what marks it in the meantime: it says the workspace has no owner, so owner-only actions refuse,
+ * and that it is due to be purged. Ownerless itself is never stored, because the tree can already
+ * answer it - no member row with `state <> 'deleted'` means no owner - so a path that un-scrubs that
+ * row has one marker to clear and no second copy of the fact to disagree with. This tree has no such
+ * path yet: the purge and the undo are both owed by #6163, and the marker is a one-way door until one
+ * exists.
+ *
+ * The row cannot be reached from the registry, and that is a wider gap than this table: 17 tables in
+ * `packages/db/src/schema` name a creator in `created_by` and carry none of the four personal key
+ * columns, so the inventory test never asks about any of them (#7608). Widening the key list here
+ * would demand a decision on all seventeen at once, so the workspace half lives in this step instead.
  */
 import type { LearningHubDB } from './client'
 import { accountRef } from './deletion-ref'
@@ -44,8 +54,15 @@ export interface AccountRevocation {
   /** Plan-share invites voided: ones it accepted on another person's share, and ones it issued. */
   readonly planInvitesRevoked: number
   readonly membershipsRemoved: number
-  /** Workspaces the account created that still hold another member: the creator was replaced. */
+  /** Workspaces the account created that still hold another member: `created_by` moved to one. */
+  readonly workspacesOwnershipTransferred: number
+  /**
+   * Workspaces the account created whose surviving members all have `actor_id = NULL`, so nobody can
+   * be acted as there: the creator was replaced with the ref an anonymised row carries.
+   */
   readonly workspacesAnonymised: number
+  /** Workspaces the account was the last member of: kept, marked `read-only-deleting`, purged later. */
+  readonly workspacesLeftOwnerless: number
   readonly buddyPairingsEnded: number
   readonly presenceRowsRemoved: number
 }
@@ -82,31 +99,56 @@ export function revokeAccountAccess(
     ownerAlias = normalizeHandle(alias && alias !== '' ? alias : accountId)
     handles.add(ownerAlias)
   }
-  // 0. Workspaces the account created (#6163). Other people's home stays, so the creator is replaced
-  // with the ref an anonymised row carries and nothing else about the workspace changes. The member
-  // rows of this account are still readable here, and they are counted out explicitly, because the
-  // question is who else is in the workspace rather than who created it.
+  // 0. Workspaces the account created (#6163). What happens to the row depends on who is still in it,
+  // and the two cases cannot share an answer.
+  //   Other members remain: ownership moves to the earliest surviving member, ordered by `joined_at`
+  //   then id, skipping any row whose `actor_id` is NULL - the schema documents that as "no session
+  //   can act as the row", and handing ownership to a tombstone recreates the defect this fixes. Where
+  //   every survivor is a tombstone the creator is replaced with the ref an anonymised row carries,
+  //   which is the honest half rather than an owner nobody can be.
+  //   The account was the last member: the row is kept for the thirty-day window and marked
+  //   `read-only-deleting`, which is what says it has no owner and that the purge takes it. Ownerless
+  //   is derived, not stored: no member row with `state <> 'deleted'` already means no owner, so an
+  //   undo has one marker to clear rather than a second copy of the fact to keep in step. The member
+  //   rows of this account are counted out explicitly, because the question is who else is in the
+  //   workspace rather than who created it.
+  let workspacesOwnershipTransferred = 0
   let workspacesAnonymised = 0
+  let workspacesLeftOwnerless = 0
   const createdWorkspaces = c
     .prepare('SELECT id FROM workspaces WHERE created_by = ?')
     .all(accountId) as { id: string }[]
   if (createdWorkspaces.length > 0) {
-    const othersLeft = c.prepare(
-      `SELECT COUNT(*) AS n FROM workspace_members
-       WHERE workspace_id = ? AND state <> 'deleted'${
-         memberIds.size > 0
-           ? ` AND id NOT IN (${[...memberIds].map(() => '?').join(', ')})`
-           : ''
-       }`,
+    const notThisAccount =
+      memberIds.size > 0 ? ` AND id NOT IN (${[...memberIds].map(() => '?').join(', ')})` : ''
+    const heirOf = c.prepare(
+      `SELECT actor_id FROM workspace_members
+       WHERE workspace_id = ? AND state <> 'deleted' AND actor_id IS NOT NULL${notThisAccount}
+       ORDER BY COALESCE(joined_at, '') ASC, id ASC
+       LIMIT 1`,
     )
-    const anonymiseCreator = c.prepare('UPDATE workspaces SET created_by = ? WHERE id = ?')
+    const anyoneLeft = c.prepare(
+      `SELECT COUNT(*) AS n FROM workspace_members
+       WHERE workspace_id = ? AND state <> 'deleted'${notThisAccount}`,
+    )
+    const setCreator = c.prepare('UPDATE workspaces SET created_by = ? WHERE id = ?')
+    const markOwnerless = c.prepare(
+      "UPDATE workspaces SET state = 'read-only-deleting' WHERE id = ?",
+    )
     const creatorRef = accountRef(accountId)
     for (const workspace of createdWorkspaces) {
-      const others = Number((othersLeft.get(workspace.id, ...memberIds) as { n: number }).n ?? 0)
-      // Last member: the workspace is this account's own object, and removing it is the purge design
-      // #6163 still owes. Leaving the row untouched is the honest half, not a silent no-op.
-      if (others === 0) continue
-      workspacesAnonymised += Number(anonymiseCreator.run(creatorRef, workspace.id).changes ?? 0)
+      const heir = heirOf.get(workspace.id, ...memberIds) as { actor_id: string } | undefined
+      if (heir) {
+        const moved = Number(setCreator.run(heir.actor_id, workspace.id).changes ?? 0)
+        workspacesOwnershipTransferred += moved
+        continue
+      }
+      const others = Number((anyoneLeft.get(workspace.id, ...memberIds) as { n: number }).n ?? 0)
+      if (others > 0) {
+        workspacesAnonymised += Number(setCreator.run(creatorRef, workspace.id).changes ?? 0)
+        continue
+      }
+      workspacesLeftOwnerless += Number(markOwnerless.run(workspace.id).changes ?? 0)
     }
   }
 
@@ -245,7 +287,9 @@ export function revokeAccountAccess(
     invitesVoided,
     planInvitesRevoked,
     membershipsRemoved,
+    workspacesOwnershipTransferred,
     workspacesAnonymised,
+    workspacesLeftOwnerless,
     buddyPairingsEnded,
     presenceRowsRemoved,
   }

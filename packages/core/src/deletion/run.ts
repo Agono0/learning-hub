@@ -61,11 +61,20 @@ export interface DeletionStore {
     /** Workspace memberships the account held, scrubbed and detached. Optional: older stores omit it. */
     readonly membershipsRemoved?: number
     /**
-     * Workspaces the account created that still hold another member: the creator is replaced and the
-     * workspace stays (#6163). A workspace it was the last member of is not counted here, because
-     * nothing happens to it yet. Optional: older stores omit it.
+     * Workspaces the account created that still hold another member: ownership moved to the earliest
+     * surviving member (#6163). Optional: older stores omit it.
+     */
+    readonly workspacesOwnershipTransferred?: number
+    /**
+     * Workspaces the account created whose surviving members all have `actor_id = NULL`: the creator
+     * was replaced with the ref an anonymised row carries (#6163). Optional: older stores omit it.
      */
     readonly workspacesAnonymised?: number
+    /**
+     * Workspaces the account was the last member of: kept for the window, marked
+     * `read-only-deleting`, and taken by the purge (#6163). Optional: older stores omit it.
+     */
+    readonly workspacesLeftOwnerless?: number
     readonly buddyPairingsEnded?: number
     readonly presenceRowsRemoved?: number
   }
@@ -82,6 +91,8 @@ export const REVOKED_INVITES_KEY = 'plan_invites_voided'
 export const REVOKED_PLAN_INVITES_KEY = 'plan_share_invites_revoked'
 export const REVOKED_MEMBERSHIPS_KEY = 'workspace_memberships_removed'
 export const REVOKED_WORKSPACE_CREATORS_KEY = 'workspace_creators_anonymised'
+export const REVOKED_WORKSPACE_TRANSFERS_KEY = 'workspace_ownership_transferred'
+export const REVOKED_WORKSPACE_OWNERLESS_KEY = 'workspaces_left_ownerless'
 export const REVOKED_BUDDIES_KEY = 'buddy_pairings_ended'
 export const REVOKED_PRESENCE_KEY = 'presence_rows_removed'
 
@@ -163,8 +174,14 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
         if (revoked.membershipsRemoved !== undefined) {
           auditCounts[REVOKED_MEMBERSHIPS_KEY] = revoked.membershipsRemoved
         }
+        if (revoked.workspacesOwnershipTransferred !== undefined) {
+          auditCounts[REVOKED_WORKSPACE_TRANSFERS_KEY] = revoked.workspacesOwnershipTransferred
+        }
         if (revoked.workspacesAnonymised !== undefined) {
           auditCounts[REVOKED_WORKSPACE_CREATORS_KEY] = revoked.workspacesAnonymised
+        }
+        if (revoked.workspacesLeftOwnerless !== undefined) {
+          auditCounts[REVOKED_WORKSPACE_OWNERLESS_KEY] = revoked.workspacesLeftOwnerless
         }
         if (revoked.buddyPairingsEnded !== undefined) {
           auditCounts[REVOKED_BUDDIES_KEY] = revoked.buddyPairingsEnded
@@ -282,9 +299,19 @@ export function runDue(
           counts[REVOKED_MEMBERSHIPS_KEY] =
             (counts[REVOKED_MEMBERSHIPS_KEY] ?? 0) + outcome.counts.revoked.membershipsRemoved
         }
+        if (outcome.counts.revoked.workspacesOwnershipTransferred !== undefined) {
+          counts[REVOKED_WORKSPACE_TRANSFERS_KEY] =
+            (counts[REVOKED_WORKSPACE_TRANSFERS_KEY] ?? 0) +
+            outcome.counts.revoked.workspacesOwnershipTransferred
+        }
         if (outcome.counts.revoked.workspacesAnonymised !== undefined) {
           counts[REVOKED_WORKSPACE_CREATORS_KEY] =
             (counts[REVOKED_WORKSPACE_CREATORS_KEY] ?? 0) + outcome.counts.revoked.workspacesAnonymised
+        }
+        if (outcome.counts.revoked.workspacesLeftOwnerless !== undefined) {
+          counts[REVOKED_WORKSPACE_OWNERLESS_KEY] =
+            (counts[REVOKED_WORKSPACE_OWNERLESS_KEY] ?? 0) +
+            outcome.counts.revoked.workspacesLeftOwnerless
         }
         if (outcome.counts.revoked.buddyPairingsEnded !== undefined) {
           counts[REVOKED_BUDDIES_KEY] =
