@@ -33,6 +33,7 @@ jobs:
           base="${BASELINE_SHA}"
           git cat-file -e "${base}^{commit}"
           fail=0
+          unstamped=""
           # Only the first-parent chain: a merge landing brings the branch's own commits with it, and
           # those are the lane's work, not landings. What arrives on main is the merge itself.
           for sha in $(git rev-list --reverse --first-parent "${base}..HEAD"); do
@@ -50,6 +51,7 @@ jobs:
             [ -n "$landed_head" ] || missing="$missing Landed-Head"
             if [ -n "$missing" ]; then
               echo "::error::$sha ($subject) is on main without:$missing"
+              unstamped="${unstamped} ${sha}"
               fail=1
               continue
             fi
@@ -70,4 +72,14 @@ jobs:
               fi
             fi
           done
-          exit "$fail"
+          # A red job whose log shows only the first problem sends someone hunting; list every
+          # unstamped commit in one block, with its count, so the audit is a copy-paste away.
+          if [ -n "$unstamped" ]; then
+            echo ""
+            echo "Unstamped commits on main since ${base} ($(printf '%s\n' $unstamped | wc -l | tr -d ' ')):"
+            for sha in $unstamped; do
+              echo "  $(git log -1 --format='%h %ci %s' "$sha")"
+            done
+            exit 1
+          fi
+          exit 0
