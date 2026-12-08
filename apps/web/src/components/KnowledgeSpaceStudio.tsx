@@ -13,6 +13,7 @@
 
 import React, { useEffect, useState, useTransition } from 'react'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { baseStateCount, closureRows } from '@/components/knowledge-space-closure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatPercent } from '@learning-hub/core/i18n/index'
@@ -134,6 +135,8 @@ export function KnowledgeSpaceStudio() {
   }
 
   const activeStructure = spaces.find((s) => s.domainId === selectedDomainId) || spaces[0]
+  // What learning one more item actually gives the learner: the closure of their state plus it.
+  const nextStepRows = closureRows(activeStructure, session?.mostLikelyStateId)
   const currentItem = activeStructure?.domainItems?.find(
     (i) => i.id === session?.nextSuggestedItemId,
   )
@@ -556,6 +559,9 @@ export function KnowledgeSpaceStudio() {
               <p className="text-xs text-neutral-500">
                 {t('s4m.knownspace.31', { total: activeStructure?.states?.length ?? 0 })}
               </p>
+              <p className="text-xs text-neutral-500">
+                {t('s4m.knownspace.52', { count: baseStateCount(activeStructure) })}
+              </p>
             </div>
             <Badge tone="success">{t('s4m.knownspace.32')}</Badge>
           </div>
@@ -606,6 +612,27 @@ export function KnowledgeSpaceStudio() {
               </tbody>
             </table>
           </div>
+
+          {nextStepRows.length > 0 && (
+            <div className="panel-inset p-4 space-y-2">
+              <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                {t('s4m.knownspace.50')}
+              </p>
+              <ul className="space-y-1.5">
+                {nextStepRows.map((row) => (
+                  <li key={row.itemId} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono text-teal-700 dark:text-teal-400">{row.itemId}</span>
+                    <span className="text-neutral-500">
+                      {t('s4m.knownspace.51', { state: row.stateId })}
+                    </span>
+                    <span className="text-neutral-400">
+                      {t('s4m.knownspace.34')} {row.level}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Panel>
       )}
 
