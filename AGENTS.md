@@ -272,6 +272,14 @@ is absent.
     squash-merged PR by construction. The proof for a head is the `Landed-Head` trailer in the squash
     message, plus the file content on `main`.
 
+14. **Stage explicit paths, never `git add -A`.** A file you wrote but did not mean to commit is
+    untracked until `git add` picks it up, and `-A` picks up every one of them: a script written for
+    the next task lands inside a docs commit whose message does not mention it, and the change is
+    silent in the way that costs a reader the most - they trust the message. Name the files
+    (`git add path/to/file`), and read `git status` before the commit rather than after it. The same
+    rule covers the merge: a default that fills a gap you did not look at is the failure, whether it
+    is `-A` picking files or a merge message that carries no trailers because nobody passed one.
+
 ## 5. Recipes
 
 ### Add a feature (page + API + logic)
