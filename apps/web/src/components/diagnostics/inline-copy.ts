@@ -127,7 +127,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/comments/OrphanReviewPanel.tsx', count: 7 },
   { path: 'src/components/comments/OrphanReviewSection.tsx', count: 1 },
   { path: 'src/components/ComplexProblemSolvingStudio.tsx', count: 1 },
-  { path: 'src/components/ConstellationStudio.tsx', count: 6 },
   { path: 'src/components/course-authoring/ActionPanels.tsx', count: 18 },
   { path: 'src/components/course-authoring/DanglingFixes.tsx', count: 4 },
   { path: 'src/components/course-authoring/DuplicateDismissals.tsx', count: 2 },

@@ -822,6 +822,7 @@
   "s4m.ontologicalshift.68": "a step index out of a fixed 100, not a count of anything",
   "s4m.ontologicalshift.71": "a formatted percentage string passed by the call site, not a number a plural block could select on",
   "s4m.ontologicalshift.72": "a concept name substituted into the sentence; no counted noun",
+  "s4m.reprfluency.challenges.title": "a fraction or position (x of y); no noun agrees with the number",
   "s4m.schemadistillation.40": "a concept name substituted into the sentence; no counted noun",
   "s4m.schemadistillation.45": "a severity level name substituted into the sentence; no counted noun",
   "s4m.schemadistillation.46": "a difficulty score out of 10 and a stability score in days, not counts of anything",
