@@ -29,6 +29,7 @@ import {
 } from '@learning-hub/core/focus-goal'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 const querySchema = z.object({
   dailyMinutes: z.coerce.number().int().min(0).max(FOCUS_GOAL_MINUTES_RANGE.max).optional(),
@@ -46,7 +47,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const todayKey = dayKey(new Date(), tzOffsetFromQuery(req))
 
@@ -59,7 +60,8 @@ export const GET = withRoute(async (req: Request) => {
     restDays: q.restDays ? q.restDays.split(',').map((d) => Number(d)) : [],
   })
 
-  const records = listSessionRecords()
+  // The caller's records only (#5493): progress against a goal is one workspace's study time.
+  const records = listSessionRecords(writeScope(principal).workspaceId)
 
   return Response.json({
     todayKey,

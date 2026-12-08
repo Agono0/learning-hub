@@ -100,12 +100,13 @@ describe('interruption stats on records', () => {
         plannedMinutes: 30,
         breaks: 0,
         localDate: '2026-11-29',
+        workspaceId: null,
         interruptions: { count: 3, totalAwaySeconds: 200, longestAwaySeconds: 120 },
         restored: true,
       },
       db,
     )!
-    const row = getSessionRecord(rec.id, db)!
+    const row = getSessionRecord(rec.id, null, db)!
     expect(row.interruptionCount).toBe(3)
     expect(row.totalAwaySeconds).toBe(200)
     expect(row.longestAwaySeconds).toBe(120)
@@ -125,11 +126,12 @@ describe('history facts and range delete (slice 5l)', () => {
     plannedMinutes: 25,
     breaks: 0,
     localDate: day,
+    workspaceId: null,
   })
 
   it('stores scene name and the ended-early flag', () => {
     const rec = insertSessionRecord({ ...seg('2026-09-01', 10), sceneName: 'Rain' }, db)!
-    const row = getSessionRecord(rec.id, db)!
+    const row = getSessionRecord(rec.id, null, db)!
     expect(row.sceneName).toBe('Rain')
     expect(row.endedEarly).toBe(true)
   })
@@ -138,16 +140,16 @@ describe('history facts and range delete (slice 5l)', () => {
     insertSessionRecord(seg('2026-09-10', 20), db)
     insertSessionRecord(seg('2026-09-11', 20), db)
     const keep = insertSessionRecord(seg('2026-09-20', 20), db)!
-    expect(listSessionRecordsInRange('2026-09-10', '2026-09-12', db)).toHaveLength(2)
-    expect(() => deleteSessionRecordsInRange('2026-09-10', '2026-09-12', 5, db)).toThrow(/changed/)
-    expect(deleteSessionRecordsInRange('2026-09-10', '2026-09-12', 2, db)).toBe(2)
-    expect(listSessionRecordsInRange('2026-09-10', '2026-09-12', db)).toHaveLength(0)
-    expect(getSessionRecord(keep.id, db)).toBeDefined()
+    expect(listSessionRecordsInRange('2026-09-10', '2026-09-12', null, db)).toHaveLength(2)
+    expect(() => deleteSessionRecordsInRange('2026-09-10', '2026-09-12', 5, null, db)).toThrow(/changed/)
+    expect(deleteSessionRecordsInRange('2026-09-10', '2026-09-12', 2, null, db)).toBe(2)
+    expect(listSessionRecordsInRange('2026-09-10', '2026-09-12', null, db)).toHaveLength(0)
+    expect(getSessionRecord(keep.id, null, db)).toBeDefined()
   })
 
   it('a range over the cap is refused', () => {
     for (let i = 0; i < 501; i++) insertSessionRecord(seg('2026-08-15', 20), db)
-    expect(() => deleteSessionRecordsInRange('2026-08-15', '2026-08-15', 501, db)).toThrow(
+    expect(() => deleteSessionRecordsInRange('2026-08-15', '2026-08-15', 501, null, db)).toThrow(
       /at most/,
     )
   })
@@ -163,10 +165,11 @@ describe('away seconds on the session record (migration 617, AMB-2504 rule 4)', 
       plannedMinutes: 25,
       breaks: 1,
       localDate: '2026-12-04',
+      workspaceId: null,
     }
     insertSessionRecord({ id: 'away-1', ...base, breakSeconds: 900 }, db)
     insertSessionRecord({ id: 'away-2', ...base, breakSeconds: 100 }, db)
-    expect(getSessionRecord('away-1', db)?.awaySeconds).toBe(300)
-    expect(getSessionRecord('away-2', db)?.awaySeconds).toBeNull()
+    expect(getSessionRecord('away-1', null, db)?.awaySeconds).toBe(300)
+    expect(getSessionRecord('away-2', null, db)?.awaySeconds).toBeNull()
   })
 })
