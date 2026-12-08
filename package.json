@@ -253,9 +253,5 @@
     "typescript-eslint": "^8.72.2",
     "typescript7": "npm:typescript@^7.0.2"
   },
-  "packageManager": "bun@1.4.5",
-  "trustedDependencies": [
-    "onnxruntime-node",
-    "protobufjs"
-  ]
+  "packageManager": "bun@1.4.5"
 }
