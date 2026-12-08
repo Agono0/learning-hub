@@ -3,8 +3,8 @@
  *
  * The single batch path (multi-select bar, S3-70): one core `bulkOp` over a
  * selection, persisted transactionally. Per-task failures never abort the
- * batch — they land in `skipped` with the reason (and unknown ids come back
- * as `{ id, reason: 'not found' }` so the UI can point at the rows).
+ * batch — they land in `skipped` with a reason code (and unknown ids come back
+ * as `{ id, reason: { code: 'notFound' } }` so the UI can point at the rows).
  */
 import { z } from 'zod'
 import { bulkApplyTaskItems } from '@learning-hub/db/repos/tasks'

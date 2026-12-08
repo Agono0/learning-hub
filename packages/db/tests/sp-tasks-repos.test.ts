@@ -287,13 +287,16 @@ describe('bulk + ordering', () => {
 
     const moved = bulkApplyTaskItems([a.id, b.id, 987], { op: 'setProject', projectId: p2.id })
     expect(moved.applied.map((t) => t.projectId)).toEqual([p2.id, p2.id])
-    expect(moved.skipped).toEqual([{ id: 987, reason: 'not found' }])
+    expect(moved.skipped).toEqual([{ id: 987, reason: { code: 'notFound' } }])
 
     // Completing a won't-do task is skipped with the domain reason.
     const completed = bulkApplyTaskItems([wontdo.id], { op: 'complete' })
     expect(completed.applied).toEqual([])
     expect(completed.skipped[0]!.id).toBe(wontdo.id)
-    expect(completed.skipped[0]!.reason).toMatch(/won.t do/)
+    expect(completed.skipped[0]!.reason).toEqual({
+      code: 'domain',
+      domainCode: 'wontdo-cannot-complete',
+    })
 
     const tagged = bulkApplyTaskItems([a.id], { op: 'addTags', tagIds: [tag.id] })
     expect(tagged.applied[0]!.tagIds).toEqual([tag.id])
