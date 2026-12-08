@@ -41,5 +41,5 @@ export const ar: Record<string, string> = {
   'settingsUpdates.facts.downgrade.label': 'عرض النسخة {offered, number} فوق النسخة {running, number}',
   'settingsUpdates.facts.downgrade.accepted': 'مقبول: النسخة نفسها أو أحدث منها.',
   'settingsUpdates.facts.downgrade.rejected':
-    'مرفوض: الحزمة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا.',
+    'مرفوض: العبوة الأقدم لا تُثبَّت أبدًا، ولا شيء يعود إلى نسخة أقدم تلقائيًا.',
 }

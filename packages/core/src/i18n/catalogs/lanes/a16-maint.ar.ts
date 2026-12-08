@@ -11,7 +11,7 @@ export const ar: Record<string, string> = {
   'a16.maint.libs.keyboard': 'جُرّب استخدام لوحة المفاتيح يدويًا',
   'a16.maint.libs.names': 'قُرئت الأسماء المقروءة وتأكد صحتها',
   'a16.maint.libs.rtl': 'عُرض المكوّن من اليمين إلى اليسار',
-  'a16.maint.libs.bundle': 'قيس أثر الحزمة',
+  'a16.maint.libs.bundle': 'قيس أثر الرزمة',
   'a16.maint.libs.maintained': 'المكتبة مصانة وتُجاب قضاياها',
   'a16.maint.libs.fallback': 'توجد خطة مكتوبة لاستبدالها',
   'a16.maint.dod.keyboard': 'مسار لوحة المفاتيح يعمل من أوله إلى آخره',
