@@ -1,10 +1,11 @@
 /**
  * The actor a world-economy row belongs to.
  *
- * The economy predates accounts: every ledger row was written under the literal `'default'`, and the
- * repos default to it (`getCoinBalance(userId = 'default')`, `getForestPlots`, `getUserAvatar`). On a
+ * The economy predates accounts: every ledger row was written under the literal `'default'`. On a
  * single-tenant install that is the owner's ledger. On a hosted one it was everybody's, so any member
- * could read the owner's balance, spend it, and refund its purchases.
+ * could read the owner's balance, spend it, and refund its purchases. The repos no longer carry that id
+ * as a default: every world read and write names its owner, and a surface with no request behind it
+ * names `LOCAL_LEARNER` itself.
  *
  * Until the rows are migrated to actor-keyed ids, the owner keeps `'default'` and every other actor is
  * keyed by its own actor id. Every world route that names an actor calls this and must keep calling

@@ -105,7 +105,8 @@ export function AboutCredits({ data, t }: AboutCreditsProps): React.ReactElement
         {groups.length === 0 && <p className="text-sm text-tertiary">{t('about.assets.empty')}</p>}
         {groups.map((group) => (
           <GlassPanel
-            key={group.licence} data-licence={group.licence}
+            key={group.licence}
+            data-licence={group.licence}
             radius={18}
             className="space-y-3 p-4"
           >
@@ -115,7 +116,7 @@ export function AboutCredits({ data, t }: AboutCreditsProps): React.ReactElement
                 <LicenceLink licence={group.licence} t={t} />
               </h3>
               {group.attributionRequired && (
-                <span className="rounded-full border border-amber-400 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-300">
+                <span className="rounded-full border border-amber-400 px-2 py-0.5 text-xs text-status-warning-text">
                   {t('about.assets.attribution')}
                 </span>
               )}

@@ -40,7 +40,7 @@ const EN = {
   'vaultitems.csv.skipInvalid': 'Line {line}: {fields} did not pass the checks.',
   'vaultitems.csv.confirm': 'Import {n} items',
   'vaultitems.csv.done': '{n} items were imported.',
-  'vaultitems.csv.stopped': '{n} items were imported, then the vault was full or locked.',
+  'vaultitems.csv.stopped': '{n} items were imported, then Secrets were full or locked.',
   'vaultitems.csv.sourceFile':
     'The CSV file is still on your device. Delete it once you have checked the items.',
   'vaultitems.csv.empty': 'That file has no rows to import.',
@@ -80,11 +80,11 @@ const EN = {
   'vaultitems.history.limit.resync':
     'A device that was away for a long time can miss versions that were removed while it was gone.',
   'vaultitems.history.limit.backup':
-    'History is not a backup. Lose every device and every recovery route and the history goes with the vault.',
+    'History is not a backup. Lose every device and every recovery route and the history goes with your secrets.',
   'vaultitems.history.limit.keyHolder':
     'History is not tamper proof against the person who holds the key.',
   'vaultitems.history.limit.conflict':
-    'When two devices save the same item, you choose which version wins. The vault never chooses.',
+    'When two devices save the same item, you choose which version wins. Secrets never choose for you.',
   'vaultitems.compare.title': 'Compare versions',
   'vaultitems.compare.confirmLarge':
     'These two versions are {size} together. Show the whole difference?',
@@ -92,7 +92,7 @@ const EN = {
   'vaultitems.compare.copyConfirm': 'Copy this comparison? It holds the values of {fields}.',
   'vaultitems.compare.warning':
     'The difference is decrypted content, and the same screen protections apply.',
-  'vaultitems.compare.locked': 'Unlock the vault to compare versions',
+  'vaultitems.compare.locked': 'Unlock Secrets to compare versions',
   'vaultitems.compare.notSynced': 'Not on this device yet',
   'vaultitems.compare.unreadable': 'Unreadable: the key for this version is gone',
   'vaultitems.compare.limit.watcher': 'Anyone who can see your screen can see both versions.',

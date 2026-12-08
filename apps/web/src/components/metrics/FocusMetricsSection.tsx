@@ -17,6 +17,7 @@ import { Flame, Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppClock } from '@/lib/format'
 import './metrics-lane-catalogs'
 
 interface FocusMetrics {
@@ -122,7 +123,9 @@ export function FocusMetricsSection() {
             <div
               className="flex h-24 items-end gap-1"
               role="img"
-              aria-label={t('s60.section.focusedMinutes', { count: (data?.series?.length ?? 0) || 7 })}
+              aria-label={t('s60.section.focusedMinutes', {
+                count: (data?.series?.length ?? 0) || 7,
+              })}
             >
               {(data?.series ?? []).map((p) => (
                 <div key={p.date} className="flex flex-1 flex-col items-center gap-1">
@@ -156,7 +159,7 @@ export function FocusMetricsSection() {
             .slice(0, 3)
             .map(
               (b) =>
-                `${String(b.hour).padStart(2, '0')}:00 (${fmtMin(b.minutes)}, ${b.sessions} sessions)`,
+                `${formatAppClock(b.hour * 60)} (${fmtMin(b.minutes)}, ${b.sessions} sessions)`,
             )
             .join(' · ')}
         </p>

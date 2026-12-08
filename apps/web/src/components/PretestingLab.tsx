@@ -30,6 +30,7 @@ import {
 import { cx } from '../ui/cx'
 import { hapticHeavy, hapticLight, hapticWarning } from '../platform/haptics'
 import { retestMatches } from '../lib/pretest-retest'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface PretestCandidate {
   cardId: number
@@ -55,6 +56,7 @@ const CONFIDENCE_STEPS = [0.1, 0.3, 0.5, 0.7, 0.9]
  * machine; this component mirrors it for rendering.
  */
 export function PretestingLab({ candidates, className }: PretestingLabProps) {
+  const t = useAppTranslator()
   const sessionRef = useRef<PretestingSession | null>(null)
   const [sessionId, setSessionId] = useState(0)
   const [sessionState, setSessionState] = useState(() => {
@@ -88,6 +90,9 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
     () => evaluatePretestingSession([...sessionState.states.values()] as PretestCardState[]),
     [sessionState],
   )
+  // A local number, not `report.cards.length`: a plural selector has to be a number the call site
+  // proves finite, and a member access proves nothing (check:plural-args).
+  const cardCount = report.cards.length
 
   const active =
     sessionState.activeCardId === null
@@ -138,7 +143,10 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
     // gives the translucent panels the ground they assume. Without it, light mode resolves
     // text-faint/tertiary to dark inks on dark panels. In dark mode the wrapper paints
     // --hub-bg on --hub-bg, so the dark render is identical.
-    <div className={cx('dark space-y-4 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)', className)} data-testid="pretesting-lab">
+    <div
+      className={cx('dark space-y-4 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)', className)}
+      data-testid="pretesting-lab"
+    >
       {/* Protocol banner */}
       <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-4">
         <h3 className="flex items-center gap-2 text-sm font-bold text-white">
@@ -186,7 +194,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 }}
                 placeholder="Guess — wrong answers make the study episode stick"
                 rows={2}
-                aria-label="Your pretest guess"
+                aria-label={t.t('l7.pretest.guess.aria')}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-tertiary"
               />
               <div className="flex flex-wrap items-center gap-2">
@@ -269,7 +277,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 value={retestInput}
                 onChange={(e) => setRetestInput(e.target.value)}
                 placeholder="Type the answer from memory…"
-                aria-label="Retest answer"
+                aria-label={t.t('l7.pretest.retest.aria')}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm text-white placeholder:text-tertiary"
               />
               <div className="grid grid-cols-2 gap-3">
@@ -302,7 +310,10 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
           <p className="mx-auto mt-1 max-w-md text-sm text-faint">
             {candidates.length === 0
               ? 'Pretesting works on young, fragile cards. Review some material first — new cards will appear here ranked by fragility.'
-              : `${report.cards.length} cards ran the protocol with ${formatAppPercent(report.protocolCompliance)} full compliance.`}
+              : t.t('l7.pretest.done.summary', {
+                  count: cardCount,
+                  percent: formatAppPercent(report.protocolCompliance),
+                })}
           </p>
           {candidates.length > 0 && (
             <button

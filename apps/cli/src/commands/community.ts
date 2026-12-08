@@ -19,6 +19,7 @@ import {
   listGuildMembers,
   listGuilds,
 } from '@learning-hub/db/repos/guilds'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
 import {
   getForestPlots,
   getMarketCatalog,
@@ -26,6 +27,7 @@ import {
   getUserAvatar,
   purchaseMarketItem,
 } from '@learning-hub/db/repos/world'
+import { INSTALL_CONTENT_SCOPE } from '@learning-hub/db/repos/content-scope'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)
@@ -167,7 +169,7 @@ export function palaceCommand(args: string[]): void {
       process.exitCode = 1
       return
     }
-    const created = createPalace({ name })
+    const created = createPalace(INSTALL_CONTENT_SCOPE, { name })
     console.log(`✔ Created palace #${created.palace.id}: "${created.palace.name}".`)
     return
   }
@@ -212,9 +214,9 @@ export function worldCommand(args: string[]): void {
   const sub = args[0] || 'status'
 
   if (sub === 'status') {
-    const avatar = getUserAvatar('default')
-    const balance = getCoinBalance('default')
-    const plots = getForestPlots('default', 5)
+    const avatar = getUserAvatar(LOCAL_LEARNER)
+    const balance = getCoinBalance(LOCAL_LEARNER)
+    const plots = getForestPlots(LOCAL_LEARNER, 5)
 
     console.log(`Study World Status:`)
     console.log(`  Balance:   ${balance} Study Coins 🪙`)
@@ -236,7 +238,7 @@ export function worldCommand(args: string[]): void {
         return
       }
       try {
-        const { transaction } = purchaseMarketItem(itemId, 'default')
+        const { transaction } = purchaseMarketItem(itemId, LOCAL_LEARNER)
         console.log(
           `✔ Purchased "${itemId}" for ${Math.abs(transaction.amount)} coins (New Balance: ${transaction.balanceAfter}).`,
         )

@@ -19,12 +19,38 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { CardTimeline } from './CardTimeline'
 
+/**
+ * The card's own picture, when its front is one.
+ *
+ * An occlusion card's front is an image and region rects with no text in it, so `front` can only
+ * name the format ("Image occlusion"). The id below is the one the review screen already reads at
+ * `apps/web/app/review/page.tsx:2962`; a row that draws a word where the card has a picture is the
+ * defect this closes (#7690). The region overlays stay on the review screen: this is a summary row.
+ */
+function FrontThumb({ imageId, small = false }: { imageId: number | null; small?: boolean }) {
+  if (imageId === null) return null
+  return (
+    <img
+      src={`/api/images/${imageId}`}
+      alt=""
+      className={
+        small
+          ? 'me-1 inline-block h-4 w-6 rounded object-cover align-middle'
+          : 'h-8 w-12 rounded object-cover'
+      }
+      data-testid={`arena-front-image-${imageId}`}
+    />
+  )
+}
+
 type Tier = 'new' | 'shaky' | 'learning' | 'steady' | 'mastered'
 
 export interface NemesisCard {
   cardId: number
   front: string
   format: string | null
+  /** The picture an occlusion card draws its front from; null for every other format (#7690). */
+  imageId: number | null
   attempts: number
   correct: number
   misses: number
@@ -157,6 +183,7 @@ export function NemesisPanel({
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={TIER_TONE[c.tier]}>{t.t(`arena.nemesis.tier.${c.tier}`)}</Badge>
+                    <FrontThumb imageId={c.imageId} />
                     <span dir="auto" className="text-sm font-medium">
                       {c.front || t.t('arena.nemesis.emptyCard')}
                     </span>
@@ -212,6 +239,7 @@ export function NemesisPanel({
               <ul className="mt-1 space-y-1">
                 {data.redeemed.map((c) => (
                   <li key={c.cardId} dir="auto" className="text-xs text-faint">
+                    <FrontThumb imageId={c.imageId} small />
                     {c.front || t.t('arena.nemesis.emptyCard')} ·{' '}
                     {t.t('arena.nemesis.redeemedDetail', {
                       correct: c.correctStreak,

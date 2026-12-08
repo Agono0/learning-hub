@@ -10,6 +10,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 const patchSchema = z.object({
   remindAt: z.string().min(1).nullable().optional(),
   offsetMs: z.number().int().nullable().optional(),

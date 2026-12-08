@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import { normalizeForSearch } from '../i18n/normalize'
 
 /**
@@ -16,47 +15,257 @@ import { normalizeForSearch } from '../i18n/normalize'
  * probability reaches 1 - (0.30 * 0.30) = 91%, delivering a 2.3x reduction in forgetting.
  */
 
-export const dualCodingModalitySchema = z.enum([
+/** The four ways a card's non-verbal trace is anchored. */
+export type DualCodingModality =
+  | 'sketch_diagram'
+  | 'spatial_map'
+  | 'sensory_metaphor'
+  | 'concrete_exemplar'
+
+const MODALITIES: readonly DualCodingModality[] = [
   'sketch_diagram',
   'spatial_map',
   'sensory_metaphor',
   'concrete_exemplar',
-])
+]
 
-export type DualCodingModality = z.infer<typeof dualCodingModalitySchema>
+/** One validation problem: the field, and what is wrong with it. */
+export interface DualCodingIssue {
+  path: (string | number)[]
+  message: string
+}
 
-export const dualCodeItemSchema = z.object({
-  id: z.string().min(1),
-  cardId: z.number().int().positive().optional(),
-  verbalText: z.string().min(1),
-  visualAnchor: z.string().min(1),
-  modality: dualCodingModalitySchema,
-  spatialCoordinates: z
-    .object({
-      x: z.number(),
-      y: z.number(),
-      z: z.number().optional(),
+export type DualCodingParseResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: { issues: DualCodingIssue[] } }
+
+/** A dual-coded memory unit: the verbal statement, and the image that anchors it. */
+export interface DualCodeItem {
+  id: string
+  cardId?: number
+  verbalText: string
+  visualAnchor: string
+  modality: DualCodingModality
+  spatialCoordinates?: { x: number; y: number; z?: number }
+  /** Probability of verbal retrieval, 0..1. Filled with 0.7 when the field is absent. */
+  verbalRetention: number
+  /** Probability of imagery retrieval, 0..1. Filled with 0.75 when the field is absent. */
+  visualRetention: number
+  createdAt?: string
+}
+
+/** The engine's verdict on one item. */
+export interface DualCodingAnalysis {
+  cardId?: number
+  isDualCoded: boolean
+  verbalRetention: number
+  visualRetention: number
+  compositeRetention: number
+  forgettingReductionFactor: number
+  recommendedModality: DualCodingModality
+  visualPromptSuggestion: string
+}
+
+/** The pair every caller uses, kept from the schemas this module exports. */
+export interface DualCodingSchema<T> {
+  readonly options?: readonly string[]
+  parse(raw: unknown): T
+  safeParse(raw: unknown): DualCodingParseResult<T>
+}
+
+const VERBAL_RETENTION_DEFAULT = 0.7
+const VISUAL_RETENTION_DEFAULT = 0.75
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+function nonEmptyString(value: unknown, path: (string | number)[]): DualCodingIssue[] {
+  if (typeof value !== 'string') return [{ path, message: 'Expected a string' }]
+  if (value.length < 1) return [{ path, message: 'String must contain at least 1 character(s)' }]
+  return []
+}
+
+function unitNumber(value: unknown, path: (string | number)[]): DualCodingIssue[] {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return [{ path, message: 'Expected a finite number' }]
+  }
+  if (value < 0) return [{ path, message: 'Number must be greater than or equal to 0' }]
+  if (value > 1) return [{ path, message: 'Number must be less than or equal to 1' }]
+  return []
+}
+
+function positiveInt(value: unknown, path: (string | number)[]): DualCodingIssue[] {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return [{ path, message: 'Expected a finite number' }]
+  }
+  if (!Number.isInteger(value)) return [{ path, message: 'Expected an integer' }]
+  if (value <= 0) return [{ path, message: 'Number must be greater than 0' }]
+  return []
+}
+
+function isModality(value: unknown): value is DualCodingModality {
+  return typeof value === 'string' && (MODALITIES as readonly string[]).includes(value)
+}
+
+/** UTC ISO 8601, the shape `z.string().datetime()` accepts without an offset option. */
+const UTC_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/
+
+function coordinatesOf(
+  raw: unknown,
+): { data: { x: number; y: number; z?: number } } | { issues: DualCodingIssue[] } {
+  if (!isPlainObject(raw)) {
+    return { issues: [{ path: ['spatialCoordinates'], message: 'Expected an object' }] }
+  }
+  const issues: DualCodingIssue[] = []
+  for (const axis of ['x', 'y'] as const) {
+    const value = raw[axis]
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      issues.push({ path: ['spatialCoordinates', axis], message: 'Expected a finite number' })
+    }
+  }
+  const depth = raw.z
+  if (depth !== undefined && (typeof depth !== 'number' || !Number.isFinite(depth))) {
+    issues.push({ path: ['spatialCoordinates', 'z'], message: 'Expected a finite number' })
+  }
+  if (issues.length > 0) return { issues }
+  const data: { x: number; y: number; z?: number } = {
+    x: raw.x as number,
+    y: raw.y as number,
+  }
+  if (typeof depth === 'number') data.z = depth
+  return { data }
+}
+
+function validateDualCodeItem(raw: unknown): DualCodingParseResult<DualCodeItem> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: DualCodingIssue[] = []
+  issues.push(...nonEmptyString(raw.id, ['id']))
+  if (raw.cardId !== undefined) issues.push(...positiveInt(raw.cardId, ['cardId']))
+  issues.push(...nonEmptyString(raw.verbalText, ['verbalText']))
+  issues.push(...nonEmptyString(raw.visualAnchor, ['visualAnchor']))
+  if (!isModality(raw.modality)) {
+    issues.push({
+      path: ['modality'],
+      message: `Invalid enum value. Expected one of ${MODALITIES.join(' | ')}`,
     })
-    .optional(),
-  verbalRetention: z.number().min(0).max(1).default(0.7),
-  visualRetention: z.number().min(0).max(1).default(0.75),
-  createdAt: z.string().datetime().optional(),
-})
+  }
+  let coordinates: { x: number; y: number; z?: number } | undefined
+  if (raw.spatialCoordinates !== undefined) {
+    const parsed = coordinatesOf(raw.spatialCoordinates)
+    if ('issues' in parsed) issues.push(...parsed.issues)
+    else coordinates = parsed.data
+  }
+  const verbalRetention =
+    raw.verbalRetention === undefined ? VERBAL_RETENTION_DEFAULT : raw.verbalRetention
+  const visualRetention =
+    raw.visualRetention === undefined ? VISUAL_RETENTION_DEFAULT : raw.visualRetention
+  issues.push(...unitNumber(verbalRetention, ['verbalRetention']))
+  issues.push(...unitNumber(visualRetention, ['visualRetention']))
+  if (raw.createdAt !== undefined) {
+    if (typeof raw.createdAt !== 'string' || !UTC_DATETIME.test(raw.createdAt)) {
+      issues.push({ path: ['createdAt'], message: 'Invalid datetime' })
+    }
+  }
+  if (issues.length > 0) return { success: false, error: { issues } }
+  const data: DualCodeItem = {
+    id: raw.id as string,
+    verbalText: raw.verbalText as string,
+    visualAnchor: raw.visualAnchor as string,
+    modality: raw.modality as DualCodingModality,
+    verbalRetention: verbalRetention as number,
+    visualRetention: visualRetention as number,
+  }
+  if (raw.cardId !== undefined) data.cardId = raw.cardId as number
+  if (coordinates !== undefined) data.spatialCoordinates = coordinates
+  if (raw.createdAt !== undefined) data.createdAt = raw.createdAt as string
+  return { success: true, data }
+}
 
-export type DualCodeItem = z.infer<typeof dualCodeItemSchema>
+function validateDualCodingAnalysis(raw: unknown): DualCodingParseResult<DualCodingAnalysis> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: DualCodingIssue[] = []
+  if (raw.cardId !== undefined) issues.push(...positiveInt(raw.cardId, ['cardId']))
+  if (typeof raw.isDualCoded !== 'boolean') {
+    issues.push({ path: ['isDualCoded'], message: 'Expected a boolean' })
+  }
+  issues.push(...unitNumber(raw.verbalRetention, ['verbalRetention']))
+  issues.push(...unitNumber(raw.visualRetention, ['visualRetention']))
+  issues.push(...unitNumber(raw.compositeRetention, ['compositeRetention']))
+  if (typeof raw.forgettingReductionFactor !== 'number' || !Number.isFinite(raw.forgettingReductionFactor)) {
+    issues.push({ path: ['forgettingReductionFactor'], message: 'Expected a finite number' })
+  } else if (raw.forgettingReductionFactor <= 0) {
+    issues.push({
+      path: ['forgettingReductionFactor'],
+      message: 'Number must be greater than 0',
+    })
+  }
+  if (!isModality(raw.recommendedModality)) {
+    issues.push({
+      path: ['recommendedModality'],
+      message: `Invalid enum value. Expected one of ${MODALITIES.join(' | ')}`,
+    })
+  }
+  if (typeof raw.visualPromptSuggestion !== 'string') {
+    issues.push({ path: ['visualPromptSuggestion'], message: 'Expected a string' })
+  }
+  if (issues.length > 0) return { success: false, error: { issues } }
+  const data: DualCodingAnalysis = {
+    isDualCoded: raw.isDualCoded as boolean,
+    verbalRetention: raw.verbalRetention as number,
+    visualRetention: raw.visualRetention as number,
+    compositeRetention: raw.compositeRetention as number,
+    forgettingReductionFactor: raw.forgettingReductionFactor as number,
+    recommendedModality: raw.recommendedModality as DualCodingModality,
+    visualPromptSuggestion: raw.visualPromptSuggestion as string,
+  }
+  if (raw.cardId !== undefined) data.cardId = raw.cardId as number
+  return { success: true, data }
+}
 
-export const dualCodingAnalysisSchema = z.object({
-  cardId: z.number().int().positive().optional(),
-  isDualCoded: z.boolean(),
-  verbalRetention: z.number().min(0).max(1),
-  visualRetention: z.number().min(0).max(1),
-  compositeRetention: z.number().min(0).max(1),
-  forgettingReductionFactor: z.number().positive(),
-  recommendedModality: dualCodingModalitySchema,
-  visualPromptSuggestion: z.string(),
-})
+function schemaOf<T>(validate: (raw: unknown) => DualCodingParseResult<T>): DualCodingSchema<T> {
+  return {
+    parse(raw: unknown): T {
+      const result = validate(raw)
+      if (!result.success) {
+        const detail = result.error.issues
+          .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+          .join('; ')
+        throw new Error(detail)
+      }
+      return result.data
+    },
+    safeParse: validate,
+  }
+}
 
-export type DualCodingAnalysis = z.infer<typeof dualCodingAnalysisSchema>
+export const dualCodingModalitySchema: DualCodingSchema<DualCodingModality> = {
+  options: MODALITIES,
+  parse(raw: unknown): DualCodingModality {
+    if (!isModality(raw)) {
+      throw new Error(`Invalid enum value. Expected one of ${MODALITIES.join(' | ')}`)
+    }
+    return raw
+  },
+  safeParse(raw: unknown): DualCodingParseResult<DualCodingModality> {
+    return isModality(raw)
+      ? { success: true, data: raw }
+      : {
+          success: false,
+          error: {
+            issues: [{ path: [], message: `Invalid enum value. Expected one of ${MODALITIES.join(' | ')}` }],
+          },
+        }
+  },
+}
+
+export const dualCodeItemSchema = schemaOf(validateDualCodeItem)
+
+export const dualCodingAnalysisSchema = schemaOf(validateDualCodingAnalysis)
 
 /**
  * Calculates dual-coded composite retention and forgetting reduction.

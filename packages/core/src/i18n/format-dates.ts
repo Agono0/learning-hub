@@ -29,7 +29,9 @@ export function formatMinutes(
   const minutes = Math.max(0, Math.round(totalMinutes))
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  const mm = formatNumber(m, locale, undefined, numerals).padStart(2, '0')
+  // The padding is written by the formatter, not by `padStart`: a single Arabic-Indic digit padded
+  // with `'0'` read "١٢:0٥", one figure in two numbering systems.
+  const mm = formatNumber(m, locale, { minimumIntegerDigits: 2, useGrouping: false }, numerals)
   return `${formatNumber(h, locale, undefined, numerals)}:${mm}`
 }
 
@@ -86,6 +88,71 @@ export function formatDate(
     ...base,
     ...options,
   }).format(date)
+}
+
+/**
+ * A wall-clock time from minutes since midnight: 555 -> "09:15", and "٠٩:١٥" for a reader whose
+ * numerals are Arabic-Indic.
+ *
+ * A clock time is a quantity (spec 13.11), so its digits follow the stored preference. Every clock
+ * in the app used to be built at its own call site as
+ * `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, which writes Latin digits in every
+ * locale and pads a single Arabic-Indic digit with a Western zero ("١٢:0٥"). This is the one clock
+ * the surfaces share, so the digits, and the padding, come from one place.
+ *
+ * `minute` is a minute of the day and a value past the end of it reads as the end of it: a block
+ * that ends at 24:00 must not roll over to 00:00 and read as the start of the same day.
+ */
+export function formatClockMinute(
+  minute: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string {
+  if (!Number.isFinite(minute)) return INVALID_NUMBER_DASH
+  const clamped = Math.min(24 * 60, Math.max(0, Math.floor(minute)))
+  return `${clockPart(Math.floor(clamped / 60), locale, numerals)}:${clockPart(
+    clamped % 60,
+    locale,
+    numerals,
+  )}`
+}
+
+/**
+ * An elapsed time as a timer reads it: `mm:ss` under an hour, `h:mm:ss` past it.
+ *
+ * A timer is a quantity too, so a 25-minute block reads "٢٥:٠٠" for an Arabic-Indic reader rather
+ * than "25:00" beside Arabic-Indic everywhere else on the screen. It is not a time of day: the
+ * minutes are not clamped at 24 hours, and nothing here names a zone.
+ *
+ * A countdown that has always read `m:ss` - an exam header, a media stamp - passes
+ * `{ padMinutes: false }`: it keeps its shape and still takes the reader's digits.
+ */
+export function formatElapsed(
+  seconds: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+  options?: { padMinutes?: boolean },
+): string {
+  if (!Number.isFinite(seconds)) return INVALID_NUMBER_DASH
+  const total = Math.max(0, Math.floor(seconds))
+  const hours = Math.floor(total / 3600)
+  const minutes = hours > 0 ? Math.floor((total % 3600) / 60) : Math.floor(total / 60)
+  const rest = total % 60
+  const minutePart =
+    options?.padMinutes === false
+      ? formatNumber(minutes, locale, { useGrouping: false }, numerals)
+      : clockPart(minutes, locale, numerals)
+  const tail = `${minutePart}:${clockPart(rest, locale, numerals)}`
+  return hours > 0 ? `${formatNumber(hours, locale, undefined, numerals)}:${tail}` : tail
+}
+
+/** Two digits, in the reader's numbering system: 5 -> "05" / "٠٥". */
+function clockPart(
+  value: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string {
+  return formatNumber(value, locale, { minimumIntegerDigits: 2, useGrouping: false }, numerals)
 }
 
 /** Formats a wall-clock time (HH:MM by default); a `timeStyle` preset replaces the defaults. */

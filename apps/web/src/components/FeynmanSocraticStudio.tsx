@@ -35,6 +35,25 @@ import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 import { cx } from '@/ui/cx'
 import { MathText } from '@/ui/MathText'
+// The lane this studio paints, not the shared registry: `@/components/shared-lane-catalogs` registers
+// ninety lanes at module scope, and every key in this file is `s4m.feynman.*` in `s4-ar-studios`.
+// `@/ui/lane-catalogs/s4-ar-studios` is the one-lane module, the shape InterleavingStudio uses.
+import type { Translator } from '@learning-hub/core/i18n'
+import '@/ui/lane-catalogs/s4-ar-studios'
+
+/**
+ * The gap card's reason, in the reader's words. `FeynmanExplanationCard` is the field's other reader
+ * and carries the same two branches: both surfaces word it, and neither one can be fixed alone.
+ */
+function gapReasonText(reason: GapCardCandidate['reason'], t: Translator['t']): string {
+  switch (reason) {
+    case 'jargonBust':
+      return t('s4m.feynman.reason.jargonBust')
+    case 'causalDepth':
+      return t('s4m.feynman.reason.causalDepth')
+  }
+}
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface FeynmanSocraticStudioProps {
   initialConcept?: string
@@ -45,6 +64,15 @@ export interface FeynmanSocraticStudioProps {
 }
 
 type AudienceTier = 'ten_year_old' | 'high_school' | 'layperson'
+
+type Translate = ReturnType<typeof useAppTranslator>['t']
+
+/** One `t('...')` per tier: a label chosen through a map is invisible to the surface subset scan. */
+function audienceLabel(t: Translate, tier: AudienceTier): string {
+  if (tier === 'ten_year_old') return t('s4m.feynman.audience.tenYearOld')
+  if (tier === 'high_school') return t('s4m.feynman.audience.highSchool')
+  return t('s4m.feynman.audience.layperson')
+}
 
 const AUDIENCE_CONFIG: Record<
   AudienceTier,
@@ -83,6 +111,7 @@ export function FeynmanSocraticStudio({
   onGapCardsSaved,
   className,
 }: FeynmanSocraticStudioProps) {
+  const { t } = useAppTranslator()
   const [concept, setConcept] = useState(initialConcept)
   const [explanation, setExplanation] = useState(initialExplanation)
   const [initialConfidence, setInitialConfidence] = useState<number>(4) // 1 to 5 stars
@@ -188,31 +217,29 @@ export function FeynmanSocraticStudio({
   return (
     <div
       className={cx(
-        'rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-6',
+        'rounded-2xl bg-(--glass-bg) dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-6',
         className,
       )}
     >
       {/* Studio Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-status-warning-text dark:text-status-warning-text border border-amber-500/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-status-warning-text border border-amber-500/20">
             <GraduationCap className="h-5 w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                Feynman Teach-Back &amp; Socratic Studio
+                {t('s4m.feynman.title')}
               </h3>
               <Badge
                 tone={meetsAudience ? 'success' : 'warning'}
                 pulse={!meetsAudience && report.jargonDensity > 10}
               >
-                {meetsAudience ? 'Audience Aligned' : 'Simplification Needed'}
+                {meetsAudience ? t('s4m.feynman.aligned') : t('s4m.feynman.needsSimplification')}
               </Badge>
             </div>
-            <p className="text-xs text-tertiary dark:text-faint">
-              Rozenblit-Keil (2002) IOED Diagnostic · Flesch-Kincaid Readability Analysis
-            </p>
+            <p className="text-xs text-tertiary dark:text-faint">{t('s4m.feynman.subtitle')}</p>
           </div>
         </div>
 
@@ -232,7 +259,7 @@ export function FeynmanSocraticStudio({
                     : 'text-tertiary hover:text-neutral-700 dark:text-faint dark:hover:text-neutral-200'
                 }`}
               >
-                {cfg.label}
+                {audienceLabel(t, tierKey)}
               </button>
             )
           })}
@@ -246,14 +273,14 @@ export function FeynmanSocraticStudio({
             htmlFor="feynman-concept-input"
             className="block text-xs font-semibold uppercase tracking-wider text-tertiary dark:text-faint"
           >
-            Target Concept to Explain
+            {t('s4m.feynman.concept.label')}
           </label>
           <input
             id="feynman-concept-input"
             type="text"
             value={concept}
             onChange={(e) => setConcept(e.target.value)}
-            placeholder="e.g. Hebbian Learning, Proof by Induction, Docker Containers..."
+            placeholder={t('s4m.feynman.concept.placeholder')}
             className="w-full px-3.5 py-2 text-sm rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-amber-500/40"
           />
         </div>
@@ -261,7 +288,7 @@ export function FeynmanSocraticStudio({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-              Pre-Study Confidence
+              {t('s4m.feynman.confidence.label')}
             </span>
             <span className="text-xs font-mono text-status-warning-text font-bold">
               {initialConfidence}/5
@@ -271,8 +298,8 @@ export function FeynmanSocraticStudio({
             {[1, 2, 3, 4, 5].map((star) => (
               <IconButton
                 key={star}
-                label={`${star} star${star === 1 ? '' : 's'} confidence`}
-                title={`${star} stars`}
+                label={t('s4m.feynman.confidence.aria', { count: star })}
+                title={t('s4m.feynman.confidence.title', { count: star })}
                 size="sm"
                 variant="bare"
                 onClick={() => setInitialConfidence(star)}
@@ -299,10 +326,13 @@ export function FeynmanSocraticStudio({
             className="font-semibold text-neutral-700 dark:text-secondary flex items-center gap-1.5"
           >
             <BookOpen className="h-3.5 w-3.5 text-faint" />
-            Your Teach-Back Explanation (Explain to a {audienceCfg.label}):
+            {t('s4m.feynman.explain.label', { audience: audienceLabel(t, audience) })}
           </label>
           <span className="text-faint text-11 font-mono">
-            {report.wordCount} words · {report.sentenceCount} sentences
+            {t('s4m.feynman.counts', {
+              words: report.wordCount,
+              sentences: report.sentenceCount,
+            })}
           </span>
         </div>
 
@@ -310,7 +340,7 @@ export function FeynmanSocraticStudio({
           id="feynman-explanation-input"
           value={explanation}
           onChange={(e) => setExplanation(e.target.value)}
-          placeholder="Imagine you are talking to a student. How does it work? Why? Use analogies and simple language..."
+          placeholder={t('s4m.feynman.explain.placeholder')}
           rows={5}
           className="w-full rounded-xl p-3.5 text-sm bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-amber-500/40 resize-y leading-relaxed"
         />
@@ -321,52 +351,59 @@ export function FeynmanSocraticStudio({
         {/* Readability Ease */}
         <div className="panel-inset p-3">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            Reading Ease
+            {t('s4m.feynman.readingEase.label')}
           </div>
           <div className="mt-1 text-xl font-mono font-bold text-neutral-900 dark:text-neutral-100 flex items-baseline gap-1.5">
             <span>{report.fleschReadingEase}</span>
-            <span className="text-xs text-faint font-normal">/ 100</span>
+            <span className="text-xs text-faint font-normal">
+              {t('s4m.feynman.readingEase.per100')}
+            </span>
           </div>
           <div className="text-11 text-tertiary">
-            Target: &gt;={audienceCfg.minEase} ({audienceCfg.label})
+            {t('s4m.feynman.readingEase.target', {
+              minEase: audienceCfg.minEase,
+              audience: audienceLabel(t, audience),
+            })}
           </div>
         </div>
 
         {/* Grade Level */}
         <div className="panel-inset p-3">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            Grade Level
+            {t('s4m.feynman.grade.label')}
           </div>
           <div
             className={cx(
               'mt-1 text-xl font-mono font-bold',
               report.fleschKincaidGradeLevel <= audienceCfg.maxGrade
-                ? 'text-status-success-text dark:text-status-success-text'
+                ? 'text-status-success-text'
                 : 'text-status-warning-text',
             )}
           >
-            Grade {report.fleschKincaidGradeLevel}
+            {t('s4m.feynman.grade.value', { grade: report.fleschKincaidGradeLevel })}
           </div>
-          <div className="text-11 text-tertiary">Max: Grade {audienceCfg.maxGrade}</div>
+          <div className="text-11 text-tertiary">
+            {t('s4m.feynman.grade.max', { grade: audienceCfg.maxGrade })}
+          </div>
         </div>
 
         {/* Causal Markers */}
         <div className="panel-inset p-3">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            Causal Mechanism
+            {t('s4m.feynman.causal.label')}
           </div>
           <div className="mt-1 text-xl font-mono font-bold text-ac-text dark:text-indigo-400">
-            {report.causalMarkerCount} markers
+            {t('s4m.feynman.causal.markers', { count: report.causalMarkerCount })}
           </div>
           <div className="text-11 text-tertiary">
-            {report.causalDensity.toFixed(2)} per sentence
+            {t('s4m.feynman.causal.perSentence', { density: report.causalDensity.toFixed(2) })}
           </div>
         </div>
 
         {/* IOED Gap */}
         <div className="panel-inset p-3">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            IOED Illusion Gap
+            {t('s4m.feynman.ioed.label')}
           </div>
           <div
             className={cx(
@@ -374,10 +411,12 @@ export function FeynmanSocraticStudio({
               report.ioedGap > 30 ? 'text-danger-text' : 'text-status-success-text',
             )}
           >
-            {report.ioedGap > 0 ? `-${report.ioedGap} pts` : 'Zero Gap'}
+            {report.ioedGap > 0
+              ? t('s4m.feynman.ioed.pts', { points: report.ioedGap })
+              : t('s4m.feynman.ioed.zero')}
           </div>
           <div className="text-11 text-tertiary">
-            {report.ioedGap > 30 ? 'Fluency illusion exposed' : 'Genuinely mastered'}
+            {report.ioedGap > 30 ? t('s4m.feynman.ioed.exposed') : t('s4m.feynman.ioed.mastered')}
           </div>
         </div>
       </div>
@@ -385,28 +424,27 @@ export function FeynmanSocraticStudio({
       {/* Jargon Highlighter Strip */}
       {report.jargonTerms.length > 0 && (
         <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-900 dark:text-amber-200">
+          <div className="flex items-center justify-between text-xs font-semibold text-status-warning-text">
             <span className="flex items-center gap-1.5">
               <AlertCircle className="h-4 w-4 text-status-warning-text" />
-              Detected Complex Vocabulary / Jargon ({report.jargonTerms.length} terms):
+              {t('s4m.feynman.jargon.title', { count: report.jargonTerms.length })}
             </span>
-            <span className="text-11 font-mono text-status-warning-text dark:text-status-warning-text">
-              {report.jargonDensity}% density
+            <span className="text-11 font-mono text-status-warning-text">
+              {t('s4m.feynman.jargon.density', { percent: report.jargonDensity })}
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5 pt-1">
             {report.jargonTerms.map((term) => (
               <span
                 key={term}
-                className="panel-inset px-2 py-0.5 text-xs font-mono font-medium text-amber-800 dark:text-status-warning-text border-amber-300 dark:border-amber-800 shadow-2xs"
+                className="panel-inset px-2 py-0.5 text-xs font-mono font-medium text-status-warning-text border-amber-300 dark:border-amber-800 shadow-2xs"
               >
                 {term}
               </span>
             ))}
           </div>
           <p className="text-11 text-status-warning-text dark:text-status-warning-text/80 pt-0.5">
-            Tip: Replace these polysyllabic words with tangible physical comparisons to pass the
-            child test.
+            {t('s4m.feynman.jargon.tip')}
           </p>
         </div>
       )}
@@ -416,11 +454,9 @@ export function FeynmanSocraticStudio({
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-faint flex items-center gap-1.5">
             <MessageSquare className="h-3.5 w-3.5 text-ac-text" />
-            Socratic Follow-Up Inquiries ({report.socraticProbes.length})
+            {t('s4m.feynman.socratic.title', { count: report.socraticProbes.length })}
           </h4>
-          <span className="text-11 text-faint">
-            Novice peer interrogations to expose hidden assumptions
-          </span>
+          <span className="text-11 text-faint">{t('s4m.feynman.socratic.hint')}</span>
         </div>
 
         <div className="space-y-2.5">
@@ -436,7 +472,9 @@ export function FeynmanSocraticStudio({
                     </span>
                   </div>
                   <Badge tone={hasAnswer ? 'success' : 'neutral'}>
-                    {hasAnswer ? 'Addressed' : 'Pending'}
+                    {hasAnswer
+                      ? t('s4m.feynman.socratic.addressed')
+                      : t('s4m.feynman.socratic.pending')}
                   </Badge>
                 </div>
 
@@ -445,7 +483,7 @@ export function FeynmanSocraticStudio({
                     type="text"
                     value={probeAnswers[probe.id] || ''}
                     onChange={(e) => handleProbeAnswerChange(probe.id, e.target.value)}
-                    placeholder="Type your brief clarification..."
+                    placeholder={t('s4m.feynman.socratic.placeholder')}
                     className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
@@ -462,26 +500,24 @@ export function FeynmanSocraticStudio({
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-secondary flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
-                Automatic Gap-Cards ({report.suggestedGapCards.length})
+                {t('s4m.feynman.gaps.title', { count: report.suggestedGapCards.length })}
               </h4>
-              <p className="text-11 text-tertiary">
-                Extracted from missing causal links and unexplained jargon
-              </p>
+              <p className="text-11 text-tertiary">{t('s4m.feynman.gaps.hint')}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               {decksError ? (
                 <span
                   role="alert"
-                  className="flex flex-wrap items-center gap-2 text-11 text-rose-600 dark:text-rose-400"
+                  className="flex flex-wrap items-center gap-2 text-11 text-danger-text"
                 >
-                  Could not load your decks, so saving is disabled rather than guessing one.
+                  {t('s4m.feynman.gaps.deckError')}
                   <button
                     type="button"
                     onClick={() => void refetchDecks()}
                     className="underline underline-offset-2"
                   >
-                    Retry
+                    {t('s4m.feynman.gaps.retry')}
                   </button>
                 </span>
               ) : decksData?.decks ? (
@@ -505,7 +541,7 @@ export function FeynmanSocraticStudio({
                 className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-800 text-white shadow-xs flex items-center gap-1 transition disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Save All Gap Cards</span>
+                <span>{t('s4m.feynman.gaps.saveAll')}</span>
               </button>
             </div>
           </div>
@@ -520,26 +556,28 @@ export function FeynmanSocraticStudio({
                 >
                   <div className="space-y-1">
                     <div className="text-11 font-semibold text-faint flex items-center justify-between">
-                      <span>Front (Cue)</span>
+                      <span>{t('s4m.feynman.card.front')}</span>
                       <span className="text-10 text-status-warning-text italic font-normal">
-                        {card.reason}
+                        {gapReasonText(card.reason, t)}
                       </span>
                     </div>
                     <div className="text-xs font-medium text-neutral-900 dark:text-neutral-100">
                       <MathText text={card.front} />
                     </div>
-                    <div className="text-11 font-semibold text-faint pt-1">Back (Canon)</div>
+                    <div className="text-11 font-semibold text-faint pt-1">
+                      {t('s4m.feynman.card.back')}
+                    </div>
                     <div className="text-xs text-neutral-700 dark:text-secondary">{card.back}</div>
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-neutral-200/60 dark:border-neutral-700/40">
                     <div className="flex flex-wrap gap-1">
-                      {card.tags.map((t) => (
+                      {card.tags.map((tag) => (
                         <span
-                          key={t}
+                          key={tag}
                           className="px-1.5 py-0.5 text-10 rounded bg-neutral-200/60 dark:bg-neutral-700/60 text-neutral-600 dark:text-faint font-mono"
                         >
-                          <bdi dir="auto">#{t}</bdi>
+                          <bdi dir="auto">#{tag}</bdi>
                         </span>
                       ))}
                     </div>
@@ -550,19 +588,19 @@ export function FeynmanSocraticStudio({
                       disabled={isSaved || isSaving}
                       className={`px-2.5 py-1 text-xs font-medium rounded-lg flex items-center gap-1 transition ${
                         isSaved
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text border border-emerald-300 dark:border-emerald-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text border border-emerald-300 dark:border-emerald-800'
                           : 'bg-white dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-600 hover:border-amber-500'
                       } h-6 [@media(pointer:coarse)]:min-h-11`}
                     >
                       {isSaved ? (
                         <>
                           <Check className="h-3 w-3" />
-                          <span>Saved</span>
+                          <span>{t('s4m.feynman.card.saved')}</span>
                         </>
                       ) : (
                         <>
                           <Plus className="h-3 w-3" />
-                          <span>Add Card</span>
+                          <span>{t('s4m.feynman.card.add')}</span>
                         </>
                       )}
                     </button>

@@ -20,7 +20,8 @@ export const ar: Record<string, string> = {
   'l6.inboxEmpty.join': '{first} و{last}',
   'l6.cardHistory.toggle': 'سجل المراجعات',
   'l6.cardHistory.limit': 'أحدث {limit} في كل مرة؛ تُحمّل المراجعات الأقدم عند طلبها.',
-  'l6.cardHistory.summary': '{reviews, plural, zero {صفر مراجعة} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}}، منها {undone, plural, zero {صفر ملغاة} one {واحدة ملغاة} two {اثنتان ملغاتان} few {# ملغاة} many {# ملغاة} other {# ملغاة}}.',
+  'l6.cardHistory.summary':
+    '{reviews, plural, zero {صفر مراجعة} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}}، منها {undone, plural, zero {صفر ملغاة} one {واحدة ملغاة} two {اثنتان ملغاتان} few {# ملغاة} many {# ملغاة} other {# ملغاة}}.',
   'l6.cardHistory.none': 'لا مراجعات بعد.',
   'l6.cardHistory.more': 'اعرض مراجعات أقدم',
   'l6.cardHistory.undone': 'ملغاة',
@@ -28,9 +29,9 @@ export const ar: Record<string, string> = {
   'l6.cardHistory.seconds': '{seconds} ث',
   'l6.cardHistory.gradeWithRating': '{grade} ({rating})',
   'l6.cardHistory.intervals': '{before} \u2190 {after}',
-  'l6.cardHistory.grade.again': 'أعد',
+  'l6.cardHistory.grade.again': 'تاني',
   'l6.cardHistory.grade.hard': 'صعب',
-  'l6.cardHistory.grade.good': 'جيد',
+  'l6.cardHistory.grade.good': 'كويس',
   'l6.cardHistory.grade.easy': 'سهل',
   'l6.cardHistory.note': 'السجل شاهد لا أداة تحكّم: الإلغاء يحدث في الجلسة، لا هنا.',
   'l6.cardHistory.err': 'تعذّر تحميل السجل.',
@@ -38,7 +39,8 @@ export const ar: Record<string, string> = {
   'l6.closeOut.once': 'عند إغلاق اليوم أو تخطيه يبقى كذلك على كل أجهزتك.',
   'l6.closeOut.error': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
   'l6.catchUp.title': 'تعويض الأيام الفائتة',
-  'l6.catchUp.body': 'تأخرت {min, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من الدروس المخططة، من {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
+  'l6.catchUp.body':
+    'تأخرت {min, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} من الدروس المخططة، من {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'l6.catchUp.older':
     'الأيام الأقدم من {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} مستبعدة. فهي تاريخ وليست عملًا.',
   'l6.catchUp.clearNow':
@@ -86,7 +88,8 @@ export const ar: Record<string, string> = {
   'l6.savedSearch.turnOff': 'إيقاف',
   'l6.savedSearch.turnOn': 'تشغيل',
   'l6.savedSearch.errEmptyName': 'أعطِ البحث المحفوظ اسماً.',
-  'l6.savedSearch.errNameLong': 'استخدم {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى للاسم.',
+  'l6.savedSearch.errNameLong':
+    'استخدم {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى للاسم.',
   'l6.savedSearch.errEmptyQuery': 'اكتب بحثاً أولاً.',
   'l6.savedSearch.errQueryLong':
     'هذا البحث أطول من أن يُحفظ ({max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى).',
@@ -149,9 +152,9 @@ export const ar: Record<string, string> = {
   'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من {min} إلى {max}.',
   'l6.deckOptions.errEasy': 'أبقِ يوماً واحداً على الأقل في الأسبوع عادياً.',
   'l6.deckOptions.saveFailed': 'تعذّر حفظ الخيارات. حاول مرة أخرى.',
-  'l6.explain.ratingAgain': 'قيّمت البطاقة بـ«أعد» في {reviewedAt}.',
+  'l6.explain.ratingAgain': 'قيّمت البطاقة بـ«تاني» في {reviewedAt}.',
   'l6.explain.ratingHard': 'قيّمت البطاقة بـ«صعب» في {reviewedAt}.',
-  'l6.explain.ratingGood': 'قيّمت البطاقة بـ«جيد» في {reviewedAt}.',
+  'l6.explain.ratingGood': 'قيّمت البطاقة بـ«كويس» في {reviewedAt}.',
   'l6.explain.ratingEasy': 'قيّمت البطاقة بـ«سهل» في {reviewedAt}.',
   'l6.explain.ratingUnknown': 'سُجّل آخر تقييم لك في {reviewedAt}.',
   'l6.explain.interval':
@@ -175,7 +178,7 @@ export const ar: Record<string, string> = {
   'l6.reviewKeys.title': 'لوحة المفاتيح في جلسة المراجعة',
   'l6.reviewKeys.subtitle': 'المجموعة صغيرة عن قصد، وكل مفتاح يفعل ما يفعله زرّه.',
   'l6.reviewKeys.reveal': 'إظهار الإجابة',
-  'l6.reviewKeys.grade': 'أعد، صعب، جيد، سهل',
+  'l6.reviewKeys.grade': 'تاني، صعب، كويس، سهل',
   'l6.reviewKeys.undo': 'التراجع عن آخر تقييم',
   'l6.reviewKeys.reference': 'إظهار هذه القائمة أو إخفاؤها',
   'l6.reviewKeys.open': 'اختصارات لوحة المفاتيح',
@@ -249,7 +252,8 @@ export const ar: Record<string, string> = {
   'l6.idle.sessionTitle': 'جلسة القراءة هذه',
   'l6.idle.summary':
     'احتُسب {counted, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}، وأُزيل {removed, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
-  'l6.idle.summaryNoRemoved': 'احتُسب {counted, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'l6.idle.summaryNoRemoved':
+    'احتُسب {counted, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l6.idle.autoEnded':
     'انتهت هذه الجلسة تلقائيًا بعد {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} دون إجابة.',
   'l6.ink.subtitleSynced':
@@ -258,7 +262,8 @@ export const ar: Record<string, string> = {
   'l6.ink.presetDefault': 'الافتراضي',
   'l6.ink.presetName': 'اسم الإعداد',
   'l6.ink.presetSave': 'حفظ كإعداد',
-  'l6.ink.presetError': 'اكتب اسماً للإعداد لا يزيد عن {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
+  'l6.ink.presetError':
+    'اكتب اسماً للإعداد لا يزيد عن {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'l6.ink.presetLoadError': 'تعذّر تحميل إعدادات القلم، فتظهر الإعدادات المدمجة.',
   'l6.ink.presetSaveError': 'تعذّر حفظ الإعداد. حاول مرة أخرى بعد قليل.',
   'l6.ink.colour': 'اللون',
@@ -287,7 +292,8 @@ export const ar: Record<string, string> = {
   'l6.reader.zoom.fit-page': 'ملء الصفحة',
   'l6.reader.search': 'ابحث في هذا المستند',
   'l6.reader.searchPlaceholder': 'بحث',
-  'l6.reader.noMatches': 'لا نتائج في {pages, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
+  'l6.reader.noMatches':
+    'لا نتائج في {pages, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'l6.reader.previousMatch': 'النتيجة السابقة',
   'l6.reader.nextMatch': 'النتيجة التالية',
   'l6.reader.showInk': 'ارسم على هذه الصفحة',
@@ -482,7 +488,8 @@ export const ar: Record<string, string> = {
   'l6.automation.errTooLong': 'هذا الوسم أو هذه الكلمة طويلة جدًا.',
   'l6.automation.errGeneric': 'تعذّر حفظ هذا النمط.',
   'l6.automation.usageTitle': 'حدود اللقطات',
-  'l6.automation.usageItems': '{used, plural, zero {صفر لقطة} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}} من {limit, plural, zero {صفر لقطة} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}} اليوم',
+  'l6.automation.usageItems':
+    '{used, plural, zero {صفر لقطة} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}} من {limit, plural, zero {صفر لقطة} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}} اليوم',
   'l6.automation.usageSize': '{used} من {limit} ميغابايت مخزّنة',
   'l6.automation.usageOk': 'أنت ضمن الحدود بمسافة مريحة.',
   'l6.automation.usageWarn': 'اقتربت من أحد الحدود. ما زالت اللقطات الجديدة تُحفظ.',
@@ -513,7 +520,8 @@ export const ar: Record<string, string> = {
   'l6.epub.preflight.extracting': 'جارٍ الاستخراج…',
   'l6.epub.preflight.chapters':
     '{count, plural, zero {لا فصول، بترتيب الكتاب نفسه} one {فصل واحد، بترتيب الكتاب نفسه} two {فصلان، بترتيب الكتاب نفسه} few {# فصول، بترتيب الكتاب نفسه} many {# فصلًا، بترتيب الكتاب نفسه} other {# فصل، بترتيب الكتاب نفسه}}',
-  'l6.epub.preflight.images': '{inside, plural, zero {صفر صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}} داخل الكتاب، و{external, plural, zero {صفر صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}} تشير إلى خارجه',
+  'l6.epub.preflight.images':
+    '{inside, plural, zero {صفر صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}} داخل الكتاب، و{external, plural, zero {صفر صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}} تشير إلى خارجه',
   'l6.epub.preflight.scripts':
     '{count, plural, zero {لا ملفات برمجية ستُشغَّل} one {ملف برمجي واحد لن يُشغَّل} two {ملفان برمجيان لن يُشغَّلا} few {# ملفات برمجية لن تُشغَّل} many {# ملفًا برمجيًا لن تُشغَّل} other {# ملف برمجي لن تُشغَّل}}',
   'l6.epub.preflight.import': 'استورد هذا الكتاب',
@@ -567,7 +575,8 @@ export const ar: Record<string, string> = {
   'l6.searchSession.order.newest': 'الأحدث أولًا',
   'l6.searchSession.order.shuffled': 'مختلط',
   'l6.searchSession.size.label': 'بطاقات هذه الجلسة ({cap} كحد أقصى)',
-  'l6.searchSession.size.tooHigh': 'الجلسة تحمل {cap, plural, zero {صفر بطاقة} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} كحد أقصى. أنقص العدد.',
+  'l6.searchSession.size.tooHigh':
+    'الجلسة تحمل {cap, plural, zero {صفر بطاقة} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} كحد أقصى. أنقص العدد.',
   'l6.searchSession.size.hint': 'يمكنك إنقاصه لهذه الجلسة فقط.',
   'l6.searchSession.count':
     '{n, plural, zero {لا بطاقات في هذه الجلسة} one {بطاقة واحدة في هذه الجلسة} two {بطاقتان في هذه الجلسة} few {# بطاقات في هذه الجلسة} many {# بطاقة في هذه الجلسة} other {# بطاقة في هذه الجلسة}}',
@@ -658,7 +667,8 @@ export const ar: Record<string, string> = {
     'بقي نحو {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} بمعدلك',
   'l6.modes.skim': 'تصفّح سريع',
   'l6.modes.study': 'دراسة',
-  'l6.focus.held': 'تم تعليق {value, plural, zero {صفر إشعار} one {إشعار واحد} two {إشعارين} few {# إشعارات} many {# إشعارًا} other {# إشعار}} أثناء التركيز.',
+  'l6.focus.held':
+    'تم تعليق {value, plural, zero {صفر إشعار} one {إشعار واحد} two {إشعارين} few {# إشعارات} many {# إشعارًا} other {# إشعار}} أثناء التركيز.',
   'l6.bookmark.color.blue': 'أزرق',
   'l6.bookmark.color.red': 'أحمر',
   'l6.bookmark.color.amber': 'عنبري',
@@ -695,7 +705,8 @@ export const ar: Record<string, string> = {
   'l6.data.note.fileGone': 'حُذف العنصر وبياناته.',
   'l6.data.note.searchStopped': 'ذهب النص المستخرج، لذا لم يعد البحث يشمل هذا العنصر.',
   'l6.data.note.deleted': 'تم الحذف. بقية العنصر كما هي.',
-  'l6.retention.removed': 'أزال التنظيف بيانات مشتقة لـ {value, plural, zero {صفر عنصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}.',
+  'l6.retention.removed':
+    'أزال التنظيف بيانات مشتقة لـ {value, plural, zero {صفر عنصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}.',
   'l6.retention.nothingRemoved': 'جرى التنظيف ولم يجد ما يزيله.',
   'l6.retention.offNote': 'الاحتفاظ متوقف. البيانات المحذوفة سابقًا لا تعود.',
   'l6.delete.trashNote': 'تُحذف العناصر نهائيًا ولا يمكن استعادتها.',
@@ -749,7 +760,8 @@ export const ar: Record<string, string> = {
   'l6.reader.keepAwake.off': 'متوقف',
   'l6.reader.keepAwake.held': 'تبقى الشاشة مضيئة أثناء القراءة',
   'l6.reader.keepAwake.released-low-power': 'أُوقف بسبب وضع الطاقة المنخفضة',
-  'l6.reader.keepAwake.released-idle': 'أُوقف بعد {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} دون لمس',
+  'l6.reader.keepAwake.released-idle':
+    'أُوقف بعد {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} دون لمس',
   'l6.reader.keepAwake.released-away': 'أُوقف لأنك لست في القارئ',
   'l6.reader.keepAwake.battery': 'إبقاء الشاشة مضيئة يستهلك بطارية أكثر.',
   'l6.reader.cockpit.toolbar': 'أدوات القراءة',
@@ -1037,4 +1049,23 @@ export const ar: Record<string, string> = {
   'l6.related.kind.palace': 'قصر الذاكرة',
   'l6.related.kind.goal': 'هدف',
   'l6.related.kind.capture': 'التقاط',
+  'l6.elaborative.exportedMarkdown.aria': 'ماركداون مُصدَّر',
+  'l6.graph.concept.aria': 'المفهوم المراد فحصه',
+  'l6.graph.remedial.title': 'فحص المعالجة',
+  'l6.graph.remedial.blurb': 'إتقان أقل من 70% في متطلب سابق بيمنع الهدف لحد ما تراجع الأساس.',
+  'l6.graph.remedial.pick': 'اختار مفهوم…',
+  'l6.graph.remedial.check': 'افحص',
+  'l6.graph.remedial.noChains': 'مفيش سلاسل متطلبات مسجلة لسه — ضيف الاعتماديات فوق عشان تشغّل فحوص المعالجة.',
+  'l6.graph.remedial.checking': 'بنفحص المتطلبات…',
+  'l6.graph.remedial.failed': 'الفحص مقدرش يجاوب، فمفيش حاجة اتغيرت. جرّب تاني.',
+  'l6.graph.remedial.refresh': 'راجع الأساس',
+  'l6.graph.remedial.openCourses': 'افتح المقررات',
+  'l6.graph.remedial.prereqs': 'المتطلبات السابقة:',
+  'l6.graph.remedial.noData': '{name} (مفيش بيانات)',
+  'l6.graph.remedial.noPrereqs': 'مفيش متطلبات مسجلة للمفهوم ده. ضيف الاعتماديات في منشئ الرسم الأول.',
+  'l6.graph.remedial.noMastery': 'لسه مفيش بيانات إتقان للمتطلبات دي. الحكم محتاج بيانات تدريب.',
+  'l6.graph.remedial.belowBar': 'إتقان المتطلب "{title}" ({mastery}%) أقل من المطلوب {required}%.',
+  'l6.graph.remedial.lapses':
+    'المتطلب "{title}" عنده {count, plural, zero {مفيش انقطاعات قريبة} one {انقطاع واحد قريب} two {انقطاعين قريبين} few {# انقطاعات قريبة} many {# انقطاعًا قريبًا} other {# انقطاع قريب}}. راجع الأساس ده قبل ما تكمّل.',
+  'l6.palace.movement.aria': 'أدوات الحركة',
 }

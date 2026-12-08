@@ -11,6 +11,12 @@ import { deletePhysioLog, getPhysioInsights, upsertPhysioLog } from '@learning-h
 import { jsonError, readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /** GET /api/physio?bedtime=23&history=200: history (default 120 rows) + correlation insights from real data. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })

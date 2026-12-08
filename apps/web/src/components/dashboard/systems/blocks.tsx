@@ -11,6 +11,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { formatAppNumber } from '@/lib/format'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import {
   ArrowRight,
   Check,
@@ -34,7 +35,6 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { BUILT_IN_WIDGETS } from '../widgets'
 import { systemControlLabel, systemRule } from './copy'
 import type { BlockId, DashboardSystem } from './types'
-import { GlassPanel } from '@/components/ui/glass-panel'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -56,7 +56,7 @@ export function actionFacts(id: ActionId, d: DashboardData, cp: DashCopy): Actio
   if (id === 'action-review') {
     return {
       id,
-      title: c('dash.action.review.title', `Review ${d.dueCount} cards`, { count: d.dueCount }),
+      title: c('dash.action.review.title', 'Start a review'),
       detail: c(
         'dash.action.review.detail',
         'Your queue is ready. A short session keeps them fresh.',
@@ -190,7 +190,10 @@ export function ActionSurface({
           <span className="mt-1 block text-11 text-tertiary">{facts.meta}</span>
         </span>
         {!lit && shape !== 'card' && (
-          <ChevronRight className="mt-1 h-4 w-4 shrink-0 text-tertiary rtl:-scale-x-100" aria-hidden />
+          <ChevronRight
+            className="mt-1 h-4 w-4 shrink-0 text-tertiary rtl:-scale-x-100"
+            aria-hidden
+          />
         )}
       </div>
       {lit && (

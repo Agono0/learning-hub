@@ -12,11 +12,13 @@ import {
   updateSummary,
   type UpdateCase,
 } from '@/lib/platform-update-facts'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 
 const base: UpdateCase = defaultUpdateCase()
+const en = createTranslator('en')
 
 const value = (input: UpdateCase, key: string): string =>
-  updateFacts(input).find((fact) => fact.key === key)?.value ?? ''
+  updateFacts(input, en).find((fact) => fact.key === key)?.value ?? ''
 
 describe('updateFacts', () => {
   it('applies only when the signature and every hash verified, and keeps the running version otherwise', () => {
@@ -122,20 +124,20 @@ describe('updateFacts', () => {
 
 describe('standingUpdateRules', () => {
   it('lands an update in the inactive slot and rolls back an unconfirmed boot', () => {
-    const rule = standingUpdateRules().find((fact) => fact.key === 'slots')
+    const rule = standingUpdateRules(en).find((fact) => fact.key === 'slots')
     expect(rule?.value).toContain('In the inactive slot (b while a runs)')
     expect(rule?.value).toContain('rolls back')
   })
 
   it('names a missing Android ABI as a failure rather than installing the wrong one', () => {
-    const rule = standingUpdateRules().find((fact) => fact.key === 'android-variant')
+    const rule = standingUpdateRules(en).find((fact) => fact.key === 'android-variant')
     expect(rule?.value).toContain('A named failure')
   })
 
   it('never skips notarization and never leaves a sideload build unsigned', () => {
-    const notarization = standingUpdateRules().find((fact) => fact.key === 'notarization')
+    const notarization = standingUpdateRules(en).find((fact) => fact.key === 'notarization')
     expect(notarization?.value).toContain('never skipped as a workaround')
-    const sideload = standingUpdateRules().find((fact) => fact.key === 'sideload')
+    const sideload = standingUpdateRules(en).find((fact) => fact.key === 'sideload')
     expect(sideload?.value).toContain('Signed and checksummed')
     expect(sideload?.value).toContain('update-channel')
   })
@@ -143,8 +145,8 @@ describe('standingUpdateRules', () => {
 
 describe('updateSummary', () => {
   it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = updateSummary(base)
-    const facts = [...updateFacts(base), ...standingUpdateRules()]
+    const summary = updateSummary(base, en)
+    const facts = [...updateFacts(base, en), ...standingUpdateRules(en)]
     for (const fact of facts) {
       expect(summary).toContain(`${fact.label}: ${fact.value}`)
       expect(fact.value.trim()).not.toBe('')

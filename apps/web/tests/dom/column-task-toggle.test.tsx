@@ -4,8 +4,9 @@
  *
  * On main the nested segment is handed `readOnly` and a do-nothing `setText`, so the click lands on
  * a disabled input and nothing is written: these cases fail there and pass once the nested write
- * path exists. The last case holds the narrow scope: the checkbox is the only control that writes,
- * every other nested renderer stays drawn and non-editable, and a read-only page keeps it disabled.
+ * path exists. Since #4733's ruling the nested render also gets the page's own read-only state, so a
+ * block inside a column edits itself rather than the container: the last case holds that half - its
+ * own controls are live on an editable page, and off, with nothing to click, on a read-only one.
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -101,8 +102,8 @@ describe('a task inside a column', () => {
     expect(setSource).not.toHaveBeenCalled()
   })
 
-  it('leaves every other nested renderer drawn and non-editable', () => {
-    const { container } = render(
+  it('gives a nested block its own controls on an editable page, and none on a read-only one', () => {
+    const editable = render(
       <ColumnsBlock
         source={MIXED}
         dir="ltr"
@@ -113,11 +114,30 @@ describe('a task inside a column', () => {
         renderers={editorRenderers}
       />,
     )
-    // The callout is drawn, and the nested table is a table rather than a cell editor.
+    // The callout is still drawn as a callout, and the nested table is a cell editor now rather
+    // than a preview: a block inside a column edits itself, not the container.
     expect(screen.getByRole('note')).toBeTruthy()
-    expect(container.querySelector('table')).not.toBeNull()
-    // The task checkbox is the only control in the whole block that can write.
-    expect(container.querySelectorAll('input, textarea, [contenteditable="true"]')).toHaveLength(1)
+    expect(editable.container.querySelectorAll('table input').length).toBeGreaterThan(0)
+    cleanup()
+
+    const readOnlyPage = render(
+      <ColumnsBlock
+        source={MIXED}
+        dir="ltr"
+        meta={{ kind: 'columns', columns: parseColumns(MIXED)!.columns }}
+        activate={() => {}}
+        readOnly
+        setSource={vi.fn()}
+        renderers={editorRenderers}
+      />,
+    )
+    // Nothing in the column is a control any more: the table is a plain table and the only input
+    // left is the task checkbox, disabled.
+    expect(readOnlyPage.container.querySelector('table')).not.toBeNull()
+    expect(readOnlyPage.container.querySelectorAll('table input')).toHaveLength(0)
+    const inputs = readOnlyPage.container.querySelectorAll('input')
+    expect(inputs).toHaveLength(1)
+    expect((inputs[0] as HTMLInputElement).disabled).toBe(true)
   })
 })
 

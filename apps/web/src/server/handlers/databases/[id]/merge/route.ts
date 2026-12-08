@@ -3,6 +3,9 @@ import { mergeStoredRows, undoStoredMerge } from '@learning-hub/db/repos/databas
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
+
+export const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
+
 const schema = z.union([
   z
     .object({
@@ -18,7 +21,7 @@ const schema = z.union([
   z.object({ undoToken: entityId }).strict(),
 ])
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params,
     input = await readJson(req, schema)
   return databaseAction(() =>

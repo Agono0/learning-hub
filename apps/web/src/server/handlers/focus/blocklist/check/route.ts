@@ -19,6 +19,8 @@ import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 const checkSchema = z.object({
   /** The navigation target: a hostname or a full URL. */
   host: z.string().trim().min(1).max(BLOCKLIST_LIMITS.entryMaxLength),
@@ -28,7 +30,7 @@ const checkSchema = z.object({
 
 /** POST /api/focus/blocklist/check — allow or block one navigation. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, checkSchema)
   const lock = getActiveFocusLock()
   // Store the host in the same normalized form the block list uses: a hit
@@ -38,7 +40,7 @@ export const POST = withRoute(async (req: Request) => {
   const decision = decideNavigation({
     host,
     lock: { active: lock.active, domains: lock.allowlist.domains },
-    blocklist: listBlockRules(),
+    blocklist: listBlockRules({ actorId: principal.actorId }),
   })
   if (decision.outcome === 'block') {
     const pattern = decision.matched?.pattern ?? null

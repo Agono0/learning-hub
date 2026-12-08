@@ -10,6 +10,8 @@ import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const ideasSchema = z.object({ ideas: z.array(z.string().min(1)).min(1) })
 
 const brainwriteSchema = z.object({

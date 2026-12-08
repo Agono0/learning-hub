@@ -13,7 +13,7 @@ import { RULE_TEMPLATES } from '@learning-hub/core/automations'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-export const access = { public: false, scope: 'workspace-member' } as const
+export const access = { public: false, scope: 'actor', capability: 'automation.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'automation.read' })

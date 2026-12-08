@@ -150,13 +150,13 @@ export function SceneQualityNotice({
           <p
             role="status"
             data-low-battery
-            className="rounded-full bg-black/70 px-3 py-1 text-center text-11 text-white/90 backdrop-blur"
+            className="dark rounded-full bg-black/70 px-3 py-1 text-center text-11 text-white/90 backdrop-blur"
           >
             {t('ambient.state.lowBattery')}
           </p>
         )}
         {!compact && (
-          <p className="rounded-full bg-black/60 px-3 py-1 text-center text-11 text-white/85 backdrop-blur">
+          <p className="dark rounded-full bg-black/60 px-3 py-1 text-center text-11 text-white/85 backdrop-blur">
             {t('ambient.quality.budget', {
               level: t(`ambient.quality.level.${plan.level}`),
               particles,

@@ -22,6 +22,7 @@ import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useConsistencyCopy } from './copy'
 import './consistency-lane-catalogs'
 import { currentNumerals } from '@/lib/format'
+import { useResolvedLocale } from '@/lib/use-resolved-locale'
 
 /** The screen's translate function (the translator's `t`, not the translator). */
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -84,7 +85,7 @@ export interface ConsistencyReport {
 const MARK_CLASS: Record<DayMark, string> = {
   counted: 'bg-(--ac-strong) text-white',
   frozen: 'bg-indigo-700 text-white',
-  amulet: 'bg-violet-500 text-white',
+  amulet: 'bg-violet-600 text-white',
   paused:
     'bg-transparent border border-dashed border-neutral-300 dark:border-(--hub-border-strong) text-tertiary',
   rest: 'bg-neutral-100 dark:bg-(--hub-sunken) text-faint',
@@ -205,7 +206,6 @@ function StandingLine({
         <>
           {t('consistency.standing.counted', {
             n: ledger.current,
-            digits: fmt(ledger.current),
           })}
         </>
       )
@@ -236,6 +236,7 @@ export function ConsistencyView({
   locale?: string
 }) {
   const { t, dir } = useConsistencyCopy(locale)
+  const resolvedLocale = useResolvedLocale(locale)
 
   // A report the server did not describe is not a report. Every block below reads `combined`,
   // `reconciliation`, `recorded`, `window` and `sources` off it, so an unshaped body shows the same
@@ -262,20 +263,18 @@ export function ConsistencyView({
   const combined = report.combined.ledger
   const empty = combined.days.every((d) => !d.active) && report.combined.activeDays === 0
 
-  const fmt = (n: number) => formatNumber(n, locale ?? 'en', undefined, currentNumerals())
+  const fmt = (n: number) => formatNumber(n, resolvedLocale, undefined, currentNumerals())
 
   const reconcileText =
     report.reconciliation.kind === 'record-ahead'
       ? t('consistency.reconcile.recordAhead', {
           recorded: fmt(report.reconciliation.recorded),
           history: report.reconciliation.fromHistory,
-          historyDigits: fmt(report.reconciliation.fromHistory),
         })
       : report.reconciliation.kind === 'history-ahead'
         ? t('consistency.reconcile.historyAhead', {
             recorded: fmt(report.reconciliation.recorded),
             history: report.reconciliation.fromHistory,
-            historyDigits: fmt(report.reconciliation.fromHistory),
           })
         : t('consistency.reconcile.agrees', { recorded: fmt(report.reconciliation.recorded) })
 
@@ -332,7 +331,6 @@ export function ConsistencyView({
           <p className="text-xs text-tertiary">
             {t('consistency.window', {
               days: report.window.days,
-              digits: fmt(report.window.days),
               from: report.window.from,
               to: report.window.to,
             })}
@@ -365,7 +363,6 @@ export function ConsistencyView({
                 <p className="text-xs text-tertiary">
                   {t('consistency.source.days', {
                     n: source.activeDays,
-                    digits: fmt(source.activeDays),
                   })}
                 </p>
               </div>

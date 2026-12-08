@@ -9,7 +9,7 @@
 import { z } from 'zod'
 import {
   deleteForm,
-  getForm,
+  getFormInWorkspace,
   listFormFields,
   setOneResponsePer,
   updateForm,
@@ -24,8 +24,16 @@ import {
   reopenSettings,
 } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, getOwnedForm, guardFormError, notFound } from '../guard'
+import { formInScope, formInScopeWithActor, guardFormError, notFound } from '../guard'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
 
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(300).optional(),
@@ -71,18 +79,16 @@ const uploadsSettingSchema = z
   .nullable()
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
-  const { id } = formParams(req)
-  const form = getOwnedForm(principal, id)
+  const form = formInScope(req, 'content.read')
   if (!form) return notFound()
-  return Response.json({ form, fields: listFormFields(id) })
+  return Response.json({ form, fields: listFormFields(form.id) })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.edit' })
-  const { id } = formParams(req)
-  const form = getOwnedForm(principal, id)
-  if (!form) return notFound()
+  const scoped = formInScopeWithActor(req, 'content.edit')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
+  const id = form.id
   const body = await readJson(req, patchSchema)
   return guardFormError(() => {
     if (body.settings?.redirectUrl) assertSafeRedirectUrl(String(body.settings.redirectUrl))
@@ -104,7 +110,6 @@ export const PATCH = withRoute(async (req: Request) => {
     if (body.timeLimitMinutes !== undefined) patch.timeLimitMinutes = body.timeLimitMinutes
     // ORP-001 rule 5: turning the limit on never deletes a response, so it is written by the
     // call that says so rather than through the generic patch.
-    if (body.oneResponsePer !== undefined) setOneResponsePer(id, body.oneResponsePer)
     // SOP-001 rules 1 and 4: the moment keeps its zone, and opening and
     // closing are set independently but never in an order that cannot open.
     if (body.opening !== undefined) {
@@ -139,15 +144,54 @@ export const PATCH = withRoute(async (req: Request) => {
       patch.opensAt !== undefined ? patch.opensAt : form.opensAt,
       patch.closesAt !== undefined ? patch.closesAt : form.closesAt,
     )
-    updateForm(id, patch)
-    return Response.json(getOwnedForm(principal, id))
+    // The change and its audit row are written in one transaction, so a form that changed always
+    // has the row that says who changed it.
+    withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      if (body.oneResponsePer !== undefined) setOneResponsePer(id, body.oneResponsePer, db)
+      updateForm(id, patch, db)
+      appendAuditEvent(db, {
+        workspaceId: form.workspaceId,
+        actor,
+        action: 'form.updated',
+        target: id,
+        targetTitle: patch.title ?? form.title,
+        oldValue: {
+          title: form.title,
+          state: form.state,
+          closesAt: form.closesAt,
+          maxResponses: form.maxResponses,
+          oneResponsePer: form.oneResponsePer,
+        },
+        newValue: {
+          title: patch.title ?? form.title,
+          state: patch.state ?? form.state,
+          closesAt: patch.closesAt !== undefined ? patch.closesAt : form.closesAt,
+          maxResponses: patch.maxResponses !== undefined ? patch.maxResponses : form.maxResponses,
+          oneResponsePer: body.oneResponsePer ?? form.oneResponsePer,
+        },
+      })
+    })
+    return Response.json(getFormInWorkspace(id, form.workspaceId))
   })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.delete' })
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
-  deleteForm(id)
+  const scoped = formInScopeWithActor(req, 'content.delete')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
+  withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    deleteForm(form.id, db)
+    appendAuditEvent(db, {
+      workspaceId: form.workspaceId,
+      actor,
+      action: 'form.deleted',
+      target: form.id,
+      targetTitle: form.title,
+      oldValue: { title: form.title, state: form.state, publicId: form.publicId },
+      newValue: null,
+    })
+  })
   return Response.json({ deleted: true, rowsDeleted: 0 })
 })

@@ -10,7 +10,13 @@ export interface WorklogRollup {
   to: string
   totalMs: number
   perDay: { day: string; totalMs: number }[]
-  perTask: { taskId: number; title: string | null; totalMs: number }[]
+  perTask: {
+    taskId: number
+    title: string | null
+    projectId: number | null
+    parentId: number | null
+    totalMs: number
+  }[]
   logCount: number
 }
 
@@ -31,7 +37,16 @@ export function worklogRollup(from: string, to: string): WorklogRollup {
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([day, totalMs]) => ({ day, totalMs })),
     perTask: [...perTask.entries()]
-      .map(([taskId, totalMs]) => ({ taskId, title: getTaskItem(taskId)?.title ?? null, totalMs }))
+      .map(([taskId, totalMs]) => {
+        const item = getTaskItem(taskId)
+        return {
+          taskId,
+          title: item?.title ?? null,
+          projectId: item?.projectId ?? null,
+          parentId: item?.parentId ?? null,
+          totalMs,
+        }
+      })
       .sort((a, b) => b.totalMs - a.totalMs),
     logCount: logs.length,
   }

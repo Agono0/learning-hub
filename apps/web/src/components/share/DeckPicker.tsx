@@ -59,7 +59,11 @@ export function DeckPicker({
 
   if (error !== null)
     return (
-      <LoadFailure error={error} what="failure.what.decks" onRetry={() => setReload((n) => n + 1)} />
+      <LoadFailure
+        error={error}
+        what="failure.what.decks"
+        onRetry={() => setReload((n) => n + 1)}
+      />
     )
   if (decks === null) return <p className="text-sm text-tertiary">Loading your decks…</p>
   if (decks.length === 0) {

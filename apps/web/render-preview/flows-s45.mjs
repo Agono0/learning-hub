@@ -117,6 +117,9 @@ for (const route of routes) {
           document.documentElement.clientWidth,
         ])
         const f = `${base}-${name}-${width}-${theme}.png`
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({ path: path.join(out, f), fullPage: true })
         fs.appendFileSync(
           path.join(out, 'flows.jsonl'),

@@ -6,9 +6,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, cell } from '../../../route'
+
+export const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
+
 type Context = { params: Promise<{ id: string; rowId: string }> }
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id, rowId } = await ctx.params
   const input = await readJson(
     req,
@@ -22,7 +25,17 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
       row:
         input.action === 'restore'
           ? deleteStoredDatabaseRow(id, databaseScope(req), rowId, false)
-          : updateStoredDatabaseCell(id, databaseScope(req), rowId, input.propertyId, input.value),
+          : updateStoredDatabaseCell(
+              id,
+              databaseScope(req),
+              rowId,
+              input.propertyId,
+              input.value,
+              undefined,
+              // An inline edit from this route commits: it is the row panel and the grid's
+              // single-cell write, and the row policy gate runs on it.
+              'commit',
+            ),
     }),
   )
 })

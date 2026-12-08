@@ -15,7 +15,7 @@
  *   are suspended first).
  * Everything happens in one transaction: an import fully lands or not at all.
  */
-import { and, eq, inArray, like } from 'drizzle-orm'
+import { and, desc, eq, inArray, like } from 'drizzle-orm'
 import {
   isBloomVerb,
   slugify,
@@ -25,7 +25,7 @@ import {
 import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
 import { diffCourseItems } from '@learning-hub/core/authoring/item-diff'
 import { courseRecords } from './lifecycle'
-import type { LearningHubDB } from '../client'
+import { getDb, type LearningHubDB } from '../client'
 import {
   authoringLog,
   cards,
@@ -34,7 +34,6 @@ import {
   courses,
   decks,
   lessons,
-  mastery,
   skillEdges,
   skills,
   tracks,
@@ -43,6 +42,70 @@ import {
 } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 import { requireContentScope, type ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
+
+/**
+ * The four levels of the tree, each filtered to one workspace (#7074).
+ *
+ * The tree used to be read install-wide: four selects with no filter on any of them, so every
+ * workspace's tracks, courses, units and lessons came back to every caller. The filter belongs here,
+ * beside the rows, so the handler cannot read the tree without naming a workspace.
+ */
+export function listCurriculumTree(
+  scope: ContentScope,
+  database?: LearningHubDB,
+): {
+  trackRows: (typeof tracks.$inferSelect)[]
+  courseRows: (typeof courses.$inferSelect)[]
+  unitRows: (typeof units.$inferSelect)[]
+  lessonRows: (typeof lessons.$inferSelect)[]
+} {
+  const db = database ?? getDb()
+  const workspaceId = requireContentScope(scope, 'listCurriculumTree')
+  return {
+    trackRows: db
+      .select()
+      .from(tracks)
+      .where(inCurriculumWorkspace(tracks.workspaceId, workspaceId))
+      .orderBy(desc(tracks.createdAt))
+      .all(),
+    courseRows: db
+      .select()
+      .from(courses)
+      .where(inCurriculumWorkspace(courses.workspaceId, workspaceId))
+      .all(),
+    unitRows: db
+      .select()
+      .from(units)
+      .where(inCurriculumWorkspace(units.workspaceId, workspaceId))
+      .orderBy(units.order)
+      .all(),
+    lessonRows: db
+      .select()
+      .from(lessons)
+      .where(inCurriculumWorkspace(lessons.workspaceId, workspaceId))
+      .orderBy(lessons.order)
+      .all(),
+  }
+}
+
+/**
+ * The workspace a course row names (#7074).
+ *
+ * For a route that was authorized on the course itself - a teacher exporting it, a share link that
+ * names it - the course is what decides the scope, not the caller: the read is scoped to the
+ * workspace the course lives in. Everywhere else the caller's own workspace is the scope, and a
+ * course from another workspace is then not found at all.
+ */
+export function courseWorkspaceId(courseId: number, database?: LearningHubDB): string | null {
+  const db = database ?? getDb()
+  const row = db
+    .select({ workspaceId: courses.workspaceId })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .get()
+  return row?.workspaceId ?? null
+}
 
 /** What an import changed — shown to the learner after importing. */
 export interface CurriculumImportReport {
@@ -145,11 +208,18 @@ export function importCurriculum(
     const trackKey = course.track
       ? { slug: slugify(course.track), title: course.track }
       : DEFAULT_TRACK
-    let track = tx.select().from(tracks).where(eq(tracks.slug, trackKey.slug)).get()
+    let track = tx
+      .select()
+      .from(tracks)
+      .where(
+        and(eq(tracks.slug, trackKey.slug), inCurriculumWorkspace(tracks.workspaceId, workspaceId)),
+      )
+      .get()
     if (!track) {
       ;[track] = tx
         .insert(tracks)
         .values({
+          workspaceId,
           slug: trackKey.slug,
           title: trackKey.title,
           emoji: course.track ? (course.emoji ?? '🎯') : '📚',
@@ -160,8 +230,15 @@ export function importCurriculum(
     const trackId = track!.id
 
     // ── course ──
-    const existing = tx.select().from(courses).where(eq(courses.slug, course.slug)).get()
+    const existing = tx
+      .select()
+      .from(courses)
+      .where(
+        and(eq(courses.slug, course.slug), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+      )
+      .get()
     const courseValues = {
+      workspaceId,
       trackId,
       title: course.title,
       description: course.description ?? null,
@@ -176,19 +253,29 @@ export function importCurriculum(
     }
     let courseId: number
     if (existing) {
-      tx.update(courses).set(courseValues).where(eq(courses.id, existing.id)).run()
+      tx.update(courses)
+        .set(courseValues)
+        .where(
+          and(eq(courses.id, existing.id), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+        )
+        .run()
       courseId = existing.id
     } else {
       const [row] = tx
         .insert(courses)
-        .values({ ...courseValues, order: 0, ownerActorId: actorId ?? null })
+        .values({ ...courseValues, workspaceId, order: 0, ownerActorId: actorId ?? null })
         .returning()
         .all()
       courseId = row!.id
     }
     const deckId = ensureDeck(tx, course, existing?.deckId ?? null, workspaceId)
     if (existing?.deckId !== deckId)
-      tx.update(courses).set({ deckId }).where(eq(courses.id, courseId)).run()
+      tx.update(courses)
+        .set({ deckId })
+        .where(
+          and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+        )
+        .run()
 
     // LMS-167: an import is an authoring change, so it leaves one row: created or updated,
     // whichever the upsert did. Written inside the same transaction as the import itself, so a
@@ -238,23 +325,23 @@ export function importCurriculum(
       stages: { added: 0, updated: 0, removed: 0 },
     }
     for (const s of course.skills) {
-      const found = tx.select().from(skills).where(eq(skills.name, s.name)).get()
+      const found = tx
+        .select()
+        .from(skills)
+        .where(and(eq(skills.name, s.name), inCurriculumWorkspace(skills.workspaceId, workspaceId)))
+        .get()
       if (found) {
         skillIdBySlug.set(s.slug, found.id)
         report.skills.reused++
       } else {
         const [row] = tx
           .insert(skills)
-          .values({ name: s.name, description: s.description ?? null, trackId })
+          .values({ name: s.name, description: s.description ?? null, trackId, workspaceId })
           .returning()
           .all()
         skillIdBySlug.set(s.slug, row!.id)
         report.skills.added++
       }
-      tx.insert(mastery)
-        .values({ skillId: skillIdBySlug.get(s.slug)! })
-        .onConflictDoNothing()
-        .run()
     }
     for (const s of course.skills) {
       const to = skillIdBySlug.get(s.slug)!
@@ -263,7 +350,7 @@ export function importCurriculum(
         if (from === undefined || from === to) continue
         const result = tx
           .insert(skillEdges)
-          .values({ fromSkillId: from, toSkillId: to })
+          .values({ workspaceId, fromSkillId: from, toSkillId: to })
           .onConflictDoNothing()
           .run()
         report.skills.edges += result.changes
@@ -287,6 +374,7 @@ export function importCurriculum(
         const [row] = tx
           .insert(units)
           .values({
+            workspaceId,
             courseId,
             slug: m.slug,
             title: m.title,
@@ -377,6 +465,7 @@ export function importCurriculum(
         })
 
         const values = {
+          workspaceId,
           unitId,
           slug: lesson.slug,
           title: lesson.title,
@@ -455,7 +544,13 @@ export function importCurriculum(
           report.stages.updated++
         } else {
           tx.insert(courseProjectStages)
-            .values({ ...values, courseId, projectSlug: project.slug, stageSlug: stage.slug })
+            .values({
+              ...values,
+              workspaceId,
+              courseId,
+              projectSlug: project.slug,
+              stageSlug: stage.slug,
+            })
             .run()
           report.stages.added++
         }
@@ -485,9 +580,18 @@ export function importCurriculum(
  * document (exact round-trip); legacy courses are rebuilt from their rows.
  * Returns null when the course does not exist.
  */
-export function exportCurriculum(courseId: number, database?: LearningHubDB): LhcfCourse | null {
+export function exportCurriculum(
+  scope: ContentScope,
+  courseId: number,
+  database?: LearningHubDB,
+): LhcfCourse | null {
+  const workspaceId = requireContentScope(scope, 'exportCurriculum')
   return withTransaction((tx) => {
-    const course = tx.select().from(courses).where(eq(courses.id, courseId)).get()
+    const course = tx
+      .select()
+      .from(courses)
+      .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+      .get()
     if (!course) return null
     if (course.spec) return course.spec
 
@@ -495,7 +599,9 @@ export function exportCurriculum(courseId: number, database?: LearningHubDB): Lh
     const courseUnits = tx
       .select()
       .from(units)
-      .where(eq(units.courseId, courseId))
+      .where(
+        and(eq(units.courseId, courseId), inCurriculumWorkspace(units.workspaceId, workspaceId)),
+      )
       .orderBy(units.order)
       .all()
     const slugger = new Set<string>()
@@ -509,7 +615,9 @@ export function exportCurriculum(courseId: number, database?: LearningHubDB): Lh
       const rows = tx
         .select()
         .from(lessons)
-        .where(eq(lessons.unitId, u.id))
+        .where(
+          and(eq(lessons.unitId, u.id), inCurriculumWorkspace(lessons.workspaceId, workspaceId)),
+        )
         .orderBy(lessons.order)
         .all()
       return {
@@ -559,9 +667,18 @@ export function exportCurriculum(courseId: number, database?: LearningHubDB): Lh
  * review history (and true-retention stats) survive. Skills are shared across
  * courses and are kept. Returns false when the course does not exist.
  */
-export function deleteCourse(courseId: number, database?: LearningHubDB): boolean {
+export function deleteCourse(
+  scope: ContentScope,
+  courseId: number,
+  database?: LearningHubDB,
+): boolean {
+  const workspaceId = requireContentScope(scope, 'deleteCourse')
   return withTransaction((tx) => {
-    const course = tx.select().from(courses).where(eq(courses.id, courseId)).get()
+    const course = tx
+      .select()
+      .from(courses)
+      .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+      .get()
     if (!course) return false
     if (!deleteGuard(courseRecords(courseId, tx)).ok) return false
     const edges = tx
@@ -574,7 +691,9 @@ export function deleteCourse(courseId: number, database?: LearningHubDB): boolea
         condition: row.condition,
       }))
     if (!canDeleteCourse(String(courseId), edges).allowed) return false
-    tx.delete(courses).where(eq(courses.id, courseId)).run()
+    tx.delete(courses)
+      .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+      .run()
     if (course.deckId !== null) tx.delete(decks).where(eq(decks.id, course.deckId)).run()
     return true
   }, database)

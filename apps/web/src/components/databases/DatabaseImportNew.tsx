@@ -82,7 +82,7 @@ export function DatabaseImportNew({
         {message && (
           <p
             role={message.error ? 'alert' : 'status'}
-            className={`break-words ${message.error ? 'text-rose-800 dark:text-rose-200' : ''}`}
+            className={`break-words ${message.error ? 'text-danger-text' : ''}`}
           >
             {message.text}
           </p>

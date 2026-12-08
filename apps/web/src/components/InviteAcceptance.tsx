@@ -55,7 +55,6 @@ export function InviteAcceptance({ token }: { token: string }) {
     try {
       await apiSend('/api/invites/accept', 'POST', {
         token,
-        signedInEmail: null,
         acceptTerms: agreed,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
       })

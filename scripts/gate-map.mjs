@@ -25,13 +25,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { GROUPS, NOT_IN_RUNNER } from './run-checks.mjs'
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
-export const DISCLAIMER = 'Structural references only. No gate was executed by this generator. Source inventory includes scripts/**/check-* entry files only, not their transitive imports. Workflow references do not prove scheduling, reachability, enforcement, failure detection or a green verdict.'
+export const DISCLAIMER =
+  'Structural references only. No gate was executed by this generator. Source inventory includes scripts/**/check-* entry files only, not their transitive imports. Workflow references do not prove scheduling, reachability, enforcement, failure detection or a green verdict.'
 
 /** Explicit npm/bun/pnpm/yarn run calls only. Ignore whole-line shell/YAML comments. */
 export function scriptCalls(text) {
-  return [...new Set(text.split('\n').filter((line) => !/^\s*#/.test(line)).flatMap((line) =>
-    [...line.matchAll(/\b(?:npm|bun|pnpm|yarn)\s+run\s+([\w:.-]+)/g)].map((m) => m[1]),
-  ))].sort()
+  return [
+    ...new Set(
+      text
+        .split('\n')
+        .filter((line) => !/^\s*#/.test(line))
+        .flatMap((line) =>
+          [...line.matchAll(/\b(?:npm|bun|pnpm|yarn)\s+run\s+([\w:.-]+)/g)].map((m) => m[1]),
+        ),
+    ),
+  ].sort()
 }
 
 /**
@@ -43,9 +51,16 @@ export function scriptCalls(text) {
  * the map alone then reads that gate as an orphan.
  */
 export function scriptPaths(text) {
-  return [...new Set(text.split('\n').filter((line) => !/^\s*#/.test(line)).flatMap((line) =>
-    [...line.matchAll(/\bnode\s+(scripts\/[\w./-]+\.m?js)/g)].map((m) => m[1]),
-  ))].sort()
+  return [
+    ...new Set(
+      text
+        .split('\n')
+        .filter((line) => !/^\s*#/.test(line))
+        .flatMap((line) =>
+          [...line.matchAll(/\bnode\s+(scripts\/[\w./-]+\.m?js)/g)].map((m) => m[1]),
+        ),
+    ),
+  ].sort()
 }
 
 /** Package-script closure plus known runner entry points, cycle-safe. */
@@ -66,40 +81,55 @@ export function expandCalls(initial, scripts, groups) {
 }
 
 export function makeMap({ scripts, groups, excluded, workflows, gateSources = {} }) {
-  const workflowRows = Object.entries(workflows).sort(([a], [b]) => a.localeCompare(b)).map(([path, text]) => {
-    const directScripts = scriptCalls(text)
-    return {
-      path,
-      sha256: createHash('sha256').update(text).digest('hex'),
-      directScripts,
-      directScriptPaths: scriptPaths(text),
-      scriptClosure: expandCalls(directScripts, scripts, groups),
-    }
-  })
-  const names = [...new Set([
-    ...Object.keys(scripts).filter((name) => name === 'check' || name.startsWith('check:')),
-    ...Object.values(groups).flat(),
-  ])].sort()
+  const workflowRows = Object.entries(workflows)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([path, text]) => {
+      const directScripts = scriptCalls(text)
+      return {
+        path,
+        sha256: createHash('sha256').update(text).digest('hex'),
+        directScripts,
+        directScriptPaths: scriptPaths(text),
+        scriptClosure: expandCalls(directScripts, scripts, groups),
+      }
+    })
+  const names = [
+    ...new Set([
+      ...Object.keys(scripts).filter((name) => name === 'check' || name.startsWith('check:')),
+      ...Object.values(groups).flat(),
+    ]),
+  ].sort()
   return {
     schemaVersion: 1,
     disclaimer: DISCLAIMER,
-    workflowReferenceMethod: 'Lexical explicit package-manager run calls, bare node scripts/*.mjs invocations, and package-script closure; known node scripts/run-checks.mjs entry points expand their named group. Whole-line comments ignored. Other commands, shell control flow and YAML semantics are not interpreted.',
+    workflowReferenceMethod:
+      'Lexical explicit package-manager run calls, bare node scripts/*.mjs invocations, and package-script closure; known node scripts/run-checks.mjs entry points expand their named group. Whole-line comments ignored. Other commands, shell control flow and YAML semantics are not interpreted.',
     workflows: workflowRows,
-    gateSources: Object.entries(gateSources).sort(([a], [b]) => a.localeCompare(b)).map(([path, text]) => ({
-      path,
-      sha256: createHash('sha256').update(text).digest('hex'),
-      directScriptReferences: Object.keys(scripts).filter((name) => scripts[name].includes(path)).sort(),
-    })),
+    gateSources: Object.entries(gateSources)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([path, text]) => ({
+        path,
+        sha256: createHash('sha256').update(text).digest('hex'),
+        directScriptReferences: Object.keys(scripts)
+          .filter((name) => scripts[name].includes(path))
+          .sort(),
+      })),
     gates: names.map((name) => {
       const scriptPath = (scripts[name] ?? '').match(/(scripts\/[\w./-]+\.m?js)/)?.[1] ?? null
       return {
-      name,
-      command: scripts[name] ?? null,
-      groups: Object.keys(groups).filter((group) => groups[group].includes(name)).sort(),
-      exclusionReason: excluded[name] ?? null,
-      workflowReferences: workflowRows
-        .filter((row) => row.scriptClosure.includes(name) || (scriptPath && row.directScriptPaths.includes(scriptPath)))
-        .map((row) => row.path),
+        name,
+        command: scripts[name] ?? null,
+        groups: Object.keys(groups)
+          .filter((group) => groups[group].includes(name))
+          .sort(),
+        exclusionReason: excluded[name] ?? null,
+        workflowReferences: workflowRows
+          .filter(
+            (row) =>
+              row.scriptClosure.includes(name) ||
+              (scriptPath && row.directScriptPaths.includes(scriptPath)),
+          )
+          .map((row) => row.path),
       }
     }),
   }
@@ -124,17 +154,22 @@ export function serialize(map) {
  * the recorded source hashes differ, which says a file was edited and nothing about the structure.
  */
 export function structuralView(map) {
-  const drop = (rows) => (rows ?? []).map(({ sha256, ...rest }) => rest)
+  const drop = (rows) => (rows ?? []).map(({ sha256: _sha256, ...rest }) => rest)
   return { ...map, workflows: drop(map.workflows), gateSources: drop(map.gateSources) }
 }
 
 export function main(args = process.argv.slice(2), root = ROOT) {
   const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts
   const directory = join(root, '.github/workflows')
-  const workflows = Object.fromEntries(readdirSync(directory).filter((name) => /\.ya?ml$/.test(name)).sort().map((name) => {
-    const path = `.github/workflows/${name}`
-    return [path, readFileSync(join(root, path), 'utf8')]
-  }))
+  const workflows = Object.fromEntries(
+    readdirSync(directory)
+      .filter((name) => /\.ya?ml$/.test(name))
+      .sort()
+      .map((name) => {
+        const path = `.github/workflows/${name}`
+        return [path, readFileSync(join(root, path), 'utf8')]
+      }),
+  )
   const gateSources = {}
   function scan(directory) {
     for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
@@ -146,7 +181,9 @@ export function main(args = process.argv.slice(2), root = ROOT) {
     }
   }
   scan('scripts')
-  const text = serialize(makeMap({ scripts, groups: GROUPS, excluded: NOT_IN_RUNNER, workflows, gateSources }))
+  const text = serialize(
+    makeMap({ scripts, groups: GROUPS, excluded: NOT_IN_RUNNER, workflows, gateSources }),
+  )
   const target = join(root, 'scripts/gate-map.json')
   if (args.includes('--write')) {
     writeFileSync(target, text)
@@ -154,20 +191,37 @@ export function main(args = process.argv.slice(2), root = ROOT) {
     return 0
   }
   let stored
-  try { stored = readFileSync(target, 'utf8') } catch { stored = null }
+  try {
+    stored = readFileSync(target, 'utf8')
+  } catch {
+    stored = null
+  }
   if (stored !== text) {
     let previous = null
-    try { previous = JSON.parse(stored ?? '') } catch { previous = null }
+    try {
+      previous = JSON.parse(stored ?? '')
+    } catch {
+      previous = null
+    }
     const computed = JSON.parse(text)
-    if (previous && JSON.stringify(structuralView(previous)) === JSON.stringify(structuralView(computed))) {
-      const movedWorkflows = computed.workflows.filter((row, index) => row.sha256 !== previous.workflows?.[index]?.sha256)
-      const movedSources = computed.gateSources.filter((row, index) => row.sha256 !== previous.gateSources?.[index]?.sha256)
+    if (
+      previous &&
+      JSON.stringify(structuralView(previous)) === JSON.stringify(structuralView(computed))
+    ) {
+      const movedWorkflows = computed.workflows.filter(
+        (row, index) => row.sha256 !== previous.workflows?.[index]?.sha256,
+      )
+      const movedSources = computed.gateSources.filter(
+        (row, index) => row.sha256 !== previous.gateSources?.[index]?.sha256,
+      )
       if (movedWorkflows.length === 0) {
         console.log(
           `gate map: the structure matches and ${movedSources.length} gate-script hash(es) moved, which is the edit under review, not a map change (${movedSources
             .map((row) => row.path)
             .slice(0, 3)
-            .join(', ')}${movedSources.length > 3 ? ', ...' : ''}). Run node scripts/gate-map.mjs --write to record the new bytes.`,
+            .join(
+              ', ',
+            )}${movedSources.length > 3 ? ', ...' : ''}). Run node scripts/gate-map.mjs --write to record the new bytes.`,
         )
         return 0
       }
@@ -176,11 +230,16 @@ export function main(args = process.argv.slice(2), root = ROOT) {
       )
       return 1
     }
-    console.error('gate map drift: the gates, commands, groups or workflow references changed. Run node scripts/gate-map.mjs --write and review scripts/gate-map.json')
+    console.error(
+      'gate map drift: the gates, commands, groups or workflow references changed. Run node scripts/gate-map.mjs --write and review scripts/gate-map.json',
+    )
     return 1
   }
-  console.log('gate map matches scripts, runner membership and workflow references (not runtime coverage)')
+  console.log(
+    'gate map matches scripts, runner membership and workflow references (not runtime coverage)',
+  )
   return 0
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  process.exitCode = main()

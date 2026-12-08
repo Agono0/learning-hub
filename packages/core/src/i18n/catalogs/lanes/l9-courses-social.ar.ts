@@ -70,6 +70,9 @@ export const ar: Record<string, string> = {
   'l9.shared.enrolFailed': 'لم تبدأ الدورة',
   'l9.shared.enrolFailedBody':
     'لم يتغير شيء، فيمكنك المحاولة مرة أخرى. إن لم تكن مسجلًا للدخول فسجّل أولًا.',
+  'l9.shared.requested': 'طلبك وصل',
+  'l9.shared.requestedBody':
+    'هذه الدورة تقبل التسجيل بموافقة، فطلبك عند فريق الدورة. لا تكون مسجلًا حتى يقبلوه.',
 
   'l9.harness.run': 'شغّل الفحوص',
   'l9.harness.counts':
@@ -205,6 +208,13 @@ export const ar: Record<string, string> = {
   'l9.invites.manage.codeOnce': 'انسخ هذا الرمز الآن. يظهر مرة واحدة فقط.',
   'l9.invites.manage.revoke': 'إلغاء',
   'l9.invites.manage.notAllowed': 'القائد أو المشرف فقط يمكنه إدارة الدعوات.',
+  'l9.invites.manage.emptyShort': 'لا توجد دعوات بعد',
+  'l9.invites.manage.label': 'اسم الدعوة القادمة',
+  'l9.invites.manage.labelPlaceholder': 'مثلًا: مجموعة دراسة',
+  'l9.invites.manage.revokeAll': 'إلغاء الكل',
+  'l9.invites.manage.copied': 'نُسخ رابط الدعوة. يفتح صفحة الانضمام بالرمز، ويمكن لأي شخص لديه الرابط الانضمام حتى تلغيه.',
+  'l9.invites.manage.untitled': 'دعوة بلا اسم',
+  'l9.invites.manage.rejected': 'لم يقبل الخادم هذه الدعوة.',
   'l9.invites.state.active': 'نشطة',
   'l9.invites.state.expired': 'منتهية',
   'l9.invites.state.used_up': 'استُنفدت',
@@ -355,7 +365,7 @@ export const ar: Record<string, string> = {
   'l9.tutor.err.too_short':
     'يحتاج الوقت إلى {min, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} على الأقل.',
   'l9.tutor.err.overlap': 'هذا يتداخل مع وقت آخر حددته.',
-  'l9.tutor.err.too_many': 'يمكنك تحديد {max} وقتًا كحد أقصى.',
+  'l9.tutor.err.too_many': 'يمكنك تحديد {max, plural, zero {صفر أوقات} one {وقت واحد} two {وقتين} few {# أوقات} many {# وقتًا} other {# وقت}} كحد أقصى.',
   'l9.tutor.err.no_profile': 'احفظ أوقاتك أولًا.',
   'l9.tutor.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
   'l9.waitlist.title': 'قائمة الانتظار',
@@ -363,7 +373,7 @@ export const ar: Record<string, string> = {
   'l9.waitlist.loading': 'جارٍ تحميل قائمة الانتظار',
   'l9.waitlist.error': 'لم تُحمّل قائمة الانتظار. حاول بعد قليل.',
   'l9.waitlist.count':
-    '{count, plural, zero {لا أماكن مشغولة} one {مكان واحد مشغول} two {مكانان مشغولان} few {# أماكن مشغولة} many {# مكانًا مشغولة} other {# مكان مشغولة}} من {limit}',
+    '{count, plural, zero {لا أماكن مشغولة} one {مكان واحد مشغول} two {مكانان مشغولان} few {# أماكن مشغولة} many {# مكانًا مشغولة} other {# مكان مشغولة}} من {limit, plural, zero {لا أماكن} one {مكان واحد} two {مكانين} few {# أماكن} many {# مكانًا} other {# مكان}}',
   'l9.waitlist.noLimit':
     '{count, plural, zero {لا أعضاء، بلا حد محدد} one {عضو واحد، بلا حد محدد} two {عضوان، بلا حد محدد} few {# أعضاء، بلا حد محدد} many {# عضوًا، بلا حد محدد} other {# عضو، بلا حد محدد}}',
   'l9.waitlist.empty': 'لا أحد في الانتظار.',
@@ -636,7 +646,7 @@ export const ar: Record<string, string> = {
   'l9.limits.action.publish': 'منشورات المكتبة',
   'l9.limits.action.join_request': 'طلبات الانضمام',
   'l9.limits.action.report': 'الإبلاغات',
-  'l9.limits.used': '{used} من {limit}',
+  'l9.limits.used': '{used, plural, zero {لا شيء مستخدم} one {واحد مستخدم} two {اثنان مستخدمان} few {# مستخدمة} many {# مستخدمًا} other {# مستخدم}} من {limit, plural, zero {لا أماكن} one {مكان واحد} two {مكانين} few {# أماكن} many {# مكانًا} other {# مكان}}',
   'l9.limits.resets': 'يُصفّر',
   'l9.limits.lifted': 'رفع مشرف حدودك حتى',
   'l9.limits.newAccount': 'الحساب الجديد له نصف هذه الحدود في يومه الأول.',
@@ -731,7 +741,7 @@ export const ar: Record<string, string> = {
   'l9.community.loading': 'جارٍ تحميل المكتبة',
   'l9.community.error': 'لم تُحمّل المكتبة. حاول بعد قليل.',
   'l9.community.kind': 'ما تشاركه',
-  'l9.community.kind.deck': 'عرض',
+  'l9.community.kind.deck': 'مجموعة',
   'l9.community.kind.card_set': 'مجموعة بطاقات',
   'l9.community.kind.quiz': 'اختبار',
   'l9.community.language': 'اللغة',
@@ -1107,6 +1117,8 @@ export const ar: Record<string, string> = {
   'l9.mod.err.scale': 'اضبط سلّم المقرر قبل التصحيح.',
   'l9.mod.err.second': 'هناك درجة ثانية معلّقة.',
   'l9.mod.err.disagree': 'الدرجتان تفصل بينهما أكثر من نطاق؛ يحسمها محكّم.',
+  'l9.mod.disagree.required': 'الدرجتان {first} و{second}، وتقعان في {bandA} و{bandB}، لذلك يحسمها محكّم.',
+  'l9.mod.disagree.noBand': 'بلا نطاق',
   'l9.mod.err.generic': 'لم تنجح العملية. حاول مرة أخرى.',
   'l9.result.title': 'نتيجتك',
   'l9.result.intro': 'درجتك، والنطاق الذي تقع فيه، والمعايير التي أنتجتها.',
@@ -1497,7 +1509,7 @@ export const ar: Record<string, string> = {
   'l9.rec.error': 'تعذّر تحميل سجلك. حاول بعد قليل.',
   'l9.rec.window.active':
     'ما زال المقرر متاحًا لك. بعد انتهائه تبقى أعمالك مقروءة لمدة {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
-  'l9.rec.window.readable': 'تبقى أعمالك مقروءة حتى {date}. بقي {days} يومًا.',
+  'l9.rec.window.readable': 'تبقى أعمالك مقروءة حتى {date}. باقي {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'l9.rec.window.expired': 'انتهت المدة في {date}. لم يعد سجلك محفوظًا.',
   'l9.rec.zone': 'التواريخ بالتوقيت العالمي.',
   'l9.rec.certificate': 'رمز الشهادة',
@@ -1722,7 +1734,8 @@ export const ar: Record<string, string> = {
   'l9.outline.search.matches':
     '{total, plural, zero {لا دروس لعرضها} one {يُعرض {shown} من درس واحد} two {يُعرض {shown} من درسين} few {يُعرض {shown} من # دروس} many {يُعرض {shown} من # درسًا} other {يُعرض {shown} من # درس}}',
   'l9.outline.search.none': 'لا درس يطابق "{query}".',
-  'l9.outline.module.done': '{done} من {total} مكتمل',
+  'l9.outline.module.done':
+    '{done} من {total, plural, zero {لا وحدات مكتملة} one {وحدة واحدة مكتملة} two {وحدتين مكتملتين} few {# وحدات مكتملة} many {# وحدة مكتملة} other {# وحدة مكتملة}}',
   'l9.outline.lesson.completed': 'مكتمل',
   'l9.outline.lesson.in_progress': 'قيد التقدم',
   'l9.outline.print.button': 'طباعة',
@@ -1780,7 +1793,8 @@ export const ar: Record<string, string> = {
   'l9.outline.progresspage.missing': 'افتح هذه الصفحة من دورة لترى تقدمك فيها.',
   'l9.outline.progresspage.error': 'تعذر قراءة تقدمك. حاول بعد قليل.',
   'l9.outline.progresspage.open': 'افتح الدرس',
-  'l9.outline.progresspage.module.counts': '{done} من {total} مكتمل، {percent}%',
+  'l9.outline.progresspage.module.counts':
+    '{done} من {total, plural, zero {لا وحدات مكتملة} one {وحدة واحدة مكتملة} two {وحدتين مكتملتين} few {# وحدات مكتملة} many {# وحدة مكتملة} other {# وحدة مكتملة}}، {percent}%',
   'l9.outline.progresspage.module.remaining':
     'بقي {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} هنا',
   'l9.outline.health.retry': 'حاول مرة أخرى',
@@ -1823,7 +1837,7 @@ export const ar: Record<string, string> = {
   'l9.bank.versions': 'النسخ',
   'l9.bank.reach.title': 'من يصله هذا',
   'l9.bank.reach.none': 'لا مقرر يقرأ هذا البنك بعد.',
-  'l9.bank.reach.line': '{course} يقرأ النسخة {version} · {attempts} محاولة مصحّحة',
+  'l9.bank.reach.line': '{course} يقرأ النسخة {version} · {attempts, plural, zero {صفر محاولات} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}} مصحّحة',
   'l9.bank.reach.current': 'الحالية',
   'l9.bank.reach.behind': 'متأخرة',
   'l9.bank.reach.marks': 'هذا يغيّر إجابة.',

@@ -58,7 +58,7 @@ async function fetchPrefs(): Promise<{ prefs: NotificationPrefs; deliveredToday:
 }
 
 /** One poll. Exported so a test can drive it without timers. */
-export async function pollFormNotices(now = new Date()): Promise<number> {
+async function pollFormNotices(now = new Date()): Promise<number> {
   let since: string | null
   try {
     since = localStorage.getItem(SINCE_KEY)

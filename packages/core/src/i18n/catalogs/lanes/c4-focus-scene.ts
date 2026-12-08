@@ -32,6 +32,7 @@ export const en: Record<string, string> = {
   'c4.scene.name.refused':
     'This name is not shown: a scene name cannot claim a benefit, and the time rules do not allow advice about when to work or sleep.',
   'c4.scene.name.prohibited': 'This name is not shown: {phrases}.',
+  'c4.scene.window.label': 'Time of day display setting',
   'c4.scene.window.now': 'Now: {window}',
   'c4.scene.window.morning': 'Morning',
   'c4.scene.window.afternoon': 'Afternoon',
@@ -128,7 +129,7 @@ export const en: Record<string, string> = {
   'c4.immersive.off': 'The scene is off on this page. Turn it on to play it during a block.',
   'c4.immersive.idle': 'The scene starts when a block runs. Nothing plays now.',
   'c4.immersive.still': 'Reduced motion is on, so the scene shows as a still picture.',
-  'c4.immersive.noScene': 'No scene is chosen on this device yet. Choose one on the scene page.',
+  'c4.immersive.noScene': 'Choose a scene on the scene page and it plays here.',
   'c4.immersive.region': 'Scene: {name}',
   'c4.immersive.sound': 'Sound stays off here. The scene page has the sound controls.',
   'c4.immersive.open': 'Open the full scene',

@@ -90,11 +90,15 @@ const GUARD_CALLS: Record<string, { file: string; seam: RegExp }> = {
   // routes read as unguarded while every one of them answered 401.
   requireOwnerPrincipal: {
     file: 'server/handlers/nearby/access.ts',
-    seam: /function requireOwnerPrincipal[\s\S]*?requireSessionPrincipal\(/,
+    // The session door is `requireSessionOnly` since the api-keys work: it is the one helper that
+    // refuses a key, and it calls `requirePrincipal` itself, so the seam is two calls away rather
+    // than one. The capability is still checked on the principal that survives that door.
+    seam: /function requireOwnerPrincipal[\s\S]*?requireSessionOnly\([\s\S]*?requirePrincipal\(/,
   },
   requireOwnerActorId: {
     file: 'server/handlers/nearby/access.ts',
-    seam: /function requireOwnerActorId[\s\S]*?requireSessionPrincipal\(/,
+    // Reads the actor id off `requireOwnerPrincipal`, which is the owner's session or a refusal.
+    seam: /function requireOwnerActorId[\s\S]*?requireOwnerPrincipal\(/,
   },
   requireSessionOnly: {
     file: 'server/handlers/api-keys/_session.ts',
@@ -104,12 +108,10 @@ const GUARD_CALLS: Record<string, { file: string; seam: RegExp }> = {
     file: 'server/handlers/api-keys/_session.ts',
     seam: /function requireSessionPrincipal(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
   },
-  // study-state.ts: requireLearner calls requirePrincipal with allowMember, then checks a key's
-  // study.state capability. chunks and resurface call it.
-  requireLearner: {
-    file: 'server/study-state.ts',
-    seam: /function requireLearner(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
-  },
+  // study-state.ts used to hold `requireLearner`; since #2848 the study routes call
+  // `requirePrincipal` themselves, so there is no helper body here to check. The routes are still
+  // covered: `route-principal-posture` credits their import, and `caller-doors` runs the same two
+  // steps the route writes out.
   // classroom.ts: classroomStaff calls courseActor (a 401 with no principal), then refuses anyone who
   // is not staff on the course (403 not_staff) or whose role lacks the power (403 role_power). The
   // curriculum/classroom routes call it.
@@ -122,6 +124,14 @@ const GUARD_CALLS: Record<string, { file: string; seam: RegExp }> = {
   examRequest: {
     file: 'server/handlers/exam-profiles/_shared.ts',
     seam: /function examRequest(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
+  },
+  // forms/guard.ts: formInScope resolves the principal with the capability the route names, then
+  // formScopeFor, which loads the row in the workspace the request names and refuses a caller with
+  // no seat in the form's own workspace. Every forms route loads its form through it since the
+  // family was rewritten to name the workspace it reads (5400bf85a).
+  formInScope: {
+    file: 'server/handlers/forms/guard.ts',
+    seam: /function formInScope(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
   },
 }
 
@@ -240,16 +250,19 @@ function authGuardHelpers(): string[] {
     if (body) bodies.set(name, { firstParam: m[2]!, body })
   }
   const guards = new Set<string>()
-  for (const seam of ['requirePrincipal', 'principalRefusal']) if (bodies.has(seam)) guards.add(seam)
-  for (let grew = true; grew; ) {
+  for (const seam of ['requirePrincipal', 'principalRefusal'])
+    if (bodies.has(seam)) guards.add(seam)
+  for (let grew = true; grew;) {
     grew = false
     for (const [name, { firstParam, body }] of bodies) {
       if (guards.has(name) || NOT_GUARDS[name] || firstParam !== 'req') continue
       // `resolvePrincipal` counts here as a candidate, not as a guard: a wrapper that asks and then
       // refuses is a guard, and one that only asks is not - which is why the resolver itself is the
       // exclusion above rather than a seed.
-      if (/\b(requirePrincipal|principalRefusal|resolvePrincipal)\(/.test(body) ||
-          [...guards].some((g) => new RegExp(`\\b${g}\\(`).test(body))) {
+      if (
+        /\b(requirePrincipal|principalRefusal|resolvePrincipal)\(/.test(body) ||
+        [...guards].some((g) => new RegExp(`\\b${g}\\(`).test(body))
+      ) {
         guards.add(name)
         grew = true
       }

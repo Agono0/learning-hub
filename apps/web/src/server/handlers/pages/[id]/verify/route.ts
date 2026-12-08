@@ -12,6 +12,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 import { refusal, type IdContext } from '../../_workflow'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 const schema = z.object({ days: z.number().int() })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {

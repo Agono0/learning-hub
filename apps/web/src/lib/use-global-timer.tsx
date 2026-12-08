@@ -26,7 +26,6 @@ import {
   channelForEvent,
   deserializeTimerState,
   extendFocus,
-  formatClock,
   idleTimerState,
   isFocusing,
   liveTimerNotificationKey,
@@ -45,6 +44,7 @@ import {
   type RunningSessionRow,
   type TimerStartConfigInput,
 } from '@learning-hub/core/focus-timer'
+import { formatAppElapsed } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
 import {
   defaultNotificationPrefs,
@@ -644,7 +644,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     () => ({
       state,
       remaining,
-      clock: formatClock(remaining),
+      clock: formatAppElapsed(remaining),
       phaseLabel: describePhase(state),
       plannedMinutes: state.plannedMinutes,
       task: state.task,

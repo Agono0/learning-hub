@@ -14,6 +14,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z
   .object({
     drafts: z.array(markdownTaskDraftSchema).min(1).max(MAX_PASTE_TASKS),

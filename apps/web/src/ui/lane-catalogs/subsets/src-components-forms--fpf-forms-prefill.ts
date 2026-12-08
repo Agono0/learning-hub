@@ -29,6 +29,8 @@ registerLaneCatalogs({
     "fpf.builder.value": "Value for {label}",
     "fpf.builder.visible": "Anyone who has this link can see every value in it. Do not put anything secret in a link.",
     "fpf.builder.yes": "Yes",
+    "fpf.response.changed": "Changed after the link filled it",
+    "fpf.response.prefilled": "Filled from the link",
     "fpf.toggle.hint": "Off by default. A link fills this field only when it names the field by its key.",
     "fpf.toggle.label": "Let a link fill this field",
     "fpf.toggle.readOnly": "A read-only field takes no input, so a link cannot fill it.",

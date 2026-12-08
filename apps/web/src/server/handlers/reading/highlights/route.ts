@@ -34,13 +34,14 @@ import {
   deleteHighlight,
   extractAndSaveHighlights,
   getSource,
+  highlightSourceWorkspace,
   listAnnotationLog,
   listHighlightTrash,
   listHighlights,
   markHighlightsSeen,
   purgeHighlightTrash,
   resurfaceHighlightsQuery,
-  restoreHighlight,
+  restoreHighlightInWorkspace,
   snoozeHighlight,
   triageHighlight,
   updateHighlightLink,
@@ -48,7 +49,14 @@ import {
 import { extractHighlightCandidates, SNOOZE_DAYS } from '@learning-hub/core/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInNamedWorkspace } from '@/server/deck-scope'
 import { sourcesWorkspace } from '../_workspace'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
 
 const resurfaceParamsSchema = z.object({
   mode: z.string().optional(),
@@ -109,6 +117,20 @@ const deleteSchema = z.object({
   id: z.number().int().positive('id required'),
 })
 
+/**
+ * The highlight's own workspace, through its source, compared to the caller's (#8164).
+ *
+ * `highlights` carries no workspace column, so an id alone says nothing about who may touch it. Every
+ * by-id branch below calls this before its operation, and a missing row and a row in another
+ * workspace get the same 404 - neither answer says which ids exist. The operation that follows uses
+ * the same id this checked.
+ */
+function requireHighlightInWorkspace(workspaceId: string, id: number): void {
+  if (highlightSourceWorkspace(id) !== workspaceId) {
+    throw new ApiError(404, 'not found', undefined, 'not_found')
+  }
+}
+
 /** Parse one positive integer query parameter, refusing a malformed one with 400. */
 function positiveParam(raw: string | null, name: string): number {
   const value = Number(raw)
@@ -132,14 +154,19 @@ export const GET = withRoute(async (req: Request) => {
   // The trash view lists whole rows, including the note and the old card link, so the reader can
   // show what would come back before the user restores it.
   if (url.searchParams.get('trash') === '1') {
-    return Response.json({ trash: listHighlightTrash() })
+    return Response.json({ trash: listHighlightTrash({ workspaceId }) })
   }
   const logFor = url.searchParams.get('log')
   if (logFor !== null) {
-    return Response.json({ log: listAnnotationLog(positiveParam(logFor, 'log')) })
+    const logId = positiveParam(logFor, 'log')
+    requireHighlightInWorkspace(workspaceId, logId)
+    return Response.json({ log: listAnnotationLog(logId, { workspaceId }) })
   }
   const sourceId = url.searchParams.get('sourceId')
-  const rows = listHighlights(sourceId ? { sourceId: Number(sourceId) } : {})
+  const rows = listHighlights({
+    ...(sourceId ? { sourceId: Number(sourceId) } : {}),
+    workspaceId,
+  })
   return Response.json({ highlights: rows })
 })
 
@@ -151,7 +178,9 @@ export const POST = withRoute(async (req: Request) => {
   )
 
   if ('restoreTrashId' in body) {
-    const result = restoreHighlight(body.restoreTrashId)
+    // The workspace was resolved above for every other branch on this route; the restore is the one
+    // that writes, so it is the one that must not skip it (#7779).
+    const result = restoreHighlightInWorkspace(body.restoreTrashId, workspaceId)
     if (result.ok) return Response.json({ ok: true, highlight: result.highlight })
     // A gone entry is 404; a closed window is 410 (it was there, it is not any more); the other two
     // refusals are conflicts with the current state, so 409 with the reason named.
@@ -171,7 +200,10 @@ export const POST = withRoute(async (req: Request) => {
 
   if ('seenIds' in body) {
     // explicit resurface-seen: promote-if-known for the shown highlights only
-    const updated = markHighlightsSeen(body.seenIds)
+    // The resurface queue is the caller's own, so an id from another workspace is dropped rather
+    // than refusing the batch: a stale client should not lose the ids it legitimately showed (#8164).
+    const mine = body.seenIds.filter((id) => highlightSourceWorkspace(id) === workspaceId)
+    const updated = markHighlightsSeen(mine)
     return Response.json({ ok: true, seen: updated })
   }
 
@@ -204,10 +236,11 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.edit' }))
   const body = await readJson(req, z.union([linkSchema, triageSchema, snoozeSchema]))
 
   if ('snoozeDays' in body) {
+    requireHighlightInWorkspace(workspaceId, body.id)
     const next = snoozeHighlight(body.id, body.snoozeDays)
     if (next === 'not-found')
       return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
@@ -225,6 +258,11 @@ export const PATCH = withRoute(async (req: Request) => {
   }
 
   if (!('action' in body)) {
+    // Linking a highlight to a card reads that card's text into the highlight, so a card in another
+    // workspace is refused. The reading family's own workspace is the string `local`, and a deck
+    // written before decks carried a workspace is install content every workspace already has.
+    if (typeof body.cardId === 'number') requireCardInNamedWorkspace(body.cardId, workspaceId)
+    requireHighlightInWorkspace(workspaceId, body.id)
     const next = updateHighlightLink(body.id, { cardId: body.cardId, note: body.note })
     if (next === 'not-found')
       return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
@@ -232,6 +270,7 @@ export const PATCH = withRoute(async (req: Request) => {
       return Response.json({ error: 'card not found', code: 'card_not_found' }, { status: 404 })
     return Response.json({ ok: true, highlight: next })
   }
+  requireHighlightInWorkspace(workspaceId, body.id)
   const update = triageHighlight(body.id, body.action)
   if (!update) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, ...update })
@@ -245,6 +284,7 @@ export const DELETE = withRoute(async (req: Request) => {
     return Response.json({ ok: true, purged: purgeHighlightTrash() })
   }
   const body = await readJson(req, deleteSchema)
+  requireHighlightInWorkspace(workspaceId, body.id)
   const trashed = deleteHighlight(body.id)
   if (!trashed) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, trash: trashed })

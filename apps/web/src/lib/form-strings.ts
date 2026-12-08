@@ -3,8 +3,13 @@
  * Arabic note, FFM-006 Arabic note). The form's own labels, help and consent
  * text come from the owner and are never translated here. Numbers use the
  * language's digits and size units use its words.
+ *
+ * Stays a local map rather than a lane: its keys are families (units, files, counts) that the plural
+ * helpers below walk as groups, so flattening them would lose the grouping those helpers iterate.
+ * Reviewed 2026-12-08 and kept under the keep-nested branch.
  */
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { pluralCategory, type PluralCategory } from '@learning-hub/core/i18n/plural'
 
 export type FormLang = 'en' | 'ar'
 
@@ -52,6 +57,15 @@ export interface FormStrings {
   noScriptLink: string
   checkAnswers: string
   uploadFailedNetwork: string
+  /** FFM-004: the save control, what a save says, and what a returning device offers. */
+  draftSave: string
+  draftSaved: string
+  draftSaveFailed: string
+  draftClosed: string
+  draftFoundTitle: string
+  draftFoundBody: string
+  draftUse: string
+  draftDiscard: string
   /** RSF-001: the rating row. One point, announced as "4 of 5". */
   ratingPoint: (point: number, scale: number) => string
   ratingScale: (scale: number) => string
@@ -114,6 +128,16 @@ const enNum = (n: number) => formatNumber(n, 'en')
 /** Arabic-Indic digits and the Arabic separators, which ar-EG resolves to. */
 const arNum = (n: number) => formatNumber(n, 'ar', undefined, 'arab')
 
+/**
+ * The counted noun, chosen by the CLDR category Arabic actually has (FMT-004). A
+ * `n === 1 ? singular : plural` ternary collapses six categories into two and is wrong twice
+ * over: two takes the dual ("ملفين", not "ملفات") and eleven and above take the singular
+ * accusative ("ملفًا"), which is the same word as one and the opposite of what a plural rule
+ * guesses. The number itself is written separately, in the reader's digits.
+ */
+type ArCountForms = Record<PluralCategory, string>
+const arCount = (n: number, forms: ArCountForms) => forms[pluralCategory('ar', n)]
+
 const en: FormStrings = {
   lang: 'en',
   dir: 'ltr',
@@ -161,6 +185,15 @@ const en: FormStrings = {
   noScriptLink: 'Scripts are off. Open the version of this form that works without them.',
   checkAnswers: 'The form could not be sent. Check your answers.',
   uploadFailedNetwork: 'The file could not be uploaded. Check your connection and retry.',
+  draftSave: 'Save and finish later',
+  draftSaved: 'Saved on this device. You can carry on where you left off when you come back.',
+  draftSaveFailed: 'The draft could not be saved. Check your connection and try again.',
+  draftClosed: 'This form cannot save a draft.',
+  draftFoundTitle: 'You have saved answers',
+  draftFoundBody:
+    'This device has answers you saved for this form. Use them to carry on, or start again.',
+  draftUse: 'Use my saved answers',
+  draftDiscard: 'Start again',
   ratingPoint: (p, scale) => `${enNum(p)} of ${enNum(scale)}`,
   ratingScale: (scale) => `Out of ${enNum(scale)}`,
   start: 'Start',
@@ -190,6 +223,17 @@ const en: FormStrings = {
 }
 
 const arUnits: [string, string, string] = ['ميغابايت', 'كيلوبايت', 'بايت']
+/** The counted nouns this module states, one map per noun (FMT-004). */
+const arFiles = { zero: 'ملف', one: 'ملف', two: 'ملفين', few: 'ملفات', many: 'ملفًا', other: 'ملف' }
+const arErrors = { zero: 'خطأ', one: 'خطأ', two: 'خطآن', few: 'أخطاء', many: 'خطأ', other: 'خطأ' }
+const arMinutes = {
+  zero: 'دقيقة',
+  one: 'دقيقة',
+  two: 'دقيقتان',
+  few: 'دقائق',
+  many: 'دقيقة',
+  other: 'دقيقة',
+}
 const ar: FormStrings = {
   lang: 'ar',
   dir: 'rtl',
@@ -206,10 +250,12 @@ const ar: FormStrings = {
     count: 'وصل هذا النموذج إلى الحد الأقصى للردود.',
   },
   sensitive: 'يجمع هذا النموذج معلومات حساسة. شارك فقط ما ترتاح لمشاركته.',
-  errorsToFix: (n) => `${arNum(n)} ${n === 1 ? 'خطأ' : 'أخطاء'} للتصحيح`,
+  errorsToFix: (n) => `${arNum(n)} ${arCount(n, arErrors)} للتصحيح`,
   errorPrefix: 'خطأ',
   required: 'مطلوب',
-  requiredMsg: (l) => `${l} مطلوب`,
+  // No label: Arabic would have to agree with the field's gender, and the form schema does not
+  // carry one. "This field is required" is true of every field and sits beside the field it names.
+  requiredMsg: () => 'هذا الحقل مطلوب',
   chooseOne: 'اختر واحدًا',
   yes: 'نعم',
   send: 'إرسال الرد',
@@ -234,13 +280,21 @@ const ar: FormStrings = {
   noScriptLink: 'السكربتات متوقفة. افتح نسخة النموذج التي تعمل بدونها.',
   checkAnswers: 'تعذّر إرسال النموذج. راجع إجاباتك.',
   uploadFailedNetwork: 'تعذّر رفع الملف. تحقق من الاتصال وأعد المحاولة.',
+  draftSave: 'حفظ ومتابعة لاحقًا',
+  draftSaved: 'حُفظت على هذا الجهاز. يمكنك المتابعة من حيث توقفت عند عودتك.',
+  draftSaveFailed: 'تعذّر حفظ المسودة. تحقق من الاتصال وأعد المحاولة.',
+  draftClosed: 'لا يمكن حفظ مسودة لهذا النموذج.',
+  draftFoundTitle: 'لديك إجابات محفوظة',
+  draftFoundBody: 'على هذا الجهاز إجابات حفظتها لهذا النموذج. تابع منها أو ابدأ من جديد.',
+  draftUse: 'استخدام إجاباتي المحفوظة',
+  draftDiscard: 'البدء من جديد',
   ratingPoint: (p, scale) => `${arNum(p)} من ${arNum(scale)}`,
   ratingScale: (scale) => `من أصل ${arNum(scale)}`,
   start: 'ابدأ',
   bytes: (n) => sizeText(n, arNum, arUnits),
   limits: (f, b, types) =>
-    `حتى ${arNum(f)} ${f === 1 ? 'ملف' : 'ملفات'}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,
-  timedTitle: (m) => `لهذا النموذج حد زمني ${m === 1 ? 'دقيقة واحدة' : `${arNum(m)} دقيقة`}`,
+    `حتى ${arNum(f)} ${arCount(f, arFiles)}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,
+  timedTitle: (m) => `لهذا النموذج حد زمني ${arNum(m)} ${arCount(m, arMinutes)}`,
   timedAtZero: 'عند انتهاء الوقت تُرسَل الإجابات التي كتبتها كما هي.',
   timedCannotPause: 'تبدأ الساعة عند أول إجابة ولا يمكن إيقافها مؤقتًا.',
   timedRemaining: (clock) => `الوقت المتبقي ${clock}`,
@@ -253,7 +307,7 @@ const ar: FormStrings = {
   timedStartFailed: 'تعذّر بدء الساعة. تحقق من الاتصال وأعد المحاولة.',
   refusal: {
     tooLarge: (b) => `حجم هذا الملف أكبر من ${sizeText(b, arNum, arUnits)}.`,
-    tooMany: (n) => `يمكنك إرفاق ${arNum(n)} ملفات كحد أقصى.`,
+    tooMany: (n) => `يمكنك إرفاق ${arNum(n)} ${arCount(n, arFiles)} كحد أقصى.`,
     typeNotAccepted: (t) => `نوع هذا الملف غير مقبول. استخدم ${typeList(t, '، ')}.`,
     markup: 'ملفات صفحات الويب وSVG غير مقبولة.',
     mismatch: 'الملف لا يطابق نوعه.',

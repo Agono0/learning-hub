@@ -28,7 +28,19 @@ beforeAll(async () => {
 interface Probes {
   route: { kind: 'match' | 'miss'; path?: string | null; method?: string; line?: string }
   asked: { path: string; method: string; status: number; origin: string }
-  origin: { origin: string; sameOrigin: boolean; reason: string }
+  origin: {
+    origin: string
+    sameOrigin: boolean
+    why:
+      | { code: 'same' }
+      | { code: 'notUrl' }
+      | { code: 'scheme'; protocol: string }
+      | { code: 'userinfo' }
+      | { code: 'path' }
+      | { code: 'query' }
+      | { code: 'host'; originHost: string; host: string }
+      | { code: 'port'; originPort: string; hostPort: string }
+  }
   retry: {
     status: number
     retryable: boolean
@@ -90,14 +102,14 @@ describe('whether the guard calls an origin same-origin', () => {
     const probes = await call()
 
     expect(probes.origin.sameOrigin).toBe(true)
-    expect(probes.origin.reason).toContain('names this host and port')
+    expect(probes.origin.why).toEqual({ code: 'same' })
   })
 
   it('refuses another origin and says why in the guard terms', async () => {
     const probes = await call('?origin=https://elsewhere.example')
 
     expect(probes.origin.sameOrigin).toBe(false)
-    expect(probes.origin.reason).toContain('http:')
+    expect(probes.origin.why).toEqual({ code: 'scheme', protocol: 'https:' })
   })
 })
 

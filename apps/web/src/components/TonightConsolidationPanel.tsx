@@ -9,7 +9,7 @@
  * cue playlist, per-card consolidation audits, an acoustic-safety audit, and
  * the modelling assumptions — all honest, all labelled as advisory.
  */
-import { formatAppPercent } from '@/lib/format'
+import { formatAppClock, formatAppPercent } from '@/lib/format'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
@@ -25,6 +25,8 @@ import {
 import { Button, Callout, EmptyState, LoadingStatus, Panel, Skeleton } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface HypnogramSegment {
   stage: 'n1' | 'n2' | 'n3' | 'rem'
@@ -87,7 +89,7 @@ const STAGE_LABELS: Record<HypnogramSegment['stage'], string> = {
 }
 
 const TIER_TONE: Record<'optimal' | 'moderate' | 'marginal', string> = {
-  optimal: 'text-status-success-text dark:text-status-success-text',
+  optimal: 'text-status-success-text',
   moderate: 'text-ac-text dark:text-indigo-400',
   marginal: 'text-tertiary',
 }
@@ -106,6 +108,7 @@ export function TonightConsolidationPanel({
   className,
   onCeilingChange,
 }: TonightConsolidationPanelProps) {
+  const t = useAppTranslator().t
   const [bedtime, setBedtime] = useState('23:00')
   const [wakeTime, setWakeTime] = useState('07:00')
   const [chronotype, setChronotype] = useState(0)
@@ -117,7 +120,7 @@ export function TonightConsolidationPanel({
   }, [maxAcousticDba, onCeilingChange])
 
   const planMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your consolidation'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.consolidation'),
     mutationFn: () =>
       apiSend<TonightPlanPayload>('/api/cognitive/tmr', 'POST', {
         bedtime,
@@ -155,7 +158,7 @@ export function TonightConsolidationPanel({
             <span className="mb-1 flex items-center gap-1">
               <BedDouble className="h-3.5 w-3.5" /> Bedtime
             </span>
-            <input
+            <TemporalInput
               type="time"
               value={bedtime}
               onChange={(e) => setBedtime(e.target.value)}
@@ -166,7 +169,7 @@ export function TonightConsolidationPanel({
             <span className="mb-1 flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" /> Wake
             </span>
-            <input
+            <TemporalInput
               type="time"
               value={wakeTime}
               onChange={(e) => setWakeTime(e.target.value)}
@@ -174,7 +177,9 @@ export function TonightConsolidationPanel({
             />
           </label>
           <label className="text-xs text-tertiary dark:text-faint">
-            <span className="mb-1">Chronotype (owl −1 … lark +1)</span>
+            <span className="mb-1">
+              {t('l11b.consolidation.chronotype.label', { min: -1, max: 1 })}
+            </span>
             <input
               type="range"
               min={-1}
@@ -183,12 +188,14 @@ export function TonightConsolidationPanel({
               value={chronotype}
               onChange={(e) => setChronotype(Number(e.target.value))}
               className="mt-2 w-full accent-indigo-500"
-              aria-label="Chronotype"
+              aria-label={t('l11b.consolidation.chronotype.aria')}
             />
             <span className="font-mono text-11 text-tertiary">{chronotype.toFixed(1)}</span>
           </label>
           <label className="text-xs text-tertiary dark:text-faint">
-            <span className="mb-1">Sleep debt (hours, 0–12)</span>
+            <span className="mb-1">
+              {t('l11b.consolidation.sleepDebt.label', { min: 0, max: 12 })}
+            </span>
             <input
               type="range"
               min={0}
@@ -197,7 +204,7 @@ export function TonightConsolidationPanel({
               value={sleepDebtHours}
               onChange={(e) => setSleepDebtHours(Number(e.target.value))}
               className="mt-2 w-full accent-amber-500"
-              aria-label="Sleep debt hours"
+              aria-label={t('l11b.consolidation.sleepDebt.aria')}
             />
             <span className="font-mono text-11 text-tertiary">{sleepDebtHours}h</span>
           </label>
@@ -214,7 +221,7 @@ export function TonightConsolidationPanel({
               value={maxAcousticDba}
               onChange={(e) => setMaxAcousticDba(Number(e.target.value))}
               className="w-full accent-(--ac-strong)"
-              aria-label="Maximum acoustic dBa"
+              aria-label={t('l11b.consolidation.maxDb.aria')}
             />
           </label>
         </div>
@@ -318,7 +325,7 @@ export function TonightConsolidationPanel({
                     </strong>
                   </span>
                   {plan.unscheduledCardIds.length > 0 && (
-                    <span className="text-status-warning-text dark:text-status-warning-text">
+                    <span className="text-status-warning-text">
                       {plan.unscheduledCardIds.length} cards didn't fit the slow-wave windows
                     </span>
                   )}
@@ -331,9 +338,7 @@ export function TonightConsolidationPanel({
                     >
                       <div className="min-w-0">
                         <span className="font-mono font-semibold text-neutral-800 dark:text-neutral-100">
-                          {String(Math.floor(cue.offsetMinutes / 60)).padStart(2, '0')}:
-                          {String(Math.round(cue.offsetMinutes % 60)).padStart(2, '0')} · card #
-                          {cue.cardId}
+                          {formatAppClock(Math.round(cue.offsetMinutes))} · card #{cue.cardId}
                         </span>
                         <span className="block text-tertiary dark:text-faint">
                           cycle {cue.cycleIndex} · Δ weight {cue.blockDeltaWeight} ·{' '}

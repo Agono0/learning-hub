@@ -21,10 +21,15 @@ import {
 } from '@learning-hub/db/repos/note-card-links'
 import { NOTE_CARD_LINK_LIMIT, summarizeNoteCardLinks } from '@learning-hub/core/integrity'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requireSessionOnly(req, {
+    capability: 'settings.read',
+    message: "The diagnostics screens report this install's own state. Use a signed-in session.",
+  })
   const findings = findDanglingNoteCardLinks(db)
   return Response.json({
     ok: true,
@@ -39,7 +44,10 @@ export const GET = withRoute(async (req: Request) => {
 const repairSchema = z.object({ confirm: z.literal(true) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requireSessionOnly(req, {
+    capability: 'settings.read',
+    message: "The diagnostics screens report this install's own state. Use a signed-in session.",
+  })
   await readJson(req, repairSchema)
   const result = repairDanglingNoteCardLinks(db)
   return Response.json({

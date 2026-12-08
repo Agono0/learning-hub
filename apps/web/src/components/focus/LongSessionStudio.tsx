@@ -46,6 +46,7 @@ import {
   extensionList,
 } from '@learning-hub/core/focus/long/extension'
 import { plannedAndActual, timerDisplay } from '@learning-hub/core/focus/long/overtime'
+import { formatAppElapsed } from '@/lib/format'
 import {
   PROMPT_TEXT,
   type PromptState,
@@ -67,11 +68,12 @@ import {
   wallClockSynchronised,
 } from '@learning-hub/core/focus/clock/room-clock'
 import {
-  WINDOW_SETTING_LABEL,
   sceneNameClaimsBenefit,
   timeCopyViolations,
   usageTimesRecorded,
 } from '@learning-hub/core/focus/clock/time-claims'
+import { en as C4_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4-focus-scene'
+import { ar as C4_AR } from '@learning-hub/core/i18n/catalogs/lanes/c4-focus-scene.ar'
 import { en as LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long'
 import { ar as LANE_AR } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long.ar'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -81,6 +83,7 @@ import { Button, Callout, TextField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { createAppTranslator } from '@/lib/app-translator'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /**
  * This lane's keys live in its own catalog file, in both locales. The index that spreads a lane
@@ -88,7 +91,7 @@ import './focus-lane-catalogs'
  * this panel reads its own two locales directly until that line lands; every key it uses is in the
  * file beside this one.
  */
-const LANE_CATALOGS = { en: LANE_EN, ar: LANE_AR }
+const LANE_CATALOGS = { en: { ...C4_EN, ...LANE_EN }, ar: { ...C4_AR, ...LANE_AR } }
 
 type Phase = 'draft' | 'running' | 'paused' | 'ended'
 
@@ -100,12 +103,9 @@ interface EndedSession {
   extensions: Extension[]
 }
 
-/** mm:ss, used only for the clock face. */
+/** mm:ss, used only for the clock face, in the reader's own digits. */
 function clockText(totalSeconds: number): string {
-  const total = Math.max(0, Math.ceil(totalSeconds))
-  const minutes = Math.floor(total / 60)
-  const seconds = total % 60
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+  return formatAppElapsed(Math.max(0, Math.ceil(totalSeconds)))
 }
 
 export function LongSessionStudio() {
@@ -296,7 +296,7 @@ export function LongSessionStudio() {
   const longSessionNote = ended === null ? null : unusualLengthNote(ended.actualMinutes, false)
 
   return (
-    <div dir={dir} className="panel space-y-4">
+    <GlassPanel radius={18} dir={dir} className="space-y-4 p-4">
       <SectionHeader icon={Timer} title={t('c4b.long.title')} />
       <p className="text-sm text-secondary">{t('c4b.long.subtitle')}</p>
 
@@ -517,7 +517,7 @@ export function LongSessionStudio() {
           onChange={(next) => setRoomClockOn(next)}
         />
         <p className="text-xs text-tertiary">
-          {displayMode.label === 'room-time' ? t('c4b.long.roomTime') : WINDOW_SETTING_LABEL}
+          {displayMode.label === 'room-time' ? t('c4b.long.roomTime') : t('c4.scene.window.label')}
         </p>
         <TextField
           label={t('c4b.long.displayLabel')}
@@ -535,6 +535,6 @@ export function LongSessionStudio() {
           {usageTimesRecorded() === 'session-start-and-end' ? t('c4b.long.recorded') : null}
         </p>
       </div>
-    </div>
+    </GlassPanel>
   )
 }

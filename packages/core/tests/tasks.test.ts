@@ -41,7 +41,7 @@ function base(overrides: Partial<TaskItem> = {}): TaskItem {
     deadline: null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: null,
     order: 3,
     createdAt: '2026-11-21T08:00:00.000Z',
@@ -66,7 +66,7 @@ describe('createTask', () => {
       dueWithTime: false,
       isDone: false,
       doneAt: null,
-      wonthado: false,
+      wontDo: false,
       order: 0,
       createdAt: NOW,
       updatedAt: NOW,
@@ -126,7 +126,7 @@ describe('completeTask / reopenTask', () => {
   })
 
   it('refuses to complete a won\u2019t-do task', () => {
-    const wont = base({ wonthado: true })
+    const wont = base({ wontDo: true })
     expect(() => completeTask(wont, NOW)).toThrow(TaskDomainError)
     try {
       completeTask(wont, NOW)
@@ -136,8 +136,8 @@ describe('completeTask / reopenTask', () => {
   })
 
   it('reopen clears done and won\u2019t-do state', () => {
-    const reopened = reopenTask(base({ isDone: true, doneAt: NOW, wonthado: true }), NOW)
-    expect(reopened).toMatchObject({ isDone: false, doneAt: null, wonthado: false })
+    const reopened = reopenTask(base({ isDone: true, doneAt: NOW, wontDo: true }), NOW)
+    expect(reopened).toMatchObject({ isDone: false, doneAt: null, wontDo: false })
   })
 
   it('passes open tasks through unchanged', () => {
@@ -154,7 +154,7 @@ describe('duplicateTask', () => {
       title: 'Write the parity matrix (copy)',
       isDone: false,
       doneAt: null,
-      wonthado: false,
+      wontDo: false,
       timeSpentOnDay: {},
       order: 4,
       projectId: null,
@@ -182,7 +182,7 @@ describe('duplicateTask', () => {
 
 describe('bulkApply', () => {
   const t1 = base({ id: 1 })
-  const t2 = base({ id: 2, wonthado: true })
+  const t2 = base({ id: 2, wontDo: true })
   const t3 = base({ id: 3, projectId: null, tagIds: [] })
 
   it('completes a selection and skips won\u2019t-do tasks with the reason', () => {
@@ -191,8 +191,8 @@ describe('bulkApply', () => {
     expect(applied.map((t) => t.id)).toEqual([1])
     expect(applied[0]?.isDone).toBe(true)
     expect(skipped).toEqual([
-      { id: 2, reason: 'This task is marked as "won\u2019t do" — unmark it before completing.' },
-      { id: 0, reason: 'not found' },
+      { id: 2, reason: { code: 'domain', domainCode: 'wontdo-cannot-complete' } },
+      { id: 0, reason: { code: 'notFound' } },
     ])
   })
 
@@ -224,7 +224,7 @@ describe('bulkApply', () => {
       NOW,
     )
     expect(applied.map((t) => t.id)).toEqual([3])
-    expect(skipped).toEqual([{ id: 6, reason: 'done tasks cannot be marked won\u2019t do' }])
+    expect(skipped).toEqual([{ id: 6, reason: { code: 'doneCannotWontDo' } }])
   })
 })
 
@@ -262,7 +262,7 @@ describe('validateTask', () => {
     expect(deadline.ok).toBe(true)
     expect(deadline.warnings).toContain('The deadline is earlier than the due date.')
 
-    const mixed = validateTask(base({ isDone: true, doneAt: NOW, wonthado: true }))
+    const mixed = validateTask(base({ isDone: true, doneAt: NOW, wontDo: true }))
     expect(mixed.ok).toBe(true)
     expect(mixed.warnings.length).toBe(1)
   })

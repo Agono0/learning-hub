@@ -8,6 +8,7 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
 import { notes } from './01-content'
 import type { FrictionTrigger } from '@learning-hub/core/types'
 
@@ -67,6 +68,8 @@ export const focusAllowlists = table(
   'focus_allowlists',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
+    actorId: text('actor_id'),
     name: text('name').notNull(),
     domains: text('domains', { mode: 'json' }).$type<string[]>().notNull(),
     apps: text('apps', { mode: 'json' }).$type<string[]>().notNull(),
@@ -78,7 +81,14 @@ export const focusAllowlists = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('focus_allowlist_name_idx').on(t.name)],
+  (t) => [
+    uniqueIndex('focus_allowlist_name_install_uq')
+      .on(t.name)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('focus_allowlist_name_scope_uq')
+      .on(t.workspaceId, t.name)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 
 /** Device-local bridge credentials for the companion focus extension (stripped from sync/backup). */

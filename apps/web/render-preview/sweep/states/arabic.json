@@ -1,7 +1,22 @@
 {
+  "why": "RV-2: the locale is JSON in localStorage and the Arabic catalog must be registered, or the page renders English with RTL layout and looks like a translation bug.",
   "lang": "ar",
   "dir": "rtl",
-  "storage": { "language.locale": "\"ar\"" },
-  "themes": ["light"],
-  "viewports": [[360, 800]]
+  "storage": {
+    "language.locale": "\"ar\""
+  },
+  "themes": [
+    "light"
+  ],
+  "viewports": [
+    [
+      360,
+      800
+    ],
+    [
+      1280,
+      900
+    ]
+  ],
+  "probe": "arabic"
 }

@@ -69,10 +69,21 @@ export function minuteOfStudyDay(at: Date, zone: string, dayStartHour = 0): numb
   return minute < start ? minute + MINUTES_PER_DAY - start : minute - start
 }
 
-/** `HH:MM` for a minute of the study day, so a block can be labelled with its own wall time. */
-export function hhmmOfStudyMinute(minute: number, dayStartHour = 0): string {
+/** The wall minute a study-day minute falls on, wrapped into a day. */
+export function studyMinuteToWallMinute(minute: number, dayStartHour = 0): number {
   const start = clampDayStartHour(dayStartHour) * 60
-  const wall = (((minute + start) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
+  return (((minute + start) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
+}
+
+/**
+ * `HH:MM` for a minute of the study day, so a block can be labelled with its own wall time.
+ *
+ * This is the value form, for a caller that needs the string rather than the text on a screen. A
+ * surface writes the reader's digits by passing the wall minute to the app clock instead:
+ * `formatAppClock(studyMinuteToWallMinute(startMinute, dayStartHour))`.
+ */
+export function hhmmOfStudyMinute(minute: number, dayStartHour = 0): string {
+  const wall = studyMinuteToWallMinute(minute, dayStartHour)
   const h = Math.floor(wall / 60)
   const m = wall % 60
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`

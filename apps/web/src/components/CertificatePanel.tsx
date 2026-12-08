@@ -154,13 +154,7 @@ export function CheckResult({
 
 const REASONS = ['issued_in_error', 'course_withdrawn', 'integrity_finding'] as const
 
-export function CertificatePanel({
-  courseId,
-  locale,
-}: {
-  courseId: number
-  locale?: string
-}) {
+export function CertificatePanel({ courseId, locale }: { courseId: number; locale?: string }) {
   const t = useAppTranslator(locale)
   const [cert, setCert] = useState<CertificateRow | null>(null)
   const [staff, setStaff] = useState(false)

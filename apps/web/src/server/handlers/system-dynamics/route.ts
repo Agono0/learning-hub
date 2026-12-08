@@ -19,6 +19,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { canonicalOr404 } from '../_canonical'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const postSystemDynamicsBodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('evaluate'),

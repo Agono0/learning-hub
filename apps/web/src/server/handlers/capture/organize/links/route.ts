@@ -13,6 +13,8 @@ import { parseLinkList } from '@learning-hub/core/capture/organize-bulk'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+
 const postSchema = z.object({
   text: z.string().min(1).max(200000),
   tags: z.array(z.string().min(1).max(40)).max(20).default([]),
@@ -20,16 +22,16 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const { text, tags, dryRun } = await readJson(req, postSchema)
-  const parsed = parseLinkList(text, captureOrganizeRepo.existingUrlKeys())
+  const parsed = parseLinkList(text, captureOrganizeRepo.existingUrlKeys(principal))
   if (dryRun)
     return Response.json({
       create: parsed.create,
       skipped: parsed.skipped,
       ignored: parsed.ignored,
     })
-  const created = captureOrganizeRepo.createLinkCaptures(parsed.create, tags)
+  const created = captureOrganizeRepo.createLinkCaptures(parsed.create, tags, principal)
   return Response.json(
     { created, skipped: parsed.skipped, ignored: parsed.ignored },
     { status: 201 },

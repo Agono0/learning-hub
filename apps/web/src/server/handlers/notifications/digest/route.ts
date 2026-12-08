@@ -16,6 +16,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
 const runSchema = z
@@ -33,7 +39,7 @@ const runSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.read')
   pageScope(req, 'content.read')
   readQuery(req, querySchema)
@@ -42,7 +48,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, runSchema)

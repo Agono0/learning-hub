@@ -16,7 +16,7 @@ import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chip
 import { TagChip } from '@/components/TagChip'
 import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
-import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
+import { searchKindLabel } from '@/lib/search-kinds'
 import { Marked, matchCountLabel, type SearchMarkRange } from '@/components/SearchMarks'
 import { SavedSearchesPanel } from '@/components/SavedSearchesPanel'
 import { LibrarySearch } from '@/components/search/LibrarySearch'
@@ -37,7 +37,6 @@ import {
   failSearch,
   searchKey,
   searchRequest,
-  searchScopeLabel,
   canLoadMore,
   type SearchPageState,
 } from '@/lib/scoped-search'
@@ -100,8 +99,6 @@ interface ManualEnvelope {
   manual: { title: string; summary: string; steps: string[] } | null
 }
 
-const KIND_LABELS = SEARCH_KIND_LABELS
-
 /**
  * Search tips (F-09, rule 9): the nl-search manual mode's guided steps,
  * shown alongside the keyword-split results when no AI planner is configured.
@@ -139,6 +136,7 @@ function resultHref(href: string, query: string): string {
 
 /** One result row: title, the engine-marked snippet, the match count and the kind. */
 function SearchResultRow({ hit, query }: { hit: SearchHit; query: string }) {
+  const { t } = useAppTranslator()
   const count = matchCountLabel(hit.matchCount)
   return (
     <Link
@@ -147,17 +145,17 @@ function SearchResultRow({ hit, query }: { hit: SearchHit; query: string }) {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-medium text-sm">
-          {hit.title || '(untitled)'}
+          {hit.title || t('srch.hit.untitled')}
           {hit.kind === 'task' && hit.done ? (
             <Badge tone="neutral" className="ms-2 align-middle">
-              done
+              {t('srch.hit.done')}
             </Badge>
           ) : null}
         </span>
         <span className="flex shrink-0 items-center gap-2">
           {count && <span className="text-xs text-tertiary">{count}</span>}
           <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
-            {KIND_LABELS[hit.kind] ?? hit.kind}
+            {searchKindLabel(hit.kind, t)}
           </span>
         </span>
       </div>
@@ -255,7 +253,10 @@ function SearchPageInner() {
           final state server-side and animates client-side only when motionOK()
           allows (reduced-motion / e-ink never see it). */}
       <MotionSurface id="search.page">
-        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle', { n: 17 })} />
+        <PageHeader
+          title={t('search.page.title')}
+          subtitle={t('search.page.subtitle', { n: 17 })}
+        />
       </MotionSurface>
 
       <JournalSearchNotice locale={locale} />
@@ -496,15 +497,13 @@ function SearchPageInner() {
             shown.length > 0 ? (
               <div className="space-y-2">
                 <p className="text-xs text-tertiary">
-                  {shown.length} loaded result{shown.length === 1 ? '' : 's'} ·{' '}
-                  {searchScopeLabel(activeScope)}
-                  {data?.mode === 'like' ? ' · substring fallback (FTS unavailable)' : ''}
-                  {isFetching ? ' · loading…' : ''}
+                  {t('srch.results.count', { count: shown.length })} · {scopeLabel(activeScope, t)}
+                  {data?.mode === 'like' ? ` · ${t('srch.results.fallback')}` : ''}
+                  {isFetching ? ` · ${t('srch.results.loading')}` : ''}
                 </p>
                 {activeScope === 'all' && search.offset === 0 && (
                   <Callout tone="neutral">
-                    Capped overview: up to 24 knowledge hits plus 8 tasks, grouped by scope. Pick a
-                    scope, or use See all, to reach the matches this overview leaves out.
+                    {t('srch.results.capped', { hits: '24', tasks: '8' })}
                   </Callout>
                 )}
                 {activeScope === 'all' && (
@@ -543,7 +542,7 @@ function SearchPageInner() {
                     {shown.some((hit) => hit.kind === 'task') && (
                       <section className="space-y-2">
                         <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
-                          Tasks
+                          {t('srch.tasks.heading')}
                         </h3>
                         <ResultList
                           hits={shown.filter((hit) => hit.kind === 'task')}
@@ -581,15 +580,15 @@ function SearchPageInner() {
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-medium text-sm">
-                              <Marked text={hit.title || '(untitled)'} />
+                              <Marked text={hit.title || t('srch.hit.untitled')} />
                               {hit.kind === 'task' && hit.done ? (
                                 <Badge tone="neutral" className="ms-2 align-middle">
-                                  done
+                                  {t('srch.hit.done')}
                                 </Badge>
                               ) : null}
                             </span>
                             <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
-                              {KIND_LABELS[hit.kind] ?? hit.kind}
+                              {searchKindLabel(hit.kind, t)}
                             </span>
                           </div>
                           <p className="mt-1 text-sm text-tertiary leading-relaxed">
@@ -601,9 +600,7 @@ function SearchPageInner() {
                   </MotionSurface>
                 )}
                 {!search.more && shown.length >= 5000 && (
-                  <Callout tone="neutral">
-                    You reached the browsing limit. Narrow the query to find more specific records.
-                  </Callout>
+                  <Callout tone="neutral">{t('srch.results.limit')}</Callout>
                 )}
                 {search.more && (
                   <button type="button" className="btn-secondary" onClick={search.loadMore}>
@@ -624,7 +621,7 @@ function SearchPageInner() {
               >
                 <p>
                   {t('search.empty.none.body', {
-                    scope: searchScopeLabel(activeScope),
+                    scope: scopeLabel(activeScope, t),
                     query: debounced,
                   })}
                 </p>

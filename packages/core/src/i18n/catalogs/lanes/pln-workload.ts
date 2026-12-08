@@ -20,14 +20,13 @@ export const en: Record<string, string> = {
   'pln.workload.retry': 'Try again',
   'pln.blocks.title': 'Today’s study blocks',
   'pln.clock.label': 'The day, as one clock',
-  'pln.clock.hint': 'Pick a block on the ring, then drag the glass to move it. Its length stays the same.',
+  'pln.clock.hint':
+    'Pick a block on the ring, then drag the glass to move it. Its length stays the same.',
   'pln.clock.idle': 'Pick a block on the ring to move it.',
   'pln.blocks.empty': 'No study blocks are planned for today.',
   'pln.blocks.loading': 'Loading today’s blocks',
   'pln.blocks.error': 'Could not load today’s blocks.',
   'pln.blocks.retry': 'Try again',
-  'pln.blocks.moveTo': 'Start {label} at',
-  'pln.blocks.startAt': 'Start at',
   'pln.blocks.finishedEarly': 'Finished early',
   'pln.blocks.finishedEarlyFor': 'Finished {label} early',
   'pln.blocks.moveFailed': 'Could not move the block. The day is unchanged.',
@@ -35,6 +34,9 @@ export const en: Record<string, string> = {
   'pln.blocks.nothingMoved': 'Moved. No other block needed to change.',
   'pln.blocks.unscheduled':
     '{n, plural, one {# block no longer fits today and stays on your list} other {# blocks no longer fit today and stay on your list}}.',
+  'pln.reschedule.moved': 'Task {task} moved from {from} to {to}',
+  'pln.reschedule.unscheduled':
+    'Task {task}: {minutes, plural, one {# minute} other {# minutes}} found no room and stay on the task list',
   'pln.blocks.undo': 'Undo',
   'pln.blocks.undone': 'Undone.',
   'pln.blocks.note': 'Blocks never move into the past or onto a pinned block.',

@@ -68,7 +68,7 @@ export function DeadlinesCard() {
   }, [zoneSetting])
 
   const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that deadline'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.deadline'),
     mutationFn: (d: Deadline[]) =>
       apiSend<Response>('/api/planner/deadlines', 'POST', { zone, deadlines: d }),
   })
@@ -148,7 +148,7 @@ export function DeadlinesCard() {
                   </span>
                   {s && <span className="text-xs text-secondary">{t(`pln.deadlines.${s}`)}</span>}
                   {check.data?.bindingId === d.id && (
-                    <span className="text-xs text-indigo-500">{t('pln.deadlines.binding')}</span>
+                    <span className="text-xs text-indigo-400">{t('pln.deadlines.binding')}</span>
                   )}
                   <Button
                     variant="ghost"

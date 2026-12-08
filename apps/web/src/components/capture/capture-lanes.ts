@@ -15,14 +15,17 @@
  */
 export const COMPONENT_CAPTURE_LANES = [
   'a16-capture-accessibility',
+  'a16-capture-clipper',
   'a16-capture-ocr',
   'a16-capture-quick',
   'a16-capture-routing',
   'a16-capture-scan',
   'a16-capture-settings',
+  'a16-capture-share',
   'a16-capture-storage',
   'a16-capture-templates',
   'a16-conversion-fidelity',
+  'a16-watched-folders',
   'c1-capture-intake',
   'cap-consent',
   'cap-i18n',

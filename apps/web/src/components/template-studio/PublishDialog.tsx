@@ -232,7 +232,10 @@ export function PublishDialog({
         <fieldset className="space-y-2" disabled={busy}>
           <legend className="text-sm font-semibold">{t('l11d.publish.visibility')}</legend>
           {(['invite', 'link'] as const).map((v) => (
-            <label key={v} className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
+            <label
+              key={v}
+              className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11"
+            >
               <input
                 type="radio"
                 name="publish-visibility"
@@ -260,7 +263,7 @@ export function PublishDialog({
         />
         <TextField
           label={t('l11d.publish.noteLabel')}
-          hint={t('l11d.publish.noteHint', { count: note.length, limit: CHANGE_NOTE_MAX })}
+          hint={t('l11d.publish.noteHint', { count: note.length ?? 0, limit: CHANGE_NOTE_MAX })}
           value={note}
           disabled={busy}
           onChange={(e) => setNote(e.target.value)}

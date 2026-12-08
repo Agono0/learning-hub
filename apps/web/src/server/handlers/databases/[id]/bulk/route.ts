@@ -7,6 +7,13 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, cell, type DatabaseContext } from '../../route'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['row.read', 'row.write'],
+} as const
+
 const change = z.discriminatedUnion('kind', [
   z
     .object({
@@ -39,7 +46,7 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   )
 })
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params,
     input = await readJson(req, schema)
   return databaseAction(() =>

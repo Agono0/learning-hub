@@ -94,6 +94,18 @@ describe('the extension reads one catalog in both languages', () => {
     }
   })
 
+  it('renders a page attribute from a sentence, not from the key', () => {
+    // A placeholder, title or aria-label is read by a person and never reaches `innerText`, so a
+    // raw-key check that reads the text misses it. This is the one the pairing form failed: the
+    // token and address inputs printed `capture.ext.popup.tokenPlaceholder` and
+    // `capture.ext.popup.originPlaceholder` in both languages because the catalogs did not carry
+    // the two keys the page asked for.
+    for (const { file, key } of pageKeys()) {
+      expect(translate('en', key), `${file}: ${key}`).not.toBe(key)
+      expect(translate('ar', key), `${file}: ${key}`).not.toBe(key)
+    }
+  })
+
   it('keeps a sentence out of the source: no key reads back as itself', () => {
     for (const { pattern } of referencedKeys()) {
       for (const key of matches(pattern, en)) {
@@ -216,7 +228,7 @@ describe('the blocked page in Arabic', () => {
   })
 })
 
-describe('no placeholder slot reaches the page (ext-render)', () => {
+describe("no placeholder slot reaches the page, and no popup field error is its own key", () => {
   it('words the port rule without a {fallback} slot when the caller has no fallback', () => {
     for (const locale of ['en', 'ar'] as const) {
       const said = translate(locale, 'capture.a11y.pairing.portRange', { min: 1024, max: 65535 })
@@ -236,12 +248,23 @@ describe('no placeholder slot reaches the page (ext-render)', () => {
     expect(said).not.toMatch(/\{\w+\}/)
   })
 
-  it('leaves no slot open for the popup field errors, in either language', () => {
+  it('leaves no slot open for the popup field errors, and no field error reads back as its key', () => {
+    // popup.ts maps the a11y module's pairing keys to the sentences the popup words itself
+    // (PAIRING_ERROR_KEYS). A key in that map that neither catalog carries resolves to itself, so
+    // the person reads `capture.ext.popup.portRange` in the port field instead of the rule - which
+    // is what a key with no lane behind it looks like, and what this assertion now catches.
     for (const locale of ['en', 'ar'] as const) {
-      for (const key of ['capture.ext.popup.portRange', 'capture.a11y.pairing.tokenEmpty']) {
-        expect(translate(locale, key, { min: 1024, max: 65535 }), `${locale} ${key}`).not.toMatch(
-          /\{\w+\}/,
-        )
+      for (const key of [
+        'capture.ext.popup.portRange',
+        'capture.a11y.pairing.tokenEmpty',
+        'capture.a11y.pairing.portRange',
+      ]) {
+        const said = translate(locale, key, { min: 1024, max: 65535 })
+        expect(said, `${locale} ${key}`).not.toBe(key)
+        // The a11y sentence keeps its {fallback} slot when the caller has no fallback to give it.
+        if (key !== 'capture.a11y.pairing.portRange') {
+          expect(said, `${locale} ${key}`).not.toMatch(/\{\w+\}/)
+        }
       }
     }
   })

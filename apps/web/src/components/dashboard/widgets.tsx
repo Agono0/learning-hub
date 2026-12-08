@@ -21,9 +21,13 @@
  */
 import { DASHBOARD_ORDER_KEY, mergeWidgetOrder, parseSavedOrder } from './widget-order'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { readResultOf } from '@/lib/read-state'
 import { formatAppNumber } from '@/lib/format'
 import React from 'react'
 import Link from 'next/link'
+import { TodayHeroTile, TodayStatTiles } from './TodayHero'
+import { QuickReviewWidget } from '../QuickReviewWidget'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion, useReducedMotion, MotionSurface, MotionItem } from '@/motion'
 import type { TargetAndTransition } from '@/motion'
@@ -59,10 +63,12 @@ import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { loopDetail, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
-import { GlassPanel } from '@/components/ui/glass-panel'
+import { GlassLayer, GlassPanel } from '@/components/ui/glass-panel'
+import { cn } from '@/lib/utils'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 import { RecentPinnedWidget } from './RecentPinnedWidget'
+import { isAppRelativePath } from '@learning-hub/core/designer/plugin-data'
 
 export interface WidgetProps {
   data: DashboardData
@@ -124,7 +130,14 @@ export function HoverLiftSection({
 }) {
   const reduced = useReducedMotion()
   return (
-    <motion.section whileHover={reduced ? undefined : TILE_LIFT} className={className}>
+    // The section is the card, so the glass is mounted inside it rather than around it: a wrapper
+    // would add a box between the grid item and its content, and a motion prop would have to travel
+    // through GlassPanel's types to get the lift back.
+    <motion.section
+      whileHover={reduced ? undefined : TILE_LIFT}
+      className={cn('isolate relative', className)}
+    >
+      <GlassLayer radius={18} />
       {children}
     </motion.section>
   )
@@ -177,7 +190,7 @@ function StatsWidget({ data: d }: WidgetProps) {
         label={c('dash.stats.dailyQuest', 'Daily quest')}
         value={
           questDone ? (
-            <span className="text-status-success-text dark:text-status-success-text">
+            <span className="text-status-success-text">
               {c('dash.stats.done', 'Done')}
             </span>
           ) : d.quest ? (
@@ -295,7 +308,7 @@ function QuoteWidget({ data: d }: WidgetProps) {
     onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
   })
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader icon={QuoteIcon} title={c('dash.quote.title', 'Daily quote')} />
       {d.quote ? (
         <blockquote className="mt-3">
@@ -334,7 +347,7 @@ function QuoteWidget({ data: d }: WidgetProps) {
 function AgendaWidget({ data: d }: WidgetProps) {
   const { c, tUser } = useDashCopy()
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         title={c('dash.agenda.title', "Today's agenda")}
         count={d.agenda.length > 0 ? d.agenda.length : undefined}
@@ -491,7 +504,7 @@ function ActivityTimelineWidget(_props: WidgetProps) {
   const entries = data?.entries ?? []
   const visible = expanded ? entries : entries.slice(0, TIMELINE_COLLAPSED_ROWS)
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         icon={Activity}
         title={c('dash.timeline.title', 'Activity')}
@@ -586,7 +599,7 @@ function InsightsWidget(_props: WidgetProps) {
   })
   const top = (data?.insights ?? []).find((i) => i.r != null && Math.abs(i.r) >= 0.3)
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         icon={Telescope}
         title={c('dash.insights.title', 'What helps you')}
@@ -638,7 +651,7 @@ const UNTESTED_MAX_ROWS = 5
  * the material or pre-fills the card miner from its excerpt.
  */
 function UntestedMaterialWidget(_props: WidgetProps) {
-  const { c, locale } = useDashCopy()
+  const { c, locale, t } = useDashCopy()
   const [mineText, setMineText] = React.useState<string | null>(null)
   const { data, isLoading } = useQuery<{ items: UntestedItem[]; notesExcluded?: boolean }>({
     queryKey: ['insights-untested'],
@@ -647,7 +660,7 @@ function UntestedMaterialWidget(_props: WidgetProps) {
   })
   const items = data?.items ?? []
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         icon={BookOpen}
         title={c('dash.untested.title', 'Read but never tested')}
@@ -713,11 +726,7 @@ function UntestedMaterialWidget(_props: WidgetProps) {
           </ul>
           {items.length > UNTESTED_MAX_ROWS && (
             <p className="mt-2 text-xs text-tertiary">
-              {c(
-                'dash.untested.more',
-                `and ${items.length - UNTESTED_MAX_ROWS} more read-but-untested items.`,
-                { count: items.length - UNTESTED_MAX_ROWS },
-              )}
+              {t('dash.untested.more', { count: items.length - UNTESTED_MAX_ROWS })}
             </p>
           )}
         </>
@@ -796,7 +805,7 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
   const last = data?.lastSession ?? null
 
   return (
-    <HoverLiftSection className="panel h-full">
+    <HoverLiftSection className="h-full">
       <SectionHeader
         icon={Shapes}
         title={c('dash.cat.title', 'Categorization')}
@@ -871,7 +880,28 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
 
 import { timerWidgetDef } from './TimerWidget'
 
+/**
+ * The hero block and the quick-review strip used to render as a fixed block above the grid, so
+ * customize mode could not touch them and, since #2209, they left the screen entirely while the
+ * learner edited the page they are part of. As placements they are two more cells: movable,
+ * hideable, and present in the editor like everything else.
+ */
+function HeroWidget({ data }: WidgetProps) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <TodayHeroTile data={data} />
+      <TodayStatTiles data={data} />
+    </div>
+  )
+}
+
+function QuickReviewStripWidget() {
+  return <QuickReviewWidget className="bento-lg" />
+}
+
 export const BUILT_IN_WIDGETS: WidgetDef[] = [
+  { id: 'hero', title: 'Today', span: 'full', component: HeroWidget },
+  { id: 'quick-review', title: 'Quick review', span: 'full', component: QuickReviewStripWidget },
   { id: 'daily-loop', title: 'Review loop', span: 'full', component: DailyLoopWidget },
   { id: 'stats', title: 'Stats', span: 'full', component: StatsWidget },
   timerWidgetDef,
@@ -906,34 +936,45 @@ export const DEFAULT_ORDER = BUILT_IN_WIDGETS.map((w) => w.id)
 /** Generic renderer for declarative plugin widgets (text-only, zod-checked). */
 function PluginWidget({ def }: { def: PluginWidgetDef }) {
   const { c } = useDashCopy()
-  const { data } = useQuery<{ items?: Array<{ title: string; detail?: string }> }>({
+  const read = useQuery<{ items?: Array<{ title: string; detail?: string }> }>({
     queryKey: ['plugin-widget', def.id],
     queryFn: () => apiGet(def.dataHref!),
-    enabled: Boolean(def.dataHref),
+    enabled: Boolean(def.dataHref) && isAppRelativePath(def.dataHref!),
     staleTime: 60_000,
   })
-  const items = (data?.items ?? []).slice(0, 6)
+  // A failed read used to draw the empty sentence, which is a claim about what the plugin returned
+  // made by a request that never came back (#7977). The guard picks the branch, so the empty
+  // sentence can only be reached by an answer that arrived and had nothing in it.
+  const state = readResultOf(read)
   const body = def.dataHref ? (
-    items.length > 0 ? (
-      <ul className="mt-3 space-y-1.5 text-sm">
-        {items.map((it, i) => (
-          <li key={i} className="flex items-baseline gap-2">
-            <span className="min-w-0 flex-1 truncate">
-              <bdi>{it.title}</bdi>
-            </span>
-            {it.detail && (
-              <span className="shrink-0 text-xs text-tertiary">
-                <bdi>{it.detail}</bdi>
+    <ReadOutcome
+      state={state}
+      what={def.title}
+      onRetry={() => void read.refetch()}
+      isEmpty={(d) => (d.items ?? []).length === 0}
+      empty={
+        <p className="mt-3 text-sm text-tertiary">
+          {c('dash.plugin.empty', 'Nothing from the plugin yet.')}
+        </p>
+      }
+    >
+      {(d) => (
+        <ul className="mt-3 space-y-1.5 text-sm">
+          {(d.items ?? []).slice(0, 6).map((it, i) => (
+            <li key={i} className="flex items-baseline gap-2">
+              <span className="min-w-0 flex-1 truncate">
+                <bdi>{it.title}</bdi>
               </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p className="mt-3 text-sm text-tertiary">
-        {c('dash.plugin.empty', 'Nothing from the plugin yet.')}
-      </p>
-    )
+              {it.detail && (
+                <span className="shrink-0 text-xs text-tertiary">
+                  <bdi>{it.detail}</bdi>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </ReadOutcome>
   ) : (
     def.description && <p className="mt-3 text-sm text-tertiary">{def.description}</p>
   )
@@ -958,9 +999,18 @@ export function useDashboardWidgets(): {
   widgets: WidgetDef[]
   order: string[]
   setOrder: (ids: string[]) => void
+  /** The plugin-contribution read, so the page can say it failed instead of showing fewer widgets. */
+  contribFailed: boolean
+  contribError: unknown
+  refetchContrib: () => void
 } {
   const [order, setOrderState] = React.useState<string[]>(DEFAULT_ORDER)
-  const { data: contrib } = useQuery<{
+  const {
+    data: contrib,
+    isError: contribFailed,
+    error: contribError,
+    refetch: refetchContrib,
+  } = useQuery<{
     dashboardWidgets: PluginWidgetDef[]
   }>({
     queryKey: ['plugin-contributions'],
@@ -999,5 +1049,5 @@ export function useDashboardWidgets(): {
     }
   }
 
-  return { widgets: ordered, order: ordered.map((w) => w.id), setOrder }
+  return { widgets: ordered, order: ordered.map((w) => w.id), setOrder, contribFailed, contribError, refetchContrib }
 }

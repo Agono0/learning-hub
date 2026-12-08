@@ -11,6 +11,8 @@ import { robotsTxt } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '../../../sites/guard'
 
+export const access = { public: true, scope: 'possession' } as const
+
 export const GET = withRoute(async (req: Request) => {
   const publicId = publicSiteIdParam(req)
   const site = sitesRepo.siteByPublicId(publicId)

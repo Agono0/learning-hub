@@ -62,7 +62,7 @@ describe('findDynamicKeyCalls', () => {
 
   it('ignores a call in a comment or inside a string', () => {
     const source = [
-      "// t(fromAComment)",
+      '// t(fromAComment)',
       '/* t(alsoInAComment) */',
       "const label = 'call t(insideAString) please'",
       "t('real.key')",
@@ -71,7 +71,7 @@ describe('findDynamicKeyCalls', () => {
   })
 
   it('reads a multi-line argument and a second argument without losing the call', () => {
-    const calls = findDynamicKeyCalls("t(\n  key,\n  { count: 2 },\n)")
+    const calls = findDynamicKeyCalls('t(\n  key,\n  { count: 2 },\n)')
     assert.equal(calls.length, 1)
     assert.equal(calls[0].argument.split('\n')[0], 'key,')
   })

@@ -20,6 +20,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { canonicalOr404 } from '../_canonical'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const TelemetrySchema = z.object({
   responseLatencyMs: z.number().min(0).max(3_600_000).default(3500),
   baselineLatencyMs: z.number().positive().max(3_600_000).optional(),

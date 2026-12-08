@@ -7,6 +7,12 @@ import { cancelWorkspaceDelete } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'danger.delete-workspace',
+} as const
+
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
   actorId: z.string().trim().min(1).max(200),

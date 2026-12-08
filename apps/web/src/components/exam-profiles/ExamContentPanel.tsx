@@ -14,7 +14,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiDownload, apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { Button, Callout, Panel, SelectField, TextField } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout } from '@/ui/Feedback'
+import { SelectField, TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './exam-profiles-lane-catalogs'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
@@ -407,6 +411,15 @@ export function ExamContentView({
         >
           {t('exam.content.templates.save')}
         </Button>
+        {/* The empty claim below is already gated on the data, so a failed read drew the section
+            with nothing in it and no sentence at all. This is the sentence. */}
+        {templatesQ.isError ? (
+          <LocalizedLoadFailure
+            error={templatesQ.error}
+            what={t('failure.what.examTemplates')}
+            onRetry={() => void templatesQ.refetch()}
+          />
+        ) : null}
         {templatesQ.data && (templatesQ.data.templates ?? []).length === 0 && (
           <p className="text-sm text-tertiary">{t('exam.content.templates.empty')}</p>
         )}

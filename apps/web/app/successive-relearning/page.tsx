@@ -36,11 +36,11 @@ export default function SuccessiveRelearningPage() {
               <Repeat className="h-3.5 w-3.5" />
               <span>{t('s4.el.successiveRelearning.badge.rawson')}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-status-success-text dark:text-status-success-text">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-status-success-text">
               <Award className="h-3.5 w-3.5" />
               <span>{t('s4.el.successiveRelearning.badge.utility')}</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-status-warning-text dark:text-status-warning-text">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-status-warning-text">
               <Flame className="h-3.5 w-3.5" />
               <span>{t('s4.el.successiveRelearning.badge.savings')}</span>
             </span>
@@ -72,14 +72,14 @@ export default function SuccessiveRelearningPage() {
           </div>
           <div className="space-y-1">
             <span className="font-semibold text-strong flex items-center gap-1.5">
-              <Repeat className="h-4 w-4 text-status-success-text dark:text-status-success-text" />
+              <Repeat className="h-4 w-4 text-status-success-text" />
               {t('s4.el.successiveRelearning.foundations.deceleration.title')}
             </span>
             <p>{t('s4.el.successiveRelearning.foundations.deceleration.body')}</p>
           </div>
           <div className="space-y-1">
             <span className="font-semibold text-strong flex items-center gap-1.5">
-              <BookOpen className="h-4 w-4 text-status-warning-text dark:text-status-warning-text" />
+              <BookOpen className="h-4 w-4 text-status-warning-text" />
               {t('s4.el.successiveRelearning.foundations.savings.title')}
             </span>
             <p>{t('s4.el.successiveRelearning.foundations.savings.body')}</p>

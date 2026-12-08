@@ -22,6 +22,8 @@ import {
   type ReachLine,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../client'
+import { requireContentScope, type ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { withTransaction, type Transaction } from '../transaction'
 import {
   courseExamAttempts,
@@ -83,10 +85,12 @@ function liveItems(db: Db, bankId: number): BankItem[] {
 
 /** The bank and version one course reads, or null when it reads none. */
 export function courseBankPin(
+  scope: ContentScope,
   courseId: number,
   database?: LearningHubDB,
 ): { bankId: number; pinnedVersion: number } | null {
   const db = database ?? getDb()
+  const workspaceId = requireContentScope(scope, 'courseBankPin')
   return (
     db
       .select({
@@ -94,7 +98,12 @@ export function courseBankPin(
         pinnedVersion: courseQuestionBankPins.pinnedVersion,
       })
       .from(courseQuestionBankPins)
-      .where(eq(courseQuestionBankPins.courseId, courseId))
+      .where(
+        and(
+          eq(courseQuestionBankPins.courseId, courseId),
+          inCurriculumWorkspace(courseQuestionBankPins.workspaceId, workspaceId),
+        ),
+      )
       .get() ?? null
   )
 }
@@ -105,16 +114,22 @@ export function courseBankPin(
  * whatever the course pins today.
  */
 export function examItemsAtVersion(
+  scope: ContentScope,
   bankId: number,
   version: number,
   database?: LearningHubDB,
 ): BankItem[] | null {
   const db = database ?? getDb()
+  const workspaceId = requireContentScope(scope, 'examItemsAtVersion')
   const row = db
     .select({ snapshot: questionBankVersions.snapshot })
     .from(questionBankVersions)
     .where(
-      and(eq(questionBankVersions.bankId, bankId), eq(questionBankVersions.version, version)),
+      and(
+        eq(questionBankVersions.bankId, bankId),
+        eq(questionBankVersions.version, version),
+        inCurriculumWorkspace(questionBankVersions.workspaceId, workspaceId),
+      ),
     )
     .get()
   return row ? row.snapshot : null
@@ -122,13 +137,14 @@ export function examItemsAtVersion(
 
 /** The items a course's exam draws from, frozen at the version it pinned (rule 4). */
 export function examItemsForCourse(
+  scope: ContentScope,
   courseId: number,
   database?: LearningHubDB,
 ): { bankId: number; bankVersion: number; items: BankItem[] } | null {
   const db = database ?? getDb()
-  const pin = courseBankPin(courseId, db)
+  const pin = courseBankPin(scope, courseId, db)
   if (!pin) return null
-  const items = examItemsAtVersion(pin.bankId, pin.pinnedVersion, db)
+  const items = examItemsAtVersion(scope, pin.bankId, pin.pinnedVersion, db)
   if (!items) return null
   return { bankId: pin.bankId, bankVersion: pin.pinnedVersion, items }
 }
@@ -165,8 +181,26 @@ function pinsForBank(db: Db, bankId: number): CoursePin[] {
     }))
 }
 
-function bankRow(db: Db, bankId: number) {
-  return db.select().from(questionBanks).where(eq(questionBanks.id, bankId)).get() ?? null
+/**
+ * The bank, only inside the workspace it belongs to (#7074).
+ *
+ * Every entry point below starts here, so a bank from another workspace answers "unknown bank"
+ * rather than being read, and the rows that hang off it - items, versions, pins, attempts - are
+ * reached only through a bank this read already established.
+ */
+function bankRow(db: Db, bankId: number, workspaceId: string | null) {
+  return (
+    db
+      .select()
+      .from(questionBanks)
+      .where(
+        and(
+          eq(questionBanks.id, bankId),
+          inCurriculumWorkspace(questionBanks.workspaceId, workspaceId),
+        ),
+      )
+      .get() ?? null
+  )
 }
 
 function itemRow(db: Db, bankId: number, key: string) {
@@ -200,9 +234,11 @@ function publish(
   by: string,
   now: number,
   note: string,
+  workspaceId: string | null,
 ): void {
   tx.insert(questionBankVersions)
     .values({
+      workspaceId,
       bankId,
       version,
       snapshot: liveItems(tx, bankId),
@@ -218,14 +254,17 @@ function publish(
 }
 
 export function createBank(
+  scope: ContentScope,
   input: { ownerId: string; title: string; description?: string | null },
   now: number = Date.now(),
   database?: LearningHubDB,
 ): { id: number; version: number } {
+  const workspaceId = requireContentScope(scope, 'createBank')
   return withTransaction((tx) => {
     const row = tx
       .insert(questionBanks)
       .values({
+        workspaceId,
         ownerId: input.ownerId,
         title: input.title,
         description: input.description ?? null,
@@ -237,6 +276,7 @@ export function createBank(
       .all()[0]!
     tx.insert(questionBankVersions)
       .values({
+        workspaceId,
         bankId: row.id,
         version: 1,
         snapshot: [],
@@ -249,9 +289,23 @@ export function createBank(
   }, database)
 }
 
-export function listBanks(ownerId: string, database?: LearningHubDB): BankSummary[] {
+export function listBanks(
+  scope: ContentScope,
+  ownerId: string,
+  database?: LearningHubDB,
+): BankSummary[] {
   const db = database ?? getDb()
-  const rows = db.select().from(questionBanks).where(eq(questionBanks.ownerId, ownerId)).all()
+  const workspaceId = requireContentScope(scope, 'listBanks')
+  const rows = db
+    .select()
+    .from(questionBanks)
+    .where(
+      and(
+        eq(questionBanks.ownerId, ownerId),
+        inCurriculumWorkspace(questionBanks.workspaceId, workspaceId),
+      ),
+    )
+    .all()
   if (rows.length === 0) return []
   const ids = rows.map((r) => r.id)
   const counts = new Map(
@@ -280,9 +334,14 @@ export function listBanks(ownerId: string, database?: LearningHubDB): BankSummar
     .sort((a, b) => a.title.localeCompare(b.title))
 }
 
-export function getBank(bankId: number, database?: LearningHubDB): BankView | null {
+export function getBank(
+  scope: ContentScope,
+  bankId: number,
+  database?: LearningHubDB,
+): BankView | null {
   const db = database ?? getDb()
-  const bank = bankRow(db, bankId)
+  const workspaceId = requireContentScope(scope, 'getBank')
+  const bank = bankRow(db, bankId, workspaceId)
   if (!bank) return null
   const reach = reachList(pinsForBank(db, bankId), bank.version)
   const items = db
@@ -326,6 +385,7 @@ export function getBank(bankId: number, database?: LearningHubDB): BankView | nu
 }
 
 export function addBankItem(
+  scope: ContentScope,
   bankId: number,
   exercise: Record<string, unknown>,
   by: string,
@@ -333,7 +393,8 @@ export function addBankItem(
   database?: LearningHubDB,
 ): { ok: true; key: string; version: number } | { ok: false; error: BankError } {
   const db = database ?? getDb()
-  const bank = bankRow(db, bankId)
+  const workspaceId = requireContentScope(scope, 'addBankItem')
+  const bank = bankRow(db, bankId, workspaceId)
   if (!bank) return { ok: false, error: { code: 'unknown_bank', bankId } }
   if (!exercise || typeof exercise !== 'object' || Object.keys(exercise).length === 0) {
     return { ok: false, error: { code: 'empty_item' } }
@@ -349,6 +410,7 @@ export function addBankItem(
     const version = nextVersion(bank.version)
     tx.insert(questionBankItems)
       .values({
+        workspaceId,
         bankId,
         key,
         exercise,
@@ -358,20 +420,22 @@ export function addBankItem(
         updatedAt: now,
       })
       .run()
-    publish(tx, bankId, version, by, now, `Added ${key}`)
+    publish(tx, bankId, version, by, now, `Added ${key}`, workspaceId)
     return { ok: true as const, key, version }
   }, db)
 }
 
 /** What an edit would reach, and whether it may be saved. Reads only, writes nothing (rule 2). */
 export function previewBankItemEdit(
+  scope: ContentScope,
   bankId: number,
   key: string,
   next: Record<string, unknown>,
   database?: LearningHubDB,
 ): { ok: true; decision: ItemEditDecision } | { ok: false; error: BankError } {
   const db = database ?? getDb()
-  const bank = bankRow(db, bankId)
+  const workspaceId = requireContentScope(scope, 'previewBankItemEdit')
+  const bank = bankRow(db, bankId, workspaceId)
   if (!bank) return { ok: false, error: { code: 'unknown_bank', bankId } }
   const item = itemRow(db, bankId, key)
   if (!item) return { ok: false, error: { code: 'unknown_item', key } }
@@ -387,6 +451,7 @@ export function previewBankItemEdit(
 }
 
 export function editBankItem(
+  scope: ContentScope,
   bankId: number,
   key: string,
   next: Record<string, unknown>,
@@ -395,7 +460,8 @@ export function editBankItem(
   database?: LearningHubDB,
 ): { ok: true; version: number; decision: ItemEditDecision } | { ok: false; error: BankError } {
   const db = database ?? getDb()
-  const preview = previewBankItemEdit(bankId, key, next, db)
+  const workspaceId = requireContentScope(scope, 'editBankItem')
+  const preview = previewBankItemEdit(scope, bankId, key, next, db)
   if (!preview.ok) return preview
   if (preview.decision.refusal) {
     return {
@@ -403,20 +469,21 @@ export function editBankItem(
       error: { code: 'marks_awarded', courses: preview.decision.refusal.courses },
     }
   }
-  const bank = bankRow(db, bankId)!
+  const bank = bankRow(db, bankId, workspaceId)!
   return withTransaction((tx) => {
     const version = nextVersion(bank.version)
     tx.update(questionBankItems)
       .set({ exercise: next, version, updatedAt: now })
       .where(and(eq(questionBankItems.bankId, bankId), eq(questionBankItems.key, key)))
       .run()
-    publish(tx, bankId, version, by, now, `Edited ${key}`)
+    publish(tx, bankId, version, by, now, `Edited ${key}`, workspaceId)
     return { ok: true as const, version, decision: preview.decision }
   }, db)
 }
 
 /** Archives an item. Refused while a pinned snapshot still holds it (rule 5). */
 export function archiveBankItem(
+  scope: ContentScope,
   bankId: number,
   key: string,
   by: string,
@@ -424,7 +491,8 @@ export function archiveBankItem(
   database?: LearningHubDB,
 ): { ok: true; version: number } | { ok: false; error: BankError } {
   const db = database ?? getDb()
-  const bank = bankRow(db, bankId)
+  const workspaceId = requireContentScope(scope, 'archiveBankItem')
+  const bank = bankRow(db, bankId, workspaceId)
   if (!bank) return { ok: false, error: { code: 'unknown_bank', bankId } }
   if (!itemRow(db, bankId, key)) return { ok: false, error: { code: 'unknown_item', key } }
   const pins = pinsForBank(db, bankId).map((p) => ({
@@ -442,24 +510,28 @@ export function archiveBankItem(
       .set({ archivedAt: now, updatedAt: now })
       .where(and(eq(questionBankItems.bankId, bankId), eq(questionBankItems.key, key)))
       .run()
-    publish(tx, bankId, version, by, now, `Removed ${key}`)
+    publish(tx, bankId, version, by, now, `Removed ${key}`, workspaceId)
     return { ok: true as const, version }
   }, db)
 }
 
 /** Pins a course to one version of a bank. No version given pins the current one. */
 export function pinCourseBank(
+  scope: ContentScope,
   input: { courseId: number; bankId: number; version?: number; by: string },
   now: number = Date.now(),
   database?: LearningHubDB,
 ): { ok: true; pinnedVersion: number } | { ok: false; error: BankError } {
   const db = database ?? getDb()
-  const bank = bankRow(db, input.bankId)
+  const workspaceId = requireContentScope(scope, 'pinCourseBank')
+  const bank = bankRow(db, input.bankId, workspaceId)
   if (!bank) return { ok: false, error: { code: 'unknown_bank', bankId: input.bankId } }
   const course = db
     .select({ id: courses.id })
     .from(courses)
-    .where(eq(courses.id, input.courseId))
+    .where(
+      and(eq(courses.id, input.courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)),
+    )
     .get()
   if (!course) return { ok: false, error: { code: 'unknown_course', courseId: input.courseId } }
   const version = input.version ?? bank.version
@@ -473,6 +545,7 @@ export function pinCourseBank(
   if (!exists) return { ok: false, error: { code: 'unknown_version', version } }
   db.insert(courseQuestionBankPins)
     .values({
+      workspaceId,
       courseId: input.courseId,
       bankId: input.bankId,
       pinnedVersion: version,
@@ -487,10 +560,22 @@ export function pinCourseBank(
   return { ok: true, pinnedVersion: version }
 }
 
-export function unpinCourseBank(courseId: number, database?: LearningHubDB): boolean {
+export function unpinCourseBank(
+  scope: ContentScope,
+  courseId: number,
+  database?: LearningHubDB,
+): boolean {
   const db = database ?? getDb()
+  const workspaceId = requireContentScope(scope, 'unpinCourseBank')
   return (
-    db.delete(courseQuestionBankPins).where(eq(courseQuestionBankPins.courseId, courseId)).run()
-      .changes > 0
+    db
+      .delete(courseQuestionBankPins)
+      .where(
+        and(
+          eq(courseQuestionBankPins.courseId, courseId),
+          inCurriculumWorkspace(courseQuestionBankPins.workspaceId, workspaceId),
+        ),
+      )
+      .run().changes > 0
   )
 }

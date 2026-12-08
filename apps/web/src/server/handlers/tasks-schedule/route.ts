@@ -42,7 +42,11 @@ import { and, eq, gte, lte } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
 import { z } from 'zod'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const querySchema = z.object({
   days: z.coerce.number().int().min(1).max(90).default(30),
@@ -68,7 +72,9 @@ function anchorDay(task: TaskRow, zone: string, dayStartHour: number): string | 
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The caller's workspace (#7802): the due-card counts on this calendar are their workspace's cards.
+  const workspaceId = writeScope(principal).workspaceId
   const q = readQuery(req, querySchema)
   const zone = resolveZone(q.zone)
   const dayStartHour = clampDayStartHour(q.dayStartHour ?? 0)
@@ -77,6 +83,8 @@ export const GET = withRoute(async (req: Request) => {
   const from = q.from ?? addDaysToDayKey(today, -q.lookback)
   const keys = studyDayKeys(from, q.days)
 
+  // Every seat's tasks: `task_items` carries no owner and no workspace column, so this read cannot be
+  // narrowed here. Recorded on #3936, which is a migration rather than a handler change.
   const open = listTaskItems({ projectId: 'any', parentId: 'any' })
   const byDay = new Map<string, TaskRow[]>()
   for (const task of open) {
@@ -101,7 +109,14 @@ export const GET = withRoute(async (req: Request) => {
     const rows = db
       .select({ due: cards.due })
       .from(cards)
-      .where(and(eq(cards.suspended, false), gte(cards.due, rangeStart), lte(cards.due, rangeEnd)))
+      .where(
+        and(
+          eq(cards.suspended, false),
+          gte(cards.due, rangeStart),
+          lte(cards.due, rangeEnd),
+          inCallerWorkspace(cards.workspaceId, workspaceId),
+        ),
+      )
       .all()
     dueAt = rows.map((r) => r.due)
   } catch {
@@ -123,6 +138,7 @@ export const GET = withRoute(async (req: Request) => {
 
   // Where the sessions that never happened could go next. The learner's study
   // hours are the budget; a plan is a proposal and this read writes nothing.
+  // The install's one settings row ('default'): a singleton by design, with nothing to scope it to.
   const settings = db.select().from(userSettings).limit(1).all()[0]
   const capacity = {
     hours: settings?.studyHours ?? DEFAULT_STUDY_CAPACITY.hours,
@@ -200,7 +216,7 @@ export const GET = withRoute(async (req: Request) => {
         title: m.session.title,
         toDay: m.toDay,
         due: m.due,
-        time: m.time,
+        timeMinute: m.timeMinute,
       })),
       leftOver: backlogPlan.leftOver.map((s) => ({ taskId: s.taskId, title: s.title })),
     },

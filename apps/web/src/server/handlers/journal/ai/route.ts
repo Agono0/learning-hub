@@ -11,17 +11,24 @@ import { journalAiMayLeaveDevice, journalAiPayload } from '@learning-hub/core/jo
 import { getAISettingsFromDb, getActiveAIClientFromDb, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['ai:invoke', 'content.edit', 'content.read'],
+} as const
 
 /**
  * GET /api/journal/ai?date=YYYY-MM-DD&tzOffset=N — returns the stored AI insight
  * for a day (never calls the provider; instant, offline-friendly).
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const date = url.searchParams.get('date') ?? dayKey(new Date(), tz)
-  const entry = getJournalEntry(date)
+  const entry = getJournalEntry(date, { userId: worldUserId(principal) })
   return Response.json({
     date,
     aiInsight: entry?.aiInsight ?? null,
@@ -93,7 +100,7 @@ function manualReflection(
  * 'manual' }); configured providers get the AI-coach text ({ mode: 'ai' }).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   requirePrincipal(req, { capability: 'ai:invoke' })
   const body = await readJson(req, postInsightSchema)
   const date = body.date ?? dayKey(new Date(), body.tzOffset)
@@ -105,7 +112,8 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   const since = dayKey(new Date(Date.now() - 7 * 86_400_000), body.tzOffset)
-  const week = listJournalEntriesSince(since)
+  // The caller's own week (#7736): the reflection is written from their entries, not the install's.
+  const week = listJournalEntriesSince(since, { userId: worldUserId(principal) })
 
   if (week.length === 0) {
     return Response.json({
@@ -117,7 +125,7 @@ export const POST = withRoute(async (req: Request) => {
   if (!client) {
     // manual mode: reflection prompts replace the AI insight (never dead-ends)
     const insight = manualReflection(date, week)
-    setJournalAiInsight(date, insight)
+    setJournalAiInsight(date, insight, { userId: worldUserId(principal) })
     return Response.json({ ok: true, mode: 'manual', insight, date })
   }
 
@@ -137,7 +145,7 @@ export const POST = withRoute(async (req: Request) => {
 
   // Only the entry the learner chose to analyse, and only its words: no mood, no
   // dates, no tags, no identifiers, and never another day's entry.
-  const chosen = getJournalEntry(date)
+  const chosen = getJournalEntry(date, { userId: worldUserId(principal) })
   const payload = journalAiPayload(chosen ?? {})
   if (!payload) {
     return Response.json({
@@ -162,7 +170,7 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   // upsert: persist the insight even for a day without an entry yet
-  setJournalAiInsight(date, insight)
+  setJournalAiInsight(date, insight, { userId: worldUserId(principal) })
 
   return Response.json({ ok: true, mode: 'ai', insight, date })
 })

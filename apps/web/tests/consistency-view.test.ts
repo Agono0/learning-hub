@@ -96,10 +96,14 @@ describe('ConsistencyView markup', () => {
     // Each number in this sentence is an isolated run; the marks are correct, so the assertions on
     // the counted lines strip them and compare the words.
     const text = stripIsolates(html)
+    // The digits are Arabic-Indic because that is what an Arabic reader with no numerals
+    // preference gets: `resolveNumberingSystem('ar')` is 'arab' since #6352, pinned in
+    // `packages/core/tests/i18n-format-numerals.test.ts:19`. The plural category is the part this
+    // test exists for and it is unchanged: count 3 selects `few`, which is «أيام متتابعة».
     expect(text).toContain('أيام متتابعة')
-    expect(text).toContain('3 أيام متتابعة')
-    expect(text).toContain('سلسلتك تقول 5')
-    expect(text).toContain('3 أيام فقط')
+    expect(text).toContain('٣ أيام متتابعة')
+    expect(text).toContain('سلسلتك تقول ٥')
+    expect(text).toContain('٣ أيام فقط')
   })
 
   it('switches Arabic to the two and many forms for those counts', () => {

@@ -14,6 +14,11 @@
  *   the post-session report card (M2-34), so the copy stays honest without
  *   extra fetches.
  *
+ * A read that fails is not a decision: the lock state is unknown, so nothing is delivered and
+ * nothing is logged, and the last observation stands until a read answers. Staying silent is only
+ * half of that: a notifier that cannot see the lock is indistinguishable from a quiet session, so a
+ * failed read also draws one line in the shell with a retry (#6416).
+ *
  * Every decision — delivered AND suppressed — is logged to
  * `/api/notifications/log` like the timer's notifications, so the history
  * feed stays complete. Pure decision/copy helpers are exported for tests.
@@ -28,6 +33,7 @@ import {
 } from '@learning-hub/core/notification-center'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 /** Minimal lock shape the watcher needs (subset of GET /api/focus/max). */
 export interface MaxFocusNotifyLock {
@@ -54,6 +60,36 @@ export function maxFocusNotificationDecision(
   if (next && next !== null && !prev) return 'engaged'
   if (prev && !next) return 'unlocked'
   return null
+}
+
+/**
+ * One poll of the lock. `null` is a read that answered and found no max session; `undefined` is a
+ * read that failed, so the lock state is unknown - which is not the same answer as "no lock".
+ */
+export type MaxFocusObservation = MaxFocusNotifyState | undefined
+
+/** What a poll says: a running session, no session, or unknown when the read failed. */
+export function maxFocusObservation(read: {
+  failed: boolean
+  lock: MaxFocusNotifyLock | null
+}): MaxFocusObservation {
+  if (read.failed) return undefined
+  const lock = read.lock
+  return lock && lock.active && lock.mode === 'max'
+    ? { sessionId: lock.sessionId, endsAt: lock.endsAt }
+    : null
+}
+
+/**
+ * The edge for one poll. An unknown observation decides nothing: a failed read is never reported
+ * as an unlock, and the previous observation stands until a read answers.
+ */
+export function maxFocusDecisionFor(
+  prev: MaxFocusNotifyState,
+  observation: MaxFocusObservation,
+): MaxFocusNotifyDecision | null {
+  if (observation === undefined) return null
+  return maxFocusNotificationDecision(prev, observation)
 }
 
 /** Copy for the two notification kinds (specific, calm, second person). */
@@ -94,21 +130,32 @@ async function fetchPrefs(): Promise<{ prefs: NotificationPrefs; deliveredToday:
   return { prefs: defaultNotificationPrefs(), deliveredToday: 0 }
 }
 
-/** Watches the Max Focus lock and delivers gated transitions. Renders nothing. */
-export function useMaxFocusNotifier(): null {
-  const lockQuery = useQuery({
+/**
+ * The lock read itself, shared by the notifier and the banner that says it failed.
+ *
+ * Both callers use this one hook, and react-query answers the second subscriber from the same
+ * cache entry, so the shell polls `/api/focus/max` once, not once per consumer (#6416).
+ */
+export function useMaxFocusLockQuery() {
+  return useQuery({
     queryKey: ['focus-max-lock'],
     queryFn: () => apiGet<{ ok: boolean; lock: MaxFocusNotifyLock }>('/api/focus/max'),
     refetchInterval: 10000,
+    // One retry before a read is called failed: a single blip must not make the state unknown.
+    retry: 1,
   })
-  const rawLock = lockQuery.data?.lock ?? null
-  const next: MaxFocusNotifyState =
-    rawLock && rawLock.active && rawLock.mode === 'max'
-      ? { sessionId: rawLock.sessionId, endsAt: rawLock.endsAt }
-      : null
+}
+
+/** Watches the Max Focus lock and delivers gated transitions. Renders nothing. */
+export function useMaxFocusNotifier(): null {
+  const lockQuery = useMaxFocusLockQuery()
+  const next = maxFocusObservation({
+    failed: lockQuery.isError,
+    lock: lockQuery.data?.lock ?? null,
+  })
 
   const prevRef = useRef<MaxFocusNotifyState>(null)
-  const stateRef = useRef(next)
+  const stateRef = useRef<MaxFocusObservation>(next)
   // Keep the freshest observation readable inside the effect without
   // re-subscribing on every poll.
   stateRef.current = next
@@ -116,8 +163,10 @@ export function useMaxFocusNotifier(): null {
   useEffect(() => {
     const prev = prevRef.current
     const current = stateRef.current
-    prevRef.current = current
-    const kind = maxFocusNotificationDecision(prev, current)
+    const kind = maxFocusDecisionFor(prev, current)
+    // Only a read that answered becomes the observation to compare against; unknown keeps the
+    // last one, so a session that was running is still seen running when the reads come back.
+    if (current !== undefined) prevRef.current = current
     if (!kind) return
 
     void (async () => {
@@ -153,10 +202,27 @@ export function useMaxFocusNotifier(): null {
   return null
 }
 
-/** Mount-once wrapper for `Providers`. */
+/**
+ * Mount-once wrapper for `Providers`: the watcher, and the one surface it needs when it is blind.
+ *
+ * A failed lock read used to be drawn nowhere at all (#6416). The hook already refuses to read it as
+ * an unlock, but silence is the same thing a quiet session looks like, so a person whose session was
+ * running got no notice and no reason. This draws the reason, with the retry, in the reader's own
+ * language, and takes it away by itself as soon as a read answers again.
+ */
 export function MaxFocusNotifier() {
   useMaxFocusNotifier()
-  return null
+  const lockQuery = useMaxFocusLockQuery()
+  if (!lockQuery.isError) return null
+  return (
+    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto w-full max-w-md print:hidden">
+      <LoadFailure
+        error={lockQuery.error}
+        what="failure.what.maxFocusLock"
+        onRetry={() => void lockQuery.refetch()}
+      />
+    </div>
+  )
 }
 
 export default MaxFocusNotifier

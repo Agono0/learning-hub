@@ -198,3 +198,23 @@ describe('rif CLI', () => {
     expect((await runCli(['bogus'])).code).toBe(1)
   })
 })
+
+describe('a deck in another workspace', () => {
+  it('is refused by save and by plan, and no audit is stored for it', async () => {
+    // The deck id comes from the body and the audit reads the deck, so it is checked like every
+    // other deck a request names (#2421).
+    const { getDb, decks } = await import('@learning-hub/db')
+    const { listRifAudits } = await import('@learning-hub/db/repos/retrieval-forgetting')
+    getDb()
+      .insert(decks)
+      .values({ id: 99, name: 'Someone else', workspaceId: 'ws-somebody-else' })
+      .run()
+    const before = listRifAudits().length
+    const save = await post({ action: 'save', deckId: 99 })
+    expect(save.status).toBe(403)
+    expect(((await save.json()) as { code?: string }).code).toBe('deck_not_in_workspace')
+    const plan = await post({ action: 'plan', deckId: 99, dueIds: [1] })
+    expect(plan.status).toBe(403)
+    expect(listRifAudits()).toHaveLength(before)
+  })
+})

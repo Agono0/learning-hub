@@ -33,6 +33,7 @@ vi.mock('../../src/lib/capture-outbox-store', async (importOriginal) => {
         return true
       },
       remove: async () => undefined,
+      onChange: () => () => {},
       isHeld: () => false,
     },
     drainLocalOutbox: async () => undefined,

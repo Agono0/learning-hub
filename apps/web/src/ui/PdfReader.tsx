@@ -88,6 +88,8 @@ import {
   type PageDirection,
 } from '@learning-hub/core/reading/ink-rtl'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import type { ReaderCommand } from '@/lib/reader-keys'
+import { useReaderKeyboard } from '@/ui/useReaderKeyboard'
 import { GlassPanel } from '@/components/ui/glass-panel'
 import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 import './lane-catalogs/subsets/src-ui--s5-rv5a-textsearch'
@@ -178,6 +180,67 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   // The file's outline is flattened once per render: it decides its own depth against the page count the
   // file was stored with, so a shorter file version cannot point a heading past the end.
   const outlineFlat = outline ? flattenOutline(outline.nodes, outline.pageCount ?? pageCount) : null
+
+  // RAX-001: the reader's keys. The bindings and the arithmetic are pure (`@/lib/reader-keys`); this
+  // is where a command becomes one of the reader's own moves. Nothing called the hook before, so the
+  // reader's surface in the shortcut map named keys that did nothing on the page (#5366).
+  const keyboardRegion = useRef<HTMLElement | null>(null)
+  const viewportHeight = useCallback(
+    () => (typeof window === 'undefined' ? 0 : window.innerHeight),
+    [],
+  )
+  const nextTargetPage = useCallback(
+    (pages: readonly number[], direction: 1 | -1): number | null => {
+      const ahead =
+        direction === 1
+          ? pages.find((candidate) => candidate > page)
+          : [...pages].reverse().find((candidate) => candidate < page)
+      return ahead ?? null
+    },
+    [page],
+  )
+  useReaderKeyboard(
+    keyboardRegion,
+    useCallback(
+      (command: ReaderCommand) => {
+        if (command.kind === 'scroll') {
+          window.scrollBy({ top: command.by })
+          return
+        }
+        if (command.kind === 'start') {
+          setPage(1)
+          return
+        }
+        if (command.kind === 'end') {
+          setPage(Math.max(1, pageCount))
+          return
+        }
+        if (command.kind === 'go-to') {
+          const field = keyboardRegion.current?.querySelector<HTMLInputElement>(
+            '[data-testid="reader-page-field"]',
+          )
+          field?.focus()
+          field?.select()
+          return
+        }
+        if (command.kind === 'heading') {
+          const pages = (outlineFlat?.items ?? [])
+            .map((item) => item.page)
+            .filter((candidate): candidate is number => candidate !== null)
+          const next = nextTargetPage(pages, command.step)
+          if (next !== null) setPage(next)
+          return
+        }
+        const annotationPages = [...new Set(highlights.map((h) => Number(h.blockPath.replace(/^p/, ''))))]
+          .filter((candidate) => Number.isFinite(candidate) && candidate > 0)
+          .sort((a, b) => a - b)
+        const next = nextTargetPage(annotationPages, command.step)
+        if (next !== null) setPage(next)
+      },
+      [pageCount, highlights, outlineFlat, nextTargetPage],
+    ),
+    viewportHeight,
+  )
 
   // The position, the pages, the marks and the highlights all come from the server; none of them is a
   // client-side guess about the file.
@@ -345,18 +408,15 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   // The read is `useReadResult`, not a `catch` that writes `[]`: a rejection used to leave a page that
   // simply had no ink, so the pad and the count both claimed the page was blank when nobody answered
   // (#5662 census).
-  const ink = useReadResult(
-    async () => {
-      const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(strokesUrl)
-      // The stored form is the compact payload, not a stroke: decoding here is what keeps the pad
-      // from being handed a stroke with no points.
-      return body.strokes.flatMap((s) => {
-        const stroke = decodeStroke(s.id, s.payload)
-        return stroke ? [stroke] : []
-      })
-    },
-    strokesUrl,
-  )
+  const ink = useReadResult(async () => {
+    const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(strokesUrl)
+    // The stored form is the compact payload, not a stroke: decoding here is what keeps the pad
+    // from being handed a stroke with no points.
+    return body.strokes.flatMap((s) => {
+      const stroke = decodeStroke(s.id, s.payload)
+      return stroke ? [stroke] : []
+    })
+  }, strokesUrl)
   const inkState = ink.state
   const inkStrokes: InkStroke[] = inkState.status === 'ready' ? inkState.data : []
   // The pad is a controlled component, but the strokes it edits come from a read that only ever
@@ -444,15 +504,23 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   }, [strokesUrl, t])
 
   return (
-    <section dir={dir} className="flex min-h-0 flex-col gap-3" data-testid="pdf-reader">
-      <header className="flex flex-wrap items-center gap-2">
+    <section
+      dir={dir}
+      ref={keyboardRegion}
+      tabIndex={0}
+      className="flex min-h-0 flex-col gap-3"
+      data-testid="pdf-reader"
+    >
+      {/* The chrome is a pane, the page is not: nothing refracting sits under the body copy,
+          because a bending layer under text costs legibility and legibility wins. */}
+      <GlassPanel as="header" radius={18} className="flex flex-wrap items-center gap-2 p-3">
         <h1 className="me-auto text-lg font-semibold">{title}</h1>
         <span className="text-xs opacity-70" data-testid="reader-progress">
           {t('l6.reader.progress', {
             percent: progressPercent({ page, fraction: 0 }, Math.max(1, pageCount)),
           })}
         </span>
-      </header>
+      </GlassPanel>
 
       <GlassPanel
         as="div"
@@ -616,8 +684,10 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         />
       ) : null}
 
-      <div
-        className="flex gap-1 overflow-x-auto pb-1"
+      <GlassPanel
+        as="div"
+        radius={18}
+        className="flex gap-1 overflow-x-auto p-2"
         role="list"
         aria-label={t('l6.reader.pages')}
         data-testid="reader-page-rail"
@@ -648,7 +718,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                 </button>
               )
             })}
-      </div>
+      </GlassPanel>
 
       <div className="grid min-h-0 gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
         <div
@@ -843,7 +913,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
           )}
         </div>
 
-        <aside className="flex min-h-0 flex-col gap-3 text-sm">
+        <GlassPanel as="aside" radius={18} className="flex min-h-0 flex-col gap-3 p-3 text-sm">
           <InkLayerPanel
             objects={layerObjects}
             hide={hide}
@@ -992,7 +1062,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
               {note}
             </p>
           ) : null}
-        </aside>
+        </GlassPanel>
       </div>
     </section>
   )

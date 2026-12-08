@@ -165,6 +165,7 @@ export function toSchedule(spec: ExportScheduleSpec): Schedule {
   }
   const s: Schedule = {
     every: spec.cadence === 'weekly' ? 'week' : 'month',
+    // A canonical export cell, not text on a screen: it stays HH:MM in Latin digits.
     at: `${String(spec.hour).padStart(2, '0')}:00`,
     timeZone: spec.timeZone,
     ...(spec.cadence === 'weekly' ? { weekday: spec.weekday! } : { dayOfMonth: spec.dayOfMonth! }),

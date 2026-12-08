@@ -52,7 +52,6 @@ import { en as en_a18_fragments } from './a18-fragments'
 import { en as en_a18_install_affordance } from './a18-install-affordance'
 import { en as en_a18_outline } from './a18-outline'
 import { en as en_a18_quotes } from './a18-quotes'
-import { en as en_a18_resume } from './a18-resume'
 import { en as en_a18_route_motivation } from './a18-route-motivation'
 import { en as en_a18b_sw_update } from './a18b-sw-update'
 import { en as en_a28_notes_transfer } from './a28-notes-transfer'
@@ -80,6 +79,8 @@ import { en as en_audio_packs_S6_AC } from './audio-packs-S6-AC'
 import { en as en_aue_quota } from './aue-quota'
 import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
+import { en as en_backup_legacy_scan } from './backup-legacy-scan'
+import { en as en_backup_safety } from './backup-safety'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
@@ -96,6 +97,8 @@ import { en as en_cap_i18n } from './cap-i18n'
 import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
+import { en as en_changelog_feedback } from './changelog-feedback'
+import { en as en_cmd_palette } from './cmd-palette'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
 import { en as en_context_variability_page } from './context-variability-page'
 import { en as en_courses_index } from './courses-index'
@@ -104,6 +107,7 @@ import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_failure_what } from './failure-what'
+import { en as en_feynman_page } from './feynman-page'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -114,6 +118,7 @@ import { en as en_foc_strip } from './foc-strip'
 import { en as en_foc_week } from './foc-week'
 import { en as en_foc_writeback } from './foc-writeback'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
+import { en as en_games } from './games'
 import { en as en_history_cap_S6_X } from './history-cap-S6-X'
 import { en as en_history_company_S6_X } from './history-company-S6-X'
 import { en as en_insights_method } from './insights-method'
@@ -193,6 +198,7 @@ import { en as en_l4c_search_results } from './l4c-search-results'
 import { en as en_l4c_search_share } from './l4c-search-share'
 import { en as en_l4d_p10_collab } from './l4d-p10-collab'
 import { en as en_l5_access_overview } from './l5-access-overview'
+import { en as en_l5_access_review } from './l5-access-review'
 import { en as en_l5_owner_auth } from './l5-owner-auth'
 import { en as en_l5_security_vault } from './l5-security-vault'
 import { en as en_l51_course_new } from './l51-course-new'
@@ -244,17 +250,20 @@ import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
 import { en as en_lms_feedback } from './lms-feedback'
 import { en as en_m1_state_messages } from './m1-state-messages'
+import { en as en_mindmap_page } from './mindmap-page'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_p4_page_trash } from './p4-page-trash'
+import { en as en_pages_aliases } from './pages-aliases'
 import { en as en_pln_export } from './pln-export'
 import { en as en_pln_import } from './pln-import'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
+import { en as en_quality_checks } from './quality-checks'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_relation_edges_S6_X } from './relation-edges-S6-X'
 import { en as en_relations_S6_X } from './relations-S6-X'
@@ -294,14 +303,19 @@ import { en as en_s6al_pause_notes } from './s6al-pause-notes'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
 import { en as en_s6an_placement } from './s6an-placement'
 import { en as en_s6b_search_library } from './s6b-search-library'
+import { en as en_s6b_search_page } from './s6b-search-page'
 import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
 import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
+import { en as en_settings_pause_precheck } from './settings-pause-precheck'
+import { en as en_settings_updates } from './settings-updates'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
+import { en as en_skill_graph } from './skill-graph'
 import { en as en_sync_queue } from './sync-queue'
+import { en as en_t1_schedule_page } from './t1-schedule-page'
 import { en as en_t1_schedule_sitting } from './t1-schedule-sitting'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
@@ -372,7 +386,6 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a18_install_affordance,
   en_a18_outline,
   en_a18_quotes,
-  en_a18_resume,
   en_a18_route_motivation,
   en_a18b_sw_update,
   en_a28_notes_transfer,
@@ -400,6 +413,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_aue_quota,
   en_aue_usage,
   en_axs_planner_keyboard,
+  en_backup_legacy_scan,
+  en_backup_safety,
   en_bil_documents,
   en_bil_integrity,
   en_bulk_share_S6_U,
@@ -416,6 +431,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_cap_i18n_core,
   en_cap_provenance,
   en_cap_settings,
+  en_changelog_feedback,
+  en_cmd_palette,
   en_cognitive_prefs_S6_U,
   en_context_variability_page,
   en_courses_index,
@@ -424,6 +441,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_editor_mixed_S6_V,
   en_editor_prefs_S6_C,
   en_failure_what,
+  en_feynman_page,
   en_foc_block_start,
   en_foc_end,
   en_foc_notes,
@@ -434,6 +452,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_foc_week,
   en_foc_writeback,
   en_fpf_forms_prefill,
+  en_games,
   en_history_cap_S6_X,
   en_history_company_S6_X,
   en_insights_method,
@@ -513,6 +532,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l4c_search_share,
   en_l4d_p10_collab,
   en_l5_access_overview,
+  en_l5_access_review,
   en_l5_owner_auth,
   en_l5_security_vault,
   en_l51_course_new,
@@ -564,17 +584,20 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_lms_discussion,
   en_lms_feedback,
   en_m1_state_messages,
+  en_mindmap_page,
   en_onboarding_tips_S6_G,
   en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
   en_p4_page_trash,
+  en_pages_aliases,
   en_pln_export,
   en_pln_import,
   en_pln_page,
   en_pln_task_templates,
   en_pln_workload,
   en_pro_guest_reader,
+  en_quality_checks,
   en_quotes_library,
   en_relation_edges_S6_X,
   en_relations_S6_X,
@@ -614,14 +637,19 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6am_surgery_prefs,
   en_s6an_placement,
   en_s6b_search_library,
+  en_s6b_search_page,
   en_s6d_page_shell,
   en_s6e_workspace_rules,
   en_s6f_operator_console,
   en_s6j_product_areas,
   en_s6l_billing_snapshot,
   en_s6m_inbox,
+  en_settings_pause_precheck,
+  en_settings_updates,
   en_share_recipient_pages_S52,
+  en_skill_graph,
   en_sync_queue,
+  en_t1_schedule_page,
   en_t1_schedule_sitting,
   en_t1_study_sync,
   en_t2_plan_sharing,

@@ -28,6 +28,8 @@ import {
   type PageKind,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../client'
+import { computeRecordNaturalKey } from '../sync'
+import { recordDeletionTombstone } from './sync-meta'
 import { reclaimBlobsForHashes } from './orphan-blobs'
 import { filesOnlyPurgedPagesNamed, retireFileRows } from './page-purge-assets'
 import { appendEvent } from './webhooks'
@@ -163,7 +165,6 @@ function deleteWithDependents(raw: Raw, table: string, column: string, keys: unk
   raw.prepare(`DELETE FROM "${table}" WHERE "${column}" IN (${marks})`).run(...keys)
 }
 
-
 /**
  * The page-id columns the dependent walk cannot reach (#3849).
  *
@@ -254,6 +255,37 @@ export const PAGE_ID_COLUMNS_INK: readonly { table: string; column: string }[] =
 ]
 
 /**
+ * The ink tables a purge has to tombstone: the three that carry a sync merge key
+ * (`packages/db/src/sync.ts` `computeRecordNaturalKey`: `page:<page_key>`,
+ * `page:<page_key>:stroke:<stroke_key>`, `page:<page_key>:region:<region_key>`). They are enrolled in
+ * synchronization, so a row removed here without a tombstone comes back on the next merge from a peer
+ * that still holds it - and comes back as ink for a page that no longer exists (#5080).
+ */
+const INK_TABLES_WITH_SYNC_KEY = ['ink_pages', 'ink_strokes', 'ink_regions'] as const
+
+/**
+ * Record a deletion tombstone for every ink row the purge is about to remove, keyed exactly as the
+ * merge keys it (`computeRecordNaturalKey`), so the tombstone is the one a peer's merge reads.
+ * `ink_recognized_pages` has no merge key and gets none: a tombstone it could not match is noise.
+ */
+function tombstonePageInk(raw: Raw, inkKeys: readonly string[]): void {
+  const marks = inkKeys.map(() => '?').join(',')
+  for (const table of INK_TABLES_WITH_SYNC_KEY) {
+    const exists = raw
+      .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
+      .get(table)
+    if (!exists) continue
+    const rows = raw
+      .prepare(`SELECT * FROM "${table}" WHERE page_key IN (${marks})`)
+      .all(...inkKeys) as Record<string, unknown>[]
+    for (const row of rows) {
+      const key = computeRecordNaturalKey(table, row)
+      if (key) recordDeletionTombstone(table, key, raw)
+    }
+  }
+}
+
+/**
  * Clear the ink of the pages going, by the key those tables actually use.
  *
  * The child tables are found rather than listed: every ink table with a `page_key` column is cleared
@@ -275,6 +307,9 @@ function deletePageInk(raw: Raw, keys: readonly string[]) {
       .all(...keys) as { k: string }[]
   ).map((row) => row.k)
   if (inkKeys.length === 0) return
+  // Before the rows go, in the same transaction: a purge is final here, and a peer that still holds
+  // this ink has to be told (#5080).
+  tombstonePageInk(raw, inkKeys)
   const keyMarks = inkKeys.map(() => '?').join(',')
   const others = raw
     .prepare(
@@ -302,6 +337,24 @@ function deletePageIdColumns(raw: Raw, keys: readonly string[]) {
 }
 
 /**
+ * Remove these pages for good: their ink, the page-id columns the foreign-key walk cannot reach, every
+ * row that points at them, and the page rows themselves, in chunks so a two-hundred page purge stays
+ * inside SQLite's parameter limit.
+ *
+ * Exported because a restore that honours a purge has to take a page back out again by the same route
+ * (#6092). A page deleted by a purge and a page dropped from a restored backup must not differ in
+ * what they leave behind, and the only way to guarantee that is one function.
+ */
+export function removePageRows(raw: Raw, ids: readonly string[]): void {
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = ids.slice(i, i + 200)
+    deletePageInk(raw, chunk)
+    deletePageIdColumns(raw, chunk)
+    deleteWithDependents(raw, 'workspace_pages', 'id', chunk)
+  }
+}
+
+/**
  * Permanently delete whole deletion operations from a workspace's trash (PGS-004 rule 3 and 5), with
  * every row that points at their pages, and the assets those pages were the only ones naming: a
  * vault file no other page or canvas needs is retired with them, and its bytes go once nothing live
@@ -324,25 +377,36 @@ export function purgeStoredPageOperations(
 ): string[] {
   const ops = new Set(operationIds)
   if (ops.size === 0) return []
-  const ids = [...pageMap(db, workspaceId).values()]
-    .filter((p) => p.deletedAt !== null && p.deletedRootId !== null && ops.has(p.deletedRootId))
-    .map((p) => p.id)
+  const going = [...pageMap(db, workspaceId).values()].filter(
+    (p) => p.deletedAt !== null && p.deletedRootId !== null && ops.has(p.deletedRootId),
+  )
+  const ids = going.map((p) => p.id)
   if (ids.length === 0) return []
   // Read the references before the rows go: which vault files these pages named, and whether any
   // other page or canvas in the workspace still needs them.
   const { fileIds } = filesOnlyPurgedPagesNamed(workspaceId, ids, db)
+  const purgedAt = new Date().toISOString()
   let hashes: string[] = []
-  db.$client.transaction(() => {
-    for (let i = 0; i < ids.length; i += 200) {
-      const chunk = ids.slice(i, i + 200)
-      // The unreferenced page-id columns first: they hold no foreign key, so the walk below cannot
-      // reach them and a row left here would outlive the page (#3849).
-      deletePageInk(db.$client, chunk)
-      deletePageIdColumns(db.$client, chunk)
-      deleteWithDependents(db.$client, 'workspace_pages', 'id', chunk)
-    }
-    hashes = retireFileRows(workspaceId, fileIds, db.$client)
-  }).immediate()
+  db.$client
+    .transaction(() => {
+      // The ledger that makes a purge survive a restore (#6092). It is written in the same
+      // transaction as the deletes, so the install either holds both the marker and the removed rows
+      // or neither, and the title goes in with it because the row that carries it is about to be
+      // gone - it is the only handle a restore under new ids can report a match on.
+      const mark = db.$client.prepare(
+        `INSERT INTO "page_purges" ("workspace_id", "page_id", "title", "operation_id", "purged_at")
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT ("workspace_id", "page_id") DO UPDATE SET
+           "title" = excluded."title",
+           "operation_id" = excluded."operation_id",
+           "purged_at" = excluded."purged_at"`,
+      )
+      for (const page of going)
+        mark.run(workspaceId, page.id, page.title, page.deletedRootId, purgedAt)
+      removePageRows(db.$client, ids)
+      hashes = retireFileRows(workspaceId, fileIds, db.$client)
+    })
+    .immediate()
   // After the commit: the blob reclaim owns its own transaction and the byte deletion, so a purge
   // that failed above leaves every byte where it was.
   reclaimBlobsForHashes(hashes, db)
@@ -411,6 +475,31 @@ export function pageExists(pageId: string, db: LearningHubDB = getDb()): boolean
     .where(eq(workspacePages.id, pageId))
     .get()
   return row !== undefined
+}
+
+/**
+ * The workspace a page lives in, or null when no page has that id.
+ *
+ * `pageExists` answers whether a page is there; this answers where it is, which is what a route
+ * that names a page from a workspace-level screen needs: what a caller may do with the page is
+ * decided by grants written in the page's own workspace, and the workspace the screen names is
+ * not necessarily that one.
+ */
+export function pageWorkspaceIdOf(pageId: string, db: LearningHubDB = getDb()): string | null {
+  const workspaceOf = (id: string) =>
+    db
+      .select({ workspaceId: workspacePages.workspaceId })
+      .from(workspacePages)
+      .where(eq(workspacePages.id, id))
+      .get()?.workspaceId ?? null
+  const direct = workspaceOf(pageId)
+  if (direct !== null) return direct
+  const alias = db
+    .select({ pageId: workspacePageAliases.pageId })
+    .from(workspacePageAliases)
+    .where(eq(workspacePageAliases.alias, pageId))
+    .get()
+  return alias ? workspaceOf(alias.pageId) : null
 }
 
 /**

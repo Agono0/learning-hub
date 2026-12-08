@@ -7,6 +7,11 @@
  * SQLite views (`v_true_retention`, `v_daily_reviews`, `v_xp_daily`) or FTS5
  * virtual tables (`fts_search`) already exist in the database.
  */
+// Registers the migration list before `getRawDb()` opens the database. `client.ts` no longer
+// imports the migrations itself (#6635), so each boot path registers them: this program builds a
+// database from nothing (an empty file, a fresh CI clone, the UI smoke harness's throwaway clone),
+// and unregistered that open throws MIGRATIONS_NOT_REGISTERED instead of building a schema.
+import './migrations'
 import { getRawDb } from './client'
 import { resolveDbPath } from './paths'
 

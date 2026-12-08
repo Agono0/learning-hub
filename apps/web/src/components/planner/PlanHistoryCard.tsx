@@ -91,7 +91,18 @@ export function PlanHistoryCard() {
           ))}
         </ul>
       )}
-      {next !== null && (
+      {/* The older page is its own read, and its failure used to be drawn as nothing: the button
+          stayed, the tap set a cursor the query had already errored on, and nothing happened
+          (#7991). Its own notice, its own retry, and no button that cannot do anything. */}
+      {more.isError && (
+        <div role="alert" className="flex items-center gap-3 text-sm text-secondary">
+          <span>{t('pln.history.error')}</span>
+          <Button variant="secondary" onClick={() => void more.refetch()}>
+            {t('pln.history.retry')}
+          </Button>
+        </div>
+      )}
+      {next !== null && !more.isError && (
         <Button variant="ghost" onClick={() => setBefore((b) => [...b, next])}>
           {t('pln.history.more')}
         </Button>

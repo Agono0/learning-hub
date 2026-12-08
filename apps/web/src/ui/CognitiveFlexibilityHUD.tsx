@@ -47,77 +47,88 @@ export interface CognitiveFlexibilityHUDProps {
   onSelectLens?: (lens: PerspectiveLens) => void
 }
 
+/**
+ * The hat and lens words as keys the surface generator can see: it resolves a
+ * literal map bound to a name containing `KEY`, and it cannot resolve
+ * `t(config.label)`. The config objects keep the icon and the colours.
+ */
+const HAT_LABEL_KEYS: Record<ThinkingHatType, string> = {
+  white_hat: 's54.flexibility.hat-white',
+  red_hat: 's54.flexibility.hat-red',
+  black_hat: 's54.flexibility.hat-black',
+  yellow_hat: 's54.flexibility.hat-yellow',
+  green_hat: 's54.flexibility.hat-green',
+  blue_hat: 's54.flexibility.hat-blue',
+}
+
+const LENS_LABEL_KEYS: Record<PerspectiveLens, string> = {
+  mechanistic_technical: 's54.flexibility.lens-mechanistic',
+  socio_economic: 's54.flexibility.lens-socio-economic',
+  ecological_systemic: 's54.flexibility.lens-ecological',
+  teleological_ethical: 's54.flexibility.lens-ethical',
+}
+
+const LENS_DESC_KEYS: Record<PerspectiveLens, string> = {
+  mechanistic_technical: 's54.flexibility.lens-mechanistic-desc',
+  socio_economic: 's54.flexibility.lens-socio-economic-desc',
+  ecological_systemic: 's54.flexibility.lens-ecological-desc',
+  teleological_ethical: 's54.flexibility.lens-ethical-desc',
+}
+
 const HAT_CONFIG: Record<
   ThinkingHatType,
-  { label: string; icon: React.ElementType; color: string; bg: string; border: string }
+  { icon: React.ElementType; color: string; bg: string; border: string }
 > = {
   white_hat: {
-    label: 's54.flexibility.hat-white',
     icon: HelpCircle,
     color: 'text-neutral-900 dark:text-slate-100',
     bg: 'bg-neutral-200/50 dark:bg-slate-700/50',
     border: 'border-slate-500/40',
   },
   red_hat: {
-    label: 's54.flexibility.hat-red',
     icon: Flame,
     color: 'text-danger-text',
     bg: 'bg-rose-50 dark:bg-rose-950/40',
     border: 'border-rose-500/40',
   },
   black_hat: {
-    label: 's54.flexibility.hat-black',
     icon: ShieldAlert,
     color: 'text-status-warning-text',
     bg: 'bg-amber-50 dark:bg-amber-950/40',
     border: 'border-amber-500/40',
   },
   yellow_hat: {
-    label: 's54.flexibility.hat-yellow',
     icon: Sparkles,
-    color: 'text-yellow-700 dark:text-yellow-400',
+    color: 'text-status-warning-text dark:text-yellow-400',
     bg: 'bg-yellow-50 dark:bg-yellow-950/40',
     border: 'border-yellow-500/40',
   },
   green_hat: {
-    label: 's54.flexibility.hat-green',
     icon: Lightbulb,
     color: 'text-status-success-text',
     bg: 'bg-emerald-50 dark:bg-emerald-950/40',
     border: 'border-emerald-500/40',
   },
   blue_hat: {
-    label: 's54.flexibility.hat-blue',
     icon: Compass,
     color: 'text-status-info-text',
-    bg: 'bg-sky-50 dark:bg-sky-950/40',
+    bg: 'bg-sky-500/10',
     border: 'border-sky-500/40',
   },
 }
 
-const LENS_CONFIG: Record<
-  PerspectiveLens,
-  { label: string; icon: React.ElementType; desc: string }
-> = {
+const LENS_CONFIG: Record<PerspectiveLens, { icon: React.ElementType }> = {
   mechanistic_technical: {
-    label: 's54.flexibility.lens-mechanistic',
     icon: Cpu,
-    desc: 's54.flexibility.lens-mechanistic-desc',
   },
   socio_economic: {
-    label: 's54.flexibility.lens-socio-economic',
     icon: Scale,
-    desc: 's54.flexibility.lens-socio-economic-desc',
   },
   ecological_systemic: {
-    label: 's54.flexibility.lens-ecological',
     icon: Globe,
-    desc: 's54.flexibility.lens-ecological-desc',
   },
   teleological_ethical: {
-    label: 's54.flexibility.lens-ethical',
     icon: Eye,
-    desc: 's54.flexibility.lens-ethical-desc',
   },
 }
 
@@ -140,7 +151,7 @@ export function CognitiveFlexibilityHUD({
       {/* Top Telemetry Metric Ribbons */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Metric 1: Perspective Dispersion Index (Shannon Entropy) */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Brain className="h-3.5 w-3.5 text-status-info-text" />
@@ -155,7 +166,7 @@ export function CognitiveFlexibilityHUD({
         </div>
 
         {/* Metric 2: Landscape Criss-Cross Density */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Layers className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
@@ -170,7 +181,7 @@ export function CognitiveFlexibilityHUD({
         </div>
 
         {/* Metric 3: Reductive Bias Immunity */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <ShieldAlert className="h-3.5 w-3.5 text-status-warning-text" />
@@ -185,7 +196,7 @@ export function CognitiveFlexibilityHUD({
         </div>
 
         {/* Metric 4: Composite Flexibility Score */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-status-success-text" />
@@ -207,7 +218,7 @@ export function CognitiveFlexibilityHUD({
 
       {/* Cognitive Rigidity Alert Banner */}
       {evaluation.cognitiveRigidityWarning && (
-        <div className="flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs leading-relaxed text-rose-800 dark:text-rose-200">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs leading-relaxed text-danger-text">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-danger-text">
@@ -249,7 +260,7 @@ export function CognitiveFlexibilityHUD({
                 <span
                   className={`text-xs font-medium truncate ${isSelected ? config.color : 'text-secondary'}`}
                 >
-                  {t(config.label).split(':')[0]}
+                  {t(HAT_LABEL_KEYS[hat]).split(':')[0]}
                 </span>
               </button>
             )
@@ -280,7 +291,7 @@ export function CognitiveFlexibilityHUD({
                 onClick={() => onSelectLens?.(lens)}
                 className={`flex flex-col gap-1 rounded-lg border p-2.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
-                    ? 'border-sky-500/50 bg-sky-50 dark:bg-sky-950/30 ring-1 ring-sky-400/40 shadow'
+                    ? 'border-sky-500/50 bg-sky-500/10 ring-1 ring-sky-400/40 shadow'
                     : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/30 hover:border-neutral-300 dark:hover:border-slate-700'
                 }`}
               >
@@ -291,10 +302,12 @@ export function CognitiveFlexibilityHUD({
                   <span
                     className={`text-xs font-bold ${isSelected ? 'text-status-info-text' : 'text-neutral-900 dark:text-slate-200'}`}
                   >
-                    {t(config.label)}
+                    {t(LENS_LABEL_KEYS[lens])}
                   </span>
                 </div>
-                <span className="text-10 leading-tight text-faint truncate">{t(config.desc)}</span>
+                <span className="text-10 leading-tight text-faint truncate">
+                  {t(LENS_DESC_KEYS[lens])}
+                </span>
               </button>
             )
           })}

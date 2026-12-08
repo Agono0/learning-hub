@@ -12,6 +12,8 @@ import { trialLengthSeconds } from '@learning-hub/core/plans'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({
   requestedBy: z.string().trim().min(1).max(200).default('local'),
   supportOverride: z

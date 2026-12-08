@@ -14,6 +14,9 @@ import {
   listPageGuests,
 } from '@learning-hub/db/repos/page-guests'
 import { GUEST_INVITE_TTL_MS, guestBadge, inviteGuest } from '@learning-hub/core/pages/guests'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
@@ -25,6 +28,12 @@ import {
   scopedPage,
   type IdContext,
 } from '../../_collab'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.invite',
+} as const
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // LH-AUTH: the guest list describes the page's access state, so it is gated at the capability
@@ -60,7 +69,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
-    scopedPage(pageId, workspaceId)
+    const stored = scopedPage(pageId, workspaceId)
     const at = Date.now()
     const result = inviteGuest({
       id: newId('guest'),
@@ -71,16 +80,40 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       at,
     })
     if (!result.ok) refuse(result.key)
-    const guest = createPageGuest({
-      id: result.invite.id,
-      workspaceId,
-      email: result.invite.email,
-      level: result.invite.level,
-      language: result.invite.language,
-      invitedBy: principal.actorId,
-      expiresAt: at + GUEST_INVITE_TTL_MS,
+    // Inviting a guest hands them this page, so the grant and the row that records it are written
+    // in one transaction: a guest who can open the page always has the entry that says who let
+    // them in.
+    const guest = withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      const created = createPageGuest(
+        {
+          id: result.invite.id,
+          workspaceId,
+          email: result.invite.email,
+          level: result.invite.level,
+          language: result.invite.language,
+          invitedBy: principal.actorId,
+          expiresAt: at + GUEST_INVITE_TTL_MS,
+        },
+        { db },
+      )
+      grantGuestPage({ guestId: created.id, pageId }, { db })
+      appendAuditEvent(db, {
+        workspaceId,
+        actor: principal.actorId,
+        action: 'grant.created',
+        target: pageId,
+        targetTitle: stored.page.title,
+        oldValue: null,
+        newValue: {
+          guestId: created.id,
+          email: created.email,
+          level: created.level,
+          role: 'guest',
+        },
+      })
+      return created
     })
-    grantGuestPage({ guestId: guest.id, pageId })
     return Response.json({ guest, badge: guestBadge(countGuestPages(guest.id)) }, { status: 201 })
   })
 })

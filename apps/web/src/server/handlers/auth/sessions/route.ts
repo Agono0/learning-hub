@@ -17,6 +17,8 @@ import { listUserSessions, startSession } from '@learning-hub/db/repos/auth-sess
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const querySchema = z.object({
   actorId: z.string().trim().min(1).max(200),
   currentSessionId: z.string().trim().max(200).optional(),
@@ -35,9 +37,9 @@ export const GET = withRoute(async (req: Request) => {
   // A session is what this route acts on, and a key has none: no catalog capability stands for
   // session management, so the gate is the credential itself, the same refusal audit retention uses.
   if (principal.via === 'api_key')
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
   const { actorId, currentSessionId } = readQuery(req, querySchema)
-  assertClaim(principal, actorId)
+  assertClaim(principal, actorId, { required: true })
   const rows = listUserSessions(actorId)
   const list = listSessions(rows, currentSessionId ?? null, Date.now())
   return Response.json(list)
@@ -48,8 +50,8 @@ export const POST = withRoute(async (req: Request) => {
   // A session is what this route acts on, and a key has none: no catalog capability stands for
   // session management, so the gate is the credential itself, the same refusal audit retention uses.
   if (principal.via === 'api_key')
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
   const body = await readJson(req, bodySchema)
-  assertClaim(principal, body.actorId)
+  assertClaim(principal, body.actorId, { required: true })
   return Response.json(startSession(body), { status: 201 })
 })

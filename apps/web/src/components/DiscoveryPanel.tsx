@@ -15,8 +15,14 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { type DiscoveredPeer } from '@learning-hub/core/discovery/peers'
-import { type DiscoveryController, type DiscoveryState } from '@learning-hub/core/discovery/controller'
-import { type LanSessionHost, type StartedSession } from '@learning-hub/core/local-sync/lan-session-host'
+import {
+  type DiscoveryController,
+  type DiscoveryState,
+} from '@learning-hub/core/discovery/controller'
+import {
+  type LanSessionHost,
+  type StartedSession,
+} from '@learning-hub/core/local-sync/lan-session-host'
 import { Radar } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Toggle } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -34,7 +40,7 @@ import '@/ui/lane-catalogs/subsets/src-components--l12-device-discovery'
 const PUMP_INTERVAL_MS = 250
 
 /** Where a peer answers, once an SRV has resolved; never a guess from a name (DISC-005). */
-export function peerAddress(peer: DiscoveredPeer): string | null {
+function peerAddress(peer: DiscoveredPeer): string | null {
   if (!peer.host) return null
   // The SRV target is a fully qualified name; the trailing dot is DNS syntax, not something to show.
   const host = peer.host.endsWith('.') ? peer.host.slice(0, -1) : peer.host
@@ -46,7 +52,7 @@ export function peerAddress(peer: DiscoveredPeer): string | null {
  * the listener was granted (DISC-009 rule 5). It is shown to be read out and compared, never as a
  * link.
  */
-export function sessionAddress(session: StartedSession): string {
+function sessionAddress(session: StartedSession): string {
   return `${session.instanceName}.local:${session.port}`
 }
 

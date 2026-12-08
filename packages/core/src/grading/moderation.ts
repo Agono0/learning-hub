@@ -55,6 +55,15 @@ export function viewForSecondMarker(
 export interface Disagreement {
   required: boolean
   bands: [string, string] | null
+  /**
+   * The same facts the sentence is built from, so a caller can say it in its reader's language
+   * (#7903). `bands` collapses to null as soon as one side has no band, which is why the two band
+   * names are carried separately.
+   */
+  first: number
+  second: number
+  bandA: string | null
+  bandB: string | null
   sentence: string
 }
 
@@ -73,7 +82,15 @@ export function needsAdjudication(
   const sentence = required
     ? `The two marks are ${first} and ${second}, which fall in ${bandA ?? 'no band'} and ${bandB ?? 'no band'}, so an adjudicator decides.`
     : `The two marks are ${first} and ${second}, both in ${bandA ?? 'the same band'}, so the mark releases.`
-  return { required, bands: bandA && bandB ? [bandA, bandB] : null, sentence }
+  return {
+    required,
+    bands: bandA && bandB ? [bandA, bandB] : null,
+    first,
+    second,
+    bandA,
+    bandB,
+    sentence,
+  }
 }
 
 export type FinalMark =

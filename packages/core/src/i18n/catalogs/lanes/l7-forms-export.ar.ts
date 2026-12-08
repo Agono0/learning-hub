@@ -103,7 +103,8 @@ export const ar: Record<string, string> = {
   'l7.sites.assets.remove.confirm': 'يُحذف الملف ويفقده الموقع المنشور.',
   'l7.sites.table.search': 'ابحث في هذا الجدول',
   'l7.sites.table.more': 'أظهر صفوفًا أخرى',
-  'l7.sites.table.limit': 'يعرض هذا الجدول حتى {maxRows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}.',
+  'l7.sites.table.limit':
+    'يعرض هذا الجدول حتى {maxRows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}.',
   'l7.sites.table.empty': 'لا صفوف للعرض.',
   'l7.page.title': 'الأتمتة وواجهة البرمجة',
   'l7.page.subtitle':
@@ -269,10 +270,12 @@ export const ar: Record<string, string> = {
     'تظهر كلمة المرور مرة واحدة ولا تُحفظ. لا أحد يستطيع استرجاعها أو فتح الملف بدونها.',
   'l7.export.audit.download': 'تنزيل سجل التدقيق',
   'l7.export.audit.working': 'جارٍ تجهيز الملف',
-  'l7.export.audit.done': 'تم تصدير {rows, plural, zero {صفر حدث} one {حدث واحد} two {حدثين} few {# أحداث} many {# حدثًا} other {# حدث}}. وسُجّل هذا التصدير في سجل التدقيق.',
+  'l7.export.audit.done':
+    'تم تصدير {rows, plural, zero {صفر حدث} one {حدث واحد} two {حدثين} few {# أحداث} many {# حدثًا} other {# حدث}}. وسُجّل هذا التصدير في سجل التدقيق.',
   'l7.export.history.title': 'عمليات تصدير السجل السابقة',
   'l7.export.history.empty': 'لم يُجرَ أي تصدير للسجل بعد.',
-  'l7.export.history.row': '{when}: من {from} إلى {to}، {rows, plural, zero {صفر حدث} one {حدث واحد} two {حدثين} few {# أحداث} many {# حدثًا} other {# حدث}}',
+  'l7.export.history.row':
+    '{when}: من {from} إلى {to}، {rows, plural, zero {صفر حدث} one {حدث واحد} two {حدثين} few {# أحداث} many {# حدثًا} other {# حدث}}',
   'l7.export.pw.title': 'كلمة مرور هذا التصدير',
   'l7.export.pw.body': 'دوّنها الآن. لا تُحفظ ولا يمكن عرضها مرة أخرى. بدونها لا يمكن فتح الملف.',
   'l7.export.pw.label': 'كلمة المرور',
@@ -336,6 +339,8 @@ export const ar: Record<string, string> = {
   'l7.export.bundle.owner': 'مالك مساحة العمل وحده يستطيع إجراء تصدير كامل.',
   'l7.export.bundle.pinned': 'محفوظ',
   'l7.export.err.pin_limit': 'يمكنك الاحتفاظ بثلاثة تصديرات فقط. ألغِ الاحتفاظ بأحدها أولًا.',
+  'l7.export.err.over_storage_cap':
+    'تجاوزت مساحة العمل حدّ التخزين المستضاف، لذلك لم يعمل التصدير. أفرِغ بعض المساحة وسيعمل في موعده المجدول التالي.',
   'l7.export.err.expired': 'انتهت صلاحية هذا التصدير. شغّل تصديرًا جديدًا.',
   'l7.export.err.not_found': 'هذا التصدير لم يعد موجودًا.',
   'l7.export.err.schedule_invalid': 'راجع اليوم والساعة في الجدول.',
@@ -544,7 +549,8 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لم يُبحث في أي صفحة.} one {تم البحث في أول صفحة فقط.} two {تم البحث في أول صفحتين فقط.} few {تم البحث في أول # صفحات فقط.} many {تم البحث في أول # صفحة فقط.} other {تم البحث في أول # صفحة فقط.}}',
   'l7.noscript.site.search.results': 'نتائج {query}',
   'l7.noscript.site.search.none': 'لا نتائج مطابقة. الصفحات مدرجة أدناه.',
-  'l7.noscript.site.search.short': 'اكتب {min, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل للبحث.',
+  'l7.noscript.site.search.short':
+    'اكتب {min, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل للبحث.',
   'l7.embed.unavailable': 'لا يمكن تضمين هذا النموذج هنا.',
   'l7.embed.unavailable.file': 'هذا النموذج يجمع ملفات مرفوعة، لذلك التضمين متوقف.',
   'l7.embed.unavailable.list': 'لم يسمح المالك لأي موقع بتضمين هذا النموذج بعد.',
@@ -668,7 +674,6 @@ export const ar: Record<string, string> = {
   'l7.forms.publish.done': 'تم النشر. صار الرابط يقبل الردود.',
   'l7.forms.publish.closed': 'أُغلق النموذج. يعرض الرابط صفحة الإغلاق.',
   'l7.forms.publish.reopened': 'فُتح النموذج مرة أخرى على الرابط نفسه.',
-  'l7.forms.publish.error': 'تعذّر تنفيذ هذا الإجراء.',
   'l7.forms.publish.fix': 'في هذا النموذج حقول معطوبة. أصلحها قبل النشر.',
   'l7.forms.publish.ask.title': 'أنشر بلا موعد فتح؟',
   'l7.forms.publish.ask.body':
@@ -688,7 +693,6 @@ export const ar: Record<string, string> = {
   'l7.forms.opening.clear': 'الفتح عند النشر بدلًا من ذلك',
   'l7.forms.opening.cleared': 'أُلغي موعد الفتح. يفتح النموذج عند نشره.',
   'l7.forms.opening.saved': 'تم الحفظ. يفتح النموذج في ذلك الموعد.',
-  'l7.forms.opening.error': 'تعذّر حفظ موعد الفتح.',
   'l7.forms.opening.none': 'لا يوجد موعد فتح: يقبل النموذج الردود فور نشره.',
   'l7.forms.opening.independent':
     'الفتح والإغلاق منفصلان. يظل تاريخ الإغلاق أو حد الردود ساريًا وحده.',
@@ -713,7 +717,6 @@ export const ar: Record<string, string> = {
   'l7.admin.policy.failed': 'لم يتم حفظ هذا التغيير.',
   'l7.admin.policy.session': 'تستمر الجلسة المسجّلة',
   'l7.admin.policy.sessionOff': 'حتى إغلاق المتصفح',
-  'l7.admin.policy.ownerOnly': 'المالك وحده يغيّر هذه الإعدادات.',
   'l7.admin.common.workspace': 'مساحة العمل',
   'l7.admin.common.loading': 'جارٍ التحميل...',
   'l7.admin.common.error': 'لم يتم التحميل. جرّب مرة أخرى.',
@@ -815,7 +818,8 @@ export const ar: Record<string, string> = {
   'l7.admin.domain.switch.on': 'الانضمام عبر الدومين مفتوح.',
   'l7.admin.domain.switch.offNotice': 'الانضمام عبر الدومين مغلق. الأعضاء الحاليون يبقون.',
   'l7.admin.plan.current.title': 'الصلاحيات السارية',
-  'l7.admin.plan.current.freshness': 'المصدر: {source}. تُعد المجموعة حالية لمدة {seconds, plural, zero {صفر ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
+  'l7.admin.plan.current.freshness':
+    'المصدر: {source}. تُعد المجموعة حالية لمدة {seconds, plural, zero {صفر ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'l7.admin.plan.current.resolved': 'حُددت في {at}',
   'l7.admin.plan.current.restricted': 'مقيّد بالخطة: {list}',
   'l7.admin.plan.over.title': 'تجاوز حد',
@@ -866,7 +870,8 @@ export const ar: Record<string, string> = {
     'جدولة الحذف بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l7.admin.danger.delete.scheduled':
     'تمت جدولة الحذف. مساحة العمل للقراءة فقط حتى ذلك الحين، ويمكنك الإلغاء.',
-  'l7.admin.danger.delete.pending': 'الحذف مجدول في {date}، بعد {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من الآن.',
+  'l7.admin.danger.delete.pending':
+    'الحذف مجدول في {date}، بعد {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من الآن.',
   'l7.admin.danger.delete.cancel': 'إلغاء الحذف',
   'l7.admin.danger.delete.canceled': 'أُلغي الحذف. مساحة العمل نشطة مرة أخرى.',
   'l7.admin.danger.delete.confirmNow': 'تأكيد الآن',
@@ -893,7 +898,6 @@ export const ar: Record<string, string> = {
   'l7.forms.welcome.button.hint': 'اتركه فارغًا لاستخدام كلمة البدء المعتادة.',
   'l7.forms.welcome.save': 'حفظ شاشة الترحيب',
   'l7.forms.welcome.saved': 'تم حفظ شاشة الترحيب.',
-  'l7.forms.welcome.failed': 'تعذّر حفظ شاشة الترحيب',
   'l7.forms.estimate.label': 'كم يستغرق',
   'l7.forms.estimate.hint': 'عبارة معلنة، وليست تخمينًا من عدد الأسئلة. تظهر في شاشة الترحيب فقط.',
   'l7.forms.estimate.none': 'لا تذكر مدة',
@@ -908,7 +912,12 @@ export const ar: Record<string, string> = {
   'l7.sites.waiting.title': 'بانتظار الموافقة',
   'l7.sites.waiting.body':
     'لا يمكن نشر هذا الموقع بعد. تحتاج هذه الصفحات إلى موافقة أولًا. التعديل غير متوقف.',
-  'l7.sites.waiting.page': '{title}: {have, plural, zero {صفر موافقة} one {موافقة واحدة} two {موافقتين} few {# موافقات} many {# موافقة} other {# موافقة}} من {need, plural, zero {صفر موافقة} one {موافقة واحدة} two {موافقتين} few {# موافقات} many {# موافقة} other {# موافقة}}',
+  'l7.sites.waiting.page':
+    '{title}: {have, plural, zero {صفر موافقة} one {موافقة واحدة} two {موافقتين} few {# موافقات} many {# موافقة} other {# موافقة}} من {need, plural, zero {صفر موافقة} one {موافقة واحدة} two {موافقتين} few {# موافقات} many {# موافقة} other {# موافقة}}',
+  'l7.forms.limit.conditions': 'بلغ هذا النموذج حد الحقول الشرطية ({max}).',
+  'l7.forms.limit.fields': 'بلغ هذا النموذج حد الحقول ({max}).',
+  'l7.forms.limit.fileFields': 'بلغ هذا النموذج حد حقول الملفات ({max}).',
+  'l7.forms.limit.sections': 'بلغ هذا النموذج حد الأقسام ({max}).',
   'l7.forms.list.search.label': 'ابحث في النماذج',
   'l7.forms.list.search.placeholder': 'اسم النموذج أو اسم الصفحة',
   'l7.forms.list.search.hint':

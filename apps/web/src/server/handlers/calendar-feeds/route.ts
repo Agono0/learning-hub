@@ -14,6 +14,8 @@ import {
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'calendar.feeds' } as const
+
 const addSchema = z.object({ name: z.string().max(80), url: z.string().max(2000) })
 const patchSchema = z.object({ id: z.string().min(1).max(64), enabled: z.boolean() })
 const restoreSchema = z.object({ id: z.string().min(1).max(64) })

@@ -18,7 +18,13 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const script = join(root, 'scripts', 'typecheck-closure.mjs')
 const probe = join(root, 'packages', 'core', 'src', 'planted-closure-probe.ts')
 const workerProbe = join(root, 'apps', 'worker', 'src', 'planted-closure-probe.ts')
-const missingWorkspaceProbe = join(root, 'packages', 'core', 'src', 'planted-missing-workspace-probe.ts')
+const missingWorkspaceProbe = join(
+  root,
+  'packages',
+  'core',
+  'src',
+  'planted-missing-workspace-probe.ts',
+)
 
 /**
  * The gate and the module it imports, so a temporary tree runs the same code. A copy of the script

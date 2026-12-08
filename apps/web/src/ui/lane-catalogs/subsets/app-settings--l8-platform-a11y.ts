@@ -10,8 +10,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l8-platform-a11y": {
-    "settings.motion.budgetBad": "Over the budget or missing a reduced version: {ids}",
-    "settings.motion.budgetOk": "No transition runs longer than {max} ms, and every one has a reduced version.",
+    "settings.motion.budgetBad": "Over the catalog budget or missing a reduced version: {ids}",
+    "settings.motion.budgetOk": "No transition in the catalog runs longer than {max} ms, and every one has a reduced version.",
     "settings.motion.colFull": "Full",
     "settings.motion.colName": "Transition",
     "settings.motion.colNow": "Now",
@@ -21,7 +21,7 @@ registerLaneCatalogs({
     "settings.motion.dismiss.gesture": "a drag",
     "settings.motion.dismissal": "It can be dismissed by {routes}.",
     "settings.motion.heading": "Motion",
-    "settings.motion.intro": "Every animation the app uses, how long it runs, and what it becomes when you ask for less motion.",
+    "settings.motion.intro": "Every transition in the catalog, how long it runs, and what it becomes when you ask for less motion. The ambient scene has its own fades, pulse and drift, and they are not listed here.",
     "settings.motion.ms": "{ms} ms",
     "settings.motion.name.page": "Page turn",
     "settings.motion.name.reorder": "Reorder",

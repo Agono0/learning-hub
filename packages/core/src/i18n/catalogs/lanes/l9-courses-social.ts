@@ -71,6 +71,9 @@ export const en: Record<string, string> = {
   'l9.shared.enrolFailed': 'The course did not start',
   'l9.shared.enrolFailedBody':
     'Nothing was changed, so you can try again. If you are not signed in, sign in first.',
+  'l9.shared.requested': 'Your request is in',
+  'l9.shared.requestedBody':
+    'This course takes enrolments by approval, so the request is with the course team. You are not enrolled until they accept it.',
 
   'l9.harness.run': 'Run the checks',
   'l9.harness.counts': '{pass} pass, {warn} warn, {fail} fail, {skipped} skipped',
@@ -154,6 +157,13 @@ export const en: Record<string, string> = {
   'l9.invites.manage.codeOnce': 'Copy this code now. It is shown only once.',
   'l9.invites.manage.revoke': 'Revoke',
   'l9.invites.manage.notAllowed': 'Only a leader or officer can manage invites.',
+  'l9.invites.manage.emptyShort': 'No invites yet',
+  'l9.invites.manage.label': 'Label for the next invite',
+  'l9.invites.manage.labelPlaceholder': 'e.g. study group',
+  'l9.invites.manage.revokeAll': 'Revoke all',
+  'l9.invites.manage.copied': 'Invite link copied. It opens the join page with the token; anyone with it can join until you revoke it.',
+  'l9.invites.manage.untitled': 'Untitled invite',
+  'l9.invites.manage.rejected': 'The hub did not accept that invite.',
   'l9.invites.state.active': 'Active',
   'l9.invites.state.expired': 'Expired',
   'l9.invites.state.used_up': 'Used up',
@@ -1057,6 +1067,8 @@ export const en: Record<string, string> = {
   'l9.mod.err.scale': 'Set the course scale before marking.',
   'l9.mod.err.second': 'A second mark is outstanding.',
   'l9.mod.err.disagree': 'The two marks are more than a band apart; an adjudicator decides.',
+  'l9.mod.disagree.required': 'The two marks are {first} and {second}, which fall in {bandA} and {bandB}, so an adjudicator decides.',
+  'l9.mod.disagree.noBand': 'no band',
   'l9.mod.err.generic': 'That did not work. Try again.',
   'l9.result.title': 'Your result',
   'l9.result.intro': 'Your mark, the band it falls in, and the criteria that produced it.',

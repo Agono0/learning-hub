@@ -59,10 +59,11 @@ export function bootDbLine(dbPath: string): string {
 }
 
 /**
- * The warning a widened bind prints when no token is configured. The two forms
- * differ: with the opt-out set and no token the server serves every request and
- * says so; without it every request is refused with 401. A configured token
- * returns null here because it is checked whatever the opt-out says.
+ * The warning a widened bind prints when no token is configured. The two forms differ: with the opt-out
+ * set and no token the server serves every request and says so; without it the server refuses to start
+ * rather than listening and refusing every request with a 401 (#7810), which reads like a client bug.
+ * A loopback bind in a single-workspace install starts with no token and never reaches this. A
+ * configured token returns null here because it is checked whatever the opt-out says.
  */
 export function exposedBindWarning(input: {
   allowUnauthenticated: boolean
@@ -72,6 +73,7 @@ export function exposedBindWarning(input: {
   return input.allowUnauthenticated
     ? '[server] WARNING: listening beyond loopback with no LEARNING_HUB_API_TOKEN and ' +
         'LEARNING_HUB_ALLOW_UNAUTHENTICATED set: anyone who can reach this port can read and write your data.'
-    : '[server] listening beyond loopback with no LEARNING_HUB_API_TOKEN: every request is refused ' +
-        'with 401. Set a token (see docs/api-server.md).'
+    : '[server] this bind is reachable beyond loopback and no LEARNING_HUB_API_TOKEN is set: the ' +
+        'server refuses to start. Set a token, bind loopback, or set ' +
+        'LEARNING_HUB_ALLOW_UNAUTHENTICATED=1 to serve this port with no principal (see docs/api-server.md).'
 }

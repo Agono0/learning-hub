@@ -11,7 +11,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { databaseRequest } from '@/lib/databases-api'
 import { publicLink } from '@/lib/form-owner'
-import { Badge, Callout, LoadingStatus, SelectField, Tabs } from '@/ui'
+import { Badge, Callout, LoadingStatus, SelectField } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { formStateKey, type FormListSort } from '@learning-hub/core/forms'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import type { SnapshotProperty } from '@/lib/form-editor'
@@ -285,7 +286,9 @@ export function FormsWorkspace() {
       ) : !form ? (
         // A pinned form the list did not return is not an empty database, and saying so would be a
         // claim the page cannot make.
-        formMissing || pinnedForm !== null ? null : <p>{t('s4.el.forms.empty')}</p>
+        formMissing || pinnedForm !== null ? null : (
+          <p>{t('s4.el.forms.empty')}</p>
+        )
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">

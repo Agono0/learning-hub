@@ -550,7 +550,7 @@ describe('the entry module', () => {
     const optedOut = exposedBindWarning({ allowUnauthenticated: true, hasToken: false })
     const refused = exposedBindWarning({ allowUnauthenticated: false, hasToken: false })
     expect(optedOut).toContain('can read and write your data')
-    expect(refused).toContain('401')
+    expect(refused).toContain('refuses to start')
     expect(optedOut).not.toBe(refused)
   })
 })

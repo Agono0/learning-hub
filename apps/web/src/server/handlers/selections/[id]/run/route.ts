@@ -13,15 +13,21 @@ import { runStudySession } from '@learning-hub/db/repos/study-session'
 import { db } from '@/lib/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { filterFromParams } from '@/server/handlers/study-session/preview/route'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const id = Number(new URL(req.url).pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'bad selection id')
   const selection = getSavedSelection(id)
   if (!selection) throw new ApiError(404, 'selection not found')
-  const run = await runStudySession(filterFromParams(new URLSearchParams(selection.query)), { db })
+  const run = await runStudySession(filterFromParams(new URLSearchParams(selection.query)), {
+    db,
+    contentScope: writeScope(principal),
+  })
   if (!run.ok) throw new ApiError(run.status, run.error)
   const value = run.value as { matched?: number; startHref?: string | null }
   const matched = value.matched ?? 0

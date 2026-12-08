@@ -22,6 +22,13 @@ import {
 } from '@learning-hub/db/repos/deck-weekly-pattern'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.read'],
+} as const
 
 const saveSchema = z.object({ pattern: z.array(z.unknown()).max(14) }).strict()
 
@@ -58,14 +65,18 @@ export function answerFor(deckId: number, dayKey: string) {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const deckId = deckIdOf((await ctx.params).id)
+  // The id names a deck and the capability is not workspace-scoped, so the pattern of another
+  // workspace's deck would be readable here without this (#6433).
+  requireDeckInCallerScope(deckId, principal)
   return Response.json(answerFor(deckId, dayKeyFrom(req)))
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const deckId = deckIdOf((await ctx.params).id)
+  requireDeckInCallerScope(deckId, principal)
   const body = await readJson(req, saveSchema)
   const parsed = parseWeeklyPattern(body.pattern)
   if (!parsed.ok) throw new ApiError(422, parsed.error, undefined, 'weekly_pattern_invalid')

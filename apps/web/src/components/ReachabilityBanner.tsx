@@ -61,6 +61,15 @@ function bannerLine(t: Translator['t'], line: BannerLine): string {
 }
 
 /**
+ * The line for writes the queue dropped as too old to replay, one literal call for the same reason
+ * `bannerLine` names each of its five: a key passed as a variable is invisible to the surface
+ * derivation, and this lane is registered by a module that lists its keys (#5502, #5036).
+ */
+function bannerExpiredLine(t: Translator['t'], count: number): string {
+  return t('reachabilityBanner.expired', { count })
+}
+
+/**
  * One line, only when something is wrong or something is waiting. It says what will
  * happen to work the user is about to do, because "offline" alone leaves them to guess.
  *
@@ -75,14 +84,29 @@ function bannerLine(t: Translator['t'], line: BannerLine): string {
  */
 export function ReachabilityBanner() {
   const state = useReachability()
-  const { count } = usePendingWrites()
+  const { count, expired, acknowledgeExpired } = usePendingWrites()
   const announce = useAnnounce()
   const locale = useStoredSetting<string>('language.locale')
   const { dismiss } = offlineBannerTexts(locale)
   const line = bannerMessage(state, count)
   const { t } = useAppTranslator(locale)
-  const text = line === null ? null : bannerLine(t, line)
+  // Writes the queue dropped because they were too old to replay come first: they are the one thing
+  // on this pill the person cannot act on later, because the edit is already gone (#5036).
+  const expiredText = expired.length > 0 ? bannerExpiredLine(t, expired.length) : null
+  const text = expiredText ?? (line === null ? null : bannerLine(t, line))
   const [dismissedFor, setDismissedFor] = useState<Reachability | null>(null)
+
+  // A fresh drop speaks even when the pill was dismissed for this connection state: that dismissal
+  // was about a different line.
+  useEffect(() => {
+    if (expired.length > 0) setDismissedFor(null)
+  }, [expired])
+
+  // Dismissing the pill also clears the expired report, so the same drop cannot come back on the next
+  // state change and the next drop still speaks.
+  useEffect(() => {
+    if (dismissedFor !== null) acknowledgeExpired()
+  }, [dismissedFor, acknowledgeExpired])
 
   const visible = bannerVisible(text, state, dismissedFor)
 

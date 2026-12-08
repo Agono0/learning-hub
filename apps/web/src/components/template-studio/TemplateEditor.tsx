@@ -74,17 +74,8 @@ import {
   type WidgetGroup,
   type WidgetProp,
 } from '@learning-hub/core/template-runtime'
-import {
-  Badge,
-  Button,
-  Callout,
-  IconButton,
-  Panel,
-  SelectField,
-  Tabs,
-  TextArea,
-  TextField,
-} from '@/ui'
+import { Badge, Button, Callout, IconButton, Panel, SelectField, TextArea, TextField } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { ReleasePanel } from './ReleasePanel'
 import { StyleSection } from './StyleSection'
@@ -646,7 +637,7 @@ export function TemplateEditor({
         </p>
       )}
       <div aria-live="polite" role="status" data-testid="nav-drop-notice">
-        {dropRefusal && <p className="text-xs text-amber-700 dark:text-amber-400">{dropRefusal}</p>}
+        {dropRefusal && <p className="text-xs text-status-warning-text">{dropRefusal}</p>}
       </div>
       <div
         role="tree"

@@ -6,6 +6,7 @@ import { asc, eq, max } from 'drizzle-orm'
 import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../client'
+import { requireContentScope, type ContentScope } from './content-scope'
 import { withTransaction } from '../transaction'
 import { mnemonicTables, palaceItems, palaces } from '../schema'
 
@@ -174,13 +175,16 @@ export function listPalaces(opts: { db?: LearningHubDB } = {}): PalaceWithItems[
  * Create a new memory palace container with optional room layout.
  */
 export function createPalace(
+  scope: ContentScope,
   input: CreatePalaceInput,
   opts: { db?: LearningHubDB } = {},
 ): PalaceWithItems {
+  const workspaceId = requireContentScope(scope, 'createPalace')
   const db = opts.db ?? getDb()
   const [palace] = db
     .insert(palaces)
     .values({
+      workspaceId,
       name: input.name.trim(),
       description: input.description ?? null,
       layout: { rooms: (input.rooms ?? []).map((r) => ({ name: r.name, emoji: r.emoji ?? '🚪' })) },

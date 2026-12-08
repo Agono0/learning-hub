@@ -91,6 +91,21 @@ describe('the offline copy as it reads today (MKT-905)', () => {
     expect(ar.text('detailNeedsConnectionBare')).toBe('التفاصيل تحتاج إلى اتصال.')
   })
 
+  it('keeps the numeral out of a counted noun it cannot agree with (MKT-901)', () => {
+    const ar = offlineCopy('ar')
+    // "من التثبيتات" reads the same for 2, 3 and 11, where a counted noun would need the dual,
+    // the plural and the singular accusative in turn.
+    expect(ar.text('storageConfirmQueued', { n: '2' })).toBe(
+      'سيُلغى 2 من التثبيتات المنتظرة. هل تتابع؟',
+    )
+    expect(ar.text('storageConfirmQueued', { n: '11' })).toBe(
+      'سيُلغى 11 من التثبيتات المنتظرة. هل تتابع؟',
+    )
+    expect(ar.text('flushed', { done: 3, failed: 1 })).toBe(
+      'انتهت التثبيتات المنتظرة: نجح 3 وفشل 1.',
+    )
+  })
+
   it('never says "not found" in either language, checked by the core guard (rule 7)', () => {
     for (const text of allOfflineStrings('en')) expect(offlineCopyIsSafe(text)).toBe(true)
     for (const text of allOfflineStrings('ar')) expect(offlineCopyIsSafe(text)).toBe(true)

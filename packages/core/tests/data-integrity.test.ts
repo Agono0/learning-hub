@@ -31,12 +31,13 @@ describe('the checks', () => {
       'orphan-bullets',
       'dangling-note-links',
       'broken-relation-cell',
+      'stale-link-index',
     ])
   })
 
-  it('marks the two checks that are never repaired, and only those', () => {
+  it('marks the three checks that are never repaired, and only those', () => {
     const reportOnly = INTEGRITY_CHECKS.filter((entry) => entry.mode === 'report').map((e) => e.id)
-    expect(reportOnly).toEqual(['broken-embed', 'broken-relation-cell'])
+    expect(reportOnly).toEqual(['broken-embed', 'broken-relation-cell', 'stale-link-index'])
     for (const entry of INTEGRITY_CHECKS) {
       if (entry.mode === 'repair') expect(entry.repairs).toBeTruthy()
       else expect(entry.repairs).toBeUndefined()

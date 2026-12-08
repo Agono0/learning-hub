@@ -21,6 +21,7 @@ import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
+import { PagesWorkspaceGate } from '@/components/pages/PagesWorkspaceGate'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
@@ -60,6 +61,8 @@ export function PrintView() {
     setWithSubpages(q.get('subpages') === '1')
   }, [setWorkspaceId])
   useEffect(() => {
+    // `readAgain` is the retry trigger: read here so a retry re-runs this read.
+    void readAgain
     if (!workspaceId) return
     pagesRequest<{ pages: Page[] }>('pages', workspaceId)
       .then((r) => {
@@ -74,6 +77,8 @@ export function PrintView() {
     [pages, rootId, withSubpages],
   )
   useEffect(() => {
+    // `readAgain` is the retry trigger: read here so a retry re-runs the sheet's reads.
+    void readAgain
     let alive = true
     setError('')
     setLoadError(null)
@@ -104,6 +109,17 @@ export function PrintView() {
       alive = false
     }
   }, [ids, workspaceId, readAgain])
+
+  // With no workspace id both load effects return early, so `loaded` stays empty and this drew
+  // "no page is selected, so there is nothing to print": a confident sentence about the person's
+  // pages made when no workspace had been chosen at all.
+  if (!workspaceId) {
+    return (
+      <div className="mx-auto max-w-3xl p-4 print:max-w-none print:p-0">
+        <PagesWorkspaceGate onChosen={setWorkspaceId} />
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-3xl p-4 print:max-w-none print:p-0">
@@ -181,12 +197,12 @@ export function PrintView() {
         </div>
       ) : null}
       {error && (
-        <p dir="auto" role="alert" className="mb-3 text-rose-800 print:hidden dark:text-rose-200">
+        <p dir="auto" role="alert" className="mb-3 text-danger-text print:hidden dark:text-rose-200">
           {error}
         </p>
       )}
       {blocksFailed.length > 0 && (
-        <p dir="auto" role="alert" className="mb-3 text-amber-800 print:hidden dark:text-amber-200">
+        <p dir="auto" role="alert" className="mb-3 text-status-warning-text print:hidden dark:text-amber-200">
           {t('vault.print.blocksFailed', { count: blocksFailed.length })}
         </p>
       )}

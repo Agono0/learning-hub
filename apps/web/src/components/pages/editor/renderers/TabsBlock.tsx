@@ -19,10 +19,15 @@ import {
   nextTabIndex,
   removeTab,
   renameTab,
-  setTabBody,
+  setTabBodyKeepingShape,
+  tabBodyLineOffset,
   tabIds,
 } from '@learning-hub/core/blocks/tabs'
-import { replaceSegmentText, splitSegments } from '@learning-hub/core/blocks/live-preview'
+import {
+  replaceSegmentText,
+  splitSegments,
+  tabsViewKey,
+} from '@learning-hub/core/blocks/live-preview'
 import { Markdown } from '@/ui/Markdown'
 import { SegmentView } from '../SegmentView'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -31,6 +36,29 @@ import { Scroller } from '@/ui/Scroller'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
+
+export const TABS_VIEW_STORAGE_KEY = 'lh.editor.tabs-view'
+
+function readTabOverrides(): Record<string, number> {
+  try {
+    const raw = window.localStorage.getItem(TABS_VIEW_STORAGE_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : {}
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, number>) : {}
+  } catch {
+    return {}
+  }
+}
+
+function writeTabOverride(key: string, index: number): void {
+  try {
+    window.localStorage.setItem(
+      TABS_VIEW_STORAGE_KEY,
+      JSON.stringify({ ...readTabOverrides(), [key]: index }),
+    )
+  } catch {
+    // Storage can be full or blocked; the tab still switches for this render.
+  }
+}
 
 export function TabsBlock({
   dir,
@@ -53,6 +81,41 @@ export function TabsBlock({
   const root = useRef<HTMLDivElement | null>(null)
   const tabs = meta.kind === 'tabs' ? meta.tabs : []
   const active = activeIndex(tabs.length, requested)
+  const viewKey = tabsViewKey(tabs.map((tab) => tab.label))
+  /**
+   * Where a nested segment's own line starts in the block's source, so a click on it puts the caret
+   * on that block rather than at the end of the tabs block (#4733). Null when the line has no offset
+   * in the source, and then the click is left alone, as it was before.
+   */
+  const atLine = (body: string, start: number, tab: number): number | null =>
+    tabBodyLineOffset(source, tab, body.slice(0, start).split('\n').length - 1)
+
+  // BLK-270: the active tab is view state, so it survives a remount the way a toggle's open state
+  // does. A stored index that no longer fits the block - a tab was removed - falls back to the
+  // first tab rather than pointing at nothing.
+  useEffect(() => {
+    if (viewKey === '') return
+    const stored = readTabOverrides()[viewKey]
+    if (
+      typeof stored === 'number' &&
+      Number.isInteger(stored) &&
+      stored >= 0 &&
+      stored < tabs.length
+    ) {
+      setRequested(stored)
+    }
+  }, [viewKey, tabs.length])
+
+  // Only a reader's own switch is written: the restore above must not echo itself back, or a block
+  // that opens on tab 1 would overwrite the remembered tab 3 before it is shown.
+  const restored = useRef(false)
+  useEffect(() => {
+    if (!restored.current) {
+      restored.current = true
+      return
+    }
+    if (viewKey !== '') writeTabOverride(viewKey, active)
+  }, [active, viewKey])
 
   // BLK-270 rule 5: the browser's own find must reach a tab that is not showing. A panel hidden
   // with `hidden="until-found"` is skipped on screen and still searched, and the browser fires
@@ -263,25 +326,60 @@ export function TabsBlock({
                   <Markdown>{tab.body}</Markdown>
                 ) : (
                   splitSegments(tab.body).map((segment) => (
-                  <SegmentView
-                    key={segment.index}
-                    segment={segment}
-                    dir={dir}
-                    renderers={renderers}
-                    readOnly
-                    placeholder=""
-                    taskLabel={t('editor.core.task.toggle')}
-                    activate={activate}
-                    // The tab body is drawn inactive, so nothing in it edits in place, but a task
-                    // checkbox writes: it rewrites that one segment of the tab body and that tab's
-                    // lines in the block source, and leaves every other byte alone.
-                    taskCheckboxEditable={!readOnly && setSource !== undefined}
-                    setText={(next) =>
-                      setSource?.(
-                        setTabBody(source, i, replaceSegmentText(tab.body, segment.index, next)),
-                      )
-                    }
-                  />
+                    <div
+                      key={segment.index}
+                      // A click on a block inside a tab edits that block, not the block around it
+                      // (#4733): the caret goes to that block's own line in the tabs source. This
+                      // block already stops every mousedown at its root, so before this a click in a
+                      // panel did nothing at all; now it moves the caret. A click on one of the
+                      // block's own controls is left alone - the renderers that own one stop the
+                      // event themselves, and this guard covers the rest.
+                      onMouseDown={(event) => {
+                        const target = event.target as HTMLElement
+                        if (
+                          target.closest(
+                            'input, textarea, select, button, a, label, [contenteditable="true"]',
+                          )
+                        )
+                          return
+                        const at = atLine(tab.body, segment.start, i)
+                        if (at === null) return
+                        event.preventDefault()
+                        event.stopPropagation()
+                        activate(at)
+                      }}
+                    >
+                      <SegmentView
+                        segment={segment}
+                        dir={dir}
+                        renderers={renderers}
+                        // A block inside a tab edits itself, not the block around it (#4733): it gets
+                        // the page's own read-only state, so on an editable page its date picker, media
+                        // form, toggle, table cells and nested containers are live, and on a read-only
+                        // page every one of them is off. The one writer stays this tab's `setText`: it
+                        // rewrites that one segment of the tab body and that tab's lines in the block
+                        // source, and leaves every other byte alone.
+                        readOnly={readOnly}
+                        placeholder=""
+                        taskLabel={t('editor.core.task.toggle')}
+                        activate={(inner) => {
+                          const at = atLine(tab.body, segment.start, i)
+                          if (at === null) activate(inner)
+                          else activate(at + (inner ?? 0))
+                        }}
+                        taskCheckboxEditable={!readOnly && setSource !== undefined}
+                        setText={(next) => {
+                          // Refused when the write would change what the block parses to: the tab would
+                          // no longer be the tab this block is drawing.
+                          const written = setTabBodyKeepingShape(
+                            source,
+                            i,
+                            replaceSegmentText(tab.body, segment.index, next),
+                          )
+                          if (written !== null) setSource?.(written)
+                        }}
+                      />
+                    </div>
                   ))
                 )}
               </div>

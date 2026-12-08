@@ -28,6 +28,19 @@
  * quote it as "esbuild static eager-reach, an upper bound". The real budget stays
  * `check-bundle-budget.mjs`, on a box where the build fits.
  *
+ * What a per-route number is not. All 295 pages are bundled in one build, so esbuild decides what
+ * shares a chunk with what, and a route's figure includes every chunk its entry imports - including
+ * one it shares with an unrelated page. Measured on 62f6e97f: /elaborative-interrogation is 1088925 B
+ * with 95 zod modules in one of its 54 chunks, while the same page bundled alone is 3405 modules
+ * with no zod importer at all. The bytes are real; the attribution to that page is not. A route can
+ * jump because another page changed how the chunks grouped.
+ *
+ * So read a jump as a question, not a verdict: bundle that route alone (the same `bundleOptions`,
+ * one entry) and check whether the module that grew is in its own graph. If it is not, the row is
+ * grouping and it does not belong in a baseline refresh. What this gate is honestly good at is
+ * catching a route that moves relative to itself; what it has never been is a description of a
+ * visitor's download.
+ *
  * Which number is enforced. The budget and the ratchet are per-route first-load: the route's entry
  * chunk plus every chunk it imports, the quantity a person waits on when they open that route. The
  * shell entry (`app/layout.tsx` -> `AppShell`) is measured the same way when this script is pointed
@@ -339,13 +352,19 @@ export function baselineGuards(rows, baseline, previousRoutes = null) {
   const budgeted = new Set([...recorded, ...Object.keys(baseline.accepted ?? {})])
   const unrecorded = rows.filter((row) => !budgeted.has(row.route))
   const shrank = failures.some((failure) => failure.kind === 'baseline-shrank')
-  if (!coverageFailed && !shrank && unrecorded.length > BASELINE_MAX_DROPPED) {
+  // The tolerance is a number in the baseline rather than a constant: the count that exists is
+  // written down, so one more cannot accumulate unnoticed, and the routes behind the number are
+  // visible in the file instead of implied by a literal. A baseline written before the field
+  // existed falls back to the old constant.
+  const allowed = Number.isInteger(baseline.unrecorded) ? baseline.unrecorded : BASELINE_MAX_DROPPED
+  if (!coverageFailed && !shrank && unrecorded.length > allowed) {
     failures.push({
       route: 'scripts/route-bytes-baseline.json',
       kind: 'baseline-unrecorded',
       before: budgeted.size,
       after: rows.length,
       count: unrecorded.length,
+      allowed,
       routes: unrecorded.slice(0, 5).map((row) => row.route),
     })
   }
@@ -673,6 +692,11 @@ function main(argv) {
 
     if (writeBaseline) {
       const routes = Object.fromEntries(rows.map((row) => [row.route, row.bytes]))
+      // The unrecorded tolerance is written here with the routes it belongs to, so a re-baseline
+      // that pays the routes down lowers it, and one that adds a route without an entry has to say
+      // so in the same file.
+      const budgetedNow = new Set([...Object.keys(routes), ...Object.keys(baseline.accepted ?? {})])
+      const unrecordedNow = rows.filter((row) => !budgetedNow.has(row.route)).length
       writeFileSync(
         BASELINE,
         `${JSON.stringify(
@@ -681,6 +705,7 @@ function main(argv) {
             note: 'Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR.',
             esbuild: esbuildVersion,
             routes,
+            unrecorded: unrecordedNow,
             ...(baseline.total ? { total: baseline.total } : {}),
             ...(baseline.accepted ? { accepted: baseline.accepted } : {}),
           },
@@ -808,14 +833,14 @@ function main(argv) {
                 : failure.kind === 'baseline-empty'
                   ? `records ${failure.before} route(s) but the tree measures ${failure.after}. A baseline that lost its routes makes every route read as new; restore it from git history or regenerate it with --write-baseline.`
                   : failure.kind === 'baseline-unrecorded'
-                    ? `records no entry for ${failure.count} of the ${failure.after} route(s) the tree measures (${failure.routes.join(', ')}${failure.count > failure.routes.length ? ', ...' : ''}), and the tolerance is ${BASELINE_MAX_DROPPED}. A route with no entry has no budget; regenerate with --write-baseline and say why in the PR.`
+                    ? `records no entry for ${failure.count} of the ${failure.after} route(s) the tree measures (${failure.routes.join(', ')}${failure.count > failure.routes.length ? ', ...' : ''}), and the recorded tolerance is ${failure.allowed ?? BASELINE_MAX_DROPPED}. A route with no entry has no budget; give it an entry, or raise the recorded tolerance with --write-baseline and say why in the PR.`
                     : failure.kind === 'baseline-shrank'
                       ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
                       : failure.kind === 'accepted-stale'
                         ? `has an accepted reason written ${failure.days} days ago and its removal rule has not landed: ${failure.removal}. An allowance that outlives its plan is debt nobody is paying - land the removal, or write a new reason and date saying why it still stands.`
                         : failure.kind === 'accepted-cap-exceeded'
-                        ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
-                        : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
+                          ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
+                          : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
     }
     if (failures.length) {

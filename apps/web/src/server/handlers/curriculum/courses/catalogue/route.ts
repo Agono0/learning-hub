@@ -20,23 +20,32 @@ import {
 } from '@learning-hub/core/course-path'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // `allowMember` is the member door (#5163): without it a member session is refused as an
+  // owner-only route before `content.read` is read. A catalogue names no course - it lists every
+  // course the install holds, and the response carries no learner identifier - so there is no
+  // course role to resolve here, and the door is the whole change.
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const url = new URL(req.url)
   const filters = parseCatalogueQuery(url.search)
 
-  const courses: CatalogueCourse[] = listCourses(principal.actorId).map((course) => ({
-    id: course.id,
-    slug: course.slug ?? '',
-    title: course.title,
-    level: (course.level as CatalogueCourse['level']) ?? null,
-    language: course.language,
-    estHours: course.estHours,
-    // Tracks have no order column; the track's id is the order they were created in.
-    trackOrder: course.track.id,
-    order: 0,
-  }))
+  const courses: CatalogueCourse[] = listCourses(writeScope(principal), principal.actorId).map(
+    (course) => ({
+      id: course.id,
+      slug: course.slug ?? '',
+      title: course.title,
+      level: (course.level as CatalogueCourse['level']) ?? null,
+      language: course.language,
+      estHours: course.estHours,
+      // Tracks have no order column; the track's id is the order they were created in.
+      trackOrder: course.track.id,
+      order: 0,
+    }),
+  )
 
   const result = filterCatalogue(courses, filters)
   return Response.json({

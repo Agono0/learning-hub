@@ -86,7 +86,11 @@ describe('caffeineCutoffAdvice', () => {
     expect(caffeineCutoffAdvice(7).cutoffHour).toBe(23)
     expect(caffeineCutoffAdvice(3).cutoffHour).toBe(19)
     expect(caffeineCutoffAdvice(8).cutoffHour).toBe(0)
-    expect(caffeineCutoffAdvice(23).advice).toMatch(/15:00/)
+    expect(caffeineCutoffAdvice(23).advice).toEqual({
+      key: 'physiology.log.caffeineAdvice',
+      cutoffHour: 15,
+      bedtimeHour: 23,
+    })
   })
   it('rejects invalid bedtimes', () => {
     expect(() => caffeineCutoffAdvice(24)).toThrow(RangeError)

@@ -8,6 +8,13 @@ import { z } from 'zod'
 import { analyzeDualCoding } from '@learning-hub/core/dualcoding'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'study.state'],
+} as const
 
 const analyzeQuerySchema = z.object({
   cardId: z.coerce.number().int().positive().optional(),
@@ -36,8 +43,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, analyzeInputSchema)
+  // The analysis is stored against a card the caller can reach (#2421).
+  if (body.cardId !== undefined) requireCardInWorkspace(body.cardId, principal.workspaceId)
   const analysis = analyzeDualCoding({
     cardId: body.cardId,
     text: body.text,

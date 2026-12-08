@@ -12,7 +12,13 @@ import { z } from 'zod'
 import * as literatureNoteRepo from '@learning-hub/db/repos/literature-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 const fromNoteSchema = z.object({
   noteId: z.number().int().positive(),
@@ -22,7 +28,7 @@ const fromNoteSchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, fromNoteSchema)
-  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  requireDeckInCallerScope(body.deckId, principal)
   const result = literatureNoteRepo.createCardFromNote(body.noteId, body.deckId)
   if (!result) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   if (result.refusal !== null) {

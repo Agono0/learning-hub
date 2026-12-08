@@ -12,12 +12,14 @@ registerLaneCatalogs({
   "s6l-billing-snapshot": {
     "notifications.channel.billing_renewal.title": "Subscription dates",
     "s6l.snapshot.count": "{count, plural, zero {No cleaned source is kept} one {# cleaned source is kept} other {# cleaned sources are kept}}",
-    "s6l.snapshot.daysLeft": "{count, plural, zero {Deleted today} one {Deleted tomorrow} other {Deleted in # days}}",
+    "s6l.snapshot.daysLeft": "{count, plural, =0 {Deleted today} one {Deleted tomorrow} other {Deleted in # days}}",
     "s6l.snapshot.deleteFailed": "The cleaned source could not be deleted.",
     "s6l.snapshot.deleteNow": "Delete it now",
     "s6l.snapshot.none": "No cleaned source is kept on this device.",
     "s6l.snapshot.retentionLine": "Deleted automatically thirty days after it was kept.",
     "s6l.snapshot.settingTitle": "Keep the cleaned source of a captured page",
+    "s6l.snapshot.switchOff": "Off: nothing is kept.",
+    "s6l.snapshot.switchOn": "On: the cleaned source is kept for thirty days.",
     "s6l.snapshot.totalBytes": "Stored on this device: {size}",
   },
 })

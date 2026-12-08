@@ -22,12 +22,21 @@ import { getCourseOverview, recordExamAttempt } from '@learning-hub/db/repos/lea
 import { effectivePassMark } from '@learning-hub/db/repos/pass-marks'
 import { examItemsForCourse } from '@learning-hub/db/repos/question-banks'
 import { courses, examDates } from '@learning-hub/db/schema/04-curriculum'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 import { keyedRandom, publicExercise, restoreAnswer } from '@/server/exam-public'
+import { writeScope } from '@/server/write-scope'
+import { inCallerWorkspace } from '@/server/deck-scope'
+import type { ContentScope } from '@learning-hub/db/repos/content-scope'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 /** Exam-date row ids tied to a course, ascending. Empty when none were scheduled. */
 function examIdsOf(courseId: number): number[] {
@@ -45,10 +54,18 @@ function examIdsOf(courseId: number): number[] {
  * from the frozen version it pinned, so a later bank edit never reaches it; the pass mark and the
  * time limit stay the course's own. A course with no bank reads the questions in its document.
  */
-function examOf(courseId: number) {
-  const row = db.select({ spec: courses.spec }).from(courses).where(eq(courses.id, courseId)).get()
+function examOf(scope: ContentScope, courseId: number) {
+  // The course id comes from the path, so it is read in the caller's scope like every other read in
+  // this function (#7745): another workspace's course has no exam to sit here.
+  const row = db
+    .select({ spec: courses.spec })
+    .from(courses)
+    .where(
+      and(eq(courses.id, courseId), inCallerWorkspace(courses.workspaceId, scope.workspaceId)),
+    )
+    .get()
   const spec = (row?.spec as LhcfCourse | null)?.finalExam ?? null
-  const frozen = examItemsForCourse(courseId)
+  const frozen = examItemsForCourse(scope, courseId)
   // Items tagged for the placement check are not graded here (LMS-081 rule 7).
   const bank = frozen ? { ...frozen, items: examEligible(frozen.items) } : null
   if (bank && bank.items.length > 0) {
@@ -68,11 +85,12 @@ function examOf(courseId: number) {
 export { publicExercise }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req, { capability: 'exam.read' })
+  const principal = requirePrincipal(req, { capability: 'exam.read' })
+  const { actorId } = principal
   const id = await routeId(ctx)
-  const exam = id ? examOf(id) : null
+  const exam = id ? examOf(writeScope(principal), id) : null
   if (!id || !exam) return notFound('exam')
-  const overview = getCourseOverview(id, actorId)
+  const overview = getCourseOverview(writeScope(principal), id, actorId)
   const shuffleKey = examShuffleKey()
   return Response.json({
     exercises: await Promise.all(
@@ -95,9 +113,10 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 const submitSchema = z.object({ answers: z.array(z.unknown()).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req, { capability: 'exam.sit' })
+  const principal = requirePrincipal(req, { capability: 'exam.sit' })
+  const { actorId } = principal
   const id = await routeId(ctx)
-  const exam = id ? examOf(id) : null
+  const exam = id ? examOf(writeScope(principal), id) : null
   if (!id || !exam) return notFound('exam')
   const { answers } = await readJson(req, submitSchema)
   // The author's retake rules (LMS-224): a gap between attempts and an optional limit.
@@ -113,6 +132,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   )
   const passScore = effectivePassMark(id, exam.passScore ?? null)
   const attempt = recordExamAttempt(
+    writeScope(principal),
     id,
     graded.map((g) => g.score),
     passScore,
@@ -132,7 +152,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     return Response.json({ error: attempt.error.code, detail: attempt.error }, { status: 422 })
   }
   const { score, passed } = attempt
-  const certificate = getCourseOverview(id, actorId)?.certificate
+  const certificate = getCourseOverview(writeScope(principal), id, actorId)?.certificate
   return Response.json({
     score,
     passed,

@@ -17,6 +17,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../guard'
 
+export const access = { public: false, scope: 'actor', capability: 'reading.read' } as const
+
 const createSchema = z.object({
   insertHighlights: z.boolean().optional().default(true),
   format: z.enum(['plain', 'apa', 'mla']).optional().default('plain'),
@@ -30,7 +32,7 @@ function parseId(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { capability: 'reading.read', allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const source = sourceFor(principal, sourceId, 'content.read')

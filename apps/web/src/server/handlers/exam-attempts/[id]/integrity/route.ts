@@ -33,7 +33,15 @@ import {
   summarizeIntegrity,
 } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest, type IdContext } from '../../../exam-profiles/_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace, type IdContext } from '../../../exam-profiles/_shared'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 const bodySchema = z.object({
   consent: z
@@ -79,7 +87,7 @@ function rowsFor(attemptIdValue: number, workspaceId: string) {
 
 /** GET /api/exam-attempts/[id]/integrity. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const id = await attemptId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = db
@@ -118,7 +126,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** POST /api/exam-attempts/[id]/integrity. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = await attemptId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = db

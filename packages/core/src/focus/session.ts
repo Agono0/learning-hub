@@ -178,6 +178,8 @@ export class FocusSession {
   private breakSecondsTotal = 0
   private breakCount = 0
   private nextBreakAtFocused = 0
+  /** True while the current break is the one that follows the block rather than one it took. */
+  private breakFollowsBlock = false
   private breakLengthAnnounced = false
   private plannedAnnounced = false
   /** Interruption pause (AMB-2901): running time is stopped, phase stays running. */
@@ -297,14 +299,20 @@ export class FocusSession {
     this.closeSegment()
     this.phaseValue = 'break'
     this.breakStartedAt = this.now()
-    this.breakCount += 1
+    // A break that starts once the block's planned time is already spent is the break that follows
+    // the block, not one the block took. It is not counted against the block's own summary: a
+    // wrap-up saying "1 break, 5 min" on a block that never paused is a number that makes a learner
+    // distrust every other number on the page.
+    this.breakFollowsBlock = this.focusedSeconds() >= this.draft.plannedMinutes * 60
+    if (!this.breakFollowsBlock) this.breakCount += 1
     this.breakLengthAnnounced = false
   }
 
   /** Resume from a break: exact timer position is kept by construction. */
   resumeFromBreak(): void {
     if (this.phaseValue !== 'break') return
-    this.breakSecondsTotal += (this.now() - this.breakStartedAt) / 1000
+    if (!this.breakFollowsBlock) this.breakSecondsTotal += (this.now() - this.breakStartedAt) / 1000
+    this.breakFollowsBlock = false
     this.phaseValue = 'running'
     this.runningSince = this.now()
     if (this.draft.breakIntervalMin > 0) {
@@ -371,7 +379,7 @@ export class FocusSession {
   }): SessionOutcome {
     if (this.phaseValue === 'ended') throw new Error('session already ended')
     if (this.phaseValue === 'running' && !this.pausedValue) this.closeSegment()
-    if (this.phaseValue === 'break') {
+    if (this.phaseValue === 'break' && !this.breakFollowsBlock) {
       this.breakSecondsTotal += (this.now() - this.breakStartedAt) / 1000
     }
     this.phaseValue = 'ended'

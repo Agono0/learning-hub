@@ -3,7 +3,7 @@
 // `git` (a shim that exits 128) and checks the gate says so instead of passing.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -54,4 +54,20 @@ test('the shared depcruise cache has no key when git fails', () => {
     7,
     'treeKey returned a key with git broken: a stale cache would be served',
   )
+})
+
+test('check:migration-collisions without a token reports the origin/main it could not read', () => {
+  // The half that runs without a token reads origin/main through git. With git broken it must say
+  // so and exit 2, not reach the "no collision with origin/main" line it prints after a comparison.
+  const { dir, env: base } = brokenGitEnv()
+  const env = { ...base }
+  delete env.GITHUB_TOKEN
+  const run = spawnSync(process.execPath, [join(scripts, 'check-migration-collisions.mjs')], {
+    env,
+    encoding: 'utf8',
+  })
+  rmSync(dir, { recursive: true })
+  assert.equal(run.status, 2, run.stdout + run.stderr)
+  assert.match(run.stderr, /origin\/main could not be read/)
+  assert.doesNotMatch(run.stdout, /no collision with origin\/main/)
 })

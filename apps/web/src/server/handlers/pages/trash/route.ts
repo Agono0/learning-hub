@@ -30,6 +30,12 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope, requirePageAccess } from '../route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.read'],
+} as const
+
 const query = z
   .object({
     workspaceId: z.string().optional(),
@@ -92,7 +98,10 @@ function audienceOf(
   entries: readonly { rootId: string }[],
 ) {
   const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
-  const deletedBy = trashedByForPages(workspaceId, entries.map((e) => e.rootId))
+  const deletedBy = trashedByForPages(
+    workspaceId,
+    entries.map((e) => e.rootId),
+  )
   return {
     who: { actorId: principal.actorId, isAdmin: role === 'owner' || role === 'admin' },
     deletedBy,

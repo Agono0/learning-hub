@@ -83,7 +83,7 @@ function seedBrowser(storage: MemStorage) {
 /** Unlock through the screen's own form, then open the one note it holds. */
 async function openTheNote() {
   render(<PrivateVaultStudio />)
-  const field = await screen.findByLabelText(studioLane['privatevault.field.passphrase'])
+  const field = await screen.findByLabelText(studioLane['secrets.field.passphrase'])
   fireEvent.change(field, { target: { value: PW } })
   fireEvent.submit(field.closest('form') as HTMLFormElement)
   fireEvent.click(await screen.findByTestId('pv-item'))
@@ -140,6 +140,8 @@ describe('the history on the vault screen', () => {
   it('offers restore, because the device holds the key the revision was sealed with', async () => {
     seedBrowser(await seedVault())
     await openTheNote()
+    // The rows arrive after the panel's first frame; the controls come with them.
+    await screen.findAllByText(/^v\d+$/)
     expect(screen.getAllByText(vaultLane['vaultitems.history.restoreAction']).length).toBeGreaterThan(
       0,
     )

@@ -801,7 +801,7 @@ export function buildManifest(
     resultsStates = {},
     errors = {},
     commit = '',
-    appRoot = APP_ROOT,
+    appRoot: _appRoot = APP_ROOT,
     widths = WIDTHS,
     themes = THEMES,
     statesTable = STATES,
@@ -821,16 +821,29 @@ export function buildManifest(
     const priorWidths = Array.isArray(prior?.widths) ? prior.widths : []
     const priorThemes = Array.isArray(prior?.themes) ? prior.themes : []
     // A row keeps the widths and themes it was actually rendered at: a route seen only at 360 must
-    // not read as seen at 1280 because the generator's default list is wider.
+    // not read as seen at 1280 because the generator's default list is wider. The generator's list is
+    // not a filter over the record either: intersecting a row's declared widths with it dropped a 390
+    // the row had been shot at, silently, while the row went on claiming that inspection in its states
+    // text (#6650). A shot row keeps what it declared and adds what this run used; a row nobody shot
+    // keeps what it declared, whole.
     const rowWidths =
       shot && results[name] !== 'failed'
-        ? widths
+        ? [...new Set([...priorWidths, ...widths])].sort((a, b) => a - b)
         : priorWidths.length > 0
-          ? priorWidths.filter((width) => widths.includes(width)).length > 0
-            ? priorWidths.filter((width) => widths.includes(width))
-            : priorWidths
+          ? priorWidths
           : widths
     const rowThemes = shot ? themes : priorThemes.length > 0 ? priorThemes : themes
+    // The widths this row's verdict was actually taken at, recorded apart from the widths it declares.
+    // The declared width says what the row is meant to be shot at; the shot width says what the
+    // verdict covers. One cell could not hold both: the union left a 390 from an earlier run sitting
+    // beside a verdict taken at 360 and 1280, so a reader taking 390 from the row was reading a width
+    // the verdict does not describe (#7181). A row nobody shot keeps the shot widths of the capture
+    // its verdict still describes.
+    const rowShotWidths = shot
+      ? [...new Set(widths)].sort((a, b) => a - b)
+      : Array.isArray(prior?.shotWidths)
+        ? prior.shotWidths
+        : []
     // A row's sha names the page its verdict describes. A row nobody shot keeps the old one even when
     // the file changed: moving it to the current bytes would make the row claim a render of a page
     // nobody looked at, which is exactly the mismatch the render gate reads.
@@ -840,6 +853,7 @@ export function buildManifest(
       name,
       sha: rowSha,
       widths: rowWidths,
+      shotWidths: rowShotWidths,
       themes: rowThemes,
       verdict: shot ? results[name] : (prior?.verdict ?? 'unrun'),
       states: priorStates,
@@ -1275,6 +1289,20 @@ export async function runCli(argv = process.argv.slice(2)) {
       storageState,
       seeded,
     })
+    // A run that produced no successful shot is not a record of anything. Writing it moved the
+    // commit field and the shot count for a tree nothing had photographed, which is how a failed
+    // sweep left a success-shaped manifest behind (#6642). Refuse, say so, and leave the file alone;
+    // `--write-manifest` is the path for rewriting the manifest without shooting anything.
+    const attempted = Object.keys(results).length
+    const succeeded = Object.values(results).filter((verdict) => verdict !== 'failed').length
+    if (succeeded === 0) {
+      console.error(
+        `refusing to write ${manifestPath}: none of ${attempted} shot(s) succeeded, so the ` +
+          'manifest still describes the last run that did',
+      )
+      process.exitCode = 1
+      return count
+    }
     await save(results, resultsStates, errors)
     const failed = Object.entries(results).filter(([, verdict]) => verdict === 'failed')
     if (strict && failed.length) {

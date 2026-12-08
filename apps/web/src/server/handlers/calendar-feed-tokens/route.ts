@@ -14,6 +14,12 @@ import { createFeedToken, listFeedTokens } from '@learning-hub/db/repos/calendar
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const createSchema = z
   .object({
     label: z.string().trim().min(1).max(120),

@@ -38,43 +38,35 @@ export interface ReciprocalTeachingHUDProps {
   className?: string
 }
 
+/**
+ * The band words as keys the surface generator can see; it cannot resolve
+ * `t(bandMeta[x].label)`, which is why these four painted as keys. The four
+ * `desc` keys in the lane are not rendered here and are left where they are.
+ */
+const BAND_TONE: Record<
+  ReciprocalEvaluation['masteryBand'],
+  'neutral' | 'warning' | 'accent' | 'success'
+> = {
+  mastery_interactive: 'success',
+  proficient_constructive: 'accent',
+  developing_active: 'warning',
+  novice_passive: 'neutral',
+}
+
+const BAND_LABEL_KEYS: Record<ReciprocalEvaluation['masteryBand'], string> = {
+  mastery_interactive: 's57.reciprocalhud.01',
+  proficient_constructive: 's57.reciprocalhud.03',
+  developing_active: 's57.reciprocalhud.05',
+  novice_passive: 's57.reciprocalhud.07',
+}
+
 export function ReciprocalTeachingHUD({
   evaluation,
   activePassageTitle,
   className = '',
 }: ReciprocalTeachingHUDProps) {
   const { t } = useAppTranslator()
-  const bandMeta: Record<
-    ReciprocalEvaluation['masteryBand'],
-    {
-      label: string
-      tone: 'neutral' | 'warning' | 'accent' | 'success'
-      desc: string
-    }
-  > = {
-    mastery_interactive: {
-      label: 's57.reciprocalhud.01',
-      tone: 'success',
-      desc: 's57.reciprocalhud.02',
-    },
-    proficient_constructive: {
-      label: 's57.reciprocalhud.03',
-      tone: 'accent',
-      desc: 's57.reciprocalhud.04',
-    },
-    developing_active: {
-      label: 's57.reciprocalhud.05',
-      tone: 'warning',
-      desc: 's57.reciprocalhud.06',
-    },
-    novice_passive: {
-      label: 's57.reciprocalhud.07',
-      tone: 'neutral',
-      desc: 's57.reciprocalhud.08',
-    },
-  }
-
-  const currentBand = bandMeta[evaluation.masteryBand]
+  const band = evaluation.masteryBand
 
   return (
     <Panel className={`space-y-4 ${className}`}>
@@ -95,7 +87,7 @@ export function ReciprocalTeachingHUD({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge tone={currentBand.tone}>{t(currentBand.label)}</Badge>
+          <Badge tone={BAND_TONE[band]}>{t(BAND_LABEL_KEYS[band])}</Badge>
           <Badge tone="neutral">
             {t('s57.reciprocalhud.11', {
               user: evaluation.userTurnsCount,
@@ -195,7 +187,7 @@ export function ReciprocalTeachingHUD({
         <div className="text-11 font-medium text-secondary mb-2 flex items-center justify-between">
           <span>{t('s57.reciprocalhud.24')}</span>
           {evaluation.strategy.neglectedRoles.length > 0 && (
-            <span className="text-status-warning-text dark:text-status-warning-text">
+            <span className="text-status-warning-text">
               {t('s57.reciprocalhud.25', { roles: evaluation.strategy.neglectedRoles.join(', ') })}
             </span>
           )}
@@ -203,7 +195,7 @@ export function ReciprocalTeachingHUD({
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <div className="flex items-center justify-between rounded bg-neutral-100 dark:bg-neutral-800/50 px-2 py-1 text-xs">
             <span className="text-secondary flex items-center gap-1">
-              <HelpCircle className="h-3 w-3 text-blue-500" /> {t('s57.reciprocalhud.26')}
+              <HelpCircle className="h-3 w-3 text-status-info-text" /> {t('s57.reciprocalhud.26')}
             </span>
             <span className="font-semibold text-strong">
               {evaluation.strategy.roleFrequencies.questioner}

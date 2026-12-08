@@ -39,6 +39,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from './base64'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 /** 32 MiB: a vault or a spreadsheet far beyond this is a wrong folder, not an import. */
 const MAX_IMPORT_BODY_BYTES = 32 * 1024 * 1024
 
@@ -288,7 +294,7 @@ function planArchive(body: DryRunBody): {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, dryRunSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const planned =
     body.source === 'csv'
@@ -298,6 +304,8 @@ export const POST = withRoute(async (req: Request) => {
         : planMarkdown(body)
 
   const job = createImportJob({
+    // Who asked for the dry run, so the read and the rollback can tell whose job it is (#7089).
+    requestedBy: principal.actorId,
     source: body.source,
     fingerprint: planned.fingerprint,
     fileName: body.fileName ?? null,

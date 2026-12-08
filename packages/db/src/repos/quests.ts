@@ -36,6 +36,8 @@ import {
   xpEvents,
 } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { awardXp } from './xp'
 
 export type QuestRow = typeof quests.$inferSelect
@@ -82,6 +84,8 @@ export function getOrCreateDailyQuests(
     tzOffset?: number
     now?: Date
     db?: LearningHubDB
+    /** Whose quests (#7089). Omitted counts every workspace. */
+    scope?: ContentScope
   } = {},
 ): DailyQuestsResult {
   const db = opts.db ?? getDb()
@@ -94,13 +98,24 @@ export function getOrCreateDailyQuests(
   const [dueRow] = db
     .select({ n: sql<number>`count(*)` })
     .from(cards)
-    .where(and(lte(cards.due, nowIso), eq(cards.suspended, false)))
+    .where(
+      and(
+        lte(cards.due, nowIso),
+        eq(cards.suspended, false),
+        opts.scope ? inCurriculumWorkspace(cards.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
 
   const [habitsRow] = db
     .select({ n: sql<number>`count(*)` })
     .from(habits)
-    .where(eq(habits.archived, false))
+    .where(
+      and(
+        eq(habits.archived, false),
+        opts.scope ? inCurriculumWorkspace(habits.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
 
   const [settings] = db.select().from(userSettings).limit(1).all()
@@ -138,11 +153,7 @@ export function getOrCreateDailyQuests(
     .select({ n: sql<number>`count(*)` })
     .from(revlog)
     .where(
-      and(
-        gte(revlog.reviewedAt, start),
-        lt(revlog.reviewedAt, end),
-        notUndoneReview(revlog.id),
-      ),
+      and(gte(revlog.reviewedAt, start), lt(revlog.reviewedAt, end), notUndoneReview(revlog.id)),
     )
     .all()
 
@@ -273,7 +284,15 @@ export function ensureAchievementCatalog(opts: { db?: LearningHubDB | Transactio
  * Compute current aggregates across review, focus, streak, courses, skills, and ideas.
  */
 export function getAchievementStats(
-  opts: { db?: LearningHubDB | Transaction } = {},
+  opts: {
+    db?: LearningHubDB | Transaction
+    /**
+     * Whose workspace these figures are for. Omit for the install's own. An install-wide count on a
+     * workspace dashboard is wrong as a number and a signal as a leak: it says how much activity
+     * exists elsewhere.
+     */
+    workspaceId?: string | null
+  } = {},
 ): AchievementStats {
   const db = opts.db ?? getDb()
 
@@ -316,7 +335,15 @@ export function getAchievementStats(
   const [mastered] = db
     .select({ n: sql<number>`count(*)` })
     .from(mastery)
-    .where(sql`${mastery.pKnown} >= 0.95 AND ${mastery.attempts} >= 5`)
+    .where(
+      and(
+        sql`${mastery.pKnown} >= 0.95 AND ${mastery.attempts} >= 5`,
+        // The mastery table is per workspace since #7074, so an unscoped count adds every
+        // workspace's rows together and reports another workspace's study as this one's (#7072).
+        // The same predicate the curriculum reads use, and null is the install's own rows.
+        inCurriculumWorkspace(mastery.workspaceId, opts.workspaceId ?? null),
+      ),
+    )
     .all()
 
   const [ideasCount] = db
@@ -347,6 +374,7 @@ export function getAchievementStats(
   const [examCount] = db
     .select({ n: sql<number>`count(*)` })
     .from(examDates)
+    .where(inCurriculumWorkspace(examDates.workspaceId, opts.workspaceId ?? null))
     .all()
   const [palaceCount] = db
     .select({ n: sql<number>`count(*)` })
@@ -409,11 +437,13 @@ export function evaluateAndUnlockAchievements(
   opts: {
     now?: Date
     db?: LearningHubDB | Transaction
+    /** Whose workspace the stats are for. Omit for the install's own. */
+    workspaceId?: string | null
   } = {},
 ): UnlockedAchievementsResult {
   const db = opts.db ?? getDb()
   ensureAchievementCatalog({ db })
-  const stats = getAchievementStats({ db })
+  const stats = getAchievementStats({ db, workspaceId: opts.workspaceId })
   const unlockedNow = unlockedAchievementKeys(stats)
 
   const byKey = new Map(

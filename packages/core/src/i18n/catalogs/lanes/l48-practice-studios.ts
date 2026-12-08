@@ -97,9 +97,10 @@ export const en: Record<string, string> = {
   'iiStudio.projection.project': 'Project automaticity',
   'iiStudio.projection.current': 'Current automaticity',
   'iiStudio.projection.daysTo': 'Days to ~95%',
-  'iiStudio.projection.referenceMedian': 'Reference median: {days} days (Lally 2009)',
+  'iiStudio.projection.referenceMedian':
+    'Reference median: {days, plural, one {# day} other {# days}} (Lally 2009)',
   'iiStudio.projection.adherence': 'Adherence',
-  'iiStudio.projection.streak': 'Current streak: {days} days',
+  'iiStudio.projection.streak': 'Current streak: {days, plural, one {# day} other {# days}}',
   'iiStudio.deck.planAnatomy': 'Plan-anatomy cards',
   'iiStudio.deck.obstacleDrills': 'Obstacle drills (MCII)',
   'iiStudio.deck.title': 'FSRS-6 bridge deck',
@@ -111,4 +112,48 @@ export const en: Record<string, string> = {
   'iiStudio.page.title': 'Implementation Intentions',
   'iiStudio.page.subtitle':
     'Turn goals into if-then plans that fire on their own — and watch automaticity grow on the Lally curve.',
+  'fbStudio.issues.title': 'This blueprint has problems',
+  'fbStudio.session.finished': 'Session finished',
+  'fbStudio.session.summary':
+    '{steps, plural, one {# step completed} other {# steps completed}}{skipped, plural, =0 {} other {, # skipped}}. A phase with rounds counts once per round, so it can appear more than once below.',
+  'fbStudio.session.average':
+    'Average score: {average}%. This is the mean of the {count, plural, one {# score} other {# scores}} you entered (one per scored step); skipped steps are not counted.',
+  'fbStudio.session.runAgain': 'Run again',
+  'fbStudio.session.phaseDone': 'Phase done',
+  'fbStudio.session.skip': 'Skip',
+  'fbStudio.session.stop': 'Stop',
+  'fbStudio.score.label': 'Score (0-100)',
+  'fbStudio.save.failed': 'Could not save',
+  'fbStudio.save.quota':
+    'This browser has no storage space left. Your changes work for now but will be lost when you leave the page. Clear the history below or free browser storage.',
+  'fbStudio.save.blocked':
+    'This browser blocked saving. Your changes work for now but will be lost when you leave the page.',
+  'fbStudio.saved.readFailed': 'Saved study methods could not be read',
+  'fbStudio.saved.reset': 'Reset saved data',
+  'fbStudio.saved.migrated': 'Your earlier study methods were moved to the new storage format.',
+  'fbStudio.history.title': 'History',
+  'fbStudio.history.empty':
+    'Finished or stopped sessions show up here. Scores are the ones you typed in.',
+  'fbStudio.history.clear': 'Clear history',
+  'fbStudio.history.clearConfirm': 'Yes, clear history',
+  'fbStudio.history.keep': 'Keep',
+  'fbStudio.history.note':
+    'Every score is self-reported: you typed it in. Newest first, last {count} kept (up to 200).',
+  'fbStudio.history.newest': 'Showing the newest 20.',
+  'fbStudio.library.title': 'Study blueprints',
+  'fbStudio.library.subtitle':
+    'Define a study method as a small JSON file, install it, and run it step by step.',
+  'fbStudio.library.starters': 'Starter methods',
+  'fbStudio.library.install': 'Install your own',
+  'fbStudio.library.jsonLabel': 'Blueprint JSON',
+  'fbStudio.library.jsonHint':
+    'Validated before install. See docs/study-blueprints.md for the format.',
+  'fbStudio.library.validate': 'Validate and install',
+  'fbStudio.library.emptyTitle': 'No methods installed yet',
+  'fbStudio.library.emptyBody': 'Install a starter method above to run it.',
+  'fbStudio.library.installed': 'Installed methods',
+  'fbStudio.library.uninstall': 'Uninstall',
+  'fbStudio.library.uninstallConfirm': 'Confirm uninstall',
+  'fbStudio.library.keepIt': 'Keep it',
+  'fbStudio.library.undo': 'Undo',
 }

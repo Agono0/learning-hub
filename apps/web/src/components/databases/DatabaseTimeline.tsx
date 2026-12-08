@@ -23,7 +23,9 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
 import { databaseRefusalText } from '@/lib/database-refusal'
+import { titleDirection } from '@/lib/title-direction'
 import { writeFailureText } from '@/lib/write-failure'
+import { TemporalInput } from '@/components/ui/temporal-input'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseTimeline({
@@ -123,7 +125,7 @@ export function DatabaseTimeline({
     try {
       await fn()
     } catch (err) {
-      setActionError(databaseRefusalText(err, 'failure.what.change'))
+      setActionError(databaseRefusalText(err, 'failure.what.change', locale))
     } finally {
       setBusy(false)
     }
@@ -154,8 +156,12 @@ export function DatabaseTimeline({
       {/* The truncation sits on the isolated run, not on the link: with it on the link the
           ellipsis is placed at the link's inline end while the run keeps overflowing past that
           edge, so a narrow row shows a fragment of the middle of the title instead of its start
-          and an ellipsis. */}
-      <bdi className="block truncate">{event.row.title || t('database.timeline.untitled')}</bdi>
+          and an ellipsis. The run also states its direction rather than isolating one: a run left
+          on `dir="auto"` takes the direction from its first strong letter, so an Arabic title
+          that opens with a Latin parenthetical truncates from the wrong end (#5753). */}
+      <bdi dir={titleDirection(event.row.title)} className="block truncate">
+        {event.row.title || t('database.timeline.untitled')}
+      </bdi>
     </a>
   )
   const groups = result?.groups?.length
@@ -248,7 +254,7 @@ export function DatabaseTimeline({
             <button className={control} onClick={() => navigate(1)}>
               {t('database.timeline.next')}
             </button>
-            <input
+            <TemporalInput
               type="date"
               className={control}
               aria-label={t('database.timeline.focus')}
@@ -469,7 +475,7 @@ export function DatabaseTimeline({
                 </label>
                 <label className="grid gap-1 text-sm">
                   {t('database.timeline.target')}
-                  <input
+                  <TemporalInput
                     type="date"
                     className={control}
                     aria-label={t('database.timeline.target')}
@@ -537,7 +543,7 @@ export function DatabaseTimeline({
         </>
       )}
       {error && (
-        <p dir="auto" role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="break-words text-sm text-danger-text">
           {error}
         </p>
       )}

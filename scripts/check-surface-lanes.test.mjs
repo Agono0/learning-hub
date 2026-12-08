@@ -15,7 +15,6 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -23,7 +22,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 
 /** A surface with two lanes and three files: literal, dynamic, and one that paints no lane key. */
 function fixture() {
-  const dir = mkdtempSync(join(tmpdir(), 'surface-lanes-'))
+  const dir = mkdtempSync(join(ROOT, '.surface-lanes-'))
   const ui = join(dir, 'apps/web/src/components')
   mkdirSync(ui, { recursive: true })
   writeFileSync(

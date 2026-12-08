@@ -1,7 +1,7 @@
 /** The /online hub's own words, in Arabic. Keys that already exist elsewhere are not repeated here. */
 export const ar: Record<string, string> = {
   'online.hub.subtitle':
-    'غرف مذاكرة مباشرة، وغزوات جماعية للزعماء، ومكتبة مجتمعية للبطاقات والمسارات، ورفقاء مساءلة.',
+    'غرف مذاكرة مباشرة، وغزوات جماعية للزعماء، ومكتبة مجتمعية للمجموعات والمسارات، ورفقاء مساءلة.',
   'online.hub.tabs.label': 'أقسام المركز',
   'online.hub.tab.rooms': 'غرف المذاكرة',
   'online.hub.tab.raids': 'غزوات الفريق',
@@ -122,8 +122,7 @@ export const ar: Record<string, string> = {
     'هذا الجهاز غير مسجّل في الخادم الأونلاين. سجّله من صفحة الهوية ثم انشر مرة أخرى.',
   'online.hub.library.panel.publish.refused.unverified':
     'الخادم الأونلاين غير مهيّأ للنشر الموثّق بعد.',
-  'online.hub.library.panel.publish.refused.signature':
-    'رفض الخادم الأونلاين توقيع هذا الجهاز.',
+  'online.hub.library.panel.publish.refused.signature': 'رفض الخادم الأونلاين توقيع هذا الجهاز.',
   'online.hub.library.panel.publish.refused.closed':
     'مكتبة الأونلاين مغلقة الآن. جرّب مرة أخرى لاحقًا.',
   'online.hub.library.panel.publish.savedLocal':
@@ -173,14 +172,14 @@ export const ar: Record<string, string> = {
   'online.hub.library.panel.insights.installed':
     'مثبّت على {count, plural, zero {لا أجهزة} one {جهاز واحد} two {جهازين} few {# أجهزة} many {# جهازًا} other {# جهاز}}',
   'online.hub.library.panel.insights.underFive': 'مثبّت على أقل من خمسة أجهزة',
-  'online.hub.library.panel.bundle.title': 'استيراد حزمة',
+  'online.hub.library.panel.bundle.title': 'استيراد رزمة',
   'online.hub.library.panel.bundle.intro':
-    'الحزمة عدة عناصر في ملف واحد. يحتفظ كل عنصر بالترخيص الذي منحه مؤلفه، ويُرفض العنصر المحفوظ الحقوق وحده دون أن يوقف بقية العناصر.',
-  'online.hub.library.panel.bundle.file': 'ملف الحزمة',
+    'الرزمة عدة عناصر في ملف واحد. يحتفظ كل عنصر بالترخيص الذي منحه مؤلفه، ويُرفض العنصر المحفوظ الحقوق وحده دون أن يوقف بقية الرزمة.',
+  'online.hub.library.panel.bundle.file': 'ملف الرزمة',
   'online.hub.library.panel.bundle.deck': 'المجموعة التي توضع فيها',
   'online.hub.library.panel.bundle.busy': 'جارٍ الاستيراد…',
-  'online.hub.library.panel.bundle.action': 'استيراد الحزمة',
-  'online.hub.library.panel.bundle.unreadable': 'هذا ليس ملف حزمة يستطيع التطبيق قراءته.',
+  'online.hub.library.panel.bundle.action': 'استيراد الرزمة',
+  'online.hub.library.panel.bundle.unreadable': 'هذا ليس ملف رزمة يستطيع التطبيق قراءته.',
   'online.hub.library.panel.bundle.result':
     '{imported, plural, zero {لم يُستورد أي عنصر.} one {تم استيراد عنصر واحد.} two {تم استيراد عنصرين.} few {تم استيراد # عناصر.} many {تم استيراد # عنصرًا.} other {تم استيراد # عنصر.}} لم يتم تفعيل أي شيء ولم تتغير مجموعتك الافتراضية.',
   'online.hub.library.panel.bundle.resultFailed':

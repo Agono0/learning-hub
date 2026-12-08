@@ -27,7 +27,11 @@ export function recordCardVersion(input: RecordVersionInput): number {
   const db = input.database ?? getDb()
   const createdAt = input.createdAt ?? new Date().toISOString()
   // A version belongs to a card, and a card's workspace is its deck's.
-  const card = db.select({ deckId: cards.deckId }).from(cards).where(eq(cards.id, input.cardId)).get()
+  const card = db
+    .select({ deckId: cards.deckId })
+    .from(cards)
+    .where(eq(cards.id, input.cardId))
+    .get()
   const workspaceId = card
     ? (db
         .select({ workspaceId: decks.workspaceId })

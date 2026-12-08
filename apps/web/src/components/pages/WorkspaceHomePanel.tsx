@@ -105,7 +105,7 @@ export function WorkspaceHomePanel({
 
   if (failed)
     return (
-      <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
+      <p role="alert" className="mt-4 text-xs text-danger-text">
         {translate('home.failed')}
       </p>
     )

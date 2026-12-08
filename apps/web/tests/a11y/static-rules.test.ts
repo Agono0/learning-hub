@@ -77,9 +77,17 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     // A failure paragraph must stay loud without its alert semantics.
     expect(err.check('<p className="text-danger-text">{t("l11b.report.failed")}</p>')).toEqual([1])
     // WorkloadBalancer: overdue is a status count; a sibling isError is not its content.
-    expect(err.check('<span className="text-danger-text">{overdueCount} Overdue</span>{isError ? null : <aside />}')).toEqual([])
+    expect(
+      err.check(
+        '<span className="text-danger-text">{overdueCount} Overdue</span>{isError ? null : <aside />}',
+      ),
+    ).toEqual([])
     // HUD: a decorative dot has no children; errorTaxonomy belongs to its parent.
-    expect(err.check('<span><span className="bg-rose-500" /> Misc ({errorTaxonomy.misconceptionCount})</span>')).toEqual([])
+    expect(
+      err.check(
+        '<span><span className="bg-rose-500" /> Misc ({errorTaxonomy.misconceptionCount})</span>',
+      ),
+    ).toEqual([])
 
     expect(err.check('<p role="alert" className="text-xs text-rose-600">{error}</p>')).toEqual([])
     expect(err.check('<div role="alert"><p className="text-rose-600">{error}</p></div>')).toEqual(
@@ -108,15 +116,6 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     ).toEqual([3])
   })
 
-  it('english-name-needs-lang fails an English name with no language mark', () => {
-    const r = rule('english-name-needs-lang')
-    expect(r.check('<button aria-label="Close">x</button>')).toEqual([1])
-    expect(r.check('<button aria-label="Close" lang="en">x</button>')).toEqual([])
-    // A translated name is not an English literal, and a kit component has to forward lang itself.
-    expect(r.check('<button aria-label={t(k)}>x</button>')).toEqual([])
-    expect(r.check('<IconButton aria-label="Close" />')).toEqual([])
-  })
-
   it('modal-needs-trap fails a file that promises modality with no trap in it', () => {
     const modal = rule('modal-needs-trap')
     expect(modal.check('<div role="dialog" aria-modal="true">x</div>')).toEqual([1])
@@ -127,6 +126,22 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     expect(
       modal.check("import { useModalOverlay } from '@/lib/modal-overlay'\n<p aria-modal='true' />"),
     ).toEqual([])
+  })
+
+  it('no rule here treats lang="en" as the fix for an English accessible name (#5244)', () => {
+    const plain = '<button aria-label="Close">x</button>'
+    const marked = '<button aria-label="Close" lang="en">x</button>'
+    type Checkable = { id: string; check: (source: string) => number[] }
+    const disagreeing = (rules: readonly Checkable[]) =>
+      rules
+        .map((r) => ({ rule: r.id, plain: r.check(plain).length, marked: r.check(marked).length }))
+        .filter((v) => v.marked !== v.plain)
+    // The invariant is the assertion. A rule written the old way - a mark clearing the finding -
+    // has to trip it, so a future rule cannot reintroduce the contradiction quietly.
+    expect(disagreeing(A11Y_RULES)).toEqual([])
+    expect(
+      disagreeing([{ id: 'planted', check: (source) => (/\blang=/.test(source) ? [] : [1]) }]),
+    ).toEqual([{ rule: 'planted', plain: 1, marked: 0 }])
   })
 
   it('the app source has no finding beyond the ratchet baseline, and the baseline only shrinks', () => {

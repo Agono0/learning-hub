@@ -773,7 +773,7 @@ function CardBody({
         {p.title || t('vault.untitled')}
       </a>
     ) : (
-      <span className="text-rose-800 dark:text-rose-200">{t('vault.canvas.pageGone')}</span>
+      <span className="text-danger-text">{t('vault.canvas.pageGone')}</span>
     )
   }
   if (n.type === 'file')

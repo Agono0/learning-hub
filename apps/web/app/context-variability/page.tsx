@@ -11,6 +11,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { formatAppPercent } from '@/lib/format'
 import type {
   CtxAudit,
   CtxGoal,
@@ -31,7 +32,7 @@ interface Response {
 
 type T = ReturnType<typeof useAppTranslator>['t']
 
-const pct = (n: number | null, na: string) => (n === null ? na : `${Math.round(n * 100)}%`)
+const pct = (n: number | null, na: string) => (n === null ? na : formatAppPercent(n))
 
 function RateTable({ t, title, rows }: { t: T; title: string; rows: GroupRate[] }) {
   const na = t('contextVariability.na')
@@ -120,7 +121,7 @@ export default function ContextVariabilityPage() {
         />
       ) : null}
       {error ? (
-        <p dir="auto" role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       ) : null}
@@ -214,14 +215,26 @@ export default function ContextVariabilityPage() {
             )}
             <p className="mt-1 text-xs text-neutral-500">{t('contextVariability.transfer.note')}</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <RateTable t={t} title={t('contextVariability.byPlace')} rows={data.audit?.byPlace ?? []} />
-              <RateTable t={t} title={t('contextVariability.byTime')} rows={data.audit?.byBucket ?? []} />
+              <RateTable
+                t={t}
+                title={t('contextVariability.byPlace')}
+                rows={data.audit?.byPlace ?? []}
+              />
+              <RateTable
+                t={t}
+                title={t('contextVariability.byTime')}
+                rows={data.audit?.byBucket ?? []}
+              />
               <RateTable
                 t={t}
                 title={t('contextVariability.byDayType')}
                 rows={data.audit?.byDayType ?? []}
               />
-              <RateTable t={t} title={t('contextVariability.byNoise')} rows={data.audit?.byNoise ?? []} />
+              <RateTable
+                t={t}
+                title={t('contextVariability.byNoise')}
+                rows={data.audit?.byNoise ?? []}
+              />
             </div>
           </Panel>
 
@@ -254,9 +267,7 @@ export default function ContextVariabilityPage() {
           <Panel>
             <h2 className="text-sm font-semibold">{t('contextVariability.goals.heading')}</h2>
             {data.goals.length === 0 ? (
-              <p className="mt-1 text-sm text-neutral-500">
-                {t('contextVariability.goals.empty')}
-              </p>
+              <p className="mt-1 text-sm text-neutral-500">{t('contextVariability.goals.empty')}</p>
             ) : (
               <ul className="mt-2 space-y-3">
                 {(data.audit?.goals ?? []).map((g) => (

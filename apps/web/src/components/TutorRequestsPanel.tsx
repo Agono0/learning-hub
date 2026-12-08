@@ -15,6 +15,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 import '@/ui/lane-catalogs/subsets/src-components--l9d-tutor-lifecycle'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export interface RequestView {
   id: string
@@ -285,7 +286,7 @@ export function TutorRequestsPanel({
             </label>
             <label className="space-y-1 text-xs text-faint">
               {t.t('l9.ask.from')}
-              <input
+              <TemporalInput
                 type="datetime-local"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
@@ -294,7 +295,7 @@ export function TutorRequestsPanel({
             </label>
             <label className="space-y-1 text-xs text-faint">
               {t.t('l9.ask.to')}
-              <input
+              <TemporalInput
                 type="datetime-local"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}

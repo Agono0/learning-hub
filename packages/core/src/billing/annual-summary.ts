@@ -13,6 +13,9 @@
  *   marked (rule 9).
  * - A currency change mid-year splits the summary by currency with a subtotal each, never a
  *   converted merge (rule 10).
+ * - Every amount leaves as minor units with its currency, never as a formatted string: the digits
+ *   belong to the reader looking at it, and a string built here is Latin in every locale (spec
+ *   13.11). The screen formats each figure the way it formats an invoice row.
  * - A year with no invoices says so in one line (rule 6), and access is the owner and the
  *   billing contacts on any plan, with the download audited (rules 7 and 8).
  */
@@ -32,18 +35,18 @@ export interface SummaryLine {
   number: string
   date: string
   currency: string
-  net: string
-  tax: string
-  gross: string
+  netMinor: number
+  taxMinor: number
+  grossMinor: number
   kind: SummaryInvoice['kind']
   disputeOpen: boolean
 }
 
 export interface CurrencySubtotal {
   currency: string
-  net: string
-  tax: string
-  gross: string
+  netMinor: number
+  taxMinor: number
+  grossMinor: number
   invoiceCount: number
 }
 
@@ -54,10 +57,6 @@ export function billingYear(input: { issuedAt: string; billingTimezone: string }
       new Date(input.issuedAt),
     ),
   )
-}
-
-function money(minor: number, currency: string): string {
-  return `${(minor / 100).toFixed(2)} ${currency}`
 }
 
 export type Summary =
@@ -102,9 +101,9 @@ export function buildSummary(input: {
     number: invoice.number,
     date: invoice.issuedAt.slice(0, 10),
     currency: invoice.currency,
-    net: money(invoice.netMinor, invoice.currency),
-    tax: money(invoice.taxMinor, invoice.currency),
-    gross: money(invoice.grossMinor, invoice.currency),
+    netMinor: invoice.netMinor,
+    taxMinor: invoice.taxMinor,
+    grossMinor: invoice.grossMinor,
     kind: invoice.kind,
     disputeOpen: invoice.disputeOpen === true,
   }))
@@ -113,18 +112,9 @@ export function buildSummary(input: {
     const rows = inYear.filter((invoice) => invoice.currency === currency)
     return {
       currency,
-      net: money(
-        rows.reduce((sum, row) => sum + row.netMinor, 0),
-        currency,
-      ),
-      tax: money(
-        rows.reduce((sum, row) => sum + row.taxMinor, 0),
-        currency,
-      ),
-      gross: money(
-        rows.reduce((sum, row) => sum + row.grossMinor, 0),
-        currency,
-      ),
+      netMinor: rows.reduce((sum, row) => sum + row.netMinor, 0),
+      taxMinor: rows.reduce((sum, row) => sum + row.taxMinor, 0),
+      grossMinor: rows.reduce((sum, row) => sum + row.grossMinor, 0),
       invoiceCount: rows.length,
     }
   })

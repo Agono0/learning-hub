@@ -14,6 +14,9 @@ import { runStudySession } from '@learning-hub/db/repos/study-session'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const NUMERIC = ['minLapses', 'maxLapses', 'recallBelow', 'dueByDays', 'limit'] as const
 const LISTS = ['deckIds', 'tags', 'states'] as const
@@ -40,9 +43,12 @@ export function filterFromParams(params: URLSearchParams): Record<string, unknow
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
-  const run = await runStudySession(filterFromParams(url.searchParams), { db })
+  const run = await runStudySession(filterFromParams(url.searchParams), {
+    db,
+    contentScope: writeScope(principal),
+  })
   if (!run.ok) return Response.json({ ok: false, error: run.error }, { status: run.status })
   return Response.json({ ok: true, ...run.value })
 })

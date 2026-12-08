@@ -13,6 +13,7 @@ import {
 import { apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 export interface BackupPlan {
   frequency: Frequency
@@ -48,7 +49,8 @@ const FALLBACK: Record<string, string> = {
   'backup.plan.weekly': 'Weekly',
   'backup.plan.monthly': 'Monthly',
   'backup.plan.keep': 'Backups to keep',
-  'backup.plan.keep-range': 'Keep between {min} and {max} backups.',
+  'backup.plan.keep-range':
+    'Keep between {min} and {max, plural, one {# backup} other {# backups}}.',
   'backup.plan.destination': 'Where the file goes',
   'backup.plan.destination-problem': 'That destination cannot hold a backup.',
   'backup.plan.next-run': 'Next backup',
@@ -59,13 +61,15 @@ const FALLBACK: Record<string, string> = {
   'backup.run.action': 'Back up now',
   'backup.run.running': 'Writing the backup',
   'backup.run.needs-destination': 'Set a destination first.',
-  'backup.run.verified': 'Verified: {files} files, {pages} pages.',
+  'backup.run.verified':
+    'Verified: {files, plural, one {# file} other {# files}}, {pages, plural, one {# page} other {# pages}}.',
   'backup.run.failed': 'Verification failed: {missing} missing, {corrupt} corrupt.',
   'backup.run.parts': 'Written in {parts} part(s).',
   'backup.run.error': 'The backup did not run.',
   'backup.restore.title': 'Restore plan',
   'backup.restore.plan': 'Plan a restore',
-  'backup.restore.summary': '{pages} pages, {renamed} with a new id, {dead} dead links.',
+  'backup.restore.summary':
+    '{pages, plural, one {# page} other {# pages}}, {renamed} with a new id, {dead, plural, one {# dead link} other {# dead links}}.',
   'backup.restore.same': 'The backup matches this app version.',
   'backup.restore.migrate': 'The backup is older: {steps} migration steps.',
   'backup.restore.refuse-newer': 'The backup is newer than this app and cannot be restored.',
@@ -73,11 +77,9 @@ const FALLBACK: Record<string, string> = {
 
 const t0: Translate = (key, params) => {
   const text = FALLBACK[key] ?? key
-  if (!params) return text
-  return Object.entries(params).reduce(
-    (acc, [name, value]) => acc.replace(`{${name}}`, String(value)),
-    text,
-  )
+  // The fallback copy carries the same plural blocks as the catalog, so it renders through the
+  // same formatter: a naive placeholder replace would print the block instead of choosing a form.
+  return params ? formatMessage(text, params, 'en') : text
 }
 
 /** A plan's next run date, one period after today, as a short readable date. */
@@ -172,7 +174,7 @@ export function BackupPlanPanelView({
             className="mt-1 min-h-11 w-full rounded-xl border border-neutral-200/80 bg-white/80 px-3 text-sm dark:border-neutral-700/70 dark:bg-neutral-900/70"
           />
           {keep.ok ? null : (
-            <p role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+            <p role="alert" className="mt-1 text-xs text-danger-text">
               {t('backup.plan.keep-range', { min: keep.range[0], max: keep.range[1] })}
             </p>
           )}
@@ -191,7 +193,7 @@ export function BackupPlanPanelView({
             className="mt-1 min-h-11 w-full rounded-xl border border-neutral-200/80 bg-white/80 px-3 text-sm text-start dark:border-neutral-700/70 dark:bg-neutral-900/70"
           />
           {destination.ok ? null : (
-            <p role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+            <p role="alert" className="mt-1 text-xs text-danger-text">
               {t('backup.plan.destination-problem')}
             </p>
           )}
@@ -244,8 +246,8 @@ export function BackupPlanPanelView({
             aria-live="polite"
             className={
               run.verdict === 'verified'
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-rose-600 dark:text-rose-400'
+                ? 'text-status-success-text'
+                : 'text-danger-text'
             }
           >
             {run.verdict === 'verified'

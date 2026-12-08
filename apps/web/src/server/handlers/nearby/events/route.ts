@@ -18,6 +18,12 @@ import { heldEventQueue } from '@/server/nearby/held-event-singleton'
 import { runHistoryMaintenance } from '@/server/nearby/history-maintenance'
 import { requireOwnerPrincipal } from '../access'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 export const GET = withRoute(async (req: Request) => {
   const principal = requireOwnerPrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
@@ -42,7 +48,10 @@ export const GET = withRoute(async (req: Request) => {
     const held = pollHeldEvents({ queue: heldEventQueue, limit: 20 })
     // Stopgap only: retention must not be a side effect of a key's read. A scheduled retention
     // path would make this read pure; until one exists, only a signed-in session runs the sweep.
-    if (principal.via !== 'api_key') maintenance = runHistoryMaintenance()
+    // The workspace comes from the principal so the sweep can ask whether a hold pauses retention
+    // (#6371); a local install has none, and then there is no hold that could name this data.
+    if (principal.via !== 'api_key')
+      maintenance = runHistoryMaintenance({ workspaceId: principal.workspaceId })
     // `cursor-missing` is a first run, not a loss: the listener reads from the start and replays,
     // which skips nothing, so the panel is not told anything is missing. Every other reason means
     // the listener and the stream disagreed, and changes may not have arrived.

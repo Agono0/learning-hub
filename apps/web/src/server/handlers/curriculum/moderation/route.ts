@@ -17,9 +17,15 @@ import {
   releaseView,
   secondMarkerView,
 } from '@learning-hub/db/repos/moderation'
-import { withRoute } from '@/lib/api'
-import { readCourseJson } from '@/server/curriculum-identity'
+import { ApiError, withRoute } from '@/lib/api'
+import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { isCourseStaff } from '@/server/classroom'
+import { requireCourseStanding } from '@/server/course-scope'
 import { callerRefusal } from '@/server/authority'
+import { courseOfSubmission } from '@learning-hub/db/repos/submissions'
+import { getAssignment } from '@learning-hub/db/repos/assignments'
+
+export const access = { public: false, scope: 'actor' } as const
 
 const id = z.number().int().positive()
 
@@ -81,10 +87,20 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const submission = url.searchParams.get('submissionId')
   const assignment = url.searchParams.get('assignmentId')
+  // A moderation view is one course's marking (#8249): the row names the course and the caller has
+  // to hold its staff seat. The POST below has resolved it this way since #7791; the read kept the
+  // install-wide gate, so any verified caller read any submission's marks by walking ids.
+  const actor = await courseActor(req, 'content.read')
   if (submission !== null) {
     const submissionId = Number(submission)
     if (!Number.isInteger(submissionId) || submissionId <= 0) {
       return Response.json({ ok: false, error: 'pass submissionId' }, { status: 400 })
+    }
+    const courseId = courseOfSubmission(submissionId)?.courseId ?? 0
+    if (courseId === 0) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, courseId)
+    if (!isCourseStaff(actor, courseId)) {
+      throw new ApiError(403, 'Only course staff can read that', undefined, 'staff_only')
     }
     const view = moderationView(submissionId)
     if (!view) return Response.json({ ok: false, error: 'no_scale' }, { status: 409 })
@@ -95,24 +111,57 @@ export const GET = withRoute(async (req: Request) => {
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
       return Response.json({ ok: false, error: 'pass assignmentId' }, { status: 400 })
     }
+    const courseId = getAssignment(assignmentId)?.courseId ?? 0
+    if (courseId === 0) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, courseId)
+    if (!isCourseStaff(actor, courseId)) {
+      throw new ApiError(403, 'Only course staff can read that', undefined, 'staff_only')
+    }
     return Response.json({ ok: true, ...releaseView(assignmentId) })
   }
   return Response.json({ ok: false, error: 'pass submissionId or assignmentId' }, { status: 400 })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'courses.staff')
-  const moderationRefusal = callerRefusal(req, 'Moderation')
-  if (moderationRefusal) return moderationRefusal
+  const actor = await courseActor(req, 'content.read')
+  const body = await readCourseJson(req, bodySchema, 'content.read')
+  // #7791: every action here changes a submission or an assignment, and each of those belongs to
+  // exactly one course. The install-wide capability was the only gate, so any holder could mark,
+  // adjudicate, correct, release or hold anything in the install. Ask the course the row names.
+  const courseId =
+    'submissionId' in body
+      ? (courseOfSubmission(body.submissionId)?.courseId ?? 0)
+      : (getAssignment(body.assignmentId)?.courseId ?? 0)
+  if (courseId === 0) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+  requireCourseStanding(actor, courseId)
+  if (!isCourseStaff(actor, courseId)) {
+    throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
+  }
   const fail = (error: { code: string; detail?: string; blockers?: string[] }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
       { status: STATUS[error.code] ?? 400 },
     )
+  // #8272: the marker, the adjudicator and the corrector are the verified caller, never a field. A
+  // body that names another account is refused rather than quietly replaced, which is the rule
+  // `grading` and `marks` already make. This is not only attribution: `recordMark` refuses
+  // self-marking by comparing the marker id, so a marker id taken from the body decides whether that
+  // rule applies at all - a staff learner could mark their own work under a colleague's name.
+  const named =
+    'markerId' in body
+      ? body.markerId
+      : 'adjudicatorId' in body
+        ? body.adjudicatorId
+        : 'actorId' in body
+          ? body.actorId
+          : undefined
+  if (named !== undefined && named !== actor.actorId) {
+    throw new ApiError(403, 'The caller is always you', undefined, 'actor_mismatch')
+  }
   switch (body.action) {
     case 'mark': {
       const res = recordMark(body.submissionId, {
-        markerId: body.markerId,
+        markerId: actor.actorId,
         kind: body.kind,
         value: body.value,
         comments: body.comments,
@@ -121,7 +170,7 @@ export const POST = withRoute(async (req: Request) => {
     }
     case 'adjudicate': {
       const res = adjudicate(body.submissionId, {
-        adjudicatorId: body.adjudicatorId,
+        adjudicatorId: actor.actorId,
         value: body.value,
         reason: body.reason,
       })
@@ -132,7 +181,7 @@ export const POST = withRoute(async (req: Request) => {
         newValue: body.newValue,
         reason: body.reason,
         note: body.note,
-        actorId: body.actorId,
+        actorId: actor.actorId,
       })
       return res.ok ? Response.json({ ok: true, ...res.result }) : fail(res)
     }

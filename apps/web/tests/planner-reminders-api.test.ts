@@ -5,6 +5,7 @@
  */
 import { type RouteModules, routes } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
+import { makeTestMember } from './helpers/member-session'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -99,4 +100,52 @@ it('drops a reminder whose block moved, and keeps a settled one out of the queue
   expect(body.dropped[0]).toMatchObject({ reason: 'block-changed' })
   expect(body.alreadySettled).toEqual(['r4'])
   expect(body.diagnostic).toBeNull()
+})
+
+/**
+ * The member arm (#6794). This route reads no row of the learner's - the offsets come from
+ * `itemStart` and the reconcile is a pure function over the queue the caller sends - so admitting a
+ * member is a question about the capability and the seat, not about whose row a write lands in.
+ */
+it('a member seat holding study.state reads the offsets and reconciles its own queue', async () => {
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Reminders seat' }))
+  ).json()
+  const q = `workspaceId=${w.id}`
+  const member = await makeTestMember({ workspaceId: w.id, role: 'editor' })
+  const start = Date.now() + 3 * HOUR
+
+  const read = await H.reminders.GET(
+    member.request(`/api/planner/reminders?${q}&itemStart=${start}`),
+  )
+  expect(read.status, await read.clone().text()).toBe(200)
+  const { options } = await read.json()
+  expect(options).toHaveLength(6)
+
+  const now = Date.now()
+  const post = await H.reminders.POST(
+    member.request(`/api/planner/reminders?${q}`, {
+      method: 'POST',
+      json: { now, dropStale: true, queue: [], blocks: {} },
+    }),
+  )
+  expect(post.status, await post.clone().text()).toBe(200)
+  expect((await post.json()).deliver).toEqual([])
+})
+
+it('a viewer seat reaches the same route and is refused study.state', async () => {
+  const { workspace: w } = await (
+    await H.workspaces.POST(
+      req('workspaces', 'POST', { action: 'create', name: 'Reminders viewer' }),
+    )
+  ).json()
+  // The default role a join grants, which holds `content.read` and not `study.state`.
+  const viewer = await makeTestMember({ workspaceId: w.id })
+  const res = await H.reminders.GET(
+    viewer.request(
+      `/api/planner/reminders?workspaceId=${w.id}&itemStart=${Date.now() + HOUR}`,
+    ),
+  )
+  expect(res.status, await res.clone().text()).toBe(403)
+  expect(((await res.json()) as { code?: string }).code).toBe('capability_missing')
 })

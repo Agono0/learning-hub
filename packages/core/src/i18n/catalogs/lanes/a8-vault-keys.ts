@@ -5,7 +5,7 @@
 export const en: Record<string, string> = {
   'vaultkeys.recovery.title': 'Your recovery key',
   'vaultkeys.recovery.description':
-    'If you forget your passphrase, this key opens the vault. It is shown once and never again.',
+    'If you forget your passphrase, this key opens your secrets. It is shown once and never again.',
   'vaultkeys.recovery.keyLabel': 'Recovery key',
   'vaultkeys.recovery.copy': 'Copy',
   'vaultkeys.recovery.copied': 'Copied',
@@ -14,10 +14,10 @@ export const en: Record<string, string> = {
   'vaultkeys.recovery.saved': 'I saved this key',
   'vaultkeys.recovery.done': 'Done',
   'vaultkeys.recovery.closeAnyway': 'Close without confirming',
-  'vaultkeys.recovery.cardTitle': 'Private vault recovery key',
+  'vaultkeys.recovery.cardTitle': 'Secrets recovery key',
   'vaultkeys.recovery.warning.title': 'Recovery key not confirmed',
   'vaultkeys.recovery.warning.body':
-    'You closed the key dialog without saying you saved the key. It is shown once and never stored, so if it is lost this vault opens only with the passphrase.',
+    'You closed the key dialog without saying you saved the key. It is shown once and never stored, so if it is lost your secrets open only with the passphrase.',
   'vaultkeys.atrest.title': 'Encrypt the database on this device',
   'vaultkeys.atrest.switch': 'Encrypt the local database with a passphrase',
   'vaultkeys.atrest.limit1':
@@ -41,4 +41,5 @@ export const en: Record<string, string> = {
     'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'vaultkeys.atrest.error.mismatch': 'The two passphrases do not match.',
   'vaultkeys.atrest.error.typed': 'Type the confirmation word exactly.',
+  'vaultkeys.search.aria': 'Search your secrets',
 }

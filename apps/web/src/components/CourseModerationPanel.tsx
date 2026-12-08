@@ -27,7 +27,14 @@ export interface ModerationView {
   adjudication: { adjudicatorId: string; value: number; reason: string } | null
   final: { value: number | null; source?: string; blocked?: string }
   outstanding: string | null
-  disagreement: { required: boolean; sentence: string } | null
+  disagreement: {
+    required: boolean
+    first: number
+    second: number
+    bandA: string | null
+    bandB: string | null
+    sentence: string
+  } | null
   secondView: { first: number | null; comments: string | null; blind: boolean }
 }
 
@@ -239,7 +246,14 @@ export function CourseModerationPanel({
               </p>
               <OutstandingNote view={view} t={t} />
               {view.disagreement?.required ? (
-                <p className="text-xs text-faint">{view.disagreement.sentence}</p>
+                <p className="text-xs text-faint">
+                  {t.t('l9.mod.disagree.required', {
+                    first: view.disagreement.first,
+                    second: view.disagreement.second,
+                    bandA: view.disagreement.bandA ?? t.t('l9.mod.disagree.noBand'),
+                    bandB: view.disagreement.bandB ?? t.t('l9.mod.disagree.noBand'),
+                  })}
+                </p>
               ) : null}
               <form
                 onSubmit={(e) => {

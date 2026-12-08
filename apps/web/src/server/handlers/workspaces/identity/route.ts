@@ -11,6 +11,8 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const patchSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

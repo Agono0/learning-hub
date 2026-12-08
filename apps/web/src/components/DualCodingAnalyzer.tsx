@@ -14,6 +14,7 @@ import { type DualCodingAnalysis } from '@learning-hub/core/dualcoding'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Analysis = DualCodingAnalysis
 
@@ -27,6 +28,7 @@ export interface DualCodingAnalyzerProps {
  * composite forecast.
  */
 export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
+  const t = useAppTranslator().t
   const [text, setText] = useState('')
   const [hasImage, setHasImage] = useState(false)
   const [hasDiagram, setHasDiagram] = useState(false)
@@ -41,7 +43,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
   })
 
   const deep = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your analysis'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.analysis'),
     mutationFn: () =>
       apiSend<{ ok: boolean; analysis: Analysis }>('/api/cognitive/dual-coding', 'POST', {
         text: text.slice(0, 2000),
@@ -67,7 +69,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
         onChange={(e) => setText(e.target.value)}
         rows={3}
         placeholder="Paste the concept text to analyze…"
-        aria-label="Text to analyze for dual-coding viability"
+        aria-label={t('studios.dualCoding.text.aria')}
         className="w-full rounded-xl border border-neutral-300 bg-transparent p-3 text-sm text-neutral-800 dark:border-(--hub-border) dark:text-neutral-100"
       />
       <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600 dark:text-secondary">
@@ -93,7 +95,8 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           type="button"
           disabled={text.trim().length < 8 || deep.isPending}
           onClick={() => deep.mutate()}
-          className={cx('[@media(pointer:coarse)]:min-h-11',
+          className={cx(
+            '[@media(pointer:coarse)]:min-h-11',
             'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
             text.trim().length >= 8 && !deep.isPending
               ? 'bg-ac-fill text-white hover:bg-ac-fill-hover'
@@ -113,8 +116,8 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
               className={cx(
                 'font-mono font-bold',
                 analysis.isDualCoded
-                  ? 'text-status-success-text dark:text-status-success-text'
-                  : 'text-status-warning-text dark:text-status-warning-text',
+                  ? 'text-status-success-text'
+                  : 'text-status-warning-text',
               )}
             >
               {analysis.isDualCoded ? 'yes' : 'verbal only'}
@@ -135,7 +138,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           </div>
           <div className="flex items-center justify-between">
             <span className="text-tertiary dark:text-faint">Forgetting reduction</span>
-            <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
+            <span className="font-mono font-bold text-status-success-text">
               ×{analysis.forgettingReductionFactor.toFixed(2)}
             </span>
           </div>

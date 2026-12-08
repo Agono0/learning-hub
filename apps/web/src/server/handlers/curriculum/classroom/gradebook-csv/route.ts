@@ -17,16 +17,13 @@ import {
 } from '@learning-hub/core/teaching/export'
 import { contentDisposition } from '@learning-hub/core/export'
 import { withRoute } from '@/lib/api'
-import {
-  classroomCaller,
-  classroomStaff,
-  cohortSnapshot,
-  courseTitle,
-  readCourseId,
-} from '@/server/classroom'
+import { classroomStaff, cohortSnapshot, courseTitle, readCourseId } from '@/server/classroom'
+import { courseActor } from '@/server/curriculum-identity'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  await classroomCaller(req)
+  await courseActor(req, 'content.read')
   const courseId = readCourseId(req)
   await classroomStaff(req, courseId, 'grade')
   const exportedAt = new Date()

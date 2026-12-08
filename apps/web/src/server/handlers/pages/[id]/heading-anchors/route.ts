@@ -23,6 +23,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 function headingBlocks(pageId: string, workspaceId: string): HeadingBlock[] {
   return storedPageAnchors(pageId, workspaceId).headings.map((h) => ({
     blockId: h.id,

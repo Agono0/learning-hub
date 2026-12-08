@@ -11,7 +11,7 @@
  * `text-strong`/`text-secondary` for type, `rounded-(--clay-radius)` for the
  * chunky radius and `border-(--glass-border)`-backed surfaces elsewhere. The
  * close control is the kit {@link IconButton} (ghost, 44px coarse target) with
- * `aria-label="Close dialog"`.
+ * `aria-label={t('l7.decks.closeDialog')}`.
  *
  * Composition (shadcn convention):
  *
@@ -68,6 +68,8 @@ import React, { type ComponentProps, type ReactNode } from 'react'
 import { motionOK } from '@/lib/motion'
 import { IconButton } from '@/ui'
 import { cn } from './lib'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
 /** Physics contract (blueprint §3): tokens only, never ad-hoc numbers. */
 const settleEase: [number, number, number, number] = [...ease.settle]
@@ -260,6 +262,7 @@ export function DialogContent({
   ...props
 }: DialogContentProps) {
   const open = useDialogOpen()
+  const { t } = useAppTranslator()
   // Only meaningful client-side while open (nothing renders otherwise), so
   // the synchronous reduced-motion gate cannot race an SSR render.
   const animated = open && motionOK()
@@ -317,7 +320,7 @@ export function DialogContent({
                 {showCloseButton && (
                   <DialogPrimitive.Close asChild data-slot="dialog-close">
                     <IconButton
-                      label="Close dialog"
+                      label={t('l7.decks.closeDialog')}
                       variant="ghost"
                       size="sm"
                       className="absolute top-4 end-4"

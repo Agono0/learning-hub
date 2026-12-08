@@ -16,6 +16,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 // The deck row stores this id, never a display name: the list draws it through the catalog
 // so an Arabic reader sees an Arabic name and the row is not language.
 const DECK_ID = 'dual-coding'
@@ -57,19 +59,22 @@ export const POST = withRoute(async (req: Request) => {
       .from(decks)
       .where(and(eq(decks.name, DECK_ID), sameDeckWorkspace(principal.workspaceId)))
       .get()
-    deckId = found
-      ? found.id
+    // The card's workspace is its deck's, whichever branch supplied the deck (#2421).
+    const deck = found
+      ? found
       : tx
           .insert(decks)
           .values({ workspaceId: principal.workspaceId, name: DECK_ID, emoji: '🧠' })
           .returning()
-          .get().id
+          .get()
+    deckId = deck.id
     for (const c of fresh) {
       const validated = validateCardContent('basic', { basic: { front: c.front, back: c.back } })
       if (!validated.ok) throw new ApiError(400, `invalid card ${c.id}`)
       tx.insert(cards)
         .values({
           deckId,
+          workspaceId: deck.workspaceId,
           type: 'basic',
           content: validated.data,
           tags: ['dual-coded', ...c.tags],

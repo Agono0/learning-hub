@@ -25,22 +25,32 @@
  * - **Anything that needs types.** Whether `{ db }` is assignable to the second parameter at all is a
  *   question only a typechecker answers; this reads names.
  * - **A binding it cannot tie to one declaration**: a name exported by more than one module and
- *   imported from a module that re-exports it. Those bindings are skipped and counted in the summary
- *   line, so the denominator is visible rather than implied.
+ *   imported from a module that re-exports it. Those bindings are skipped, counted in the summary
+ *   line, and held to a ceiling recorded in `scripts/arg-order-skipped-baseline.json`.
  *
- * Exit codes: 0 clean, 1 a finding (or a stale baseline entry), 2 the scan could not run.
+ * The ceiling is here because the summary line was the only place `skipped` appeared and the exit
+ * code never read it: a call whose binding could not be resolved was reported and then waved
+ * through, so the check's green covered calls whose argument order it never examined. It is a count,
+ * not a list, in the shape `scripts/check-api-flows.mjs` uses for the URL constructions it cannot
+ * read: it may shrink, and anything above it fails. It is seeded from a measurement -
+ * `node scripts/check-arg-order.mjs --write-skipped-baseline` - and until that file exists the count
+ * is printed with every run and nothing fails, because a gate that goes red on every landing before
+ * the number has ever been measured is a gate someone turns off.
+ *
+ * Exit codes: 0 clean, 1 a finding, a stale baseline entry, or unresolved bindings past the recorded
+ * ceiling, 2 the scan could not run.
  *
  * `LH_GATE_ROOT` points the scan at another tree, which is how `check-arg-order.test.mjs` plants a
  * swap in a scratch copy. The baseline is `scripts/arg-order-baseline.json`; its own `rule` field
  * states what may go in it.
  */
-import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, existsSync, statSync, writeFileSync } from 'node:fs'
 import { join, dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { requireScanned } from './lib/require-scanned.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const ROOT = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT) : dirname(here)
-const BASELINE = join(ROOT, 'scripts', 'arg-order-baseline.json')
 const PACKAGES = ['db', 'core']
 const APPS = ['web', 'server', 'mcp', 'cli', 'extension', 'native', 'worker']
 
@@ -466,7 +476,7 @@ function readBaseline(root = ROOT) {
 }
 
 /** Findings the baseline does not excuse, and entries that no longer match anything. */
-export function compare(findings, entries, root = ROOT) {
+export function compare(findings, entries, _root = ROOT) {
   const known = new Map(entries.map((entry) => [entry.key, entry]))
   const seen = new Set()
   const unexcused = []
@@ -486,21 +496,122 @@ export function compare(findings, entries, root = ROOT) {
   return { unexcused, stale }
 }
 
+/** The recorded ceiling on `skipped`, and the file it lives in - under the scanned root, so a test
+ * tree with `LH_GATE_ROOT` is held to its own ceiling and not the repository's. */
+export function skippedBaselinePath(root = ROOT) {
+  return join(root, 'scripts', 'arg-order-skipped-baseline.json')
+}
+
+/**
+ * Per-file counts, so the ceiling says where the unresolved bindings are and not only how many.
+ * A skipped entry is a sentence that starts with the file, so the file is what precedes the first
+ * `: `.
+ */
+export function skippedByFile(skipped) {
+  const byFile = {}
+  for (const entry of skipped) {
+    const file = entry.slice(0, entry.indexOf(': '))
+    byFile[file] = (byFile[file] ?? 0) + 1
+  }
+  return Object.fromEntries(Object.entries(byFile).sort(([a], [b]) => (a < b ? -1 : 1)))
+}
+
+export function readSkippedBaseline(root = ROOT) {
+  const path = skippedBaselinePath(root)
+  if (!existsSync(path)) return null
+  const raw = JSON.parse(readFileSync(path, 'utf8'))
+  return Number.isInteger(raw?.skipped) ? raw : null
+}
+
+/**
+ * How many unresolved bindings this tree adds past the recorded ceiling. Zero or less is the ratchet
+ * holding; anything above it is the finding. A null `recorded` means no ceiling has been seeded yet,
+ * which is not a finding - it is a number nobody has measured.
+ */
+export function skippedGrowth(skipped, baseline) {
+  return {
+    recorded: baseline ? baseline.skipped : null,
+    recordedByFile: baseline?.byFile ?? {},
+    measured: skipped.length,
+    growth: baseline ? skipped.length - baseline.skipped : 0,
+    byFile: skippedByFile(skipped),
+  }
+}
+
 function main() {
   const json = process.argv.includes('--json')
   if (!existsSync(join(ROOT, 'packages'))) {
     console.error(`check:arg-order could not run: no packages/ under ${ROOT}`)
     return 2
   }
-  const { findings, skipped, files, counts } = scanTree(ROOT)
+  const { findings, skipped, counts } = scanTree(ROOT)
+  // The root check above catches a missing packages/. This catches one that is there and empty,
+  // which used to print "0 app files + 0 package files" and exit 0.
+  requireScanned({
+    label: 'check:arg-order',
+    roots: ['apps/', 'packages/'],
+    found: counts.apps + counts.packages,
+  })
   const { entries } = readBaseline(ROOT)
   const { unexcused, stale } = compare(findings, entries, ROOT)
-  const summary = `check:arg-order: ${counts.apps} app files + ${counts.packages} package files, ${findings.length} flagged call(s), ${entries.length} baselined, ${skipped.length} binding(s) it could not tie to one declaration`
-  if (json) {
-    console.log(JSON.stringify({ summary, unexcused, stale, skipped }, null, 2))
+  const growth = skippedGrowth(skipped, readSkippedBaseline(ROOT))
+
+  if (process.argv.includes('--write-skipped-baseline')) {
+    const path = skippedBaselinePath(ROOT)
+    writeFileSync(
+      path,
+      `${JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          note: 'Bindings scripts/check-arg-order.mjs cannot tie to one declaration, so it never checks the argument order of the calls that use them. The check fails when this count grows. Regenerate with --write-skipped-baseline when the number goes down, or when a PR says why it went up. This file is a baseline: register it in scripts/baseline-quantities.json or check:baseline-quantity reports it unregistered.',
+          skipped: growth.measured,
+          byFile: growth.byFile,
+        },
+        null,
+        2,
+      )}\n`,
+    )
+    console.log(`wrote ${relative(ROOT, path)} with ${growth.measured} unresolved binding(s)`)
+    console.log(
+      `next: add it to scripts/baseline-quantities.json (quantity "unresolved bindings, whose calls are never checked for argument order", unit "calls", shape "aggregate", path "skipped", measuredBy "scripts/check-arg-order.mjs", command "node scripts/check-arg-order.mjs", compared "aggregate") or check:baseline-quantity will report it unregistered`,
+    )
     return unexcused.length || stale.length ? 1 : 0
   }
+
+  const ceiling =
+    growth.recorded === null ? 'no ceiling recorded yet' : `ceiling ${growth.recorded}`
+  const summary = `check:arg-order: ${counts.apps} app files + ${counts.packages} package files, ${findings.length} flagged call(s), ${entries.length} baselined, ${skipped.length} binding(s) it could not tie to one declaration (${ceiling})`
+  if (json) {
+    console.log(
+      JSON.stringify(
+        {
+          summary,
+          unexcused,
+          stale,
+          skipped,
+          skippedCeiling: growth.recorded,
+          skippedGrowth: growth.growth,
+        },
+        null,
+        2,
+      ),
+    )
+    return unexcused.length || stale.length || growth.growth > 0 ? 1 : 0
+  }
   console.log(summary)
+  if (growth.recorded === null) {
+    console.log(
+      `  ${growth.measured} call(s) are not checked for argument order because their binding could not be resolved, and no ceiling is recorded yet. Seed it from a measurement with: node scripts/check-arg-order.mjs --write-skipped-baseline`,
+    )
+  } else if (growth.growth > 0) {
+    console.error(
+      `\ncheck:arg-order: ${growth.measured} unresolved binding(s), ${growth.recorded} recorded, +${growth.growth}. A call this scan cannot classify is a call whose argument order it does not check: make one module declare the name, or record the new count with --write-skipped-baseline and say why in the PR.`,
+    )
+    for (const [file, count] of Object.entries(growth.byFile)) {
+      const before = growth.recordedByFile[file] ?? 0
+      if (count > before) console.error(`  ${file}: ${count} (recorded ${before})`)
+    }
+  }
   for (const finding of unexcused) {
     console.error(`\n  ${finding.file}:${finding.line}  ${finding.fn}(${finding.text})`)
     console.error(
@@ -525,6 +636,7 @@ function main() {
     )
     return 1
   }
+  if (growth.growth > 0) return 1
   console.log('check:arg-order: every flagged call is a baselined name coincidence, nothing new')
   return 0
 }

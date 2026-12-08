@@ -6,6 +6,7 @@ import { createDatabase, addRow, addProperty, setRowDeleted } from '../src/datab
 import { createPage, patchPage, trashPage, type Page } from '../src/pages/index'
 import { planBulkRows, planBulkUndo, bulkCellValue } from '../src/databases/bulk-rows'
 import { DATABASE_LIMITS } from '../src/databases/types'
+import { DATABASE_REFUSAL_KEYS } from '../src/databases/refusals'
 function fixture() {
   let state = createDatabase({
     id: newBlockId(),
@@ -229,4 +230,40 @@ it('re-checks the row limit on a bulk restore, counting the rows the batch alrea
   const none = planBulkRows(full, pages, { rowIds: trashed, change: { kind: 'restore' } }, 4)
   expect(none.succeeded).toEqual([])
   expect(none.refused.map((r) => r.code)).toEqual(['row_limit', 'row_limit', 'row_limit'])
+})
+
+it('carries the catalog key of a refusal a person reads, and leaves it out when there is none', () => {
+  const { state, pages } = fixture()
+  const keyed = addProperty(state, { id: newBlockId(), name: 'When', type: 'date' })
+  const when = keyed.properties[keyed.properties.length - 1]
+  const refused = planBulkRows(
+    keyed,
+    pages,
+    {
+      rowIds: [keyed.rows[0].id],
+      change: {
+        kind: 'cell',
+        propertyId: when.id,
+        mode: 'set',
+        value: { start: '2026-02-02', end: '2026-01-01', hasTime: false },
+      },
+    },
+    4,
+  ).refused
+  expect(refused.map((r) => r.code)).toEqual(['invalid_value'])
+  expect(refused[0].messageKey).toBe(DATABASE_REFUSAL_KEYS.dateRangeEndsBeforeStart)
+  // A refusal with no key answers with the code and the message alone, so the field is absent
+  // rather than present and empty.
+  const number = state.properties[1]
+  const plain = planBulkRows(
+    state,
+    pages,
+    {
+      rowIds: [state.rows[0].id],
+      change: { kind: 'cell', propertyId: number.id, mode: 'set', value: 'seven' },
+    },
+    4,
+  ).refused
+  expect(plain[0].code).toBe('invalid_value')
+  expect(plain[0]).not.toHaveProperty('messageKey')
 })

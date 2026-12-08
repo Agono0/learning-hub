@@ -102,7 +102,7 @@ export function CloseOutCard() {
         </Button>
       </div>
       {close.isError && (
-        <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-2 text-xs text-danger-text">
           {t('l6.closeOut.error')}
         </p>
       )}

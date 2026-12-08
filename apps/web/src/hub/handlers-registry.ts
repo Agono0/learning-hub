@@ -1,4 +1,6 @@
+import type { RouteAccess } from '../server/route-access'
 import * as databaseTemplates from '../server/handlers/database-templates/route'
+import * as printCapability from '../server/handlers/print/capability/route'
 import * as databaseTemplateId from '../server/handlers/database-templates/[templateId]/route'
 import * as rowTemplates from '../server/handlers/databases/[id]/row-templates/route'
 import * as rowTemplateId from '../server/handlers/databases/[id]/row-templates/[templateId]/route'
@@ -376,6 +378,7 @@ import * as billingSettings from '../server/handlers/billing/settings/route'
 import * as billingSettlements from '../server/handlers/billing/settlements/route'
 import * as billingRecords from '../server/handlers/billing/records/route'
 import * as billingTaxExemption from '../server/handlers/billing/tax-exemption/route'
+import * as billingQuotes from '../server/handlers/billing/quotes/route'
 import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as vaultEpoch from '../server/handlers/vault/epoch/route'
 import * as vaultHistory from '../server/handlers/vault/history/route'
@@ -802,6 +805,15 @@ interface RouteEntry {
   segments: string[]
   dynamic: boolean
   handler: HubHandler
+  /**
+   * The module's `access` declaration, carried with the route it describes: `matchRoute` and
+   * `registeredRoutes` hand it to whoever asks, and the route-access test reads it from here rather
+   * than parsing 1,094 files a second time. The gate itself is the gate call in the handler - this
+   * carries what the module says about it (#2817, #6667).
+   */
+  access: RouteAccess | undefined
+  /** The `/api/...` path this entry answers, for refusals and introspection. */
+  path: string
 }
 
 /** All registered routes, literals before dynamic ones (match precedence). */
@@ -811,10 +823,18 @@ const ROUTES: RouteEntry[] = []
 function add(path: string, mod: Record<string, unknown>): void {
   const segments = path.split('/').filter((s) => s.length > 0)
   const dynamic = segments.some((s) => s.startsWith('[') && s.endsWith(']'))
+  const access = mod.access as RouteAccess | undefined
   for (const method of HUB_METHODS) {
     const handler = mod[method]
     if (typeof handler === 'function') {
-      ROUTES.push({ method, segments, dynamic, handler: handler as HubHandler })
+      ROUTES.push({
+        method,
+        segments,
+        dynamic,
+        access,
+        path: '/api/' + segments.join('/'),
+        handler: handler as HubHandler,
+      })
     }
   }
 }
@@ -858,6 +878,8 @@ add('embed/client.js', embedClientJsRoute)
 import * as formsIdEmbed from '../server/handlers/forms/[id]/embed/route'
 add('forms/[id]/embed', formsIdEmbed)
 add('f/[publicId]/upload', fPublicUpload)
+import * as fPublicDraft from '../server/handlers/f/[publicId]/draft/route'
+add('f/[publicId]/draft', fPublicDraft)
 add('achievements', achievements)
 add('ai/chat', aiChat)
 add('ai/chat/sessions', aiChatSessions)
@@ -1220,6 +1242,7 @@ add('palace', palace)
 add('palace/[id]', palaceId)
 add('physio', physio)
 add('physio/priming', physioPriming)
+add('print/capability', printCapability)
 add('quests', quests)
 add('quotes', quotes)
 add('quotes/[id]', quotesId)
@@ -1516,6 +1539,10 @@ add('context-variability', contextVariabilityRoute)
 export interface HubRouteMatch {
   handler: HubHandler
   params: Record<string, string>
+  /** The route's `access` declaration, or undefined for a module that exports none. */
+  access?: RouteAccess
+  /** The `/api/...` path that matched. */
+  path: string
 }
 
 /**
@@ -1545,17 +1572,25 @@ export function matchRoute(method: string, pathname: string): HubRouteMatch | nu
           break
         }
       }
-      if (matched) return { handler: route.handler, params }
+      if (matched) return { handler: route.handler, params, access: route.access, path: route.path }
     }
   }
   return null
 }
 
-/** All registered (method, /api/path) pairs — introspection and tests. */
-export function registeredRoutes(): { method: HubMethod; path: string }[] {
-  const seen: { method: HubMethod; path: string }[] = []
+/**
+ * All registered (method, /api/path) pairs, with the module's access declaration - introspection
+ * and tests. A route that carries no declaration answers `access: undefined`, which is what the
+ * route-access census fails on.
+ */
+export function registeredRoutes(): {
+  method: HubMethod
+  path: string
+  access: RouteAccess | undefined
+}[] {
+  const seen: { method: HubMethod; path: string; access: RouteAccess | undefined }[] = []
   for (const route of ROUTES) {
-    seen.push({ method: route.method, path: '/api/' + route.segments.join('/') })
+    seen.push({ method: route.method, path: route.path, access: route.access })
   }
   return seen
 }
@@ -1600,6 +1635,7 @@ add('billing/settings', billingSettings)
 add('billing/settlements', billingSettlements)
 add('billing/records', billingRecords)
 add('billing/tax-exemption', billingTaxExemption)
+add('billing/quotes', billingQuotes)
 add('vault/shred', vaultShred)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)
@@ -2128,6 +2164,9 @@ add('search/result-link', l4cSearchResultLink)
 // Lane L4c: saved shared searches (spec 09 COL-125).
 import * as l4cSearchSaved from '../server/handlers/search/saved/route'
 add('search/saved', l4cSearchSaved)
+// Lane L4c: running one saved search, counted against the workspace's monthly cap (COL-435).
+import * as l4cSearchSavedRun from '../server/handlers/search/saved/run/route'
+add('search/saved/run', l4cSearchSavedRun)
 import * as l4cSearchExport from '../server/handlers/search/export/route'
 add('search/export', l4cSearchExport)
 import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'

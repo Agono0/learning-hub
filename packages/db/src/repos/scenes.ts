@@ -18,6 +18,7 @@ import {
 import { validateScene, type Scene } from '@learning-hub/core/ambient/scene'
 import { scenePrefs, scenes, sceneSlots } from '../schema'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import { withTransaction } from '../transaction'
 
 /** Ids the app ships; a save may never create, replace or revive one of them. */
@@ -25,14 +26,48 @@ const BUILTIN_SCENE_IDS: ReadonlySet<string> = new Set(BUILTIN_SCENES.map((scene
 
 export type SceneRow = typeof scenes.$inferSelect
 
-/** All installed (not deleted) scenes, oldest first so the picker is stable. */
-export function listScenes(database?: LearningHubDB): SceneRow[] {
+/**
+ * The workspace a scene write belongs to (#6955). A session pinned to a workspace writes there; an
+ * install with none, and the in-process hub, write to `'local'`, the id the migration and the repo
+ * layer already use for a single-device install.
+ */
+export const LOCAL_SCENE_WORKSPACE = 'local'
+
+export function sceneWorkspaceId(workspaceId: string | null | undefined): string {
+  return workspaceId ?? LOCAL_SCENE_WORKSPACE
+}
+
+/**
+ * A scene read or write names the workspace it is for (#7052). Since 771 the key is
+ * `(workspace_id, id)`, so a query that omits the workspace matches one row per workspace and
+ * returns whichever the planner reaches first. A caller with no workspace is a bug at the call
+ * site, not a licence to read across tenants, so this throws instead of falling back.
+ */
+function requireWorkspace(workspaceId: string | undefined, fn: string): string {
+  if (typeof workspaceId !== 'string' || workspaceId.length === 0)
+    throw new Error(
+      `scenes.${fn}: a workspace is required - 771 made a built-in one row per workspace (#7052)`,
+    )
+  return workspaceId
+}
+
+/**
+ * All installed (not deleted) scenes, oldest first so the picker is stable.
+ *
+ * Exactly one workspace's rows: since 771 (#7052) a built-in is one row per workspace, so there is
+ * no "visible everywhere" half to add, and a workspace that never seeded its built-ins has none
+ * until `ensureBuiltinScenes` writes them. The workspace is required; a read that names none would
+ * mix every workspace's scenes into one catalog.
+ */
+export function listScenes(workspaceId: string, database?: LearningHubDB): SceneRow[] {
   const conn = database ?? getDb()
+  const scope = requireWorkspace(workspaceId, 'listScenes')
+  const live = and(isNull(scenes.deletedAt), eq(scenes.workspaceId, scope))
   return (
     conn
       .select()
       .from(scenes)
-      .where(isNull(scenes.deletedAt))
+      .where(live)
       // Catalog order (AMB-1206): the explicit position first, then creation
       // time. Every row starts at 0, so an install that was never reordered
       // keeps exactly the old oldest-first list.
@@ -42,12 +77,20 @@ export function listScenes(database?: LearningHubDB): SceneRow[] {
 }
 
 /** One scene by id, or undefined when missing or deleted. */
-export function getScene(id: string, database?: LearningHubDB): SceneRow | undefined {
+export function getScene(
+  id: string,
+  workspaceId: string,
+  database?: LearningHubDB,
+): SceneRow | undefined {
   const conn = database ?? getDb()
+  // The key is `(workspace_id, id)` since 771 (#7052): the same id is a different row in each
+  // workspace a built-in was seeded into, so the workspace is part of the question. Without it the
+  // read would return whichever workspace's row the planner reached first.
+  const scope = requireWorkspace(workspaceId, 'getScene')
   return conn
     .select()
     .from(scenes)
-    .where(and(eq(scenes.id, id), isNull(scenes.deletedAt)))
+    .where(and(eq(scenes.workspaceId, scope), eq(scenes.id, id), isNull(scenes.deletedAt)))
     .get()
 }
 
@@ -57,11 +100,19 @@ export function getScene(id: string, database?: LearningHubDB): SceneRow | undef
  * two shipped scenes. A built-in the user deleted stays deleted - the row's
  * tombstone is enough, and re-inserting would undo their choice.
  */
-export function ensureBuiltinScenes(database?: LearningHubDB): void {
+export function ensureBuiltinScenes(workspaceId: string, database?: LearningHubDB): void {
   const conn = database ?? getDb()
+  const scope = requireWorkspace(workspaceId, 'ensureBuiltinScenes')
   const nowIso = new Date().toISOString()
   for (const scene of BUILTIN_SCENES) {
-    const existing = conn.select().from(scenes).where(eq(scenes.id, scene.id)).get()
+    // One row per workspace (#7052): the question is whether THIS workspace holds the built-in, not
+    // whether any workspace does. Asking the second question is how one workspace's seed used to
+    // hand every other workspace a row it did not own.
+    const existing = conn
+      .select()
+      .from(scenes)
+      .where(and(eq(scenes.workspaceId, scope), eq(scenes.id, scene.id)))
+      .get()
     if (existing) continue
     conn
       .insert(scenes)
@@ -72,6 +123,7 @@ export function ensureBuiltinScenes(database?: LearningHubDB): void {
         builtIn: true,
         createdAt: nowIso,
         updatedAt: nowIso,
+        workspaceId: scope,
       })
       .run()
   }
@@ -85,7 +137,7 @@ export function ensureBuiltinScenes(database?: LearningHubDB): void {
  */
 export function saveScene(
   input: unknown,
-  opts: { builtIn?: boolean } = {},
+  opts: { builtIn?: boolean; workspaceId: string },
   database?: LearningHubDB,
 ): { ok: true; scene: Scene } | { ok: false; errors: string[] } {
   const validation = validateScene(input)
@@ -100,11 +152,26 @@ export function saveScene(
   // scene can never replace. The row check covers the second way in - the upsert
   // below clears `deletedAt`, so a refused delete of a built-in could be undone
   // by a save naming the same id.
-  const existing = conn.select().from(scenes).where(eq(scenes.id, scene.id)).get()
+  const existing = conn
+    .select()
+    .from(scenes)
+    .where(and(eq(scenes.workspaceId, opts.workspaceId), eq(scenes.id, scene.id)))
+    .get()
   if (BUILTIN_SCENE_IDS.has(scene.id) || existing?.builtIn) {
     return { ok: false, errors: [`${scene.id} is a built-in scene and cannot be saved over`] }
   }
   const nowIso = new Date().toISOString()
+  // The conflict target is `(workspace_id, id)` since 771 (#7052), so a save can only reach a row
+  // in the caller's own workspace: another workspace's scene of the same id is a different row and
+  // is left alone. The guard stays as the second half of that promise (#6955), naming the composite
+  // key so it sees only the row this write could actually conflict with.
+  assertScopeHeld(conn, {
+    table: scenes,
+    tableName: 'scenes',
+    key: and(eq(scenes.workspaceId, opts.workspaceId), eq(scenes.id, scene.id))!,
+    column: scenes.workspaceId,
+    expected: opts.workspaceId,
+  })
   conn
     .insert(scenes)
     .values({
@@ -114,9 +181,11 @@ export function saveScene(
       builtIn: opts.builtIn ?? false,
       createdAt: nowIso,
       updatedAt: nowIso,
+      workspaceId: opts.workspaceId,
     })
     .onConflictDoUpdate({
-      target: scenes.id,
+      target: [scenes.workspaceId, scenes.id],
+      setWhere: scopeHeld(scenes.workspaceId, opts.workspaceId),
       // An update clears a previous tombstone: re-saving a deleted scene
       // restores it, matching how the editor's save button behaves.
       set: {
@@ -124,6 +193,9 @@ export function saveScene(
         document: scene,
         updatedAt: nowIso,
         deletedAt: null,
+        // A save in a workspace takes the row into it: the scene is that workspace's now, which is
+        // the one thing a NOT NULL owner column is for.
+        workspaceId: opts.workspaceId,
       },
     })
     .run()
@@ -134,11 +206,17 @@ export function saveScene(
  * Soft-deletes a scene. Built-in scenes cannot be deleted (the UI hides them
  * instead); deleting one is a no-op that reports false.
  */
-export function deleteScene(id: string, database?: LearningHubDB): boolean {
+export function deleteScene(id: string, workspaceId: string, database?: LearningHubDB): boolean {
   const conn = database ?? getDb()
-  const existing = conn.select().from(scenes).where(eq(scenes.id, id)).get()
-  if (!existing || existing.builtIn || existing.deletedAt) return false
-  conn.update(scenes).set({ deletedAt: new Date().toISOString() }).where(eq(scenes.id, id)).run()
+  // The row is this workspace's (#7052): another workspace's scene of the same id is a different
+  // row and is not this caller's to delete, and a missing one answers the same false.
+  const existing = getScene(id, workspaceId, conn)
+  if (!existing || existing.builtIn) return false
+  conn
+    .update(scenes)
+    .set({ deletedAt: new Date().toISOString() })
+    .where(and(eq(scenes.workspaceId, workspaceId), eq(scenes.id, id)))
+    .run()
   return true
 }
 
@@ -150,14 +228,17 @@ export function deleteScene(id: string, database?: LearningHubDB): boolean {
  * later insert can land between two scenes without renumbering everything.
  * Unknown ids are ignored, and the whole rewrite is one transaction.
  */
-export function setSceneOrder(ids: string[], database?: LearningHubDB): void {
+export function setSceneOrder(ids: string[], workspaceId: string, database?: LearningHubDB): void {
   const conn = database ?? getDb()
+  const scope = requireWorkspace(workspaceId, 'setSceneOrder')
   const order = assignSortOrders(ids)
   withTransaction((tx) => {
     for (const [id, sortOrder] of Object.entries(order)) {
+      // A built-in id exists once per workspace (#7052), so the write names the workspace whose
+      // order it is rewriting rather than moving every row that carries the id.
       tx.update(scenes)
         .set({ sortOrder, updatedAt: new Date().toISOString() })
-        .where(eq(scenes.id, id))
+        .where(and(eq(scenes.workspaceId, scope), eq(scenes.id, id)))
         .run()
     }
   }, conn)
@@ -168,26 +249,40 @@ export function setSceneOrder(ids: string[], database?: LearningHubDB): void {
  * move is computed by the pure `moveScene` helper so the picker, the API and
  * the tests agree on clamping and on unknown ids.
  */
-export function moveSceneTo(id: string, toIndex: number, database?: LearningHubDB): string[] {
+export function moveSceneTo(
+  id: string,
+  toIndex: number,
+  workspaceId: string,
+  database?: LearningHubDB,
+): string[] {
   const conn = database ?? getDb()
-  const current = listScenes(conn).map((row) => row.id)
+  const current = listScenes(workspaceId, conn).map((row) => row.id)
   const next = moveScene(current, id, toIndex)
-  setSceneOrder(next, conn)
+  setSceneOrder(next, workspaceId, conn)
   return next
 }
 
 /** Records that the user opened a scene, for the picker's recent row. */
 export function touchScene(
   id: string,
-  at: string = new Date().toISOString(),
+  at: string,
+  workspaceId: string,
   database?: LearningHubDB,
 ): void {
   const conn = database ?? getDb()
-  conn.update(scenes).set({ lastUsedAt: at }).where(eq(scenes.id, id)).run()
+  const scope = requireWorkspace(workspaceId, 'touchScene')
+  conn
+    .update(scenes)
+    .set({ lastUsedAt: at })
+    .where(and(eq(scenes.workspaceId, scope), eq(scenes.id, id)))
+    .run()
 }
 
 /** The scene bound to each part of the day, `null` when the slot is empty. */
-export function listSceneSlots(database?: LearningHubDB): Record<SceneSlot, string | null> {
+export function listSceneSlots(
+  workspaceId: string,
+  database?: LearningHubDB,
+): Record<SceneSlot, string | null> {
   const conn = database ?? getDb()
   const out: Record<SceneSlot, string | null> = {
     morning: null,
@@ -195,7 +290,11 @@ export function listSceneSlots(database?: LearningHubDB): Record<SceneSlot, stri
     evening: null,
     night: null,
   }
-  for (const row of conn.select().from(sceneSlots).all()) {
+  // One workspace's slots since 771 (#7052): the key is `(workspace_id, slot)`, so the workspace is
+  // part of the question and a read without one would mix every workspace's bindings together.
+  const scope = requireWorkspace(workspaceId, 'listSceneSlots')
+  const slotRows = conn.select().from(sceneSlots).where(eq(sceneSlots.workspaceId, scope)).all()
+  for (const row of slotRows) {
     if (
       row.slot === 'morning' ||
       row.slot === 'day' ||
@@ -218,10 +317,15 @@ export function listSceneSlots(database?: LearningHubDB): Record<SceneSlot, stri
  * (AMB-1203 rule 1). A slot with no stored row keeps the core default, so a
  * database written before migration 325 reads exactly as it behaved before.
  */
-export function listSceneSlotBoundaries(database?: LearningHubDB): SlotBoundaries {
+export function listSceneSlotBoundaries(
+  workspaceId: string,
+  database?: LearningHubDB,
+): SlotBoundaries {
   const conn = database ?? getDb()
+  const scope = requireWorkspace(workspaceId, 'listSceneSlotBoundaries')
   const out: SlotBoundaries = { ...SLOT_BOUNDARY_MINUTES }
-  for (const row of conn.select().from(sceneSlots).all()) {
+  const boundaryRows = conn.select().from(sceneSlots).where(eq(sceneSlots.workspaceId, scope)).all()
+  for (const row of boundaryRows) {
     if (
       row.slot === 'morning' ||
       row.slot === 'day' ||
@@ -242,28 +346,52 @@ export function listSceneSlotBoundaries(database?: LearningHubDB): SlotBoundarie
 export function setSceneSlotBoundary(
   slot: SceneSlot,
   startMinute: number,
+  workspaceId: string,
   database?: LearningHubDB,
 ): void {
   const conn = database ?? getDb()
   const nowIso = new Date().toISOString()
+  assertScopeHeld(conn, {
+    table: sceneSlots,
+    tableName: 'scene_slots',
+    key: and(eq(sceneSlots.workspaceId, workspaceId), eq(sceneSlots.slot, slot))!,
+    column: sceneSlots.workspaceId,
+    expected: workspaceId,
+  })
   conn
     .insert(sceneSlots)
-    .values({ slot, sceneId: null, startMinute, updatedAt: nowIso })
-    .onConflictDoUpdate({ target: sceneSlots.slot, set: { startMinute, updatedAt: nowIso } })
+    .values({ slot, sceneId: null, startMinute, updatedAt: nowIso, workspaceId })
+    .onConflictDoUpdate({
+      target: [sceneSlots.workspaceId, sceneSlots.slot],
+      set: { startMinute, updatedAt: nowIso, workspaceId },
+      setWhere: scopeHeld(sceneSlots.workspaceId, workspaceId),
+    })
     .run()
 }
 
 export function setSceneSlot(
   slot: SceneSlot,
   sceneId: string | null,
+  workspaceId: string,
   database?: LearningHubDB,
 ): void {
   const conn = database ?? getDb()
   const nowIso = new Date().toISOString()
+  assertScopeHeld(conn, {
+    table: sceneSlots,
+    tableName: 'scene_slots',
+    key: and(eq(sceneSlots.workspaceId, workspaceId), eq(sceneSlots.slot, slot))!,
+    column: sceneSlots.workspaceId,
+    expected: workspaceId,
+  })
   conn
     .insert(sceneSlots)
-    .values({ slot, sceneId, updatedAt: nowIso })
-    .onConflictDoUpdate({ target: sceneSlots.slot, set: { sceneId, updatedAt: nowIso } })
+    .values({ slot, sceneId, updatedAt: nowIso, workspaceId })
+    .onConflictDoUpdate({
+      target: [sceneSlots.workspaceId, sceneSlots.slot],
+      set: { sceneId, updatedAt: nowIso, workspaceId },
+      setWhere: scopeHeld(sceneSlots.workspaceId, workspaceId),
+    })
     .run()
 }
 
@@ -272,12 +400,16 @@ export function setSceneSlot(
  * of the write so a caller that only needs the set does not pay for a sort the
  * list already knows how to do.
  */
-export function listHiddenSceneIds(database?: LearningHubDB): string[] {
+export function listHiddenSceneIds(workspaceId: string, database?: LearningHubDB): string[] {
   const conn = database ?? getDb()
+  // Hidden is one workspace's opinion since 771 (#7052): a built-in hidden in one workspace is
+  // still on offer in another, so the read names the workspace it is listing for.
+  const scope = requireWorkspace(workspaceId, 'listHiddenSceneIds')
+  const hidden = and(eq(scenePrefs.hidden, true), eq(scenePrefs.workspaceId, scope))
   return conn
     .select({ id: scenePrefs.sceneId })
     .from(scenePrefs)
-    .where(eq(scenePrefs.hidden, true))
+    .where(hidden)
     .orderBy(asc(scenePrefs.updatedAt))
     .all()
     .map((row) => row.id)
@@ -292,16 +424,28 @@ export function listHiddenSceneIds(database?: LearningHubDB): string[] {
 export function setSceneHidden(
   sceneId: string,
   hidden: boolean,
+  workspaceId: string,
   database?: LearningHubDB,
 ): boolean {
   const conn = database ?? getDb()
-  const existing = getScene(sceneId, conn)
+  const existing = getScene(sceneId, workspaceId, conn)
   if (!existing) return false
   const nowIso = new Date().toISOString()
+  assertScopeHeld(conn, {
+    table: scenePrefs,
+    tableName: 'scene_prefs',
+    key: and(eq(scenePrefs.workspaceId, workspaceId), eq(scenePrefs.sceneId, sceneId))!,
+    column: scenePrefs.workspaceId,
+    expected: workspaceId,
+  })
   conn
     .insert(scenePrefs)
-    .values({ sceneId, hidden, updatedAt: nowIso })
-    .onConflictDoUpdate({ target: scenePrefs.sceneId, set: { hidden, updatedAt: nowIso } })
+    .values({ sceneId, hidden, updatedAt: nowIso, workspaceId })
+    .onConflictDoUpdate({
+      target: [scenePrefs.workspaceId, scenePrefs.sceneId],
+      set: { hidden, updatedAt: nowIso, workspaceId },
+      setWhere: scopeHeld(scenePrefs.workspaceId, workspaceId),
+    })
     .run()
   return true
 }

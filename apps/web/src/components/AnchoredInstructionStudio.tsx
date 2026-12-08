@@ -26,7 +26,8 @@ import {
   type CalibratedAnchoredDeck,
 } from '@learning-hub/core/anchored'
 import { apiSend } from '@/lib/transport'
-import { Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { AnchoredInstructionHUD } from '@/ui/AnchoredInstructionHUD'
 import {
   Activity,
@@ -113,9 +114,9 @@ export function AnchoredInstructionStudio() {
   const [isExporting, setIsExporting] = useState<boolean>(false)
 
   // Reset handler when switching cases
-    // Resolve before moving state: a picker only offers ids from this list, but a stale or
-    // hand-edited one must not leave the selection naming one item while the panel shows the
-    // first. An id that names nothing leaves the selection where it was.
+  // Resolve before moving state: a picker only offers ids from this list, but a stale or
+  // hand-edited one must not leave the selection naming one item while the panel shows the
+  // first. An id that names nothing leaves the selection where it was.
   const handleCaseSelect = (caseId: string) => {
     const newCase = CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === caseId)
     if (!newCase) return
@@ -201,7 +202,9 @@ export function AnchoredInstructionStudio() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Badge tone="accent">Difficulty: {activeCase.difficulty}</Badge>
+            <Badge tone="accent">
+              {t('s4m.anchored.difficulty')} {activeCase.difficulty}
+            </Badge>
             <Badge tone="violet">{activeCase.embeddedData.length} Data Points</Badge>
             <Badge
               tone="cyan"
@@ -310,7 +313,7 @@ export function AnchoredInstructionStudio() {
                           </Badge>
                         </div>
                         <p className="text-11 text-secondary">
-                          Value: {d.value} {d.unit}
+                          {t('s4m.anchored.value')} {d.value} {d.unit}
                         </p>
                         <p className="text-10 text-secondary italic">"{d.narrativeLocation}"</p>
                       </div>
@@ -368,7 +371,7 @@ export function AnchoredInstructionStudio() {
 
                         <p className="text-secondary text-11">{sg.description}</p>
                         <p className="text-10 text-strong font-mono bg-surface-elevated p-1.5 rounded">
-                          Formula: {sg.formulaDescription}
+                          {t('s4m.anchored.formula')} {sg.formulaDescription}
                         </p>
 
                         <div className="flex items-center gap-2 pt-1">
@@ -389,7 +392,8 @@ export function AnchoredInstructionStudio() {
                             className="w-28 rounded border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) px-2 py-1 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-(--hub-primary)"
                           />
                           <span className="text-10 text-secondary">
-                            Expected: {sg.expectedValue} (±{sg.tolerancePct ?? 5}%)
+                            {t('s4m.anchored.expected')} {sg.expectedValue} (±{sg.tolerancePct ?? 5}
+                            %)
                           </span>
                         </div>
                       </div>
@@ -523,11 +527,13 @@ export function AnchoredInstructionStudio() {
                           {imp.isSatisfied ? 'PASS' : 'BREACH'}
                         </Badge>
                       </div>
-                      <p className="text-11 text-secondary">Margin: {imp.margin}</p>
+                      <p className="text-11 text-secondary">
+                        {t('s4m.anchored.margin')} {imp.margin}
+                      </p>
                       {imp.warningMessage && (
                         <p
                           role="alert"
-                          className="text-11 font-medium text-danger-text dark:text-danger-text"
+                          className="text-11 font-medium text-danger-text"
                         >
                           {imp.warningMessage}
                         </p>
@@ -604,7 +610,8 @@ export function AnchoredInstructionStudio() {
                 {generatedDeck ? (
                   <div className="space-y-3">
                     <p className="text-xs text-secondary">
-                      Deck: {generatedDeck.caseTitle} (Stability scaled to{' '}
+                      {t('s4m.anchored.deck')} {generatedDeck.caseTitle} (
+                      {t('s4m.anchored.stabilityScaled')}{' '}
                       {generatedDeck.cards[0]?.fsrsParameters.stability}d)
                     </p>
                     {deckBuiltLocally && (

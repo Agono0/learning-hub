@@ -80,9 +80,7 @@ function Stop({
               {title}
             </span>
             {detail && (
-              <span className="mt-0.5 block text-12 leading-relaxed text-secondary">
-                {detail}
-              </span>
+              <span className="mt-0.5 block text-12 leading-relaxed text-secondary">{detail}</span>
             )}
           </span>
           <ChevronDown

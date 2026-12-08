@@ -19,6 +19,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from './_shared'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** Query scopes: `'all'` → every project, `'inbox'` → no project, id → one. */
 const projectScopeSchema = z
   .union([z.enum(['all', 'inbox']), z.coerce.number().int().positive()])

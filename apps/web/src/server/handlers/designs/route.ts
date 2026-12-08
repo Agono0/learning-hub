@@ -47,7 +47,7 @@ import {
 } from '@learning-hub/core/design-systems/policy'
 import { getDesignPolicyStore, UNSTORED_DESIGN_POLICY } from '@/server/design-policy-store'
 import { resolvePrintSet } from '@learning-hub/core/design-tokens/print'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import {
   DesignConflictError,
   DesignLimitError,
@@ -62,6 +62,8 @@ import {
   setActiveDesign,
   updateDesign,
 } from '@learning-hub/db/repos/designs'
+
+export const access = { public: false, scope: 'actor' } as const
 
 /**
  * The version an exported file declares. Designs carry no separate item version, so the metadata
@@ -90,7 +92,10 @@ const builtinSummaries = BUILTIN_DESIGNS.map((d) => ({
  * and says so in `note`, so the screen never shows a checked set it does not have.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // A design is the install's own: `listDesigns()` takes no argument and the designs table has no
+  // owner and no workspace column, so no scope can name what a key's answer would be scoped to. A
+  // key answers 403 `session_required`, before the list is read.
+  requireSessionOnly(req)
   const active = getActiveDesign()
   const resolved = resolvePrintSet(active ?? undefined)
   return Response.json({
@@ -292,8 +297,9 @@ function importPayload(input: { doc: Record<string, unknown> | string }): Import
 }
 
 export const POST = withRoute(async (request: Request) => {
-  // Creating a design is content creation, so a key needs the scope for it (#5718).
-  const principal = requirePrincipal(request, { capability: 'content.create' })
+  // The same decision as GET: a stored design is the install's own row, not the workspace's, so the
+  // session that writes one is the owner's and a key is refused outright (#5427).
+  const principal = requireSessionOnly(request)
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {

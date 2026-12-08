@@ -5,6 +5,7 @@ import { classifyError } from '@learning-hub/core/errors'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { localizedFailureText } from '@/lib/localized-failure'
+import { seatRefusalOf } from '@/lib/seat-refusal'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
@@ -33,6 +34,22 @@ export function LocalizedLoadFailure({
 }) {
   const { t } = useAppTranslator()
   const online = typeof navigator === 'undefined' ? true : navigator.onLine
+  // A seat refusal is not a failure (#7592): nothing was lost, a retry answers the same 403, and
+  // the sentence names whose data it is. Drawn neutral, with no button.
+  const seat = seatRefusalOf(error)
+  if (seat !== null) {
+    return (
+      <Callout tone="neutral">
+        <div data-testid="seat-refusal" className="flex flex-wrap items-center gap-2">
+          <span>
+            {seat === 'owner'
+              ? t('s4.failure.seat.ownerOnly', { what })
+              : t('s4.failure.seat.capability', { what })}
+          </span>
+        </div>
+      </Callout>
+    )
+  }
   const { canRetry } = classifyError(error, { online })
   return (
     <Callout tone="danger">

@@ -11,8 +11,11 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { createAppTranslator } from '@/lib/app-translator'
+import { currentLocale, currentNumerals } from '@/lib/format'
+import { formatClockMinute } from '@learning-hub/core/i18n/format-dates'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 import '@/ui/lane-catalogs/subsets/src-components--l9d-tutor-lifecycle'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export interface TutorWindowView {
   id: string
@@ -51,11 +54,22 @@ export function tutorErrorKey(code: unknown): string {
   return 'l9.tutor.err.generic'
 }
 
-/** Minutes from midnight as a 24 hour clock. Kept plain so it reads the same in both locales. */
-export function clockLabel(min: number): string {
-  const h = Math.floor(min / 60)
-  const m = min % 60
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+/**
+ * Minutes from midnight as a 24 hour clock, in the reader's own digits.
+ *
+ * It used to be two `padStart` runs, "kept plain so it reads the same in both locales" - which was
+ * the defect: an Arabic reader who chose Arabic-Indic digits met 18:30 on a screen whose every
+ * other figure was ١٨:٣٠, and the Western zero padded a single Arabic-Indic digit into "١٨:0٥".
+ * The digits come from the stored `language.numerals` preference now, through the app's one clock;
+ * the arguments are for a caller that already knows the reader's locale (a test, a server render)
+ * and default to the stored ones.
+ */
+export function clockLabel(
+  min: number,
+  locale: string = currentLocale(),
+  numerals: string | null = currentNumerals(),
+): string {
+  return formatClockMinute(min, locale, numerals)
 }
 
 /** "09:30" from a time input back to minutes from midnight. */
@@ -473,7 +487,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
               </label>
               <label className="space-y-1 text-xs text-faint">
                 {t.t('l9.tutor.start')}
-                <input
+                <TemporalInput
                   type="time"
                   value={from}
                   onChange={(e) => setFrom(e.target.value)}
@@ -482,7 +496,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
               </label>
               <label className="space-y-1 text-xs text-faint">
                 {t.t('l9.tutor.end')}
-                <input
+                <TemporalInput
                   type="time"
                   value={to}
                   onChange={(e) => setTo(e.target.value)}

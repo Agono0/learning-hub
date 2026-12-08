@@ -9,7 +9,9 @@
 import { classifyError } from '@learning-hub/core/errors'
 import '../ui/lane-catalogs/subsets/src-lib--s4-english-leftovers'
 import { englishWhat, isCatalogKey, localizedFailureWords } from '@/lib/failure-words'
+import { en as enS4EnglishLeftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import { localizedRecovery } from '@/lib/localized-failure'
+import { seatRefusalOf } from '@/lib/seat-refusal'
 import type { Translator } from '@learning-hub/core/i18n'
 
 export interface LoadFailureNotice {
@@ -19,7 +21,7 @@ export interface LoadFailureNotice {
   description: string
   /** Whether retrying can plausibly fix it. */
   canRetry: boolean
-  tone: 'danger'
+  tone: 'danger' | 'neutral'
 }
 
 /**
@@ -31,6 +33,30 @@ export function loadFailureNotice(
   opts: { what: string; online?: boolean; t?: Translator['t'] } = { what: 'this page' },
 ): LoadFailureNotice {
   const online = opts.online ?? true
+  // A seat refusal is not a failure (#7592): no retry, no danger tone, and the sentence names whose
+  // data it is. The caller's `what` goes in as it was given, like the other branches.
+  const seat = seatRefusalOf(err)
+  if (seat !== null) {
+    const noun = opts.t && isCatalogKey(opts.what) ? opts.t(opts.what) : englishWhat(opts.what)
+    // The English frame comes from the lane this module already carries, the same way the nouns
+    // come from `englishWhat`: no translator means English, not a dotted key. The keys are written
+    // out at the call sites rather than built from `seatRefusalKey`, because a key built from a
+    // variable is invisible to the scans that keep the catalogs honest.
+    const frame =
+      (enS4EnglishLeftovers as Record<string, string>)[
+        seat === 'owner' ? 's4.failure.seat.ownerOnly' : 's4.failure.seat.capability'
+      ] ?? ''
+    return {
+      title: opts.t
+        ? seat === 'owner'
+          ? opts.t('s4.failure.seat.ownerOnly', { what: noun })
+          : opts.t('s4.failure.seat.capability', { what: noun })
+        : frame.replace('{what}', noun),
+      description: '',
+      canRetry: false,
+      tone: 'neutral',
+    }
+  }
   const words = localizedFailureWords('load', err, opts.what, online)
   if (words) {
     return {

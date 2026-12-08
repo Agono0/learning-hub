@@ -50,6 +50,36 @@ describe('checkLinkIndex', () => {
     expect(report.checkedAt).toBe(now)
   })
 
+  it('compares the targets a structured caller passes instead of parsing its text', () => {
+    const report = checkLinkIndex({
+      // This app stores a link as a run ref, so its plain text carries the target's title and no
+      // brackets at all (#4859). The caller passes what its own extractor produced.
+      pages: [
+        {
+          id: 'p1',
+          text: 'the powerhouse of the cell',
+          editedAt: old,
+          targets: ['Mitochondria', 'Ribosome'],
+        },
+      ],
+      indexRows: [{ pageId: 'p1', target: 'Mitochondria' }],
+      now,
+    })
+    expect(report.missing).toEqual([{ pageId: 'p1', target: 'Ribosome' }])
+    expect(report.stale).toEqual([])
+    expect(report.counts).toEqual({ missing: 1, stale: 0, parseErrors: 0 })
+  })
+
+  it('reads an empty target list as a page with no links, not as no answer', () => {
+    const report = checkLinkIndex({
+      pages: [{ id: 'p1', text: 'see [[A]]', editedAt: old, targets: [] }],
+      indexRows: [{ pageId: 'p1', target: 'A' }],
+      now,
+    })
+    expect(report.missing).toEqual([])
+    expect(report.stale).toEqual([{ pageId: 'p1', target: 'A' }])
+  })
+
   it('skips a page edited in the last minute', () => {
     const report = checkLinkIndex({
       pages: [{ id: 'p1', text: 'see [[A]]', editedAt: now - 30_000 }],

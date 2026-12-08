@@ -17,12 +17,8 @@ import { describe, expect, it } from 'vitest'
 async function setup() {
   const { initDb } = await import('../src/index')
   const { createPageWorkspace } = await import('../src/repos/workspaces')
-  const {
-    createStoredPage,
-    changeStoredPageTree,
-    listStoredPageTrash,
-    purgeStoredPageOperations,
-  } = await import('../src/repos/pages')
+  const { createStoredPage, changeStoredPageTree, listStoredPageTrash, purgeStoredPageOperations } =
+    await import('../src/repos/pages')
   const db = await initDb({
     path: join(mkdtempSync(join(tmpdir(), 'page-purge-ink-')), 'db.sqlite'),
   })
@@ -77,6 +73,16 @@ const countWhere = (ctx: Ctx, table: string, column: string, value: string): num
     ).n,
   )
 
+/** The tombstone keys recorded for one table, in the order `sync_tombstones` holds them. */
+const tombstoneKeys = (ctx: Ctx, table: string): string[] =>
+  (
+    ctx.db.$client
+      .prepare(
+        'SELECT record_key AS k FROM "sync_tombstones" WHERE table_name = ? ORDER BY record_key',
+      )
+      .all(table) as { k: string }[]
+  ).map((row) => row.k)
+
 /** One page's worth of ink: a page, two strokes, a region and a recognized page. */
 function writeInk(ctx: Ctx, ownerType: string, ownerId: string): string {
   const pageKey = `${ownerType}:${ownerId}:0`
@@ -84,7 +90,11 @@ function writeInk(ctx: Ctx, ownerType: string, ownerId: string): string {
   insertRow(ctx, 'ink_strokes', { page_key: pageKey, stroke_key: 'stroke-1' })
   insertRow(ctx, 'ink_strokes', { page_key: pageKey, stroke_key: 'stroke-2' })
   insertRow(ctx, 'ink_regions', { page_key: pageKey, region_key: 'region-1' })
-  insertRow(ctx, 'ink_recognized_pages', { page_key: pageKey, owner_type: ownerType, owner_id: ownerId })
+  insertRow(ctx, 'ink_recognized_pages', {
+    page_key: pageKey,
+    owner_type: ownerType,
+    owner_id: ownerId,
+  })
   return pageKey
 }
 
@@ -118,6 +128,17 @@ describe('a purged page takes its ink with it', () => {
     expect(countWhere(ctx, 'ink_strokes', 'page_key', noteKey)).toBe(2)
     expect(countWhere(ctx, 'ink_regions', 'page_key', noteKey)).toBe(1)
     expect(countWhere(ctx, 'ink_recognized_pages', 'page_key', noteKey)).toBe(1)
+
+    // The three enrolled tables are tombstoned, keyed the way the merge keys them, so a peer that
+    // still holds this ink drops it instead of merging it back (#5080). The note's ink is not
+    // tombstoned: it is a different key, and it is not going anywhere.
+    expect(tombstoneKeys(ctx, 'ink_pages')).toEqual([`page:${pageKey}`])
+    expect(tombstoneKeys(ctx, 'ink_strokes')).toEqual([
+      `page:${pageKey}:stroke:stroke-1`,
+      `page:${pageKey}:stroke:stroke-2`,
+    ])
+    expect(tombstoneKeys(ctx, 'ink_regions')).toEqual([`page:${pageKey}:region:region-1`])
+    expect(tombstoneKeys(ctx, 'ink_recognized_pages')).toEqual([])
   })
 
   it('leaves the ink of a page that is not being purged alone', async () => {

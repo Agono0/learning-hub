@@ -52,7 +52,7 @@ export const ar: Record<string, string> = {
   's39.pw.refusal.minLength': 'الحد الأدنى للطول بين {min} و{max}.',
   's39.pw.refusal.ownerOnly': 'مالك المساحة وحده يستطيع تغيير سياسة كلمات المرور.',
   's39.pw.refusal.reuseHorizon': 'حد إعادة الاستخدام بين {min} و{max}.',
-  's39.pw.fail.min-length': 'استخدم {n} حرفًا على الأقل.',
+  's39.pw.fail.min-length': 'استخدم {n, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل.',
   's39.pw.fail.breach-check': 'كلمة المرور هذه موجودة في اختراق معروف. اختر غيرها.',
   's39.pw.fail.reuse-horizon':
     '{n, plural, zero {اختر كلمة مرور لم تستخدمها من قبل.} one {اختر كلمة مرور لم تستخدمها من قبل.} two {اختر كلمة مرور لم تستخدمها في آخر كلمتي مرور.} few {اختر كلمة مرور لم تستخدمها في آخر # كلمات مرور.} many {اختر كلمة مرور لم تستخدمها في آخر # كلمة مرور.} other {اختر كلمة مرور لم تستخدمها في آخر # كلمة مرور.}}',
@@ -92,6 +92,23 @@ export const ar: Record<string, string> = {
   's39.dfp.tok.credential-manager': 'مدير بيانات الاعتماد',
   's39.dfp.tok.webauthn-bridge': 'جسر WebAuthn',
   's39.dfp.tok.system-browser': 'متصفح النظام',
+  's39.offq.block.title': 'صندوق الصادر على هذا الجهاز',
+  's39.offq.block.reading': 'جارٍ قراءة الطابور…',
+  's39.offq.block.waiting':
+    '{count, plural, zero {لا شيء في الانتظار} one {تغيير واحد في الانتظار} two {تغييران في الانتظار} few {# تغييرات في الانتظار} many {# تغييرًا في الانتظار} other {# تغيير في الانتظار}}',
+  's39.offq.block.refused':
+    '{count, plural, zero {لا شيء مرفوض} one {تغيير واحد مرفوض} two {تغييران مرفوضان} few {# تغييرات مرفوضة} many {# تغييرًا مرفوضًا} other {# تغيير مرفوض}}',
+  's39.offq.block.stale':
+    '{count, plural, zero {لا شيء أقدم من شهر} one {تغيير واحد أقدم من شهر} two {تغييران أقدمان من شهر} few {# تغييرات أقدم من شهر} many {# تغييرًا أقدم من شهر} other {# تغيير أقدم من شهر}}',
+  's39.offq.block.empty':
+    'لا شيء في الانتظار. يظهر هنا أي تغيير يُجرى أثناء انقطاع الاتصال، مع سبب رفض الخادم له إن رفضه.',
+  's39.offq.block.refusedReason': 'مرفوض: {reason}',
+  's39.offq.block.reason.too_large': 'الملف أكبر من الحد المسموح',
+  's39.offq.block.reason.rejected': 'لم يقبله الخادم',
+  's39.offq.block.reason.offline_or_server_error': 'لا اتصال، أو لم يستجب الخادم',
+  's39.offq.block.staleBadge': 'أقدم من شهر',
+  's39.offq.state.pending': 'في الانتظار',
+  's39.offq.state.failed': 'مرفوض',
   's39.offq.title': 'في انتظار الإرسال',
   's39.offq.intro':
     'تُحفظ هنا التغييرات التي أجريتها حين تعذّر الوصول إلى الخادم، وتُرسل بالترتيب الذي أجريتها به. لم يصل أيٌّ منها إلى الخادم بعد.',
@@ -101,6 +118,7 @@ export const ar: Record<string, string> = {
   's39.offq.sending': 'جارٍ الإرسال…',
   's39.offq.discardAll': 'تجاهل الكل',
   's39.offq.sendNow': 'أرسل الآن',
+  's39.offq.sendNow.aria': 'أرسل ما ينتظر في الطابور الآن',
   's39.offq.discard': 'تجاهل',
   's39.offq.tries':
     '{count, plural, zero {# محاولة} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',

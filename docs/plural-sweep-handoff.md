@@ -48,7 +48,7 @@ Baseline is 598 ids, by key prefix (these are baseline counts after the ratchet 
 - `l7` 18 (all in `l7-review-flow`; see section 5, do not do these yet)
 - `collab` 10, `l11b` 10, `planner` 10, `l6b` 9
 - `designer` 8, `designerPanels` 8, `focus` 8, `studios` 8, `template` 8, `vault` 8
-- the rest are single digits each: `billing`, `dash`, `database`, `settings`, `metrics`, `privatevault`, `rooms`, and so on
+- the rest are single digits each: `billing`, `dash`, `database`, `settings`, `metrics`, `secrets`, `rooms`, and so on
 
 Suggested order: `exam`, `diagnostics`, `arena`, `marketplace`, `cards`, `history`, then the surface-numbered lanes and the single-digit tail. To see what is left: `python3 -c "import json,collections;b=json.load(open('scripts/plural-baseline.json'));print(collections.Counter(k.split('.')[0] for k in b).most_common())"`.
 

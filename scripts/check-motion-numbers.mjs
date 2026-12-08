@@ -55,6 +55,15 @@ const ALLOWED_LOOPS = new Set([
   'glass-field-drift-1',
   'glass-field-drift-2',
   'glass-field-drift-3',
+  // The ambient mesh (apps/web/app/globals.css, `.ambient-mesh::before`): one 44s drift, a
+  // transform on an oversized pseudo-element, so it is compositor work and nothing repaints per
+  // frame. It carries no text, it is the substrate the render bench's glass samples are shot on
+  // (apps/web/render-preview/glass-bench-entry.tsx, the only thing that mounts the class), and the
+  // `@media (prefers-reduced-motion: reduce)` block beside it sets `animation: none`. Same class of
+  // layer as the glass field above, and it is named here with that reason rather than renumbered:
+  // the decision is that a decorative, compositor-only, reduced-motion-honouring loop is allowed
+  // to run slowly, and a loop that is none of those is still a finding.
+  'ambient-mesh-drift',
 ])
 
 /**
@@ -65,7 +74,9 @@ function vendoredMatchers() {
   // The prefix covers the copies that predate the manifest; the manifest is the list that grows.
   const out = [/^apps\/web\/src\/components\/reactbits\//]
   try {
-    const manifest = JSON.parse(readFileSync(join(root, 'docs', 'motion', 'vendored', 'index.json'), 'utf8'))
+    const manifest = JSON.parse(
+      readFileSync(join(root, 'docs', 'motion', 'vendored', 'index.json'), 'utf8'),
+    )
     for (const c of manifest.components ?? []) {
       if (c.path) out.push(new RegExp(`^${c.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
     }
@@ -280,7 +291,8 @@ export function scan(dirs = [join(root, 'apps', 'web'), join(root, 'packages')])
 const HINT = {
   'duration-number': 'Use a --duration-* token (or breathe/glow-pulse/shimmer for loops).',
   infinite: 'Name the loop in ALLOWED_LOOPS with a reason, or drop it.',
-  'duration-literal': 'Use a --duration-* token: var(--duration-base) in CSS, duration.base / 1000 in JS.',
+  'duration-literal':
+    'Use a --duration-* token: var(--duration-base) in CSS, duration.base / 1000 in JS.',
   'easing-literal': 'Use a token curve: var(--ease-settle) in CSS, ease.settle or cssEase() in JS.',
 }
 

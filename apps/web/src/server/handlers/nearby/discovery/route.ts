@@ -14,6 +14,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireOwnerPrincipal } from '../access'
 import { discoveryService } from '@/server/nearby/discovery-singleton'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const startSchema = z.object({
   action: z.literal('start'),
   /** The name other devices would see; the user's own setting, capped by DISC-003. */

@@ -159,7 +159,12 @@ export const CAFFEINE_CUTOFF_HOURS_BEFORE_BED = 8
 /** Cutoff hour (0-23) plus the rendered advice sentence. */
 export interface CaffeineAdvice {
   cutoffHour: number // 0-23
-  advice: string
+  /**
+   * The sentence that makes the hour mean something: the catalog key and the two times it needs,
+   * as hours. The caller formats them with the reader's own numerals, so this stays a pure
+   * function and the words stay in the catalog.
+   */
+  advice: { key: 'physiology.log.caffeineAdvice'; cutoffHour: number; bedtimeHour: number }
 }
 
 /** Latest caffeine hour for a given bedtime (8h buffer before bed). */
@@ -170,7 +175,7 @@ export function caffeineCutoffAdvice(bedtimeHour: number): CaffeineAdvice {
   const cutoffHour = (((bedtimeHour - CAFFEINE_CUTOFF_HOURS_BEFORE_BED) % 24) + 24) % 24
   return {
     cutoffHour,
-    advice: `Last caffeine by ${String(cutoffHour).padStart(2, '0')}:00 — that leaves the 8h buffer before your ${String(bedtimeHour).padStart(2, '0')}:00 bedtime (half-life ~5-6h).`,
+    advice: { key: 'physiology.log.caffeineAdvice', cutoffHour, bedtimeHour },
   }
 }
 

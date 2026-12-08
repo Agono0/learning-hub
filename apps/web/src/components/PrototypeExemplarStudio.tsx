@@ -42,9 +42,11 @@ import {
 } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { planCategorizationStudy } from '@learning-hub/core/prototype-exemplar/study-plan'
 import { type StudyPlan } from '@learning-hub/core/prototype-exemplar'
-import type { StoredPrototypeExemplarSession } from '@learning-hub/db'
+import type { StoredPrototypeExemplarSession } from '@learning-hub/db/repos/prototype-exemplar'
+import { scheduleBlockLabel } from './prototype-exemplar-schedule-label'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, Callout, EmptyState, Panel, Skeleton, Tabs } from '@/ui'
+import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { PrototypeExemplarHud } from '../ui/PrototypeExemplarHud'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -266,7 +268,7 @@ export function PrototypeExemplarStudio() {
 
   // Evaluate — API first, pure-engine fallback (works with provider `none`).
   const evaluateMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your prototype'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.prototype'),
     mutationFn: async (): Promise<{
       evaluation: CategorizationEvaluation
       diagnostics: CategorizationDiagnostics | null
@@ -303,7 +305,7 @@ export function PrototypeExemplarStudio() {
 
   // Diagnostic trial plan — same API-first/fallback contract.
   const planMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your prototype'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.prototype'),
     mutationFn: async (): Promise<DiscriminatingTrialPlan> => {
       try {
         const res = await apiSend<PlanResponse>('/api/prototype-exemplar', 'POST', {
@@ -322,7 +324,7 @@ export function PrototypeExemplarStudio() {
 
   // FSRS deck synthesis — same API-first/fallback contract.
   const deckMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your prototype'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.prototype'),
     mutationFn: async (): Promise<CategorizationDeck> => {
       const currentEvaluation =
         evaluation ?? evaluateCategorizationSession(activeSet, buildSubmission())
@@ -345,7 +347,7 @@ export function PrototypeExemplarStudio() {
   // classifications and ratings ride along as point attributes. Same
   // API-first/fallback contract as every other action.
   const mapMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your prototype'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.prototype'),
     mutationFn: async (): Promise<CategorizationMap> => {
       try {
         const res = await apiSend<MapResponse>('/api/prototype-exemplar', 'POST', {
@@ -365,7 +367,7 @@ export function PrototypeExemplarStudio() {
   // (server-side re-evaluation — stored metrics are always the engine's own).
   const queryClient = useQueryClient()
   const saveMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your prototype'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.prototype'),
     mutationFn: async (submission: CategorizationSubmissionInput) => {
       const res = await apiSend<SaveSessionResponse>('/api/prototype-exemplar', 'POST', {
         action: 'saveSession',
@@ -382,7 +384,7 @@ export function PrototypeExemplarStudio() {
   // (Landauer & Bjork 1978) around the daily frontier block (Kang 2016) from
   // the recorded session history; the pure planner is the local fallback.
   const scheduleMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your prototype'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.prototype'),
     mutationFn: async (): Promise<StudyPlan> => {
       type PlannerSession = {
         setId: string
@@ -876,11 +878,12 @@ export function PrototypeExemplarStudio() {
                             className="flex flex-wrap items-center gap-1.5 text-secondary"
                           >
                             <Badge tone={block.kind === 'frontier' ? 'accent' : 'cyan'}>
-                              {block.kind === 'frontier'
-                                ? t('s4m.categorization.schedule.frontier')
-                                : t('s4m.categorization.schedule.refresh', {
-                                    ordinal: block.retrievalOrdinal,
-                                  })}
+                              {(() => {
+                                const label = scheduleBlockLabel(block)
+                                return label.key === 's4m.categorization.schedule.refreshNumbered'
+                                  ? t(label.key, { ordinal: label.ordinal })
+                                  : t(label.key)
+                              })()}
                             </Badge>
                             <span className="min-w-0 flex-1 truncate">{block.setTitle}</span>
                             <span className="text-tertiary">
@@ -1021,7 +1024,7 @@ export function CategorizationDiagnosticsPanel({
                     band: fuzzinessBandLabel(t, row.fuzzinessBand),
                     predicted: row.predictedRatingRosch,
                   })}
-                  {row.learnerRating === null
+                  {row.learnerRating === null || row.ratingGap === null
                     ? t('s4m.categorization.diag.notRated')
                     : t('s4m.categorization.diag.youRated', {
                         rating: row.learnerRating,

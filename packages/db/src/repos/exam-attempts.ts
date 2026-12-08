@@ -21,8 +21,12 @@ import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import { getDb, type LearningHubDB } from '../client'
 import { getOwnerActorId } from './owner-auth'
 import { effectivePassMark } from './pass-marks'
+import { appendAuditEvent } from './workspace-audit-trail'
+import { withTransaction } from '../transaction'
 import { examItemsAtVersion, examItemsForCourse } from './question-banks'
 import { certificates, courseExamAttempts, courseExamSettings, courses } from '../schema'
+import { courseWorkspaceId } from './curriculum'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 const MIN = 60_000
 const DAY = 86_400_000
@@ -50,7 +54,12 @@ export function setRetakeRules(
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
 ): { ok: true } | { ok: false; error: ExamSettingsFailure } {
-  if (!db.select({ id: courses.id }).from(courses).where(eq(courses.id, courseId)).all()[0]) {
+  const course = db
+    .select({ title: courses.title })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .all()[0]
+  if (!course) {
     return { ok: false, error: { code: 'unknown_course' } }
   }
   const { cooldownMinutes, maxAttempts } = input
@@ -67,10 +76,35 @@ export function setRetakeRules(
     return { ok: false, error: { code: 'bad_setting', field: 'maxAttempts' } }
   }
   const values = { cooldownMinutes, maxAttempts, updatedAt: now, updatedBy: actorId }
-  db.insert(courseExamSettings)
-    .values({ courseId, ...values })
-    .onConflictDoUpdate({ target: courseExamSettings.courseId, set: values })
-    .run()
+  const before =
+    db
+      .select()
+      .from(courseExamSettings)
+      .where(eq(courseExamSettings.courseId, courseId))
+      .all()[0] ?? null
+  withTransaction((tx) => {
+    tx.insert(courseExamSettings)
+      .values({ courseId, ...values })
+      .onConflictDoUpdate({ target: courseExamSettings.courseId, set: values })
+      .run()
+    // A retake rule decides whether a learner may sit the exam again, so it is course policy and
+    // belongs on the course chain beside the completion rule. Both sides are on the row: "how many
+    // attempts" only means something against what it was.
+    appendAuditEvent(tx as unknown as LearningHubDB, {
+      scope: 'content',
+      scopeKey: String(courseId),
+      workspaceId: null,
+      actor: actorId,
+      action: 'course.retake_rules.changed',
+      target: String(courseId),
+      targetTitle: course.title,
+      oldValue: {
+        cooldownMinutes: before?.cooldownMinutes ?? null,
+        maxAttempts: before?.maxAttempts ?? null,
+      },
+      newValue: { cooldownMinutes, maxAttempts },
+    })
+  }, db)
   return { ok: true }
 }
 
@@ -100,7 +134,11 @@ function unattributedInViewOf(learner: string | null | undefined, db: LearningHu
  * own view and the staff read (see `unattributedInViewOf`).
  */
 function storedAttempts(courseId: number, db: LearningHubDB, learner?: string | null) {
-  const where = [eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)]
+  const where = [
+    eq(courseExamAttempts.courseId, courseId),
+    isNull(courseExamAttempts.deletedAt),
+    inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
+  ]
   if (learner) {
     if (unattributedInViewOf(learner, db)) {
       // `or` is typed `SQL | undefined`; with two conditions it is always defined, and the guard keeps
@@ -139,7 +177,13 @@ export function courseAttemptResults(
       bankVersion: courseExamAttempts.bankVersion,
     })
     .from(courseExamAttempts)
-    .where(and(eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)))
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        isNull(courseExamAttempts.deletedAt),
+        inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
+      ),
+    )
     .all()
 }
 
@@ -238,19 +282,32 @@ export function getExamAttempts(
  * to name, and a position is honest about that.
  */
 function reviewLookup(
-  row: { bankId: number | null; bankVersion: number | null; results: number[] },
+  row: {
+    workspaceId: number | null
+    bankId: number | null
+    bankVersion: number | null
+    results: number[]
+  },
   courseId: number,
   db: LearningHubDB,
-): { ids: (string | null)[]; unitOf: (key: string) => string | null; inBank: (key: string) => boolean } {
+): {
+  ids: (string | null)[]
+  unitOf: (key: string) => string | null
+  inBank: (key: string) => boolean
+} {
   const graded = (items: BankItem[] | null): BankItem[] => (items ? examEligible(items) : [])
   const snapshot =
     row.bankId !== null && row.bankVersion !== null
-      ? graded(examItemsAtVersion(row.bankId, row.bankVersion, db))
+      ? graded(
+          examItemsAtVersion({ workspaceId: row.workspaceId }, row.bankId, row.bankVersion, db),
+        )
       : []
   if (snapshot.length === 0) {
-    const current = (db.select().from(courses).where(eq(courses.id, courseId)).all()[0]?.spec as
-      | LhcfCourse
-      | null)?.finalExam?.exercises.length ?? 0
+    const current =
+      (
+        db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+          ?.spec as LhcfCourse | null
+      )?.finalExam?.exercises.length ?? 0
     const ids = row.results.map((_, i) => (i < current ? `q${i + 1}` : null))
     return { ids, unitOf: () => null, inBank: (key) => ids.includes(key) }
   }
@@ -262,7 +319,10 @@ function reviewLookup(
   }
   // "Removed" means the current exam no longer holds the item, so membership is read from the
   // course's pin now; an attempt whose course has no pin left is measured against its own snapshot.
-  const current = graded(examItemsForCourse(courseId, db)?.items ?? null)
+  const current = graded(
+    examItemsForCourse({ workspaceId: courseWorkspaceId(courseId, db) }, courseId, db)?.items ??
+      null,
+  )
   const inBank = new Set((current.length > 0 ? current : snapshot).map((i) => i.key))
   return {
     ids: row.results.map((_, i) => snapshot[i]?.key ?? null),
@@ -351,6 +411,7 @@ export function previewExamAttemptDeletion(
           eq(certificates.courseId, courseId),
           eq(certificates.userId, learner),
           eq(certificates.state, 'issued'),
+          inCurriculumWorkspace(certificates.workspaceId, courseWorkspaceId(courseId, db)),
         ),
       )
       .all().length > 0
@@ -396,16 +457,44 @@ export function deleteExamAttempts(
   const found = previewExamAttemptDeletion(courseId, attemptId, db, learner)
   if (!found.ok) return found
   const ids = found.preview.deleting.map((d) => d.id)
-  db.update(courseExamAttempts)
-    .set({ deletedAt: new Date(now).toISOString() })
-    .where(and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, ids)))
-    .run()
+  const undoUntil = now + UNDO_WINDOW_MS
+  withTransaction((tx) => {
+    tx.update(courseExamAttempts)
+      .set({ deletedAt: new Date(now).toISOString() })
+      .where(
+        and(
+          eq(courseExamAttempts.courseId, courseId),
+          inArray(courseExamAttempts.id, ids),
+          inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
+        ),
+      )
+      .run()
+    // A learner's record disappearing with no row is the thing the chain exists to prevent. The row
+    // is keyed to the learner and says which attempts went, what the best score was before and after,
+    // and how long the delete can be taken back.
+    if (learner) {
+      appendAuditEvent(tx as unknown as LearningHubDB, {
+        scope: 'principal',
+        scopeKey: learner,
+        workspaceId: null,
+        actor: learner,
+        action: 'exam_attempt.deleted',
+        target: String(courseId),
+        oldValue: { bestScore: found.preview.bestBefore },
+        newValue: {
+          attemptIds: ids,
+          bestScore: found.preview.bestAfter,
+          undoUntil,
+        },
+      })
+    }
+  }, db)
   return {
     ok: true,
     ids,
     bestBefore: found.preview.bestBefore,
     bestAfter: found.preview.bestAfter,
-    undoUntil: now + UNDO_WINDOW_MS,
+    undoUntil,
   }
 }
 
@@ -425,7 +514,13 @@ export function undoDeleteExamAttempts(
   const rows = db
     .select()
     .from(courseExamAttempts)
-    .where(and(eq(courseExamAttempts.courseId, courseId), inArray(courseExamAttempts.id, ids)))
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        inArray(courseExamAttempts.id, ids),
+        inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
+      ),
+    )
     .all()
   const visible = learner
     ? unattributedInViewOf(learner, db)
@@ -434,17 +529,32 @@ export function undoDeleteExamAttempts(
     : rows
   const inWindow = visible.filter((r) => r.deletedAt !== null && r.deletedAt >= since)
   if (inWindow.length === 0) return { ok: false, error: 'window_passed' }
-  db.update(courseExamAttempts)
-    .set({ deletedAt: null })
-    .where(
-      and(
-        eq(courseExamAttempts.courseId, courseId),
-        inArray(
-          courseExamAttempts.id,
-          inWindow.map((r) => r.id),
+  const restored = inWindow.map((r) => r.id)
+  withTransaction((tx) => {
+    tx.update(courseExamAttempts)
+      .set({ deletedAt: null })
+      .where(
+        and(
+          eq(courseExamAttempts.courseId, courseId),
+          inArray(courseExamAttempts.id, restored),
+          inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
         ),
-      ),
-    )
-    .run()
+      )
+      .run()
+    // An undo that leaves no trace is indistinguishable from a delete that never happened, which is
+    // exactly the reading a dispute must not be able to make.
+    if (learner) {
+      appendAuditEvent(tx as unknown as LearningHubDB, {
+        scope: 'principal',
+        scopeKey: learner,
+        workspaceId: null,
+        actor: learner,
+        action: 'exam_attempt.delete_undone',
+        target: String(courseId),
+        oldValue: { deleted: restored },
+        newValue: { deleted: [], restored: restored.length },
+      })
+    }
+  }, db)
   return { ok: true, restored: inWindow.length }
 }

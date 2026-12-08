@@ -342,16 +342,14 @@ export function InformationGapStudio() {
         <div>
           <h2 className="text-xl font-bold tracking-tight text-strong flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-ac-text dark:text-indigo-400" />
-            Epistemic Curiosity &amp; Information Gap Studio
+            {t('studios.igap.header.title')}
           </h2>
-          <p className="text-xs text-secondary mt-0.5">
-            George Loewenstein (1994) • Daniel Berlyne (1960) • Min Jeong Kang et al. (2009 Neuron)
-          </p>
+          <p className="text-xs text-secondary mt-0.5">{t('studios.igap.header.citations')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 max-w-full">
           <label htmlFor="mystery-select" className="text-xs font-medium text-secondary">
-            Paradox Suite:
+            {t('studios.igap.header.suite')}
           </label>
           <select
             id="mystery-select"
@@ -395,7 +393,10 @@ export function InformationGapStudio() {
           }`}
         >
           <HelpCircle className="h-4 w-4" />
-          Paradox Hook &amp; Clues ({revealedClueIds.size}/{mystery.clues.length})
+          {t('studios.igap.tab.clues', {
+            revealed: revealedClueIds.size,
+            total: mystery.clues.length,
+          })}
         </button>
 
         <button
@@ -424,7 +425,7 @@ export function InformationGapStudio() {
           }`}
         >
           <Brain className="h-4 w-4" />
-          Collative Variables &amp; Dopamine
+          {t('studios.igap.tab.audit')}
         </button>
 
         <button
@@ -437,7 +438,7 @@ export function InformationGapStudio() {
           }`}
         >
           <Layers className="h-4 w-4" />
-          FSRS Curiosity Deck ({exportedCards.length})
+          {t('studios.igap.tab.deck', { count: exportedCards.length })}
         </button>
       </div>
 
@@ -449,7 +450,7 @@ export function InformationGapStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
               <div className="space-y-0.5">
                 <span className="text-11 font-bold uppercase tracking-wider text-ac-text dark:text-indigo-400">
-                  Loewenstein Epistemic Deprivation Hook
+                  {t('studios.igap.hook.kicker')}
                 </span>
                 <h3 className="text-base font-bold text-strong">{mystery.title}</h3>
               </div>
@@ -460,16 +461,16 @@ export function InformationGapStudio() {
             <div className="panel-inset p-4 space-y-2 text-xs">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Sparkles className="h-4 w-4 text-status-warning-text" />
-                The Paradox Hook:
+                {t('studios.igap.hook.title')}
               </span>
               <p className="text-secondary leading-relaxed italic">{mystery.paradoxHook}</p>
             </div>
 
             {/* Initial Folk Intuition Trap */}
             <div className="rounded-xl border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-4 space-y-1.5 text-xs">
-              <span className="font-semibold text-danger-text dark:text-danger-text flex items-center gap-1.5">
+              <span className="font-semibold text-danger-text flex items-center gap-1.5">
                 <AlertCircle className="h-4 w-4" />
-                Initial Folk Intuition Trap (The Cognitive Bias):
+                {t('studios.igap.hook.trap')}
               </span>
               <p className="text-secondary leading-relaxed">{mystery.initialIntuitionTrap}</p>
             </div>
@@ -478,7 +479,7 @@ export function InformationGapStudio() {
             <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 space-y-1.5 text-xs">
               <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                 <HelpCircle className="h-4 w-4" />
-                The Core Information Gap Question:
+                {t('studios.igap.hook.question')}
               </span>
               <p className="text-strong font-medium leading-relaxed">
                 {mystery.epistemicDeprivationQuestion}
@@ -492,8 +493,10 @@ export function InformationGapStudio() {
               <div>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Compass className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                  Progressive Clue Disclosures ({revealedClueIds.size}/{mystery.clues.length}{' '}
-                  Disclosed)
+                  {t('studios.igap.clues.title', {
+                    revealed: revealedClueIds.size,
+                    total: mystery.clues.length,
+                  })}
                 </h3>
                 <p className="text-xs text-secondary">{t('studios.igap.clueNote')}</p>
               </div>
@@ -508,7 +511,7 @@ export function InformationGapStudio() {
                   className="px-3 py-1.5 text-xs"
                 >
                   <Eye className="me-1.5 h-3.5 w-3.5" />
-                  Reveal Next Clue
+                  {t('studios.igap.clues.revealNext')}
                 </Button>
               )}
             </div>
@@ -529,7 +532,9 @@ export function InformationGapStudio() {
 
                       <div className="flex items-center gap-2">
                         <Badge tone={isRevealed ? 'success' : 'neutral'}>
-                          {isRevealed ? 'Revealed' : 'Locked'}
+                          {isRevealed
+                            ? t('studios.igap.clues.revealed')
+                            : t('studios.igap.clues.locked')}
                         </Badge>
                         {!isRevealed && (
                           <Button
@@ -537,7 +542,7 @@ export function InformationGapStudio() {
                             onClick={() => handleRevealClue(clue.id)}
                             className="px-2.5 py-1 text-xs"
                           >
-                            Reveal Clue
+                            {t('studios.igap.clues.reveal')}
                           </Button>
                         )}
                       </div>
@@ -547,7 +552,7 @@ export function InformationGapStudio() {
                       <div className="space-y-2.5 animate-fade-in">
                         <div className="panel-inset p-3 text-secondary leading-relaxed">
                           <strong className="text-strong block pb-1">
-                            Revealed Scientific Fact:
+                            {t('studios.igap.clues.fact')}
                           </strong>
                           {clue.revealedFact}
                         </div>
@@ -556,7 +561,7 @@ export function InformationGapStudio() {
                         <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 space-y-1">
                           <span className="font-semibold text-status-warning-text flex items-center gap-1">
                             <Zap className="h-3.5 w-3.5" />
-                            Cognitive Dissonance Spike:
+                            {t('studios.igap.clues.dissonance')}
                           </span>
                           <p className="text-secondary leading-relaxed">
                             {clue.cognitiveDissonancePrompt}
@@ -583,7 +588,7 @@ export function InformationGapStudio() {
             <div className="border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
               <h3 className="text-base font-bold text-strong flex items-center gap-2">
                 <Flame className="h-5 w-5 text-status-warning-text" />
-                Epistemic Incongruity Resolution Crucible
+                {t('studios.igap.crucible.title')}
               </h3>
               <p className="text-xs text-secondary mt-0.5">{t('studios.igap.selectHypothesis')}</p>
             </div>
@@ -591,7 +596,7 @@ export function InformationGapStudio() {
             {/* Burning Question Reminder */}
             <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3.5 text-xs">
               <span className="font-bold text-ac-text dark:text-indigo-400 block pb-1">
-                Core Deprivation Question:
+                {t('studios.igap.crucible.question')}
               </span>
               <p className="text-strong font-medium">{mystery.epistemicDeprivationQuestion}</p>
             </div>
@@ -599,7 +604,7 @@ export function InformationGapStudio() {
             {/* Resolver Options */}
             <div className="space-y-3 pt-2">
               <span className="text-xs font-semibold text-strong block">
-                Choose Your Resolution Hypothesis:
+                {t('studios.igap.crucible.choose')}
               </span>
 
               {mystery.resolverOptions.map((opt) => {
@@ -654,21 +659,21 @@ export function InformationGapStudio() {
                     <span
                       className={`font-bold ${
                         resolutionResult.isAccurate
-                          ? 'text-status-success-text dark:text-status-success-text'
-                          : 'text-danger-text dark:text-danger-text'
+                          ? 'text-status-success-text'
+                          : 'text-danger-text'
                       }`}
                     >
                       {resolutionResult.isAccurate
-                        ? 'Epistemic Satiation Achieved'
-                        : 'Sub-Optimal Mental Model'}
+                        ? t('studios.igap.crucible.satiated')
+                        : t('studios.igap.crucible.suboptimal')}
                     </span>
                     <Badge tone={resolutionResult.isAccurate ? 'success' : 'danger'}>
-                      Closure Score: {resolutionResult.score * 100}%
+                      {t('studios.igap.crucible.score', { score: resolutionResult.score * 100 })}
                     </Badge>
                   </div>
                   <p className="text-secondary leading-relaxed">{resolutionResult.feedback}</p>
                   <div className="pt-1 font-medium text-strong">
-                    Conceptual Shift: {resolutionResult.conceptualShift}
+                    {t('studios.igap.crucible.shift', { shift: resolutionResult.conceptualShift })}
                   </div>
                 </div>
 
@@ -677,13 +682,15 @@ export function InformationGapStudio() {
                   <div className="panel-inset border-indigo-500/30 p-4 space-y-2">
                     <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
                       <Sparkles className="h-4 w-4" />
-                      Comprehensive Scientific Closure:
+                      {t('studios.igap.crucible.comprehensive')}
                     </span>
                     <p className="text-secondary leading-relaxed">
                       {mystery.deepScientificExplanation}
                     </p>
                     <div className="rounded bg-indigo-500/10 p-2.5 font-mono text-11 text-strong">
-                      Target Invariant Insight: {mystery.targetResolutionInsight}
+                      {t('studios.igap.crucible.invariant', {
+                        insight: mystery.targetResolutionInsight,
+                      })}
                     </div>
                   </div>
                 )}
@@ -699,7 +706,7 @@ export function InformationGapStudio() {
           <Panel className="p-5 space-y-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
               <Compass className="h-5 w-5 text-ac-text dark:text-indigo-400" />
-              Daniel Berlyne’s 5 Collative Variables
+              {t('studios.igap.berlyne.title')}
             </h3>
             <p className="text-secondary">{t('studios.igap.berlyne')}</p>
 
@@ -712,9 +719,9 @@ export function InformationGapStudio() {
                 }`}
               >
                 <div className="flex items-center justify-between font-bold text-strong">
-                  <span>1. Incongruity (Current Focus):</span>
+                  <span>{t('studios.igap.berlyne.incongruity')}</span>
                   {mystery.collativeVariable === 'incongruity' && (
-                    <Badge tone="accent">Active</Badge>
+                    <Badge tone="accent">{t('studios.igap.berlyne.active')}</Badge>
                   )}
                 </div>
                 <p className="text-secondary mt-1">{t('studios.igap.schemaMismatch')}</p>
@@ -728,8 +735,10 @@ export function InformationGapStudio() {
                 }`}
               >
                 <div className="flex items-center justify-between font-bold text-strong">
-                  <span>2. Surprise:</span>
-                  {mystery.collativeVariable === 'surprise' && <Badge tone="warning">Active</Badge>}
+                  <span>{t('studios.igap.berlyne.surprise')}</span>
+                  {mystery.collativeVariable === 'surprise' && (
+                    <Badge tone="warning">{t('studios.igap.berlyne.active')}</Badge>
+                  )}
                 </div>
                 <p className="text-secondary mt-1">{t('studios.igap.disconfirmation')}</p>
               </div>
@@ -742,9 +751,9 @@ export function InformationGapStudio() {
                 }`}
               >
                 <div className="flex items-center justify-between font-bold text-strong">
-                  <span>3. Complexity:</span>
+                  <span>{t('studios.igap.berlyne.complexity')}</span>
                   {mystery.collativeVariable === 'complexity' && (
-                    <Badge tone="violet">Active</Badge>
+                    <Badge tone="violet">{t('studios.igap.berlyne.active')}</Badge>
                   )}
                 </div>
                 <p className="text-secondary mt-1">{t('studios.igap.nonlinearDensity')}</p>
@@ -758,8 +767,10 @@ export function InformationGapStudio() {
                 }`}
               >
                 <div className="flex items-center justify-between font-bold text-strong">
-                  <span>4. Ambiguity:</span>
-                  {mystery.collativeVariable === 'ambiguity' && <Badge tone="cyan">Active</Badge>}
+                  <span>{t('studios.igap.berlyne.ambiguity')}</span>
+                  {mystery.collativeVariable === 'ambiguity' && (
+                    <Badge tone="cyan">{t('studios.igap.berlyne.active')}</Badge>
+                  )}
                 </div>
                 <p className="text-secondary mt-1">{t('studios.igap.competingHypotheses')}</p>
               </div>
@@ -772,8 +783,10 @@ export function InformationGapStudio() {
                 }`}
               >
                 <div className="flex items-center justify-between font-bold text-strong">
-                  <span>5. Novelty:</span>
-                  {mystery.collativeVariable === 'novelty' && <Badge tone="success">Active</Badge>}
+                  <span>{t('studios.igap.berlyne.novelty')}</span>
+                  {mystery.collativeVariable === 'novelty' && (
+                    <Badge tone="success">{t('studios.igap.berlyne.active')}</Badge>
+                  )}
                 </div>
                 <p className="text-secondary mt-1">{t('studios.igap.unprecedentedStimuli')}</p>
               </div>
@@ -783,7 +796,7 @@ export function InformationGapStudio() {
           <Panel className="p-5 space-y-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
               <Zap className="h-5 w-5 text-ac-text dark:text-indigo-400" />
-              Kang et al. (2009) Dopaminergic Striatum Model
+              {t('studios.igap.kang.title')}
             </h3>
             <p className="text-secondary">
               {t('studios.igap.fmriIntro')}
@@ -793,16 +806,12 @@ export function InformationGapStudio() {
 
             <div className="panel-inset p-4 space-y-3">
               <div className="space-y-1">
-                <span className="font-bold text-strong block">
-                  1. Anticipatory Deprivation Phase:
-                </span>
+                <span className="font-bold text-strong block">{t('studios.igap.kang.phase1')}</span>
                 <p className="text-secondary leading-relaxed">{t('studios.igap.striatum')}</p>
               </div>
 
               <div className="space-y-1">
-                <span className="font-bold text-strong block">
-                  2. Hippocampal Memory Facilitation:
-                </span>
+                <span className="font-bold text-strong block">{t('studios.igap.kang.phase2')}</span>
                 <p className="text-secondary leading-relaxed">
                   Striatal dopamine projects to the hippocampus and parahippocampal cortex.
                   Information revealed during peak curiosity is retained with up to{' '}
@@ -814,15 +823,14 @@ export function InformationGapStudio() {
               </div>
 
               <div className="space-y-1">
-                <span className="font-bold text-strong block">
-                  3. Incidental Knowledge Priming:
-                </span>
+                <span className="font-bold text-strong block">{t('studios.igap.kang.phase3')}</span>
                 <p className="text-secondary leading-relaxed">{t('studios.igap.dopamineWash')}</p>
               </div>
 
               <div className="rounded-lg bg-indigo-500/10 p-3 border border-indigo-500/20 text-ac-text dark:text-indigo-400">
-                Current Facilitation Factor: {metrics.memoryFacilitationMultiplier.toFixed(2)}x
-                baseline stability.
+                {t('studios.igap.kang.factor', {
+                  factor: metrics.memoryFacilitationMultiplier.toFixed(2),
+                })}
               </div>
             </div>
           </Panel>
@@ -843,7 +851,7 @@ export function InformationGapStudio() {
 
             <Button variant="secondary" onClick={handleCopyDeck} className="px-2.5 py-1 text-xs">
               <Copy className="me-1.5 h-3.5 w-3.5" />
-              Copy Deck JSON
+              {t('studios.igap.deck.copy')}
             </Button>
           </div>
 
@@ -853,12 +861,14 @@ export function InformationGapStudio() {
                 <div className="flex items-center justify-between text-10 text-tertiary border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-1.5">
                   <span className="font-mono">{card.id}</span>
                   <Badge tone="accent">
-                    S₀ Multiplier: {card.recommendedStabilityMultiplier.toFixed(2)}x
+                    {t('studios.igap.deck.multiplier', {
+                      factor: card.recommendedStabilityMultiplier.toFixed(2),
+                    })}
                   </Badge>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-strong">Information Gap Front Prompt:</span>
+                  <span className="font-semibold text-strong">{t('studios.igap.deck.front')}</span>
                   <p className="panel-inset text-secondary p-2.5 whitespace-pre-line font-mono text-11">
                     {card.informationGapPrompt}
                   </p>
@@ -866,16 +876,16 @@ export function InformationGapStudio() {
 
                 <div className="space-y-1">
                   <span className="font-semibold text-ac-text dark:text-indigo-400">
-                    Resolution Insight:
+                    {t('studios.igap.deck.insight')}
                   </span>
                   <p className="text-strong italic bg-indigo-500/5 p-2 rounded border border-indigo-500/20">
-                    "{card.resolutionInsight}"
+                    {t('studios.igap.deck.quoted', { insight: card.resolutionInsight })}
                   </p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="font-semibold text-danger-text dark:text-danger-text">
-                    Initial Folk Intuition Trap:
+                  <span className="font-semibold text-danger-text">
+                    {t('studios.igap.deck.trap')}
                   </span>
                   <p className="text-secondary text-11">{card.counterIntuitiveTwist}</p>
                 </div>

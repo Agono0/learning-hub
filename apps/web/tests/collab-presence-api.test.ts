@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders } from './helpers/principal'
+import { makeTestMember } from './helpers/member-session'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-presence-')), 'api.db')
 
@@ -155,5 +156,41 @@ describe('/api/collab/presence', () => {
     const again = await H.DELETE(req(qs, 'DELETE', undefined, ownerHeaders()))
     expect(await again.json()).toMatchObject({ removed: false })
     expect((await snap()).participants[0]!.tabCount).toBe(2)
+  })
+
+  // The seat decides the state, not the page role that admitted the member: the page role says
+  // whether they may be here at all (`scoped`), and the seat's `collab.edit` decides whether their
+  // heartbeat is shown as editing. `makeTestMember` pins the session to the workspace it seats the
+  // member in, which is what gives the principal that seat's capabilities at all - an unpinned
+  // session holds none, so the clamp would fire for every seat and the first case below could
+  // never pass (#6529).
+  const seatedOnPage = async (role: 'admin' | 'viewer') => {
+    const workspaceId = new URLSearchParams(scope).get('workspaceId')!
+    const member = await makeTestMember({ workspaceId, role })
+    const db = await import('@learning-hub/db')
+    db.addPageWorkspaceMember({ workspaceId, principalId: member.actorId, role })
+    return member
+  }
+
+  it('shows a member whose seat holds collab.edit as editing', async () => {
+    const member = await seatedOnPage('admin')
+    const res = await member.request(`/api/collab/presence?${scope}`, {
+      method: 'POST',
+      json: { pageId, deviceId: 'd1', tabId: 't1', state: 'editing' },
+    })
+    expect(res.status).toBe(200)
+    const out = await snap()
+    expect(out.participants.find((p) => p.userId === member.actorId)?.state).toBe('editing')
+  })
+
+  it('clamps a member whose seat lacks collab.edit to active', async () => {
+    const member = await seatedOnPage('viewer')
+    const res = await member.request(`/api/collab/presence?${scope}`, {
+      method: 'POST',
+      json: { pageId, deviceId: 'd1', tabId: 't1', state: 'editing' },
+    })
+    expect(res.status).toBe(200)
+    const out = await snap()
+    expect(out.participants.find((p) => p.userId === member.actorId)?.state).toBe('active')
   })
 })

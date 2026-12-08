@@ -8,7 +8,7 @@
  *
  * Access: requirePrincipal is the first call, as in every other route.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { cardPreviewText } from '@learning-hub/core/cards'
 import {
   describeFilter,
@@ -21,9 +21,16 @@ import { readBrowserCandidates } from '@learning-hub/db/repos/card-browser'
 import { decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sameDeckWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // A filter names a deck, a tag or a state, and none of those is a workspace: the caller's own is
+  // the scope, so a card in another workspace is not a row this read can see (#6433).
+  const scope = writeScope(principal)
   const url = new URL(req.url)
   const parsed = parseBrowserFilter(url.searchParams)
   if (!parsed.ok)
@@ -35,7 +42,7 @@ export const GET = withRoute(async (req: Request) => {
       { parameter: parsed.detail },
     )
 
-  const { rows, truncated } = readBrowserCandidates(parsed.filter)
+  const { rows, truncated } = readBrowserCandidates(parsed.filter, scope)
   const candidates = rows.map((row) => ({
     id: row.id,
     text: cardPreviewText(row.type, row.content) ?? '',
@@ -47,14 +54,16 @@ export const GET = withRoute(async (req: Request) => {
 
   // The sentence above the list names the deck it is filtering on. The filter carries an id, and an
   // id is not a name: printed bare it read "deck 1" two inches under a filter field saying
-  // "Biology". One row read by primary key, and only when a deck is actually filtered on.
+  // "Biology". One row read by primary key, and only when a deck is actually filtered on - and only
+  // when that deck is the caller's, because a deck id in the filter is an id from the request too
+  // (#6433). A deck in another workspace names nothing rather than naming itself.
   const [deckRow] =
     parsed.filter.deckId === null
       ? []
       : await db
           .select({ name: decks.name })
           .from(decks)
-          .where(eq(decks.id, parsed.filter.deckId))
+          .where(and(eq(decks.id, parsed.filter.deckId), sameDeckWorkspace(scope.workspaceId)))
           .limit(1)
 
   return Response.json({

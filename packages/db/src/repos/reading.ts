@@ -46,6 +46,7 @@ import {
   type Sq3rQuestionItem,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { countWords } from '@learning-hub/core/word-count'
 import { LOCAL_WORKSPACE_ID } from './plans-usage'
 import { trashSource } from './source-trash'
 
@@ -194,8 +195,88 @@ export function listSourceLibrary(opts: SourceLibraryScope) {
 }
 
 /**
- * Fetch a single source by id.
+ * The shelf's projection: the columns a list renders, plus the stored word count, and never the body.
+ *
+ * `listSourceLibrary` answers with whole rows because the reader needs the text; a shelf of a hundred
+ * titles does not, and shipping a hundred document bodies to draw them is what #5806 measured. The
+ * count comes from `sources.word_count` (migration 762), maintained where the body is written, so the
+ * body is not read at all on this path.
  */
+export interface SourceShelfRow {
+  id: number
+  kind: SourceKind
+  title: string
+  url: string | null
+  priority: number
+  position: number
+  positionWord: number | null
+  status: string
+  addedAt: string
+  lastReadAt: string | null
+  wordCount: number | null
+}
+
+const shelfColumns = {
+  id: sources.id,
+  kind: sources.kind,
+  title: sources.title,
+  url: sources.url,
+  priority: sources.priority,
+  position: sources.position,
+  positionWord: sources.positionWord,
+  status: sources.status,
+  addedAt: sources.addedAt,
+  lastReadAt: sources.lastReadAt,
+  wordCount: sources.wordCount,
+} as const
+
+export function listSourceShelf(opts: SourceLibraryScope): {
+  sources: SourceShelfRow[]
+  hasMore: boolean
+  nextOffset: number | null
+} {
+  const db = opts.db ?? getDb()
+  const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
+  const offset = rowLimit(opts.offset ?? 0, 0, 100000)
+  const query = (opts.query ?? '').trim().slice(0, 200)
+  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
+  if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
+
+  if (query) {
+    const titles = db
+      .select({ id: sources.id, title: sources.title, priority: sources.priority })
+      .from(sources)
+      .where(and(...filters))
+      .all()
+    const ranked = rankLibraryTitles(titles, query)
+    const pageIds = ranked.slice(offset, offset + limit).map((row) => row.id)
+    const byId = new Map(
+      (pageIds.length === 0
+        ? []
+        : db.select(shelfColumns).from(sources).where(inArray(sources.id, pageIds)).all()
+      ).map((row) => [row.id, row] as const),
+    )
+    const hasMore = ranked.length > offset + limit
+    return {
+      sources: pageIds.flatMap((id) => byId.get(id) ?? []),
+      hasMore,
+      nextOffset: hasMore ? offset + limit : null,
+    }
+  }
+
+  const rows = db
+    .select(shelfColumns)
+    .from(sources)
+    .where(and(...filters))
+    .orderBy(desc(sources.priority), desc(sources.id))
+    .limit(limit + 1)
+    .offset(offset)
+    .all()
+  const hasMore = rows.length > limit
+  return { sources: rows.slice(0, limit), hasMore, nextOffset: hasMore ? offset + limit : null }
+}
+
 /**
  * The workspace a source row belongs to, by id, and nothing else.
  *
@@ -213,6 +294,28 @@ export function sourceWorkspaceOf(id: number, opts: { db?: LearningHubDB } = {})
     .limit(1)
     .get()
   return row?.workspaceId ?? null
+}
+
+/**
+ * The workspace a highlight belongs to, read through its source (#8164).
+ *
+ * `highlights` carries no workspace column: the row's scope is the source it hangs off. This is the
+ * sibling of {@link sourceWorkspaceOf} for a highlight id, so a by-id operation can be tied to the
+ * caller's workspace instead of trusting the id.
+ */
+export function highlightSourceWorkspace(
+  highlightId: number,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ sourceId: highlights.sourceId })
+    .from(highlights)
+    .where(eq(highlights.id, highlightId))
+    .limit(1)
+    .get()
+  if (!row) return null
+  return sourceWorkspaceOf(row.sourceId, { db })
 }
 
 export function getSource(id: number, opts: SourceWorkspaceOptions): SourceRow | null {
@@ -260,6 +363,8 @@ export function createSource(
     .values({
       title: input.title,
       content: input.content,
+      // The count the shelf reads, kept where the text arrives so a list read never needs the body.
+      wordCount: countWords(input.content),
       kind: input.kind ?? 'paste',
       url: input.url ?? null,
       priority: input.priority ?? 50,
@@ -297,7 +402,11 @@ export function updateSource(
   const values: Partial<typeof sources.$inferInsert> = {}
 
   if (patch.title !== undefined) values.title = patch.title
-  if (patch.content !== undefined) values.content = patch.content
+  if (patch.content !== undefined) {
+    values.content = patch.content
+    // The body changed, so the stored length is stale until it is recounted here.
+    values.wordCount = countWords(patch.content)
+  }
   if (patch.url !== undefined) values.url = patch.url
 
   if (patch.position !== undefined) {
@@ -365,10 +474,23 @@ export function deleteSource(id: number, opts: SourceWorkspaceOptions & { now?: 
 export function listHighlights(
   opts: {
     sourceId?: number
+    /** The caller's workspace (#8164): the rows are filtered through their source, in SQL. */
+    workspaceId?: string
     db?: LearningHubDB
   } = {},
 ): HighlightRow[] {
   const db = opts.db ?? getDb()
+  if (opts.workspaceId) {
+    const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+    if (opts.sourceId) filters.push(eq(highlights.sourceId, opts.sourceId))
+    return db
+      .select({ row: highlights })
+      .from(highlights)
+      .innerJoin(sources, eq(sources.id, highlights.sourceId))
+      .where(and(...filters))
+      .all()
+      .map((joined) => joined.row)
+  }
   if (opts.sourceId) {
     return db.select().from(highlights).where(eq(highlights.sourceId, opts.sourceId)).all()
   }
@@ -691,9 +813,14 @@ const toLine = (r: AnnotationLogRow) => ({
 /** The change log of one highlight, oldest first. */
 export function listAnnotationLog(
   highlightId: number,
-  opts: { db?: LearningHubDB } = {},
+  opts: { workspaceId?: string; db?: LearningHubDB } = {},
 ): AnnotationLogRow[] {
   const db = opts.db ?? getDb()
+  // A change log is about one highlight, so its scope is that highlight's source (#8164): a
+  // highlight in another workspace answers nothing rather than its history.
+  if (opts.workspaceId && highlightSourceWorkspace(highlightId, { db }) !== opts.workspaceId) {
+    return []
+  }
   return db
     .select()
     .from(annotationLog)
@@ -736,14 +863,27 @@ export function deleteHighlight(
 
 /** The trash, newest first. Expired rows are not listed. */
 export function listHighlightTrash(
-  opts: { now?: Date; db?: LearningHubDB } = {},
+  opts: { now?: Date; workspaceId?: string; db?: LearningHubDB } = {},
 ): HighlightTrashRow[] {
   const db = opts.db ?? getDb()
   const now = (opts.now ?? new Date()).toISOString()
+  const window = sql`${highlightTrash.expiresAt} > ${now}`
+  // The trash keeps the whole row, notes included, so an unscoped listing is a read across
+  // workspaces (#8164). The row's source is its scope, the same as a live highlight's.
+  if (opts.workspaceId) {
+    return db
+      .select({ row: highlightTrash })
+      .from(highlightTrash)
+      .innerJoin(sources, eq(sources.id, highlightTrash.sourceId))
+      .where(and(window, eq(sources.workspaceId, opts.workspaceId)))
+      .orderBy(desc(highlightTrash.id))
+      .all()
+      .map((joined) => joined.row)
+  }
   return db
     .select()
     .from(highlightTrash)
-    .where(sql`${highlightTrash.expiresAt} > ${now}`)
+    .where(window)
     .orderBy(desc(highlightTrash.id))
     .all()
 }
@@ -753,6 +893,31 @@ export function listHighlightTrash(
  * its old id and values, so the next merge keeps it. Refused with a named reason when the entry is
  * gone or expired, the source is gone, or a highlight with the same text already exists.
  */
+/**
+ * The same restore, for a caller that has a workspace in hand: the trash entry names a highlight, the
+ * highlight names a source, and the source names a workspace. When that workspace is not the caller's,
+ * the answer is the refusal a missing entry gets, because an entry they cannot see and an entry that is
+ * not there are the same thing to them (#7779).
+ */
+export function restoreHighlightInWorkspace(
+  trashId: number,
+  workspaceId: string,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): { ok: true; highlight: HighlightRow } | { ok: false; reason: RestoreRefusal } {
+  const db = opts.db ?? getDb()
+  const [entry] = db.select().from(highlightTrash).where(eq(highlightTrash.id, trashId)).all()
+  if (!entry) return { ok: false, reason: 'not-found' }
+  let parsed: HighlightRow | null = null
+  try {
+    parsed = JSON.parse(entry.rowJson) as HighlightRow
+  } catch {
+    parsed = null
+  }
+  const owner = parsed === null ? null : sourceWorkspaceOf(parsed.sourceId, { db })
+  if (owner !== workspaceId) return { ok: false, reason: 'not-found' }
+  return restoreHighlight(trashId, opts)
+}
+
 export function restoreHighlight(
   trashId: number,
   opts: { now?: Date; db?: LearningHubDB } = {},

@@ -68,7 +68,7 @@ export function SynthesisView({
       <h2 className="font-medium">{t('synthesis.title')}</h2>
       <p className="text-xs opacity-70">{t('synthesis.caveat')}</p>
       {error ? (
-        <p dir="auto" role="alert" className="text-sm text-rose-600" data-testid="synthesis-error">
+        <p dir="auto" role="alert" className="text-sm text-danger-text" data-testid="synthesis-error">
           {error}
         </p>
       ) : null}

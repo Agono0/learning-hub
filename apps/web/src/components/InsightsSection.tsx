@@ -47,8 +47,8 @@ interface InsightsResponse {
 }
 
 const TONE = {
-  positive: 'text-status-success-text dark:text-status-success-text bg-emerald-600/10',
-  negative: 'text-status-warning-text dark:text-status-warning-text bg-amber-500/10',
+  positive: 'text-status-success-text bg-emerald-600/10',
+  negative: 'text-status-warning-text bg-amber-500/10',
   none: 'text-tertiary bg-neutral-200/60 dark:bg-(--hub-border)',
 } as const
 

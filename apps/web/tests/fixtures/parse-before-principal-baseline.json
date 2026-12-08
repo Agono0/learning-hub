@@ -36,10 +36,6 @@
     "method": "POST"
   },
   {
-    "file": "billing/settings/route.ts",
-    "method": "POST"
-  },
-  {
     "file": "course-authoring/route.ts",
     "method": "GET"
   },
@@ -61,14 +57,6 @@
   },
   {
     "file": "curriculum/exam-attempts/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "curriculum/learner-export/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "curriculum/learner-record/route.ts",
     "method": "POST"
   },
   {
@@ -116,10 +104,6 @@
     "method": "POST"
   },
   {
-    "file": "forms/draft/route.ts",
-    "method": "POST"
-  },
-  {
     "file": "forms/submission/[token]/route.ts",
     "method": "PATCH"
   },
@@ -140,20 +124,12 @@
     "method": "POST"
   },
   {
-    "file": "resurface/notes/route.ts",
-    "method": "PUT"
-  },
-  {
     "file": "s/[publicId]/databases/[databaseId]/route.ts",
     "method": "GET"
   },
   {
     "file": "share/plan/view/route.ts",
     "method": "GET"
-  },
-  {
-    "file": "snapshots/route.ts",
-    "method": "POST"
   },
   {
     "file": "social/buddies/route.ts",

@@ -228,7 +228,7 @@ export function MetacognitiveCalibrationCard({
   return (
     <div
       className={cx(
-        'rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-6',
+        'rounded-2xl bg-(--glass-bg) dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-5 shadow-sm space-y-6',
         className,
       )}
     >
@@ -326,7 +326,7 @@ export function MetacognitiveCalibrationCard({
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             {t('mtc.calib.recall.label')}
           </div>
-          <div className="mt-1 text-2xl font-mono font-bold text-status-success-text dark:text-status-success-text">
+          <div className="mt-1 text-2xl font-mono font-bold text-status-success-text">
             {formatAppPercent(report.accuracy)}
           </div>
           <div className="mt-0.5 text-xs text-tertiary">{t('mtc.calib.recall.note')}</div>
@@ -496,9 +496,9 @@ export function MetacognitiveCalibrationCard({
             className={cx(
               'p-4 rounded-xl border',
               report.status === 'fluency_illusion'
-                ? 'bg-rose-50/70 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 text-rose-900 dark:text-rose-100'
+                ? 'bg-rose-50/70 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 text-danger-text'
                 : report.status === 'expertly_calibrated'
-                  ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40 text-emerald-900 dark:text-emerald-100'
+                  ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/40 text-status-success-text'
                   : 'bg-indigo-50/70 dark:bg-indigo-950/20 border-indigo-200 dark:border-indigo-900/40 text-indigo-900 dark:text-indigo-100',
             )}
           >
@@ -592,7 +592,7 @@ export function MetacognitiveCalibrationCard({
                     <button
                       type="button"
                       onClick={() => handleGradeDrill(0)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-danger-text dark:bg-rose-950/40 dark:text-danger-text border border-rose-200 dark:border-rose-900/50 flex items-center gap-1 transition"
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-danger-text dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 flex items-center gap-1 transition"
                     >
                       <XCircle className="h-3.5 w-3.5" />
                       <span>{t('mtc.calib.drill.missed')}</span>
@@ -600,7 +600,7 @@ export function MetacognitiveCalibrationCard({
                     <button
                       type="button"
                       onClick={() => handleGradeDrill(1)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-status-success-text dark:bg-emerald-950/40 dark:text-status-success-text border border-emerald-200 dark:border-emerald-900/50 flex items-center gap-1 transition"
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-status-success-text dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 flex items-center gap-1 transition"
                     >
                       <CheckCircle className="h-3.5 w-3.5" />
                       <span>{t('mtc.calib.drill.recalled')}</span>

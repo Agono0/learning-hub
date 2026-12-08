@@ -10,7 +10,10 @@ import { calendarDay } from '@/lib/query-params'
 import { getTaskItem, listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { z } from 'zod'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const querySchema = z.object({
   from: calendarDay.optional(),
@@ -25,9 +28,10 @@ function csvField(value: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
-  const logs = listTimeLogs({ from: q.from, to: q.to })
+  // The same scope as the page it exports (#2421): a CSV is the leak with a filename on it.
+  const logs = listTimeLogs({ from: q.from, to: q.to, workspaceId: writeScope(principal).workspaceId })
 
   const header = 'task_id,title,day,minutes,source,started_at'
   const lines = logs.map((log) => {

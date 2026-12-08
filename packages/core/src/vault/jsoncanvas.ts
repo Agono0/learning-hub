@@ -293,7 +293,7 @@ export function serializeJsonCanvas(canvas: RawCanvas): string {
     const record = node as unknown as Record<string, unknown>
     const out: Record<string, unknown> = {}
     for (const k of nodeKeys) if (record[k] !== undefined) out[k] = record[k]
-    for (const k of Object.keys(record).sort()) if (!(k in out)) out[k] = record[k]
+    for (const k of Object.keys(record).sort()) if (!Object.hasOwn(out, k)) out[k] = record[k]
     return out
   }
   return (

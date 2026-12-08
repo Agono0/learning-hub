@@ -38,7 +38,6 @@ export const en: Record<string, string> = {
   's4.el.analytics.forecast.label': 'Forecast — cards due, next 30 days',
   's4.el.analytics.forecast.axisToday': 'today',
   's4.el.analytics.forecast.axisLater': 'later →',
-  's4.el.analytics.heatmap.label': 'Review heatmap — last 30 days',
   's4.el.analytics.heatmap.cell': '⁨{date}⁩: {count} reviews',
 
   // ---- /analytics review heatmap, year / month / week (RH-001) ----
@@ -225,7 +224,6 @@ export const en: Record<string, string> = {
   's4.el.probe.field.method': 'Method',
   's4.el.probe.field.status': 'A webhook answers with status',
   's4.el.probe.field.origin': 'Origin to compare',
-  's4.el.probe.error': 'The probe could not be answered.',
   's4.el.probe.exposure.q': 'Is this server reachable from outside this machine?',
   's4.el.probe.exposure.bound': 'Bound to ⁨{host}:{port}⁩',
   's4.el.probe.exposure.exposed': 'beyond loopback, so another machine can reach this port',
@@ -257,6 +255,15 @@ export const en: Record<string, string> = {
   's4.el.probe.origin.same': 'same origin as this host',
   's4.el.probe.origin.different': 'not the same origin',
   's4.el.probe.origin.why': 'Why',
+  's4.el.probe.origin.why.same': 'the origin names this host and port',
+  's4.el.probe.origin.why.notUrl': 'not a URL, so no request could carry it',
+  's4.el.probe.origin.why.scheme':
+    'the guard compares http: origins only, and this one is {protocol}',
+  's4.el.probe.origin.why.userinfo': 'an origin may not carry userinfo',
+  's4.el.probe.origin.why.path': 'an origin may not carry a path',
+  's4.el.probe.origin.why.query': 'an origin may not carry a query or a fragment',
+  's4.el.probe.origin.why.host': 'the origin names {originHost}, not {host}',
+  's4.el.probe.origin.why.port': 'the port is {originPort} and this host listens on {hostPort}',
   's4.el.probe.retry.q': 'Is this failure retried, and when is the next attempt?',
   's4.el.probe.retry.endpoint': 'An endpoint that answers {status}',
   's4.el.probe.retry.yes': 'yes, retried',
@@ -305,7 +312,7 @@ export const en: Record<string, string> = {
   's4.el.backup.download.preparing': 'preparing…',
   's4.el.backup.download': 'Download backup',
   's4.el.backup.vault.note':
-    'Your private vault is not in this file. Its own encrypted copy comes down from the vault page.',
+    'Your secrets are not in this file. Their own encrypted copy comes down from the Secrets page.',
   's4.el.backup.sync.title': 'Free Cloud Sync',
   's4.el.backup.sync.lastSynced': 'Last synced {when}',
   's4.el.backup.sync.notSynced': 'Not synced yet — choose a free provider below',
@@ -412,6 +419,10 @@ export const en: Record<string, string> = {
   's4.el.backup.restore.choose': 'choose backup .json',
   's4.el.backup.restore.processing': 'processing…',
   's4.el.backup.restore.failed': 'restore failed',
+  's4.el.backup.restore.passphraseNeeded':
+    'This backup is encrypted. Enter its passphrase to restore it.',
+  's4.el.backup.restore.wrongPassphrase':
+    'That passphrase did not unlock this backup. Check it, or restore a backup you did not encrypt.',
   's4.el.backup.restore.mergeDone':
     'smart merge complete — +{inserted} inserted, {updated} updated{rescheduledSuffix}',
   's4.el.backup.restore.mergeDone.rescheduled': ', {count} cards rescheduled',
@@ -438,6 +449,11 @@ export const en: Record<string, string> = {
   's4.el.sync.source.cloud-pull': 'Cloud pull',
   's4.el.sync.source.cloud-sync': 'Cloud sync',
   's4.el.sync.report.mergeFailed': 'merge failed',
+  's4.el.sync.report.refusedPayload':
+    'This backup is not one this app can read. Nothing was changed.',
+  's4.el.sync.report.refusedStorage':
+    'The device could not write the merged data. Nothing was changed.',
+  's4.el.sync.report.technical': 'Technical detail',
   's4.el.sync.report.refused': 'Refused: ⁨{error}⁩. Nothing was changed.',
   's4.el.sync.report.sep': ', ',
   's4.el.sync.report.added': '{n} added',
@@ -557,6 +573,10 @@ export const en: Record<string, string> = {
   // shared UI surface does not load, and a boundary inside the kit cannot depend on a lane the kit
   // does not paint. Same wording, so the two cannot read differently.
   's4.el.failure.retry': 'Try again',
+  // A refusal is not a failure (#7592): a 403 that is about the seat cannot be retried, and telling
+  // a member "something failed" on their own settings page is the defect this sentence replaces.
+  's4.failure.seat.ownerOnly': 'Only the workspace owner can load {what}.',
+  's4.failure.seat.capability': 'Your seat cannot load {what}.',
   's4.el.failure.problemCode': 'Problem code: {code}',
   's4.el.failure.reportIfRepeats': 'Report this if it repeats.',
 

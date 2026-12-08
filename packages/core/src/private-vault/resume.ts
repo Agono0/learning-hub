@@ -41,8 +41,8 @@ export function noticesOnCompletion(): 1 {
 }
 
 /** The completion notice template. */
-export function completionNotice(): { template: 'privatevault.resume.done' } {
-  return { template: 'privatevault.resume.done' }
+export function completionNotice(): { template: 'secrets.resume.done' } {
+  return { template: 'secrets.resume.done' }
 }
 
 /** ENC-434 rule 5: the retry backs off instead of hammering the service. */

@@ -29,6 +29,7 @@ import { apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { ArrowRight, Check, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
@@ -254,7 +255,7 @@ export function RepresentationalFluencyStudio() {
               onClick={() => setSelectedProblemId(pr.id)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 pr.id === selectedProblemId
-                  ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-status-info-text dark:text-status-info-text shadow-xs'
+                  ? 'border-sky-500 bg-sky-500/10 text-status-info-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
@@ -282,13 +283,13 @@ export function RepresentationalFluencyStudio() {
           onClick={() => setView('multimodal_explorer')}
           className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             view === 'multimodal_explorer'
-              ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
+              ? 'border-sky-500 bg-sky-500/10 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg)'
           }`}
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span dir="auto">{t('studios.repr.1_multi_modal_explorer')}</span>
-            <span dir="auto" className="text-10 text-status-info-text dark:text-status-info-text">
+            <span dir="auto" className="text-10 text-status-info-text">
               {exploredModalities.length}/5 Explored
             </span>
           </div>
@@ -311,7 +312,7 @@ export function RepresentationalFluencyStudio() {
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span dir="auto">{t('studios.repr.2_translation_crucible')}</span>
-            <span dir="auto" className="text-10 text-ac-text dark:text-ac-text">
+            <span dir="auto" className="text-10 text-ac-text">
               <bdi dir="ltr">
                 {correctChallengeIds.length}/{problem.translationChallenges.length}
               </bdi>{' '}
@@ -448,11 +449,15 @@ export function RepresentationalFluencyStudio() {
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
                   <Badge tone="accent">
-                    Primary: {CANONICAL_MODALITY_CATALOG[primaryModality].label}
+                    {t('s4m.reprfluency.primary', {
+                      label: CANONICAL_MODALITY_CATALOG[primaryModality].label,
+                    })}
                   </Badge>
                 </div>
                 <span dir="auto" className="text-11 text-tertiary">
-                  Lesh Mode: {CANONICAL_MODALITY_CATALOG[primaryModality].leshEquivalent}
+                  {t('s4m.reprfluency.lesh', {
+                    mode: CANONICAL_MODALITY_CATALOG[primaryModality].leshEquivalent,
+                  })}
                 </span>
               </div>
 
@@ -484,14 +489,14 @@ export function RepresentationalFluencyStudio() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
                 <div className="p-2.5 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30">
-                  <div className="font-bold text-emerald-800 dark:text-status-success-text mb-0.5">
+                  <div className="font-bold text-status-success-text mb-0.5">
                     {t('studios.repr.cognitive_affordance')}
                   </div>
                   <div className="text-secondary">{primaryArtifact.cognitiveAffordance}</div>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30">
-                  <div className="font-bold text-rose-800 dark:text-danger-text mb-0.5">
+                  <div className="font-bold text-danger-text mb-0.5">
                     {t('studios.repr.cognitive_limitation')}
                   </div>
                   <div className="text-secondary">{primaryArtifact.cognitiveLimitation}</div>
@@ -505,11 +510,15 @@ export function RepresentationalFluencyStudio() {
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="flex items-center gap-2">
                     <Badge tone="violet">
-                      Contrast: {CANONICAL_MODALITY_CATALOG[secondaryModality].label}
+                      {t('s4m.reprfluency.contrast', {
+                        label: CANONICAL_MODALITY_CATALOG[secondaryModality].label,
+                      })}
                     </Badge>
                   </div>
                   <span dir="auto" className="text-11 text-tertiary">
-                    Lesh Mode: {CANONICAL_MODALITY_CATALOG[secondaryModality].leshEquivalent}
+                    {t('s4m.reprfluency.lesh', {
+                      mode: CANONICAL_MODALITY_CATALOG[secondaryModality].leshEquivalent,
+                    })}
                   </span>
                 </div>
 
@@ -541,14 +550,14 @@ export function RepresentationalFluencyStudio() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
                   <div className="p-2.5 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30">
-                    <div className="font-bold text-emerald-800 dark:text-status-success-text mb-0.5">
+                    <div className="font-bold text-status-success-text mb-0.5">
                       {t('studios.repr.cognitive_affordance')}
                     </div>
                     <div className="text-secondary">{secondaryArtifact.cognitiveAffordance}</div>
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30">
-                    <div className="font-bold text-rose-800 dark:text-danger-text mb-0.5">
+                    <div className="font-bold text-danger-text mb-0.5">
                       {t('studios.repr.cognitive_limitation')}
                     </div>
                     <div className="text-secondary">{secondaryArtifact.cognitiveLimitation}</div>
@@ -568,8 +577,10 @@ export function RepresentationalFluencyStudio() {
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="violet">{t('studios.repr.richard_lesh_1987')}</Badge>
                 <span dir="auto" className="text-xs text-secondary">
-                  Cross-Modal Translation Isomorphisms ({correctChallengeIds.length}/
-                  {problem.translationChallenges.length})
+                  {t('s4m.reprfluency.challenges.title', {
+                    done: correctChallengeIds.length,
+                    total: problem.translationChallenges.length,
+                  })}
                 </span>
               </div>
               <h2 dir="auto" className="text-lg font-bold text-strong">
@@ -613,12 +624,14 @@ export function RepresentationalFluencyStudio() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
                       <span dir="auto" className="text-xs font-bold text-strong">
-                        Challenge #{idx + 1}:
+                        {t('s4m.reprfluency.challenge.number', { number: idx + 1 })}
                       </span>
                       <Badge tone="accent">
                         {src.label} ➔ {tgt.label}
                       </Badge>
-                      <Badge tone="neutral">DeFT: {challenge.deftFunction}</Badge>
+                      <Badge tone="neutral">
+                        {t('s4m.reprfluency.challenge.deft', { mode: challenge.deftFunction })}
+                      </Badge>
                     </div>
 
                     <span dir="auto" className="text-11 text-tertiary">
@@ -653,9 +666,9 @@ export function RepresentationalFluencyStudio() {
                           className={`p-3 rounded-xl border text-start text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                             isCompleted
                               ? opt === challenge.correctTargetElement
-                                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold'
+                                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text font-bold'
                                 : isThisSelected
-                                  ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'
+                                  ? 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-danger-text'
                                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-tertiary opacity-50'
                               : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:border-sky-500 hover:text-strong'
                           }`}
@@ -692,8 +705,8 @@ export function RepresentationalFluencyStudio() {
           </div>
 
           {/* Deep Synthesis Banner */}
-          <div className="p-4 rounded-xl bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/30 text-xs text-secondary leading-relaxed space-y-1">
-            <div className="font-bold text-strong text-sky-900 dark:text-status-info-text">
+          <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-secondary leading-relaxed space-y-1">
+ <div className="font-bold text-strong text-status-info-text">
               {t('studios.repr.goldstone_son_2005_concreteness')}
             </div>
             <p dir="auto">{problem.deepSynthesisSynthesis}</p>
@@ -709,7 +722,7 @@ export function RepresentationalFluencyStudio() {
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="success">{t('studios.repr.fsrs_6_cross_modal')}</Badge>
                 <span dir="auto" className="text-xs text-secondary">
-                  Spaced Repetition Translation Cards ({translationDeck.length} generated)
+                  {t('s4m.reprfluency.deck.title', { count: translationDeck.length })}
                 </span>
               </div>
               <h2 dir="auto" className="text-lg font-bold text-strong">
@@ -780,7 +793,7 @@ export function RepresentationalFluencyStudio() {
                     {card.targetModality.replace(/_/g, ' ')}
                   </Badge>
                   <span dir="auto" className="text-11 text-tertiary">
-                    Card #{idx + 1}
+                    {t('s4m.reprfluency.card.number', { number: idx + 1 })}
                   </span>
                 </div>
 

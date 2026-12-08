@@ -9,10 +9,22 @@
 
 import { z } from 'zod'
 import { CANONICAL_COLLABORATIVE_SCENARIOS } from '@learning-hub/core/collaborative/content'
-import { evaluateCollaborativeDiscourse, generateCollaborativePeerTurn, generateCollaborativeFSRSDeck, DiscourseSubmissionSchema, type DiscourseSubmission } from '@learning-hub/core/collaborative/collaborative-engine'
+import {
+  evaluateCollaborativeDiscourse,
+  generateCollaborativePeerTurn,
+  generateCollaborativeFSRSDeck,
+  DiscourseSubmissionSchema,
+  type DiscourseSubmission,
+} from '@learning-hub/core/collaborative/collaborative-engine'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { canonicalOr404 } from '../_canonical'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const postCollaborativeBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -33,7 +45,7 @@ const postCollaborativeBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read' })
   // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
   if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   return Response.json({

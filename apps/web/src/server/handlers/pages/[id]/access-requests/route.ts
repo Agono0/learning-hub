@@ -21,6 +21,12 @@ import {
   type IdContext,
 } from '../../_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'sharing.invite'],
+} as const
+
 const querySchema = z
   .object({
     workspaceId: z.string().optional(),

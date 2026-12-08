@@ -9,9 +9,11 @@
  * resolve to without a conflict (AMB-14103 rule 3).
  */
 import { z } from 'zod'
-import { setSceneHidden } from '@learning-hub/db/repos/scenes'
+import { sceneWorkspaceId, setSceneHidden } from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -19,10 +21,10 @@ const patchSchema = z.object({ hidden: z.boolean() })
 
 /** PATCH /api/scenes/:id — hide the scene from the list, or bring it back. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await params
   const body = await readJson(req, patchSchema)
-  const found = setSceneHidden(id, body.hidden)
+  const found = setSceneHidden(id, body.hidden, sceneWorkspaceId(principal.workspaceId))
   if (!found) return Response.json({ error: 'Missing scene' }, { status: 404 })
   return Response.json({ ok: true, id, hidden: body.hidden })
 })

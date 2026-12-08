@@ -45,8 +45,6 @@ export const en: Record<string, string> = {
   'tips.duel.short': 'The arena deals your due cards.',
   'tips.duel.detailed':
     'The arena deals the same due cards your normal review session would. Every grade you give here is a real review: scheduling, streaks and mastery update exactly as usual.',
-  'tips.boss.detailed':
-    'Runs of 15+ challenges face a boss that escalates through three phases as its HP falls. A daily modifier reshapes the rules every day, and the gate banner always shows the active twist.',
   'tips.guardian.title': 'One guardian stands for the whole session',
   'tips.guardian.short': 'Its health bar is your remaining cards.',
   'tips.guardian.detailed':

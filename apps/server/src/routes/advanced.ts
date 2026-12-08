@@ -123,13 +123,25 @@ const epistemicAnalyzeBodySchema = z.object({
 
 const causalCounterfactualBodySchema = z.object({
   evidence: z.record(z.string(), z.number()),
-  interventions: z.record(z.string(), z.number()),
+  // Required and non-empty: the route used to fall back to 'StudyHours' when the caller sent no
+  // intervention, so it answered a counterfactual about an intervention nobody chose (#5850).
+  interventions: z
+    .record(z.string(), z.number())
+    .refine((value) => Object.keys(value).length > 0, {
+      message: 'interventions must name at least one variable to intervene on',
+    }),
   targetVariableId: z.string().default('ExamScore'),
   // The adjustment set is the one part of a backdoor analysis that is the caller's decision, not a
   // computation: the route used to condition on a literal ['Aptitude'] whatever the caller asked
-  // (#5850), so both answers described a set nobody chose. Optional because the host handler
-  // (apps/web/src/server/handlers/causal/route.ts) reports the default it applied instead of
-  // inventing it silently; when it is omitted the response says so in defaultsApplied.
+  // (#5850), so both answers described a set nobody chose. Required, and an empty array is a real
+  // answer - the caller chose no adjustment set. Required rather than defaulted because this is the
+  // analytic input: a route that picks it answers a different question than the one asked, and
+  // reporting the default it applied would not make that safe, since the default is the analysis
+  // rather than a formatting choice.
+  adjustmentSet: z.array(z.string()),
+  // A label the host handler (apps/web/src/server/handlers/causal/route.ts) sends alongside the set.
+  // Optional and defaulted, and the default is reported in defaultsApplied, but it is never the set
+  // the admissibility answer is computed from.
   conditioningSet: z.array(z.string()).optional(),
 })
 
@@ -472,7 +484,11 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
     interventions: body.interventions,
     targetVariableId: body.targetVariableId,
   })
-  const interventionKey = Object.keys(body.interventions)[0] ?? 'StudyHours'
+  const [interventionKey] = Object.keys(body.interventions)
+  if (interventionKey === undefined) {
+    // The schema refuses an empty map; this keeps the narrowing honest without a `!`.
+    throw new ApiError(400, 'interventions must name at least one variable to intervene on')
+  }
   /** Every input the route filled in, so a caller can tell a default from a supplied value. */
   const defaultsApplied: string[] = []
   if (body.conditioningSet === undefined) defaultsApplied.push('conditioningSet=[Aptitude]')
@@ -480,7 +496,10 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
   // A variable id the graph does not contain would be conditioned on as if it were a node, and the
   // admissibility answer would describe a graph the caller did not name. Refuse it as a client
   // error, the way the host handler's requireVariables does.
-  const unknown = conditioningSet.filter((id) => !(id in model.variables))
+  // `Object.hasOwn`, not `in`: `in` walks the prototype chain, so `constructor`, `toString`,
+  // `hasOwnProperty` and `__proto__` passed as variable ids and the route conditioned on a node the
+  // graph does not have.
+  const unknown = conditioningSet.filter((id) => !Object.hasOwn(model.variables, id))
   if (unknown.length > 0) {
     throw new ApiError(400, `Unknown conditioning variable: ${unknown.join(', ')}`)
   }
@@ -488,12 +507,13 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
     model,
     interventionKey,
     body.targetVariableId,
-    conditioningSet,
+    body.adjustmentSet,
   )
-  const dsep = checkDSeparation(model, interventionKey, body.targetVariableId, conditioningSet)
+  const dsep = checkDSeparation(model, interventionKey, body.targetVariableId, body.adjustmentSet)
   sendJson(res, 200, {
     ok: true,
     defaultsApplied,
+    adjustmentSet: body.adjustmentSet,
     conditioningSet,
     factualValue: result.factualValue,
     counterfactualValue: result.counterfactualValue,

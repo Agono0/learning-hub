@@ -27,29 +27,37 @@ export interface ComplexProblemSolvingHUDProps {
   currentCycle?: number
 }
 
-const CONTROL_TIER_CONFIG: Record<
-  CognitiveControlTier,
-  { label: string; tone: string; description: string }
-> = {
+/**
+ * The tier words as keys the surface generator can see: it resolves a literal map
+ * bound to a name containing `KEY` and cannot resolve `t(tierConfig.label)`, which
+ * is why these eight painted as keys. The config keeps the tone class.
+ */
+const TIER_LABEL_KEYS: Record<CognitiveControlTier, string> = {
+  ballistic_reactive: 's54.cps.tier-ballistic',
+  symptom_firefighter: 's54.cps.tier-firefighter',
+  strategic_coordinator: 's54.cps.tier-coordinator',
+  systems_governor: 's54.cps.tier-governor',
+}
+
+const TIER_DESC_KEYS: Record<CognitiveControlTier, string> = {
+  ballistic_reactive: 's54.cps.tier-ballistic-desc',
+  symptom_firefighter: 's54.cps.tier-firefighter-desc',
+  strategic_coordinator: 's54.cps.tier-coordinator-desc',
+  systems_governor: 's54.cps.tier-governor-desc',
+}
+
+const CONTROL_TIER_CONFIG: Record<CognitiveControlTier, { tone: string }> = {
   ballistic_reactive: {
-    label: 's54.cps.tier-ballistic',
-    tone: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30',
-    description: 's54.cps.tier-ballistic-desc',
+    tone: 'bg-rose-500/10 text-danger-text border-rose-500/30',
   },
   symptom_firefighter: {
-    label: 's54.cps.tier-firefighter',
     tone: 'bg-amber-500/10 text-status-warning-text dark:text-amber-400 border-amber-500/30',
-    description: 's54.cps.tier-firefighter-desc',
   },
   strategic_coordinator: {
-    label: 's54.cps.tier-coordinator',
-    tone: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/30',
-    description: 's54.cps.tier-coordinator-desc',
+ tone: 'bg-sky-500/10 text-status-info-text border-sky-500/30',
   },
   systems_governor: {
-    label: 's54.cps.tier-governor',
-    tone: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
-    description: 's54.cps.tier-governor-desc',
+    tone: 'bg-emerald-500/10 text-status-success-text border-emerald-500/30',
   },
 }
 
@@ -67,8 +75,6 @@ export function ComplexProblemSolvingHUD({
   currentCycle,
 }: ComplexProblemSolvingHUDProps) {
   const { t } = useAppTranslator()
-  const tierConfig = CONTROL_TIER_CONFIG[evaluation.tier]
-
   return (
     <div className="space-y-4">
       {/* Top Banner: Composite Index & Cognitive Control Tier */}
@@ -98,9 +104,9 @@ export function ComplexProblemSolvingHUD({
               <div className="text-xs text-tertiary">{t('s54.cps.dorner-score')}</div>
             </div>
             <div
-              className={`px-3 py-1.5 rounded-full border text-xs font-semibold ${tierConfig.tone}`}
+              className={`px-3 py-1.5 rounded-full border text-xs font-semibold ${CONTROL_TIER_CONFIG[evaluation.tier].tone}`}
             >
-              {t(tierConfig.label)}
+              {t(TIER_LABEL_KEYS[evaluation.tier])}
             </div>
           </div>
         </div>
@@ -108,7 +114,7 @@ export function ComplexProblemSolvingHUD({
         {/* 4 Quantitative Dimensions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
           {/* 1. Dynamic Control Efficiency */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Activity className="h-3.5 w-3.5 text-emerald-500" />
@@ -121,7 +127,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           {/* 2. Side-Effect Anticipation Index */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <GitPullRequest className="h-3.5 w-3.5 text-ac-text" />
@@ -134,7 +140,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           {/* 3. Thematic Focus Score */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Compass className="h-3.5 w-3.5 text-purple-500" />
@@ -147,7 +153,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           {/* 4. Feedback Monitoring Ratio */}
-          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-white dark:bg-[var(--hub-panel)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-neutral-200 dark:border-[var(--hub-border)] bg-(--glass-bg) space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Eye className="h-3.5 w-3.5 text-sky-500" />
@@ -163,13 +169,13 @@ export function ComplexProblemSolvingHUD({
         {/* Qualitative Maturity Summary */}
         <div className="p-3 rounded-lg bg-neutral-50 dark:bg-[var(--hub-sunken)] border border-neutral-200 dark:border-[var(--hub-border)] text-xs text-secondary leading-relaxed">
           <span className="font-semibold text-strong">{t('s54.cps.profile')}</span>{' '}
-          {t(tierConfig.description)}
+          {t(TIER_DESC_KEYS[evaluation.tier])}
         </div>
 
         {/* Detected Dörner Pathologies */}
         {evaluation.detectedPathologies.length > 0 && (
           <div className="pt-2 border-t border-neutral-200 dark:border-[var(--hub-border)] space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-danger-text flex items-center gap-1.5">
               <AlertTriangle className="h-3.5 w-3.5" />
               {t('s54.cps.pathologies')}
             </div>
@@ -181,7 +187,7 @@ export function ComplexProblemSolvingHUD({
                     key={idx}
                     className="p-3 rounded-lg border border-rose-500/30 bg-rose-500/5 space-y-1"
                   >
-                    <div className="flex items-center gap-1.5 font-semibold text-xs text-rose-700 dark:text-rose-400">
+                    <div className="flex items-center gap-1.5 font-semibold text-xs text-danger-text">
                       <Icon className="h-3.5 w-3.5 shrink-0" />
                       {pathology.title}
                     </div>

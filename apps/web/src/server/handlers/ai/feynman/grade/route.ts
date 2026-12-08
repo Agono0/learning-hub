@@ -18,8 +18,14 @@ import { feynmanGradeSchema } from '@learning-hub/core/ai/transport'
 import { requireAI, AIUnavailableError } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { sameDeckWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope, sameDeckWorkspace } from '@/server/deck-scope'
 import { buildFeynmanTranscript } from './transcript'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['ai:invoke', 'content.edit'],
+} as const
 
 const feynmanPostSchema = z.object({
   sessionId: z.number().int().positive('sessionId required'),
@@ -41,15 +47,11 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ error: 'session has nothing to grade' }, { status: 400 })
   }
 
-  // A supplied deck must exist: fail before the paid model call, not at insert time (APT-503 rule 2).
-  if (body.deckId !== undefined) {
-    const [deck] = await db
-      .select({ id: decks.id })
-      .from(decks)
-      .where(eq(decks.id, body.deckId))
-      .limit(1)
-    if (!deck) return Response.json({ error: 'deck not found' }, { status: 404 })
-  }
+  // A supplied deck must exist AND be the caller's: fail before the paid model call, not at insert
+  // time (APT-503 rule 2). Existence alone was not enough (#6433): the id arrives in the body, so
+  // `content.edit` says what the caller may do rather than whose deck this is, and the cards went
+  // into another workspace's deck labelled with that workspace's id.
+  if (body.deckId !== undefined) requireDeckInCallerScope(body.deckId, principal)
 
   let ai
   try {
@@ -123,6 +125,13 @@ export const POST = withRoute(async (req: Request) => {
         deckId = created!.id
       }
     }
+    // The card's workspace is its deck's, whichever branch above supplied the deck: the body's id,
+    // the deck found by name, or the one just created. Read once, used by every card below.
+    const deckWorkspace = db
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, deckId))
+      .get()
     // One insert for the whole teach-back set: five separate writes made grading
     // wait on five round trips for cards the person sees appear at once anyway.
     const suggested = score.suggestedCards.slice(0, 5)
@@ -133,6 +142,7 @@ export const POST = withRoute(async (req: Request) => {
           .values(
             suggested.map((c) => ({
               deckId,
+              workspaceId: deckWorkspace?.workspaceId ?? null,
               type: 'basic' as const,
               content: { basic: { front: c.front, back: c.back } },
               tags: ['teachback', 'gap'],

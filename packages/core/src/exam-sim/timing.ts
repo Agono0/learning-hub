@@ -19,22 +19,11 @@ export interface TimerView {
   phase: ExamTimerPhase
   /** The smallest warning threshold already crossed, in minutes, or null. */
   warningMinutes: number | null
-  /** `m:ss` or `h:mm:ss`, never negative. */
-  label: string
 }
 
 /** Device skew from one server reading: the device now minus the server now at the same moment. */
 export function measureSkew(deviceNowMs: number, serverNowMs: number): number {
   return deviceNowMs - serverNowMs
-}
-
-export function formatExamClock(ms: number): string {
-  const total = Math.max(0, Math.ceil(ms / 1000))
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  const ss = String(s).padStart(2, '0')
-  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
 }
 
 /** What the header countdown shows at `deviceNowMs`, corrected for the measured skew. */
@@ -47,7 +36,7 @@ export function timerView(input: TimingInput, deviceNowMs: number): TimerView {
   const crossed = thresholds.find((m) => remainingMs <= m * 60_000) ?? null
   const phase: ExamTimerPhase =
     remainingMs === 0 ? 'expired' : crossed !== null ? 'warning' : 'running'
-  return { remainingMs, phase, warningMinutes: crossed, label: formatExamClock(remainingMs) }
+  return { remainingMs, phase, warningMinutes: crossed }
 }
 
 export interface SavedAnswer {

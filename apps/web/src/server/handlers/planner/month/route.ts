@@ -10,6 +10,7 @@ import { monthBounds, rollupMonth, type PeriodDay } from '@learning-hub/core/pla
 import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { readQuery, withRoute } from '@/lib/api'
 
 const querySchema = z.object({
@@ -19,11 +20,12 @@ const querySchema = z.object({
 
 /** GET /api/planner/month */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = writeScope(principal).workspaceId
   const q = readQuery(req, querySchema)
   const { from, to } = monthBounds(q.month)
-  const blocks = listPlannedBlocks({ from, to })
-  const logs = listTimeLogs({ from, to })
+  const blocks = listPlannedBlocks({ from, to }, { scope: writeScope(principal) })
+  const logs = listTimeLogs({ from, to, workspaceId })
   const byDay = new Map<string, PeriodDay>()
   const at = (date: string): PeriodDay => {
     let d = byDay.get(date)
@@ -40,4 +42,4 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const

@@ -29,7 +29,8 @@ import {
   type AutomaticityProjection,
   type PlanQuality,
 } from '@learning-hub/core/implementation-intentions'
-import { Badge, Button, Callout, Panel, StatCard, Tabs, TextField } from '@/ui'
+import { Badge, Button, Callout, Panel, StatCard, TextField } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import {
   CalendarClock,
   ClipboardList,
@@ -55,9 +56,9 @@ const TRIGGER_KINDS = [
 ] as const
 
 function qualityTone(score: number): string {
-  if (score >= 70) return 'text-emerald-600 dark:text-emerald-400'
-  if (score >= 45) return 'text-amber-600 dark:text-amber-400'
-  return 'text-rose-600 dark:text-rose-400'
+  if (score >= 70) return 'text-status-success-text'
+  if (score >= 45) return 'text-status-warning-text'
+  return 'text-danger-text'
 }
 
 /** Builder tab: draft an if-then plan (optionally from a template) and score it. */

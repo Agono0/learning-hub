@@ -16,6 +16,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
 import { outboundFetch } from '@/server/bounded-fetch'
 import { allowManifestFetch, clientAddress, clientKey } from '@/server/public-limits'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 import {
   fileCardReport,
   listCardReports,
@@ -109,6 +110,12 @@ import {
 } from '@learning-hub/core/share-channels'
 import { prepareUpdateNote } from '@learning-hub/core/share-channels/update-note'
 import { subscriberView } from '@learning-hub/core/share/card-reports'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /**
  * The db sync helpers take the DOM fetch shape (`string | URL | Request`);
@@ -540,7 +547,7 @@ export const POST = withRoute(async (req: Request) => {
           return Response.json({ error: safeMessage(err), code: err.code }, { status })
         }
         return Response.json(
-          { error: err instanceof Error ? err.message : String(err), code: 'network' },
+          { error: err instanceof Error ? safeMessage(err) : String(err), code: 'network' },
           { status: 502 },
         )
       } finally {
@@ -843,6 +850,9 @@ export const POST = withRoute(async (req: Request) => {
       if (body.deckId === undefined && body.courseId === undefined) {
         return Response.json({ ok: false, error: 'pass deckId or courseId' }, { status: 400 })
       }
+      // Publishing a deck copies its cards into a channel anybody can subscribe to, so the deck
+      // has to be the caller's before a word of it leaves the workspace (#2421).
+      if (body.deckId !== undefined) requireDeckInCallerScope(body.deckId, principal)
       /* The note is refused here rather than stored and trimmed later: a publisher who pasted a
          link is told so, and the version is not published with half of what they meant (UPN-001.3). */
       const prepared = prepareUpdateNote(body.note ?? null)

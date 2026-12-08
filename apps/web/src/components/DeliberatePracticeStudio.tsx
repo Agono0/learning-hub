@@ -439,7 +439,7 @@ export function DeliberatePracticeStudio() {
             }`}
           >
             <Crosshair className="h-4 w-4" />
-            Micro-Skill Drills ({activeDrills.length})
+            {t('s4m.deliberatepractice.microSkillDrills')} ({activeDrills.length})
           </button>
           <button
             type="button"
@@ -476,7 +476,7 @@ export function DeliberatePracticeStudio() {
             }`}
           >
             <Brain className="h-4 w-4" />
-            FSRS Micro-Repair Deck ({exportedCards.length})
+            {t('s4m.deliberatepractice.microRepairDeck')} ({exportedCards.length})
           </button>
         </div>
 
@@ -496,7 +496,9 @@ export function DeliberatePracticeStudio() {
                     </span>
                   </p>
                 </div>
-                <Badge tone="cyan">Target: {suite.targetMasteryGoal.slice(0, 32)}…</Badge>
+                <Badge tone="cyan">
+                  {t('s4m.deliberatepractice.target')} {suite.targetMasteryGoal.slice(0, 32)}…
+                </Badge>
               </div>
 
               <div className="space-y-4">
@@ -509,7 +511,9 @@ export function DeliberatePracticeStudio() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-strong text-sm">{drill.title}</span>
-                          <Badge tone="accent">Deficit: {drill.targetedDeficit}</Badge>
+                          <Badge tone="accent">
+                            {t('s4m.deliberatepractice.deficit')} {drill.targetedDeficit}
+                          </Badge>
                         </div>
                         {isAnswered && (
                           <Badge tone={answer.isCorrect ? 'success' : 'danger'}>
@@ -532,10 +536,10 @@ export function DeliberatePracticeStudio() {
                           if (isAnswered) {
                             if (opt.isCorrect) {
                               optionStyle =
-                                'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
+                                'bg-emerald-500/15 border-emerald-500/40 text-status-success-text font-medium'
                             } else if (isSelected && !opt.isCorrect) {
                               optionStyle =
-                                'bg-rose-500/15 border-rose-500/40 text-danger-text dark:text-danger-text'
+                                'bg-rose-500/15 border-rose-500/40 text-danger-text'
                             }
                           }
 
@@ -557,8 +561,8 @@ export function DeliberatePracticeStudio() {
                         <div
                           className={`rounded-md p-3 text-xs border ${
                             answer.isCorrect
-                              ? 'bg-emerald-500/10 border-emerald-500/20 text-status-success-text dark:text-status-success-text'
-                              : 'bg-rose-500/10 border-rose-500/20 text-danger-text dark:text-danger-text'
+                              ? 'bg-emerald-500/10 border-emerald-500/20 text-status-success-text'
+                              : 'bg-rose-500/10 border-rose-500/20 text-danger-text'
                           }`}
                         >
                           <div className="flex items-center justify-between font-semibold pb-1">
@@ -610,7 +614,9 @@ export function DeliberatePracticeStudio() {
                   </h3>
                   <p className="text-xs text-secondary">{t('s4m.deliberatepractice.08')}</p>
                 </div>
-                <Badge tone="warning">Checkpoints: {suite.impasseCheckpoints.length}</Badge>
+                <Badge tone="warning">
+                  {t('s4m.deliberatepractice.checkpoints')} {suite.impasseCheckpoints.length}
+                </Badge>
               </div>
 
               <div className="space-y-5">
@@ -675,7 +681,7 @@ export function DeliberatePracticeStudio() {
                         </div>
                       </div>
 
-                      <div className="rounded-lg bg-cyan-500/10 p-3.5 border border-cyan-500/20 text-status-info-text dark:text-status-info-text space-y-1">
+                      <div className="rounded-lg bg-cyan-500/10 p-3.5 border border-cyan-500/20 text-status-info-text space-y-1">
                         <span className="font-semibold block">
                           {t('s4m.deliberatepractice.13')}
                         </span>
@@ -854,7 +860,7 @@ export function DeliberatePracticeStudio() {
                     <div className="rounded bg-rose-500/10 p-2 text-danger-text text-11">
                       {card.erroneousImpasse}
                     </div>
-                    <div className="rounded bg-emerald-500/10 p-2 text-status-success-text dark:text-status-success-text text-11">
+                    <div className="rounded bg-emerald-500/10 p-2 text-status-success-text text-11">
                       <span className="font-semibold block">{t('s4m.deliberatepractice.34')}</span>
                       {card.schemaRepairSolution}
                     </div>

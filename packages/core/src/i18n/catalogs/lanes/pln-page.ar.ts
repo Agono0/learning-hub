@@ -95,4 +95,23 @@ export const ar: Record<string, string> = {
   'pln.board.capacity': 'السعة اليومية بالدقائق',
   'pln.board.unscheduled': 'مهام غير مجدولة، اسحبها إلى يوم',
   'pln.board.days': 'أيام المخطط',
+  'pln.page.primaryPlan': 'خطّط الأسبوع',
+  'pln.page.actions': 'أوقات البدء والإجراءات',
+  'pln.page.actionsHint': 'المواعيد والنقل والإنهاء المبكر والحذف',
+  'pln.page.weekTotal': '{minutes} دقيقة مخطّطة على مدار الأسبوع',
+  'pln.page.examIn':
+    '{days, plural, zero {اليوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'pln.page.buildWeek': 'ابنِ الأسبوع أو عدّله',
+  'pln.page.buildWeekHint': 'الدقائق ويوم الراحة وإعادة البناء',
+  'pln.page.tabs.label': 'أقسام المخطّط',
+  'pln.page.tab.plan': 'الخطة',
+  'pln.page.tab.load': 'العبء',
+  'pln.page.tab.exams': 'الامتحانات',
+  'pln.page.tab.review': 'المراجعة',
+  'pln.page.tab.calendars': 'التقاويم',
+  'pln.page.clockLabel':
+    'اليوم على ساعة واحدة: {count, plural, zero {لا حصص} one {حصّة واحدة} two {حصّتان} few {# حصص} many {# حصّة} other {# حصّة}} بين {first} و{last}',
+  'pln.page.clockEmpty': 'لا شيء على الساعة بعد',
+  'pln.page.clockBusy': 'مشغول',
+  'pln.page.clockNow': 'الآن',
 }

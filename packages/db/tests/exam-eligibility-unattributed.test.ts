@@ -47,11 +47,13 @@ afterEach(() => {
 
 /** Everything a certificate needs except the final exam, for one learner. */
 function finishCourseWork(db: LearningHubDB, courseId: number, learner: string): void {
-  const overview = getCourseOverview(courseId, learner, db)!
-  for (const m of overview.modules) for (const l of m.lessons) completeLesson(l.id, learner, {}, db)
+  const overview = getCourseOverview({ workspaceId: null }, courseId, learner, db)!
+  for (const m of overview.modules)
+    for (const l of m.lessons) completeLesson({ workspaceId: null }, l.id, learner, {}, db)
   for (const p of overview.projects)
     for (const s of p.stages)
       setStageChecks(
+        { workspaceId: null },
         s.id,
         s.checklist.map(() => true),
         db,
@@ -65,10 +67,13 @@ describe('an unattributed exam attempt and certificate eligibility', () => {
 
     // Written with no learner, the way a row from before the column existed reads.
     expect(
-      recordExamAttempt(courseId, [1, 1, 1], 0.75, { database: db, questionCount: 3 }),
+      recordExamAttempt({ workspaceId: null }, courseId, [1, 1, 1], 0.75, {
+        database: db,
+        questionCount: 3,
+      }),
     ).toMatchObject({ ok: true, passed: true })
 
-    const { issued, missing } = issueCertificate(courseId, 'learner-b', db)
+    const { issued, missing } = issueCertificate({ workspaceId: null }, courseId, 'learner-b', db)
     expect(issued).toBeNull()
     expect(missing).toEqual(['Take the final exam'])
   })
@@ -78,14 +83,14 @@ describe('an unattributed exam attempt and certificate eligibility', () => {
     finishCourseWork(db, courseId, 'learner-b')
 
     expect(
-      recordExamAttempt(courseId, [1, 1, 1], 0.75, {
+      recordExamAttempt({ workspaceId: null }, courseId, [1, 1, 1], 0.75, {
         database: db,
         questionCount: 3,
         learner: 'learner-b',
       }),
     ).toMatchObject({ ok: true, passed: true })
 
-    const { issued, missing } = issueCertificate(courseId, 'learner-b', db)
+    const { issued, missing } = issueCertificate({ workspaceId: null }, courseId, 'learner-b', db)
     expect(missing).toEqual([])
     expect(issued?.code).toMatch(/^LH-/)
   })
@@ -98,13 +103,18 @@ describe('an unattributed exam attempt and the retake allowance', () => {
 
     // A row from before the column existed: it belongs to nobody.
     expect(
-      recordExamAttempt(courseId, [0, 0, 0], 0.75, { database: db, questionCount: 3 }),
+      recordExamAttempt({ workspaceId: null }, courseId, [0, 0, 0], 0.75, {
+        database: db,
+        questionCount: 3,
+      }),
     ).toMatchObject({ ok: true, passed: false })
 
     const view = getExamAttempts(courseId, Date.now(), db, 'learner-c')!
     expect(view.retake).toMatchObject({ allowed: true, attemptsLeft: 1 })
     // It is not one of this learner's attempts either, so their overview counts none.
-    expect(getCourseOverview(courseId, 'learner-c', db)!.exam?.attempts).toBe(0)
+    expect(
+      getCourseOverview({ workspaceId: null }, courseId, 'learner-c', db)!.exam?.attempts,
+    ).toBe(0)
   })
 
   it('does count an attempt that carries the learner id against the same allowance', async () => {
@@ -112,7 +122,7 @@ describe('an unattributed exam attempt and the retake allowance', () => {
     setRetakeRules(courseId, { cooldownMinutes: null, maxAttempts: 1 }, 'author', Date.now(), db)
 
     expect(
-      recordExamAttempt(courseId, [0, 0, 0], 0.75, {
+      recordExamAttempt({ workspaceId: null }, courseId, [0, 0, 0], 0.75, {
         database: db,
         questionCount: 3,
         learner: 'learner-c',
@@ -121,6 +131,8 @@ describe('an unattributed exam attempt and the retake allowance', () => {
 
     const view = getExamAttempts(courseId, Date.now(), db, 'learner-c')!
     expect(view.retake).toMatchObject({ allowed: false, reason: 'limit' })
-    expect(getCourseOverview(courseId, 'learner-c', db)!.exam?.attempts).toBe(1)
+    expect(
+      getCourseOverview({ workspaceId: null }, courseId, 'learner-c', db)!.exam?.attempts,
+    ).toBe(1)
   })
 })

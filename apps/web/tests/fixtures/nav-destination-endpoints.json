@@ -1,0 +1,5624 @@
+{
+  "generatedBy": "scripts/nav-destination-endpoints.mjs",
+  "source": "apps/web/tests/fixtures/nav-public-destinations.json",
+  "method": "static: each destination page and everything it imports inside apps/web, every /api literal in those files, and each endpoint handler read for allowMember: true. The runtime sweep that produced the 136 verdicts in #6794 is NOT in this tree - no script and no fixture carries it - so this report is an approximation to check against it, not a replacement.",
+  "destinations": 176,
+  "totals": {
+    "mixed": 127,
+    "all-admit": 25,
+    "unresolved": 24
+  },
+  "rows": [
+    {
+      "href": "/planner",
+      "page": "apps/web/app/planner/page.tsx",
+      "verdict": "mixed",
+      "refusing": 21,
+      "admitting": 4,
+      "unknownAdmission": 1,
+      "endpoints": [
+        {
+          "path": "/api/calendar-feed-tokens",
+          "handler": "apps/web/src/server/handlers/calendar-feed-tokens/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/calendar.ics",
+          "handler": null,
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/calendar/import",
+          "handler": "apps/web/src/server/handlers/calendar/import/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/focus",
+          "handler": "apps/web/src/server/handlers/focus/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/planner/blocks",
+          "handler": "apps/web/src/server/handlers/planner/blocks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/busy",
+          "handler": "apps/web/src/server/handlers/planner/busy/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/day-store",
+          "handler": "apps/web/src/server/handlers/planner/day-store/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/planner/deadlines",
+          "handler": "apps/web/src/server/handlers/planner/deadlines/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/export.ics",
+          "handler": "apps/web/src/server/handlers/planner/export.ics/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/history",
+          "handler": "apps/web/src/server/handlers/planner/history/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/import.ics",
+          "handler": "apps/web/src/server/handlers/planner/import.ics/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/month",
+          "handler": "apps/web/src/server/handlers/planner/month/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/rebalance",
+          "handler": "apps/web/src/server/handlers/planner/rebalance/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/reminders",
+          "handler": "apps/web/src/server/handlers/planner/reminders/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/planner/reschedule",
+          "handler": "apps/web/src/server/handlers/planner/reschedule/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/week-suggestions",
+          "handler": "apps/web/src/server/handlers/planner/week-suggestions/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/workload",
+          "handler": "apps/web/src/server/handlers/planner/workload/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/reminders/log",
+          "handler": "apps/web/src/server/handlers/reminders/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/sessions",
+          "handler": "apps/web/src/server/handlers/sessions/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/study-days",
+          "handler": "apps/web/src/server/handlers/study-days/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/study-plan",
+          "handler": "apps/web/src/server/handlers/study-plan/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks",
+          "handler": "apps/web/src/server/handlers/tasks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-planner",
+          "handler": "apps/web/src/server/handlers/tasks-planner/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 11,
+      "likelyFalseNegative": true,
+      "note": "11 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/settings",
+      "page": "apps/web/app/settings/page.tsx",
+      "verdict": "mixed",
+      "refusing": 20,
+      "admitting": 4,
+      "unknownAdmission": 1,
+      "endpoints": [
+        {
+          "path": "/api/anki/connect",
+          "handler": "apps/web/src/server/handlers/anki/connect/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/auth/pair-device",
+          "handler": "apps/web/src/server/handlers/auth/pair-device/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/calendar-feeds",
+          "handler": "apps/web/src/server/handlers/calendar-feeds/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/calendar-feeds/refresh",
+          "handler": "apps/web/src/server/handlers/calendar-feeds/refresh/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/embeddings/index",
+          "handler": "apps/web/src/server/handlers/embeddings/index/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/focus/max",
+          "handler": "apps/web/src/server/handlers/focus/max/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/fsrs/optimize",
+          "handler": "apps/web/src/server/handlers/fsrs/optimize/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/habits/practice-off",
+          "handler": "apps/web/src/server/handlers/habits/practice-off/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/me",
+          "handler": "apps/web/src/server/handlers/me/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/onboarding/detox",
+          "handler": "apps/web/src/server/handlers/onboarding/detox/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/online/identity",
+          "handler": "apps/web/src/server/handlers/online/identity/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/preferences",
+          "handler": "apps/web/src/server/handlers/preferences/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/push",
+          "handler": "apps/web/src/server/handlers/push/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/reminders/click",
+          "handler": "apps/web/src/server/handlers/reminders/click/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/reminders/log",
+          "handler": "apps/web/src/server/handlers/reminders/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/reminders/plan",
+          "handler": "apps/web/src/server/handlers/reminders/plan/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/settings",
+          "handler": "apps/web/src/server/handlers/settings/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/settings/history",
+          "handler": "apps/web/src/server/handlers/settings/history/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/streak-pauses",
+          "handler": "apps/web/src/server/handlers/streak-pauses/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/update/notes",
+          "handler": "apps/web/src/server/handlers/update/notes/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/workspaces",
+          "handler": "apps/web/src/server/handlers/workspaces/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/world/settings",
+          "handler": "apps/web/src/server/handlers/world/settings/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 3,
+      "likelyFalseNegative": true,
+      "note": "3 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/",
+      "page": "apps/web/app/page.tsx",
+      "verdict": "mixed",
+      "refusing": 17,
+      "admitting": 3,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards/from-text",
+          "handler": "apps/web/src/server/handlers/cards/from-text/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/dashboard",
+          "handler": "apps/web/src/server/handlers/dashboard/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/dashboard/agenda-skip",
+          "handler": "apps/web/src/server/handlers/dashboard/agenda-skip/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/first-run",
+          "handler": "apps/web/src/server/handlers/first-run/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/focus",
+          "handler": "apps/web/src/server/handlers/focus/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/hud/quick-review",
+          "handler": "apps/web/src/server/handlers/hud/quick-review/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/insights",
+          "handler": "apps/web/src/server/handlers/insights/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/insights/untested",
+          "handler": "apps/web/src/server/handlers/insights/untested/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/layouts",
+          "handler": "apps/web/src/server/handlers/layouts/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/plugins/contributions",
+          "handler": "apps/web/src/server/handlers/plugins/contributions/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/prototype-exemplar",
+          "handler": "apps/web/src/server/handlers/prototype-exemplar/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/review",
+          "handler": "apps/web/src/server/handlers/review/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/settings",
+          "handler": "apps/web/src/server/handlers/settings/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/settings/sync",
+          "handler": "apps/web/src/server/handlers/settings/sync/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/starter",
+          "handler": "apps/web/src/server/handlers/starter/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/update/notes",
+          "handler": "apps/web/src/server/handlers/update/notes/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 7,
+      "likelyFalseNegative": true,
+      "note": "7 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/focus",
+      "page": "apps/web/app/focus/page.tsx",
+      "verdict": "mixed",
+      "refusing": 16,
+      "admitting": 3,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cognitive/flow-state",
+          "handler": "apps/web/src/server/handlers/cognitive/flow-state/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/distractions",
+          "handler": "apps/web/src/server/handlers/distractions/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/focus",
+          "handler": "apps/web/src/server/handlers/focus/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/focus/allowlists",
+          "handler": "apps/web/src/server/handlers/focus/allowlists/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/focus/blocklist",
+          "handler": "apps/web/src/server/handlers/focus/blocklist/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/focus/bridge",
+          "handler": "apps/web/src/server/handlers/focus/bridge/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/focus/max",
+          "handler": "apps/web/src/server/handlers/focus/max/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/focus/max/exit",
+          "handler": "apps/web/src/server/handlers/focus/max/exit/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/focus/max/history",
+          "handler": "apps/web/src/server/handlers/focus/max/history/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/friction",
+          "handler": "apps/web/src/server/handlers/friction/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notes",
+          "handler": "apps/web/src/server/handlers/notes/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/onboarding/detox",
+          "handler": "apps/web/src/server/handlers/onboarding/detox/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/blocks",
+          "handler": "apps/web/src/server/handlers/planner/blocks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/scenes",
+          "handler": "apps/web/src/server/handlers/scenes/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/session-notes",
+          "handler": "apps/web/src/server/handlers/session-notes/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/sessions",
+          "handler": "apps/web/src/server/handlers/sessions/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 26,
+      "likelyFalseNegative": true,
+      "note": "26 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/reading",
+      "page": "apps/web/app/reading/page.tsx",
+      "verdict": "mixed",
+      "refusing": 15,
+      "admitting": 4,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/generate",
+          "handler": "apps/web/src/server/handlers/ai/generate/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/attachments",
+          "handler": "apps/web/src/server/handlers/capture/attachments/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/queue",
+          "handler": "apps/web/src/server/handlers/capture/queue/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards/from-text",
+          "handler": "apps/web/src/server/handlers/cards/from-text/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/focus/max",
+          "handler": "apps/web/src/server/handlers/focus/max/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/highlights",
+          "handler": "apps/web/src/server/handlers/highlights/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/me",
+          "handler": "apps/web/src/server/handlers/me/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/reading",
+          "handler": "apps/web/src/server/handlers/reading/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/reading/exposure",
+          "handler": "apps/web/src/server/handlers/reading/exposure/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/reading/highlights",
+          "handler": "apps/web/src/server/handlers/reading/highlights/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/reading/ingest",
+          "handler": "apps/web/src/server/handlers/reading/ingest/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/reading/sq3r",
+          "handler": "apps/web/src/server/handlers/reading/sq3r/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/reading/trash",
+          "handler": "apps/web/src/server/handlers/reading/trash/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/settings",
+          "handler": "apps/web/src/server/handlers/settings/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 9,
+      "likelyFalseNegative": true,
+      "note": "9 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/tasks",
+      "page": "apps/web/app/tasks/page.tsx",
+      "verdict": "mixed",
+      "refusing": 14,
+      "admitting": 1,
+      "unknownAdmission": 2,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/task-templates",
+          "handler": "apps/web/src/server/handlers/task-templates/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/task-templates/import",
+          "handler": "apps/web/src/server/handlers/task-templates/import/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks",
+          "handler": "apps/web/src/server/handlers/tasks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-projects",
+          "handler": "apps/web/src/server/handlers/tasks-projects/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-reminders",
+          "handler": "apps/web/src/server/handlers/tasks-reminders/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-repeat-cfgs",
+          "handler": "apps/web/src/server/handlers/tasks-repeat-cfgs/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-sections",
+          "handler": "apps/web/src/server/handlers/tasks-sections/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-sections/assignments",
+          "handler": "apps/web/src/server/handlers/tasks-sections/assignments/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-tags",
+          "handler": "apps/web/src/server/handlers/tasks-tags/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-time/stop",
+          "handler": "apps/web/src/server/handlers/tasks-time/stop/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-views",
+          "handler": "apps/web/src/server/handlers/tasks-views/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks/archive",
+          "handler": null,
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/tasks/bulk",
+          "handler": "apps/web/src/server/handlers/tasks/bulk/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks/order",
+          "handler": "apps/web/src/server/handlers/tasks/order/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks/paste",
+          "handler": "apps/web/src/server/handlers/tasks/paste/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks/trash/restore",
+          "handler": null,
+          "memberAdmitted": null
+        }
+      ],
+      "dynamicLiterals": 30,
+      "likelyFalseNegative": true,
+      "note": "30 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/inbox/organize",
+      "page": "apps/web/app/inbox/organize/page.tsx",
+      "verdict": "mixed",
+      "refusing": 14,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/organize/archive",
+          "handler": "apps/web/src/server/handlers/capture/organize/archive/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/bulk",
+          "handler": "apps/web/src/server/handlers/capture/organize/bulk/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/bulk/undo",
+          "handler": "apps/web/src/server/handlers/capture/organize/bulk/undo/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/folders",
+          "handler": "apps/web/src/server/handlers/capture/organize/folders/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/items",
+          "handler": "apps/web/src/server/handlers/capture/organize/items/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/links",
+          "handler": "apps/web/src/server/handlers/capture/organize/links/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/merge",
+          "handler": "apps/web/src/server/handlers/capture/organize/merge/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/merge/preview",
+          "handler": "apps/web/src/server/handlers/capture/organize/merge/preview/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/merges",
+          "handler": "apps/web/src/server/handlers/capture/organize/merges/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/split",
+          "handler": "apps/web/src/server/handlers/capture/organize/split/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/split/preview",
+          "handler": "apps/web/src/server/handlers/capture/organize/split/preview/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/stale",
+          "handler": "apps/web/src/server/handlers/capture/organize/stale/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/tags",
+          "handler": "apps/web/src/server/handlers/capture/organize/tags/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/tags/undo",
+          "handler": "apps/web/src/server/handlers/capture/organize/tags/undo/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/decks",
+      "page": "apps/web/app/decks/page.tsx",
+      "verdict": "mixed",
+      "refusing": 12,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/generate",
+          "handler": "apps/web/src/server/handlers/ai/generate/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards/bulk-replace",
+          "handler": "apps/web/src/server/handlers/cards/bulk-replace/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards/bulk-replace/undo",
+          "handler": "apps/web/src/server/handlers/cards/bulk-replace/undo/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cognitive/generation",
+          "handler": "apps/web/src/server/handlers/cognitive/generation/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/deck-presets",
+          "handler": "apps/web/src/server/handlers/deck-presets/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks/doctor",
+          "handler": "apps/web/src/server/handlers/decks/doctor/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/fsrs/optimize",
+          "handler": "apps/web/src/server/handlers/fsrs/optimize/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/images",
+          "handler": "apps/web/src/server/handlers/images/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/routes",
+          "handler": "apps/web/src/server/handlers/notifications/routes/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/share/export",
+          "handler": "apps/web/src/server/handlers/share/export/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/vacation",
+          "handler": "apps/web/src/server/handlers/vacation/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 30,
+      "likelyFalseNegative": true,
+      "note": "30 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/online",
+      "page": "apps/web/app/online/page.tsx",
+      "verdict": "mixed",
+      "refusing": 11,
+      "admitting": 4,
+      "unknownAdmission": 22,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/online/buddies",
+          "handler": "apps/web/src/server/handlers/online/buddies/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/online/identity",
+          "handler": "apps/web/src/server/handlers/online/identity/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/online/insights",
+          "handler": "apps/web/src/server/handlers/online/insights/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/online/library",
+          "handler": "apps/web/src/server/handlers/online/library/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/online/library/bundle",
+          "handler": "apps/web/src/server/handlers/online/library/bundle/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/online/library/governance",
+          "handler": "apps/web/src/server/handlers/online/library/governance/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/online/library/ratings",
+          "handler": "apps/web/src/server/handlers/online/library/ratings/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/online/raids",
+          "handler": "apps/web/src/server/handlers/online/raids/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/online/rooms",
+          "handler": "apps/web/src/server/handlers/online/rooms/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/online/status",
+          "handler": "apps/web/src/server/handlers/online/status/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/online/themes",
+          "handler": "apps/web/src/server/handlers/online/themes/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/share/import",
+          "handler": "apps/web/src/server/handlers/share/import/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/social/buddies",
+          "handler": "apps/web/src/server/handlers/social/buddies/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/community-items",
+          "handler": "apps/web/src/server/handlers/social/community-items/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/copyright",
+          "handler": "apps/web/src/server/handlers/social/copyright/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/enforcement",
+          "handler": "apps/web/src/server/handlers/social/enforcement/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/group-messages",
+          "handler": "apps/web/src/server/handlers/social/group-messages/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/guild-invites",
+          "handler": "apps/web/src/server/handlers/social/guild-invites/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/guild-leaving",
+          "handler": "apps/web/src/server/handlers/social/guild-leaving/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/guild-reports",
+          "handler": "apps/web/src/server/handlers/social/guild-reports/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/guild-requests",
+          "handler": "apps/web/src/server/handlers/social/guild-requests/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/guild-roles",
+          "handler": "apps/web/src/server/handlers/social/guild-roles/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/guild-waitlist",
+          "handler": "apps/web/src/server/handlers/social/guild-waitlist/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/guilds",
+          "handler": "apps/web/src/server/handlers/social/guilds/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/limits",
+          "handler": "apps/web/src/server/handlers/social/limits/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/moderation-log",
+          "handler": "apps/web/src/server/handlers/social/moderation-log/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/presence",
+          "handler": "apps/web/src/server/handlers/social/presence/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/reports",
+          "handler": "apps/web/src/server/handlers/social/reports/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/room-codes",
+          "handler": "apps/web/src/server/handlers/social/room-codes/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/safeguarding",
+          "handler": "apps/web/src/server/handlers/social/safeguarding/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/shared-decks",
+          "handler": "apps/web/src/server/handlers/social/shared-decks/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/tutor-attendance",
+          "handler": "apps/web/src/server/handlers/social/tutor-attendance/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/social/tutor-negotiation",
+          "handler": "apps/web/src/server/handlers/social/tutor-negotiation/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/social/tutor-requests",
+          "handler": "apps/web/src/server/handlers/social/tutor-requests/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/tutor-sessions",
+          "handler": "apps/web/src/server/handlers/social/tutor-sessions/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/social/tutors",
+          "handler": "apps/web/src/server/handlers/social/tutors/route.ts",
+          "memberAdmitted": null
+        }
+      ],
+      "dynamicLiterals": 24,
+      "likelyFalseNegative": true,
+      "note": "24 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/review",
+      "page": "apps/web/app/review/page.tsx",
+      "verdict": "mixed",
+      "refusing": 11,
+      "admitting": 5,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/rubric",
+          "handler": "apps/web/src/server/handlers/ai/rubric/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/audio/grade",
+          "handler": "apps/web/src/server/handlers/audio/grade/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cognitive/generation",
+          "handler": "apps/web/src/server/handlers/cognitive/generation/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cognitive/load",
+          "handler": "apps/web/src/server/handlers/cognitive/load/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cognitive/metacognition",
+          "handler": "apps/web/src/server/handlers/cognitive/metacognition/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/curriculum/practice",
+          "handler": "apps/web/src/server/handlers/curriculum/practice/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/physio/priming",
+          "handler": "apps/web/src/server/handlers/physio/priming/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/review",
+          "handler": "apps/web/src/server/handlers/review/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/review/attempt-image",
+          "handler": "apps/web/src/server/handlers/review/attempt-image/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/review/heatmap",
+          "handler": "apps/web/src/server/handlers/review/heatmap/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/review/undo",
+          "handler": "apps/web/src/server/handlers/review/undo/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/settings",
+          "handler": "apps/web/src/server/handlers/settings/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/workload",
+          "handler": "apps/web/src/server/handlers/workload/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/world/verify/review",
+          "handler": "apps/web/src/server/handlers/world/verify/review/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 10,
+      "likelyFalseNegative": true,
+      "note": "10 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/secrets",
+      "page": "apps/web/app/secrets/page.tsx",
+      "verdict": "mixed",
+      "refusing": 10,
+      "admitting": 4,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/attachments",
+          "handler": "apps/web/src/server/handlers/capture/attachments/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/queue",
+          "handler": "apps/web/src/server/handlers/capture/queue/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/me",
+          "handler": "apps/web/src/server/handlers/me/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/vault/epoch",
+          "handler": "apps/web/src/server/handlers/vault/epoch/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/vault/history",
+          "handler": "apps/web/src/server/handlers/vault/history/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/vault/history/body",
+          "handler": "apps/web/src/server/handlers/vault/history/body/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/vault/history/delete",
+          "handler": "apps/web/src/server/handlers/vault/history/delete/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/vault/history/limit",
+          "handler": "apps/web/src/server/handlers/vault/history/limit/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/vault/history/pin",
+          "handler": "apps/web/src/server/handlers/vault/history/pin/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/vault/history/sync",
+          "handler": "apps/web/src/server/handlers/vault/history/sync/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/vault/shred",
+          "handler": "apps/web/src/server/handlers/vault/shred/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/boards",
+      "page": "apps/web/app/boards/page.tsx",
+      "verdict": "mixed",
+      "refusing": 8,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/task-templates",
+          "handler": "apps/web/src/server/handlers/task-templates/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/task-templates/import",
+          "handler": "apps/web/src/server/handlers/task-templates/import/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks",
+          "handler": "apps/web/src/server/handlers/tasks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-projects",
+          "handler": "apps/web/src/server/handlers/tasks-projects/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-repeat-cfgs",
+          "handler": "apps/web/src/server/handlers/tasks-repeat-cfgs/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-tags",
+          "handler": "apps/web/src/server/handlers/tasks-tags/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks/[id]",
+          "handler": "apps/web/src/server/handlers/tasks/[id]/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks/paste",
+          "handler": "apps/web/src/server/handlers/tasks/paste/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/world",
+      "page": "apps/web/app/world/page.tsx",
+      "verdict": "mixed",
+      "refusing": 8,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/settings",
+          "handler": "apps/web/src/server/handlers/settings/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/world/avatar",
+          "handler": "apps/web/src/server/handlers/world/avatar/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/world/ledger",
+          "handler": "apps/web/src/server/handlers/world/ledger/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/world/market",
+          "handler": "apps/web/src/server/handlers/world/market/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/world/plots",
+          "handler": "apps/web/src/server/handlers/world/plots/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/world/settings",
+          "handler": "apps/web/src/server/handlers/world/settings/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/world/state",
+          "handler": "apps/web/src/server/handlers/world/state/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/world/verify/focus",
+          "handler": "apps/web/src/server/handlers/world/verify/focus/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/ingest",
+      "page": "apps/web/app/ingest/page.tsx",
+      "verdict": "mixed",
+      "refusing": 7,
+      "admitting": 5,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/attachments",
+          "handler": "apps/web/src/server/handlers/capture/attachments/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/queue",
+          "handler": "apps/web/src/server/handlers/capture/queue/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/databases",
+          "handler": "apps/web/src/server/handlers/databases/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/hud/capture",
+          "handler": "apps/web/src/server/handlers/hud/capture/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ingest/multimodal",
+          "handler": "apps/web/src/server/handlers/ingest/multimodal/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/me",
+          "handler": "apps/web/src/server/handlers/me/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/pages",
+          "handler": "apps/web/src/server/handlers/pages/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/workspaces",
+          "handler": "apps/web/src/server/handlers/workspaces/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/capture/share",
+      "page": "apps/web/app/capture/share/page.tsx",
+      "verdict": "mixed",
+      "refusing": 7,
+      "admitting": 3,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/attachments",
+          "handler": "apps/web/src/server/handlers/capture/attachments/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/organize/folders",
+          "handler": "apps/web/src/server/handlers/capture/organize/folders/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/queue",
+          "handler": "apps/web/src/server/handlers/capture/queue/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/queue/retry",
+          "handler": "apps/web/src/server/handlers/capture/queue/retry/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/hud/capture",
+          "handler": "apps/web/src/server/handlers/hud/capture/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/me",
+          "handler": "apps/web/src/server/handlers/me/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/reading/ingest",
+          "handler": "apps/web/src/server/handlers/reading/ingest/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/search",
+      "page": "apps/web/app/search/page.tsx",
+      "verdict": "mixed",
+      "refusing": 7,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/journal/privacy",
+          "handler": "apps/web/src/server/handlers/journal/privacy/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/review/search-session",
+          "handler": "apps/web/src/server/handlers/review/search-session/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/saved-searches",
+          "handler": "apps/web/src/server/handlers/saved-searches/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/search",
+          "handler": "apps/web/src/server/handlers/search/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/search/ink",
+          "handler": "apps/web/src/server/handlers/search/ink/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/search/library",
+          "handler": "apps/web/src/server/handlers/search/library/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/search/nl",
+          "handler": "apps/web/src/server/handlers/search/nl/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/ideas",
+      "page": "apps/web/app/ideas/page.tsx",
+      "verdict": "mixed",
+      "refusing": 7,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/ideas",
+          "handler": "apps/web/src/server/handlers/ideas/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ideas/brainwrite",
+          "handler": "apps/web/src/server/handlers/ideas/brainwrite/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ideas/council",
+          "handler": "apps/web/src/server/handlers/ideas/council/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ideas/evolve",
+          "handler": "apps/web/src/server/handlers/ideas/evolve/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ideas/links",
+          "handler": "apps/web/src/server/handlers/ideas/links/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ideas/projects",
+          "handler": "apps/web/src/server/handlers/ideas/projects/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 5,
+      "likelyFalseNegative": true,
+      "note": "5 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/motivation",
+      "page": "apps/web/app/motivation/page.tsx",
+      "verdict": "mixed",
+      "refusing": 7,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/achievements",
+          "handler": "apps/web/src/server/handlers/achievements/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/commitments",
+          "handler": "apps/web/src/server/handlers/commitments/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/goals",
+          "handler": "apps/web/src/server/handlers/goals/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/quests",
+          "handler": "apps/web/src/server/handlers/quests/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/quotes",
+          "handler": "apps/web/src/server/handlers/quotes/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/social/seasons",
+          "handler": "apps/web/src/server/handlers/social/seasons/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/streaks",
+          "handler": "apps/web/src/server/handlers/streaks/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 7,
+      "likelyFalseNegative": true,
+      "note": "7 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/curriculum",
+      "page": "apps/web/app/curriculum/page.tsx",
+      "verdict": "mixed",
+      "refusing": 6,
+      "admitting": 3,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/rubric",
+          "handler": "apps/web/src/server/handlers/ai/rubric/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/curriculum",
+          "handler": "apps/web/src/server/handlers/curriculum/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/curriculum/exam",
+          "handler": "apps/web/src/server/handlers/curriculum/exam/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/curriculum/graph/remedial",
+          "handler": "apps/web/src/server/handlers/curriculum/graph/remedial/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/curriculum/practice",
+          "handler": "apps/web/src/server/handlers/curriculum/practice/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/curriculum/skills",
+          "handler": "apps/web/src/server/handlers/curriculum/skills/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/reading",
+          "handler": "apps/web/src/server/handlers/reading/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/settings/capture",
+      "page": "apps/web/app/settings/capture/page.tsx",
+      "verdict": "mixed",
+      "refusing": 6,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/attachments",
+          "handler": "apps/web/src/server/handlers/capture/attachments/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/mail/settings",
+          "handler": "apps/web/src/server/handlers/capture/mail/settings/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/queue",
+          "handler": "apps/web/src/server/handlers/capture/queue/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/settings/export",
+          "handler": "apps/web/src/server/handlers/capture/settings/export/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/settings/import",
+          "handler": "apps/web/src/server/handlers/capture/settings/import/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/tutor",
+      "page": "apps/web/app/tutor/page.tsx",
+      "verdict": "mixed",
+      "refusing": 6,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/chat",
+          "handler": "apps/web/src/server/handlers/ai/chat/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ai/chat/sessions",
+          "handler": "apps/web/src/server/handlers/ai/chat/sessions/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ai/chat/summary",
+          "handler": "apps/web/src/server/handlers/ai/chat/summary/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/curriculum",
+          "handler": "apps/web/src/server/handlers/curriculum/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notes",
+          "handler": "apps/web/src/server/handlers/notes/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 3,
+      "likelyFalseNegative": true,
+      "note": "3 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/games",
+      "page": "apps/web/app/games/page.tsx",
+      "verdict": "mixed",
+      "refusing": 6,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cognitive/generation",
+          "handler": "apps/web/src/server/handlers/cognitive/generation/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/games",
+          "handler": "apps/web/src/server/handlers/games/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/games/boss",
+          "handler": "apps/web/src/server/handlers/games/boss/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/social/duels",
+          "handler": "apps/web/src/server/handlers/social/duels/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/social/leaderboard",
+          "handler": "apps/web/src/server/handlers/social/leaderboard/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/social/leaderboard/sync",
+          "handler": "apps/web/src/server/handlers/social/leaderboard/sync/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/journal",
+      "page": "apps/web/app/journal/page.tsx",
+      "verdict": "mixed",
+      "refusing": 6,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/journal",
+          "handler": "apps/web/src/server/handlers/journal/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/journal/ai",
+          "handler": "apps/web/src/server/handlers/journal/ai/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/journal/reflections",
+          "handler": "apps/web/src/server/handlers/journal/reflections/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/sessions",
+          "handler": "apps/web/src/server/handlers/sessions/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 9,
+      "likelyFalseNegative": true,
+      "note": "9 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/inbox",
+      "page": "apps/web/app/inbox/page.tsx",
+      "verdict": "mixed",
+      "refusing": 5,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/attachments",
+          "handler": "apps/web/src/server/handlers/capture/attachments/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/items/bulk",
+          "handler": "apps/web/src/server/handlers/capture/items/bulk/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/link",
+          "handler": "apps/web/src/server/handlers/capture/link/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/usage",
+          "handler": "apps/web/src/server/handlers/capture/usage/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/hud/capture",
+          "handler": "apps/web/src/server/handlers/hud/capture/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/snapshots",
+          "handler": "apps/web/src/server/handlers/snapshots/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 9,
+      "likelyFalseNegative": true,
+      "note": "9 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/feynman",
+      "page": "apps/web/app/feynman/page.tsx",
+      "verdict": "mixed",
+      "refusing": 5,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/chat",
+          "handler": "apps/web/src/server/handlers/ai/chat/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ai/feynman/grade",
+          "handler": "apps/web/src/server/handlers/ai/feynman/grade/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cognitive/feynman-eval",
+          "handler": "apps/web/src/server/handlers/cognitive/feynman-eval/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/notes",
+      "page": "apps/web/app/notes/page.tsx",
+      "verdict": "mixed",
+      "refusing": 4,
+      "admitting": 2,
+      "unknownAdmission": 1,
+      "endpoints": [
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards/bullet",
+          "handler": "apps/web/src/server/handlers/cards/bullet/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cards/from-text",
+          "handler": "apps/web/src/server/handlers/cards/from-text/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/embeddings/index",
+          "handler": "apps/web/src/server/handlers/embeddings/index/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/ink/page/ink-main/regions",
+          "handler": null,
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/notes",
+          "handler": "apps/web/src/server/handlers/notes/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 3,
+      "likelyFalseNegative": true,
+      "note": "3 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/exam-prep",
+      "page": "apps/web/app/exam-prep/page.tsx",
+      "verdict": "mixed",
+      "refusing": 4,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/curriculum/courses",
+          "handler": "apps/web/src/server/handlers/curriculum/courses/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/curriculum/exam",
+          "handler": "apps/web/src/server/handlers/curriculum/exam/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/exam-prep",
+          "handler": "apps/web/src/server/handlers/exam-prep/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/readiness",
+          "handler": "apps/web/src/server/handlers/readiness/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/study-plan",
+          "handler": "apps/web/src/server/handlers/study-plan/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/notifications",
+      "page": "apps/web/app/notifications/page.tsx",
+      "verdict": "mixed",
+      "refusing": 4,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notifications/log",
+          "handler": "apps/web/src/server/handlers/notifications/log/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notifications/prefs",
+          "handler": "apps/web/src/server/handlers/notifications/prefs/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notifications/snooze",
+          "handler": "apps/web/src/server/handlers/notifications/snooze/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/platform/deliveries",
+          "handler": "apps/web/src/server/handlers/platform/deliveries/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/reminders/catchup",
+          "handler": "apps/web/src/server/handlers/reminders/catchup/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 3,
+      "likelyFalseNegative": true,
+      "note": "3 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/templates",
+      "page": "apps/web/app/templates/page.tsx",
+      "verdict": "mixed",
+      "refusing": 4,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/share-channels",
+          "handler": "apps/web/src/server/handlers/share-channels/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/templates/drafts",
+          "handler": "apps/web/src/server/handlers/templates/drafts/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/templates/installs",
+          "handler": "apps/web/src/server/handlers/templates/installs/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/templates/installs/apply",
+          "handler": "apps/web/src/server/handlers/templates/installs/apply/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/templates/releases",
+          "handler": "apps/web/src/server/handlers/templates/releases/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/weakness",
+      "page": "apps/web/app/weakness/page.tsx",
+      "verdict": "mixed",
+      "refusing": 4,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cognitive/generation",
+          "handler": "apps/web/src/server/handlers/cognitive/generation/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/curriculum/skills/weakness-history",
+          "handler": "apps/web/src/server/handlers/curriculum/skills/weakness-history/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/curriculum/skills/weakness-v2",
+          "handler": "apps/web/src/server/handlers/curriculum/skills/weakness-v2/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/dual-coding/sketches",
+          "handler": "apps/web/src/server/handlers/dual-coding/sketches/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/arena-3d",
+      "page": "apps/web/app/arena-3d/page.tsx",
+      "verdict": "mixed",
+      "refusing": 4,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/arena",
+          "handler": "apps/web/src/server/handlers/arena/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/arena/history",
+          "handler": "apps/web/src/server/handlers/arena/history/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/arena/nemesis",
+          "handler": "apps/web/src/server/handlers/arena/nemesis/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/arena/progress",
+          "handler": "apps/web/src/server/handlers/arena/progress/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 7,
+      "likelyFalseNegative": true,
+      "note": "7 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/settings/support",
+      "page": "apps/web/app/settings/support/page.tsx",
+      "verdict": "mixed",
+      "refusing": 4,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/support/bundle",
+          "handler": "apps/web/src/server/handlers/support/bundle/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/support/crash-report",
+          "handler": "apps/web/src/server/handlers/support/crash-report/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/support/log-export",
+          "handler": "apps/web/src/server/handlers/support/log-export/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/update/notes",
+          "handler": "apps/web/src/server/handlers/update/notes/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/courses",
+      "page": "apps/web/app/courses/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 3,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/curriculum/banks",
+          "handler": "apps/web/src/server/handlers/curriculum/banks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/curriculum/courses",
+          "handler": "apps/web/src/server/handlers/curriculum/courses/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/curriculum/import",
+          "handler": "apps/web/src/server/handlers/curriculum/import/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/curriculum/prompt",
+          "handler": "apps/web/src/server/handlers/curriculum/prompt/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/starter",
+          "handler": "apps/web/src/server/handlers/starter/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 17,
+      "likelyFalseNegative": true,
+      "note": "17 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/backup",
+      "page": "apps/web/app/backup/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 1,
+      "unknownAdmission": 1,
+      "endpoints": [
+        {
+          "path": "/api/backup",
+          "handler": "apps/web/src/server/handlers/backup/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/import",
+          "handler": "apps/web/src/server/handlers/import/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/import/undo",
+          "handler": "apps/web/src/server/handlers/import/undo/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/sync",
+          "handler": "apps/web/src/server/handlers/sync/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/study-session",
+      "page": "apps/web/app/study-session/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/online/identity",
+          "handler": "apps/web/src/server/handlers/online/identity/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/online/rooms",
+          "handler": "apps/web/src/server/handlers/online/rooms/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/selections",
+          "handler": "apps/web/src/server/handlers/selections/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/study-session/preview",
+          "handler": "apps/web/src/server/handlers/study-session/preview/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/audio-packs",
+      "page": "apps/web/app/audio-packs/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/marketplace/sound-packs",
+          "handler": "apps/web/src/server/handlers/marketplace/sound-packs/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/marketplace/sound-packs/updates",
+          "handler": "apps/web/src/server/handlers/marketplace/sound-packs/updates/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/marketplace/sound-packs/withdraw",
+          "handler": "apps/web/src/server/handlers/marketplace/sound-packs/withdraw/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/exam-sim",
+      "page": "apps/web/app/exam-sim/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/curriculum/exam/simulator",
+          "handler": "apps/web/src/server/handlers/curriculum/exam/simulator/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/exam-attempts",
+          "handler": "apps/web/src/server/handlers/exam-attempts/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/exam-attempts/drill",
+          "handler": "apps/web/src/server/handlers/exam-attempts/drill/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/focus/review",
+      "page": "apps/web/app/focus/review/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/metrics/focus",
+          "handler": "apps/web/src/server/handlers/metrics/focus/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/planner/blocks",
+          "handler": "apps/web/src/server/handlers/planner/blocks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/sessions",
+          "handler": "apps/web/src/server/handlers/sessions/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/habits",
+      "page": "apps/web/app/habits/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/habits",
+          "handler": "apps/web/src/server/handlers/habits/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/habits/checkin",
+          "handler": "apps/web/src/server/handlers/habits/checkin/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-counters",
+          "handler": "apps/web/src/server/handlers/tasks-counters/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 17,
+      "likelyFalseNegative": true,
+      "note": "17 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/metrics",
+      "page": "apps/web/app/metrics/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/analytics",
+          "handler": "apps/web/src/server/handlers/analytics/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/tasks-metrics",
+          "handler": "apps/web/src/server/handlers/tasks-metrics/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-time",
+          "handler": "apps/web/src/server/handlers/tasks-time/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 3,
+      "likelyFalseNegative": true,
+      "note": "3 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/sources",
+      "page": "apps/web/app/sources/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/sources",
+          "handler": "apps/web/src/server/handlers/capture/sources/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/sources/bibliography",
+          "handler": "apps/web/src/server/handlers/capture/sources/bibliography/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/reading/ingest",
+          "handler": "apps/web/src/server/handlers/reading/ingest/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/worklog",
+      "page": "apps/web/app/worklog/page.tsx",
+      "verdict": "mixed",
+      "refusing": 3,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/tasks-projects",
+          "handler": "apps/web/src/server/handlers/tasks-projects/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-time",
+          "handler": "apps/web/src/server/handlers/tasks-time/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-worklog",
+          "handler": "apps/web/src/server/handlers/tasks-worklog/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/palace-3d",
+      "page": "apps/web/app/palace-3d/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/palace",
+          "handler": "apps/web/src/server/handlers/palace/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/review",
+          "handler": "apps/web/src/server/handlers/review/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/spatial/palace-3d",
+          "handler": "apps/web/src/server/handlers/spatial/palace-3d/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/analytics",
+      "page": "apps/web/app/analytics/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/review/heatmap",
+          "handler": "apps/web/src/server/handlers/review/heatmap/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/review/stats",
+          "handler": "apps/web/src/server/handlers/review/stats/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/apprenticeship",
+      "page": "apps/web/app/apprenticeship/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/analogy-progress",
+          "handler": "apps/web/src/server/handlers/analogy-progress/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/apprenticeship",
+          "handler": "apps/web/src/server/handlers/apprenticeship/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/audio-commute",
+      "page": "apps/web/app/audio-commute/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/audio/circadian/commute",
+          "handler": "apps/web/src/server/handlers/audio/circadian/commute/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/audio/digest",
+          "handler": "apps/web/src/server/handlers/audio/digest/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/canvas",
+      "page": "apps/web/app/canvas/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/canvas",
+          "handler": "apps/web/src/server/handlers/canvas/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cognitive/dual-coding",
+          "handler": "apps/web/src/server/handlers/cognitive/dual-coding/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 3,
+      "likelyFalseNegative": true,
+      "note": "3 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/elaborative-interrogation",
+      "page": "apps/web/app/elaborative-interrogation/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/elaborative-interrogation",
+          "handler": "apps/web/src/server/handlers/elaborative-interrogation/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/elaborative-interrogation/cards",
+          "handler": "apps/web/src/server/handlers/elaborative-interrogation/cards/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/free-recall",
+      "page": "apps/web/app/free-recall/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/elaborative-interrogation/bank",
+          "handler": "apps/web/src/server/handlers/elaborative-interrogation/bank/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/free-recall",
+          "handler": "apps/web/src/server/handlers/free-recall/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/graph",
+      "page": "apps/web/app/graph/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/curriculum/graph/dependencies",
+          "handler": "apps/web/src/server/handlers/curriculum/graph/dependencies/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/graph",
+          "handler": "apps/web/src/server/handlers/graph/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/inbox/automation",
+      "page": "apps/web/app/inbox/automation/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/auto-tags",
+          "handler": "apps/web/src/server/handlers/capture/auto-tags/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/review",
+          "handler": "apps/web/src/server/handlers/capture/review/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/inbox/digest",
+      "page": "apps/web/app/inbox/digest/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/organize/digest",
+          "handler": "apps/web/src/server/handlers/capture/organize/digest/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/platform/digest",
+          "handler": "apps/web/src/server/handlers/platform/digest/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/inbox/rules",
+      "page": "apps/web/app/inbox/rules/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/capture/rules",
+          "handler": "apps/web/src/server/handlers/capture/rules/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/capture/rules/undo",
+          "handler": "apps/web/src/server/handlers/capture/rules/undo/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/interleaving",
+      "page": "apps/web/app/interleaving/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/courses/teaching",
+          "handler": "apps/web/src/server/handlers/courses/teaching/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/notes/transfer",
+      "page": "apps/web/app/notes/transfer/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/notes/export",
+          "handler": "apps/web/src/server/handlers/notes/export/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notes/import",
+          "handler": "apps/web/src/server/handlers/notes/import/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 3,
+      "likelyFalseNegative": true,
+      "note": "3 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/palace",
+      "page": "apps/web/app/palace/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/palace",
+          "handler": "apps/web/src/server/handlers/palace/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/physiology",
+      "page": "apps/web/app/physiology/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/physio",
+          "handler": "apps/web/src/server/handlers/physio/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/physio/priming",
+          "handler": "apps/web/src/server/handlers/physio/priming/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 3,
+      "likelyFalseNegative": true,
+      "note": "3 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/retention-planner",
+      "page": "apps/web/app/retention-planner/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/retention-planner",
+          "handler": "apps/web/src/server/handlers/retention-planner/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/settings",
+          "handler": "apps/web/src/server/handlers/settings/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/schedule",
+      "page": "apps/web/app/schedule/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/schedule/next-session",
+          "handler": "apps/web/src/server/handlers/schedule/next-session/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks",
+          "handler": "apps/web/src/server/handlers/tasks/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/settings/account-deletion",
+      "page": "apps/web/app/settings/account-deletion/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/deletion-requests",
+          "handler": "apps/web/src/server/handlers/deletion-requests/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/deletion-requests/record",
+          "handler": "apps/web/src/server/handlers/deletion-requests/record/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/settings/devices",
+      "page": "apps/web/app/settings/devices/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/devices/pairing",
+          "handler": "apps/web/src/server/handlers/devices/pairing/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/devices/pairing/relay",
+          "handler": "apps/web/src/server/handlers/devices/pairing/relay/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/settings/platform-runtime",
+      "page": "apps/web/app/settings/platform-runtime/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/platform/capabilities",
+          "handler": "apps/web/src/server/handlers/platform/capabilities/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/platform/runtime",
+          "handler": "apps/web/src/server/handlers/platform/runtime/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/settings/widgets",
+      "page": "apps/web/app/settings/widgets/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/dashboard",
+          "handler": "apps/web/src/server/handlers/dashboard/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/update/notes",
+          "handler": "apps/web/src/server/handlers/update/notes/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/sites",
+      "page": "apps/web/app/sites/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/sites",
+          "handler": "apps/web/src/server/handlers/sites/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/workspaces",
+          "handler": "apps/web/src/server/handlers/workspaces/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 26,
+      "likelyFalseNegative": true,
+      "note": "26 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/skills",
+      "page": "apps/web/app/skills/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/skills",
+          "handler": "apps/web/src/server/handlers/skills/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/sleep-tmr",
+      "page": "apps/web/app/sleep-tmr/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/audio/tmr/cues",
+          "handler": "apps/web/src/server/handlers/audio/tmr/cues/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/cognitive/tmr",
+          "handler": "apps/web/src/server/handlers/cognitive/tmr/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/tasks/import",
+      "page": "apps/web/app/tasks/import/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/tasks/import",
+          "handler": "apps/web/src/server/handlers/tasks/import/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks/import/commit",
+          "handler": "apps/web/src/server/handlers/tasks/import/commit/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/tasks/projects",
+      "page": "apps/web/app/tasks/projects/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/tasks",
+          "handler": "apps/web/src/server/handlers/tasks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-projects",
+          "handler": "apps/web/src/server/handlers/tasks-projects/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/tasks/tags",
+      "page": "apps/web/app/tasks/tags/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/tasks",
+          "handler": "apps/web/src/server/handlers/tasks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/tasks-tags",
+          "handler": "apps/web/src/server/handlers/tasks-tags/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/terms",
+      "page": "apps/web/app/terms/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/terms",
+          "handler": "apps/web/src/server/handlers/terms/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/workspaces",
+          "handler": "apps/web/src/server/handlers/workspaces/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 5,
+      "likelyFalseNegative": true,
+      "note": "5 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/triage",
+      "page": "apps/web/app/triage/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/highlights",
+          "handler": "apps/web/src/server/handlers/highlights/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/highlights/bulk",
+          "handler": "apps/web/src/server/handlers/highlights/bulk/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/vault-health",
+      "page": "apps/web/app/vault-health/page.tsx",
+      "verdict": "mixed",
+      "refusing": 2,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/vault/health/marks",
+          "handler": "apps/web/src/server/handlers/vault/health/marks/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/workspaces",
+          "handler": "apps/web/src/server/handlers/workspaces/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/diagnostics",
+      "page": "apps/web/app/diagnostics/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 3,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/diagnostics/capacity",
+          "handler": "apps/web/src/server/handlers/diagnostics/capacity/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/diagnostics/note-card-links",
+          "handler": "apps/web/src/server/handlers/diagnostics/note-card-links/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/diagnostics/spec-honesty",
+          "handler": "apps/web/src/server/handlers/diagnostics/spec-honesty/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/platform/server-surface",
+          "handler": "apps/web/src/server/handlers/platform/server-surface/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/ink",
+      "page": "apps/web/app/ink/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 2,
+      "unknownAdmission": 2,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/ink/<owner>/<id>/regions",
+          "handler": null,
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/ink/page/ink-main/strokes",
+          "handler": null,
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/ink/presets",
+          "handler": "apps/web/src/server/handlers/ink/presets/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/notes",
+          "handler": "apps/web/src/server/handlers/notes/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/exam-profiles",
+      "page": "apps/web/app/exam-profiles/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 1,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/exam-profiles",
+          "handler": "apps/web/src/server/handlers/exam-profiles/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/exam-profiles/import",
+          "handler": "apps/web/src/server/handlers/exam-profiles/import/route.ts",
+          "memberAdmitted": null
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/leagues",
+      "page": "apps/web/app/leagues/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/leagues",
+          "handler": "apps/web/src/server/handlers/leagues/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/leagues/remote",
+          "handler": "apps/web/src/server/handlers/leagues/remote/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 10,
+      "likelyFalseNegative": true,
+      "note": "10 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/voice-tutor",
+      "page": "apps/web/app/voice-tutor/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/tutor/voice-session",
+          "handler": "apps/web/src/server/handlers/tutor/voice-session/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/access",
+      "page": "apps/web/app/access/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/access/overview",
+          "handler": "apps/web/src/server/handlers/access/overview/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/analogy",
+      "page": "apps/web/app/analogy/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/analogy-progress",
+          "handler": "apps/web/src/server/handlers/analogy-progress/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/anchored",
+      "page": "apps/web/app/anchored/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/anchored",
+          "handler": "apps/web/src/server/handlers/anchored/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/argumentation",
+      "page": "apps/web/app/argumentation/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/argumentation",
+          "handler": "apps/web/src/server/handlers/argumentation/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/backup/legacy-scan",
+      "page": "apps/web/app/backup/legacy-scan/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/backup/legacy-scan",
+          "handler": "apps/web/src/server/handlers/backup/legacy-scan/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/backup/safety",
+      "page": "apps/web/app/backup/safety/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/backup/safety",
+          "handler": "apps/web/src/server/handlers/backup/safety/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/card-schedule",
+      "page": "apps/web/app/card-schedule/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cards",
+          "handler": "apps/web/src/server/handlers/cards/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/categorization",
+      "page": "apps/web/app/categorization/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/prototype-exemplar",
+          "handler": "apps/web/src/server/handlers/prototype-exemplar/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/cognitive-load",
+      "page": "apps/web/app/cognitive-load/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cognitive/load",
+          "handler": "apps/web/src/server/handlers/cognitive/load/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/collections",
+      "page": "apps/web/app/collections/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/collections",
+          "handler": "apps/web/src/server/handlers/collections/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 14,
+      "likelyFalseNegative": true,
+      "note": "14 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/conceptual-change",
+      "page": "apps/web/app/conceptual-change/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/conceptual-change",
+          "handler": "apps/web/src/server/handlers/conceptual-change/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/constellation",
+      "page": "apps/web/app/constellation/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cognitive/gkt",
+          "handler": "apps/web/src/server/handlers/cognitive/gkt/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/context-variability",
+      "page": "apps/web/app/context-variability/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/context-variability",
+          "handler": "apps/web/src/server/handlers/context-variability/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/curiosity",
+      "page": "apps/web/app/curiosity/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/curiosity",
+          "handler": "apps/web/src/server/handlers/curiosity/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/debate",
+      "page": "apps/web/app/debate/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/dialectic/arena",
+          "handler": "apps/web/src/server/handlers/dialectic/arena/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/deliberate",
+      "page": "apps/web/app/deliberate/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/deliberate",
+          "handler": "apps/web/src/server/handlers/deliberate/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/difficulty",
+      "page": "apps/web/app/difficulty/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cognitive/difficulty-audit",
+          "handler": "apps/web/src/server/handlers/cognitive/difficulty-audit/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/dual-coding",
+      "page": "apps/web/app/dual-coding/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/dual-coding/cards",
+          "handler": "apps/web/src/server/handlers/dual-coding/cards/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/dual-process",
+      "page": "apps/web/app/dual-process/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/dual-process",
+          "handler": "apps/web/src/server/handlers/dual-process/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/embodied-learning",
+      "page": "apps/web/app/embodied-learning/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/embodied-learning",
+          "handler": "apps/web/src/server/handlers/embodied-learning/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/epistemic",
+      "page": "apps/web/app/epistemic/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/epistemic",
+          "handler": "apps/web/src/server/handlers/epistemic/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/exam-sim/board",
+      "page": "apps/web/app/exam-sim/board/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/exams/board",
+          "handler": "apps/web/src/server/handlers/exams/board/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/exam-sim/disputes",
+      "page": "apps/web/app/exam-sim/disputes/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/exam-attempts/disputes",
+          "handler": "apps/web/src/server/handlers/exam-attempts/disputes/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/exam-sim/statistics",
+      "page": "apps/web/app/exam-sim/statistics/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/exam-profiles",
+          "handler": "apps/web/src/server/handlers/exam-profiles/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/focus/goals",
+      "page": "apps/web/app/focus/goals/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/focus/goal",
+          "handler": "apps/web/src/server/handlers/focus/goal/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/interference",
+      "page": "apps/web/app/interference/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/interference",
+          "handler": "apps/web/src/server/handlers/interference/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/knowledge-space",
+      "page": "apps/web/app/knowledge-space/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/knowledge-space",
+          "handler": "apps/web/src/server/handlers/knowledge-space/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/metacognition",
+      "page": "apps/web/app/metacognition/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cognitive/metacognition",
+          "handler": "apps/web/src/server/handlers/cognitive/metacognition/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/mindmap",
+      "page": "apps/web/app/mindmap/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/mindmaps",
+          "handler": "apps/web/src/server/handlers/mindmaps/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/pages/trash",
+      "page": "apps/web/app/pages/trash/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/deletion-restore",
+          "handler": "apps/web/src/server/handlers/deletion-restore/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/pretest",
+      "page": "apps/web/app/pretest/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/cognitive/pretesting",
+          "handler": "apps/web/src/server/handlers/cognitive/pretesting/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/productive-failure",
+      "page": "apps/web/app/productive-failure/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/productive-failure",
+          "handler": "apps/web/src/server/handlers/productive-failure/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/prototype-exemplar",
+      "page": "apps/web/app/prototype-exemplar/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/prototype-exemplar",
+          "handler": "apps/web/src/server/handlers/prototype-exemplar/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/quotes",
+      "page": "apps/web/app/quotes/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/quotes",
+          "handler": "apps/web/src/server/handlers/quotes/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/readiness",
+      "page": "apps/web/app/readiness/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/readiness",
+          "handler": "apps/web/src/server/handlers/readiness/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/reciprocal-teaching",
+      "page": "apps/web/app/reciprocal-teaching/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/reciprocal-teaching",
+          "handler": "apps/web/src/server/handlers/reciprocal-teaching/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/representations",
+      "page": "apps/web/app/representations/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/representations/translation-deck",
+          "handler": "apps/web/src/server/handlers/representations/translation-deck/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/retrieval-forgetting",
+      "page": "apps/web/app/retrieval-forgetting/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/retrieval-forgetting",
+          "handler": "apps/web/src/server/handlers/retrieval-forgetting/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/scaffolding",
+      "page": "apps/web/app/scaffolding/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/scaffolding",
+          "handler": "apps/web/src/server/handlers/scaffolding/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/self-explanation",
+      "page": "apps/web/app/self-explanation/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/self-explanation/cards",
+          "handler": "apps/web/src/server/handlers/self-explanation/cards/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/session-regions",
+      "page": "apps/web/app/session-regions/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/auth/session-region/confirm",
+          "handler": "apps/web/src/server/handlers/auth/session-region/confirm/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/settings/residency",
+      "page": "apps/web/app/settings/residency/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/workspaces",
+          "handler": "apps/web/src/server/handlers/workspaces/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/settings/sub-processors",
+      "page": "apps/web/app/settings/sub-processors/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/legal/sub-processors",
+          "handler": "apps/web/src/server/handlers/legal/sub-processors/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/spatial",
+      "page": "apps/web/app/spatial/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/spatial/attempts",
+          "handler": "apps/web/src/server/handlers/spatial/attempts/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/study-session/timer",
+      "page": "apps/web/app/study-session/timer/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/study-sessions",
+          "handler": "apps/web/src/server/handlers/study-sessions/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 4,
+      "likelyFalseNegative": true,
+      "note": "4 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/successive-relearning",
+      "page": "apps/web/app/successive-relearning/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/practice/successive-relearning",
+          "handler": "apps/web/src/server/handlers/practice/successive-relearning/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/themes/collections",
+      "page": "apps/web/app/themes/collections/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/themes/collections",
+          "handler": "apps/web/src/server/handlers/themes/collections/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/themes/harness",
+      "page": "apps/web/app/themes/harness/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/themes/harness/run",
+          "handler": "apps/web/src/server/handlers/themes/harness/run/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/weekly",
+      "page": "apps/web/app/weekly/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/ai/transport",
+          "handler": "apps/web/src/server/handlers/ai/transport/route.ts",
+          "memberAdmitted": false
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/workload",
+      "page": "apps/web/app/workload/page.tsx",
+      "verdict": "mixed",
+      "refusing": 1,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/workload",
+          "handler": "apps/web/src/server/handlers/workload/route.ts",
+          "memberAdmitted": false
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/nearby",
+      "page": "apps/web/app/nearby/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 7,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/nearby/conflicts",
+          "handler": "apps/web/src/server/handlers/nearby/conflicts/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/nearby/events",
+          "handler": "apps/web/src/server/handlers/nearby/events/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/nearby/history",
+          "handler": "apps/web/src/server/handlers/nearby/history/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/nearby/pairing",
+          "handler": "apps/web/src/server/handlers/nearby/pairing/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/nearby/peers",
+          "handler": "apps/web/src/server/handlers/nearby/peers/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/nearby/preview",
+          "handler": "apps/web/src/server/handlers/nearby/preview/route.ts",
+          "memberAdmitted": null
+        },
+        {
+          "path": "/api/nearby/session",
+          "handler": "apps/web/src/server/handlers/nearby/session/route.ts",
+          "memberAdmitted": null
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/bookmarks",
+      "page": "apps/web/app/bookmarks/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 3,
+      "unknownAdmission": 1,
+      "endpoints": [
+        {
+          "path": "/api/bookmarks",
+          "handler": "apps/web/src/server/handlers/bookmarks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/bookmarks/groups",
+          "handler": "apps/web/src/server/handlers/bookmarks/groups/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/tags",
+          "handler": "apps/web/src/server/handlers/tags/route.ts",
+          "memberAdmitted": null
+        }
+      ],
+      "dynamicLiterals": 7,
+      "likelyFalseNegative": true,
+      "note": "7 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/comments",
+      "page": "apps/web/app/comments/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 3,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/comments/orphans",
+          "handler": "apps/web/src/server/handlers/comments/orphans/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/comments/orphans/candidates",
+          "handler": "apps/web/src/server/handlers/comments/orphans/candidates/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 5,
+      "likelyFalseNegative": true,
+      "note": "5 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/chunks",
+      "page": "apps/web/app/chunks/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/chunks",
+          "handler": "apps/web/src/server/handlers/chunks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/collaborative",
+      "page": "apps/web/app/collaborative/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/collaborative",
+          "handler": "apps/web/src/server/handlers/collaborative/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/course-authoring/changelog",
+      "page": "apps/web/app/course-authoring/changelog/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/course-authoring",
+          "handler": "apps/web/src/server/handlers/course-authoring/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/course-authoring/report",
+      "page": "apps/web/app/course-authoring/report/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/course-authoring",
+          "handler": "apps/web/src/server/handlers/course-authoring/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/practice-studio",
+      "page": "apps/web/app/practice-studio/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/practice-studio/sessions",
+          "handler": "apps/web/src/server/handlers/practice-studio/sessions/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/resurface",
+      "page": "apps/web/app/resurface/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/resurface",
+          "handler": "apps/web/src/server/handlers/resurface/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/settings/account",
+      "page": "apps/web/app/settings/account/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/me",
+          "handler": "apps/web/src/server/handlers/me/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/shared",
+      "page": "apps/web/app/shared/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/share-channels",
+          "handler": "apps/web/src/server/handlers/share-channels/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/skill-graph",
+      "page": "apps/web/app/skill-graph/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/skill-graph",
+          "handler": "apps/web/src/server/handlers/skill-graph/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/srl",
+      "page": "apps/web/app/srl/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 2,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/srl/sessions",
+          "handler": "apps/web/src/server/handlers/srl/sessions/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/tags",
+      "page": "apps/web/app/tags/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 1,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/tags",
+          "handler": "apps/web/src/server/handlers/tags/route.ts",
+          "memberAdmitted": null
+        }
+      ],
+      "dynamicLiterals": 3,
+      "likelyFalseNegative": true,
+      "note": "3 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/verify",
+      "page": "apps/web/app/verify/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 1,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        },
+        {
+          "path": "/api/verify/certificate",
+          "handler": "apps/web/src/server/handlers/verify/certificate/route.ts",
+          "memberAdmitted": null
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/courses/authoring/import",
+      "page": "apps/web/app/courses/authoring/import/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/equilibrium",
+      "page": "apps/web/app/equilibrium/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/flexibility",
+      "page": "apps/web/app/flexibility/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/generation",
+      "page": "apps/web/app/generation/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/interactivity",
+      "page": "apps/web/app/interactivity/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/permissions",
+      "page": "apps/web/app/permissions/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": false
+    },
+    {
+      "href": "/review-ahead",
+      "page": "apps/web/app/review-ahead/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/settings/deletions",
+      "page": "apps/web/app/settings/deletions/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/share/bulk",
+      "page": "apps/web/app/share/bulk/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "2 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/step-up",
+      "page": "apps/web/app/step-up/page.tsx",
+      "verdict": "all-admit",
+      "refusing": 0,
+      "admitting": 1,
+      "unknownAdmission": 0,
+      "endpoints": [
+        {
+          "path": "/api/decks",
+          "handler": "apps/web/src/server/handlers/decks/route.ts",
+          "memberAdmitted": true
+        }
+      ],
+      "dynamicLiterals": 1,
+      "likelyFalseNegative": true,
+      "note": "1 literal(s) built in code: the routes behind those are not in this row"
+    },
+    {
+      "href": "/blueprints",
+      "page": "apps/web/app/blueprints/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/causal",
+      "page": "apps/web/app/causal/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/complex-problem-solving",
+      "page": "apps/web/app/complex-problem-solving/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/contrasting",
+      "page": "apps/web/app/contrasting/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/course-path",
+      "page": "apps/web/app/course-path/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/diagnostics/quality",
+      "page": "apps/web/app/diagnostics/quality/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/diagnostics/reliability",
+      "page": "apps/web/app/diagnostics/reliability/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/exports",
+      "page": "apps/web/app/exports/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 2,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/feedback-studio",
+      "page": "apps/web/app/feedback-studio/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/implementation-intentions",
+      "page": "apps/web/app/implementation-intentions/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/inquiry",
+      "page": "apps/web/app/inquiry/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/model-inquiry",
+      "page": "apps/web/app/model-inquiry/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/peer-instruction",
+      "page": "apps/web/app/peer-instruction/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/settings/browser",
+      "page": "apps/web/app/settings/browser/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/settings/device",
+      "page": "apps/web/app/settings/device/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/settings/direction",
+      "page": "apps/web/app/settings/direction/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/settings/platform-failures",
+      "page": "apps/web/app/settings/platform-failures/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/settings/policy",
+      "page": "apps/web/app/settings/policy/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/settings/shortcuts",
+      "page": "apps/web/app/settings/shortcuts/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/settings/updates",
+      "page": "apps/web/app/settings/updates/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/settings/windows",
+      "page": "apps/web/app/settings/windows/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/system-dynamics",
+      "page": "apps/web/app/system-dynamics/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/threshold",
+      "page": "apps/web/app/threshold/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    },
+    {
+      "href": "/zpd",
+      "page": "apps/web/app/zpd/page.tsx",
+      "verdict": "unresolved",
+      "refusing": 0,
+      "admitting": 0,
+      "unknownAdmission": 0,
+      "endpoints": [],
+      "dynamicLiterals": 0,
+      "likelyFalseNegative": true,
+      "note": "no /api literal found: a URL built in code or a path passed to a helper would not appear here"
+    }
+  ]
+}

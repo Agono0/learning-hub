@@ -495,7 +495,10 @@ function OutcomesSection({
               <fieldset className="mt-2 flex flex-wrap gap-3">
                 <legend className="sr-only">{o.outcome}</legend>
                 {lessons.map((l) => (
-                  <label key={l.slug} className="flex items-center gap-1 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
+                  <label
+                    key={l.slug}
+                    className="flex items-center gap-1 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11"
+                  >
                     <input
                       type="checkbox"
                       checked={chosen.has(l.slug)}
@@ -657,7 +660,9 @@ function PlanSection({ t, course }: { t: Translator; course: LhcfCourse }) {
               <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
                 <time dir="ltr">{b.date}</time>
                 <span>{b.lessonSlug}</span>
-                <span dir="auto">{t.t('a14.hand.plan.blockMinutes', { minutes: b.minutes })}</span>
+                <span dir="auto">
+                  {t.t('a14.hand.plan.blockMinutes', { minutes: b.minutes ?? 0 })}
+                </span>
                 {b.part && <Badge>{t.t('a14.hand.plan.part', b.part)}</Badge>}
                 {b.source === 'reference' && (
                   <Badge tone="accent">{t.t('a14.hand.plan.fromContent')}</Badge>

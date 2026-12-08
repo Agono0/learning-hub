@@ -15,7 +15,7 @@ import {
   type SettingsProfile,
 } from '@learning-hub/core/discover/profiles'
 import { sameValue } from '@learning-hub/core/discover/explain'
-import { Button } from '@/ui'
+import { Button } from '@/ui/Button'
 import { readStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { getDeviceIdentity } from '@/lib/device'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -126,7 +126,8 @@ export function ProfilesPanel() {
   return (
     <GlassPanel
       as="section"
-      aria-labelledby="profiles-title" data-settings-profiles
+      aria-labelledby="profiles-title"
+      data-settings-profiles
       radius={18}
       className="p-4 space-y-3"
     >

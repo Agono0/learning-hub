@@ -12,7 +12,8 @@ export const ar: Record<string, string> = {
     '{kb} ك.ب في {files, plural, zero {لا ملفات} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}}',
   'l11d.publish.languages': 'اللغات',
   'l11d.publish.noteLabel': 'ما الذي تغيّر',
-  'l11d.publish.noteHint': '{count} من {limit} حرفًا. يقرأ المتعلّمون هذا في سجل التغييرات.',
+  'l11d.publish.noteHint':
+    '{count, plural, zero {لا شيء} one {واحد} two {اثنان} few {#} many {#} other {#}} من {limit, plural, zero {لا أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}. يقرأ المتعلّمون هذا في سجل التغييرات.',
   'l11d.publish.handle': 'معرّفك',
   'l11d.publish.visibility': 'من يستطيع التثبيت',
   'l11d.publish.visibility.invite': 'يستطيع التثبيت من لديه دعوة فقط.',
@@ -23,11 +24,11 @@ export const ar: Record<string, string> = {
   'l11d.publish.linkConfirm': 'أفهم أن أي شخص لديه الرابط يستطيع تثبيت هذا القالب.',
   'l11d.publish.rights':
     'أنا صاحب هذا القالب أو أملك حق استخدام كل ما فيه، ولا يحتوي على بيانات شخصية.',
-  'l11d.publish.dryRun': 'افحص الحزمة',
-  'l11d.publish.dryRunOk': 'تم التحقق من الحزمة: {kb} ك.ب، البصمة {hash}. سيثبّتها الجهاز كما هي.',
+  'l11d.publish.dryRun': 'افحص العبوة',
+  'l11d.publish.dryRunOk': 'تم التحقق من العبوة: {kb} ك.ب، البصمة {hash}. سيثبّتها الجهاز كما هي.',
   'l11d.publish.dryRunUpdate':
-    'تم التحقق من الحزمة، لكن هذا التطبيق يحتاج إلى تحديث قبل أن يثبّتها.',
-  'l11d.publish.dryRunFailed': 'فشل فحص الحزمة عند {stage}: {message}',
+    'تم التحقق من العبوة، لكن هذا التطبيق يحتاج إلى تحديث قبل أن يثبّتها.',
+  'l11d.publish.dryRunFailed': 'فشل فحص العبوة عند {stage}: {message}',
   'l11d.publish.confirm': 'انشر الإصدار',
   'l11d.publish.publishing': 'جارٍ النشر',
   'l11d.publish.retry': 'حاول مجددًا',

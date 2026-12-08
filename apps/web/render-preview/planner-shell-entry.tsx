@@ -9,8 +9,8 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import PlannerPage from '../app/planner/page'
-import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalTimerProvider } from '@/lib/use-global-timer'
 
@@ -92,14 +92,16 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 
 function Harness() {
   return (
-    <Providers>
+    <LayoutTree>
       <GlobalTimerProvider>
-        <AppShell>
+        <>
           <PlannerPage />
-        </AppShell>
+        </>
       </GlobalTimerProvider>
-    </Providers>
+    </LayoutTree>,
   )
 }
 
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/planner')
 createRoot(document.getElementById('root')!).render(<Harness />)

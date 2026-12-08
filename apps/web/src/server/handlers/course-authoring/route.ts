@@ -100,9 +100,12 @@ import {
   checkLesson,
   type ExternalResult,
 } from '@learning-hub/core/authoring/link-check'
+import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
+
+export const access = { public: false, scope: 'workspace-member' } as const
 
 const WORKSPACE_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
 
@@ -284,12 +287,12 @@ const bodySchema = z.discriminatedUnion('action', [
 function requestScope(
   req: Request,
   opts: { allowMember?: boolean } = {},
-): { workspaceId: string; actorId: string; isOwner: boolean } {
+): { principal: Principal; workspaceId: string; actorId: string; isOwner: boolean } {
   const principal = requirePrincipal(req, opts)
   const workspaceId = new URL(req.url).searchParams.get('workspaceId') ?? ''
   if (!WORKSPACE_ID.test(workspaceId)) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, workspaceId)
-  return { workspaceId, actorId: principal.actorId, isOwner: principal.isOwner }
+  return { principal, workspaceId, actorId: principal.actorId, isOwner: principal.isOwner }
 }
 
 /** The language the caller reads, from the header the browser already sends. */
@@ -403,7 +406,9 @@ export const GET = withRoute(async (req: Request) => {
   // raw parameter is read before the schema so an anonymous caller is still refused for its
   // identity (401) before its parameters are judged (400).
   const learnerView = new URL(req.url).searchParams.get('view') === 'learner'
-  const { workspaceId, actorId, isOwner } = requestScope(req, { allowMember: learnerView })
+  // Both sides admit a member (#6115): the learner reads their own rows, and the author's side
+  // lists and reads only courses this account authored, which `assertAuthor` decides below.
+  const { workspaceId, actorId, isOwner } = requestScope(req, { allowMember: true })
   const query = readQuery(req, querySchema)
   const locale = localeOf(req)
 
@@ -416,6 +421,11 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ notes, outcomes })
   }
 
+  // The author's side. `assertAuthor` below is the whole question: the list is the caller's own
+  // authored courses, and a named course is checked against them before anything is read.
+  // #7803: the install-wide `courses.staff` gate that stood here refused a course's own author
+  // before `assertAuthor` ran, whenever their seat did not carry the capability somewhere in the
+  // install, and it refused nothing `assertAuthor` did not refuse first.
   if (!query.courseId || !query.edition) {
     return Response.json({ courses: authoredCourses(actorId) })
   }
@@ -443,7 +453,9 @@ export const GET = withRoute(async (req: Request) => {
   // exam, and counting it here would shift every later item onto the wrong key.
   const courseRowId = Number(courseId)
   const pinned =
-    Number.isSafeInteger(courseRowId) && courseRowId > 0 ? examItemsForCourse(courseRowId) : null
+    Number.isSafeInteger(courseRowId) && courseRowId > 0
+      ? examItemsForCourse({ workspaceId }, courseRowId)
+      : null
   const analysis = pinned
     ? itemAnalysis({
         items: examEligible(pinned.items),

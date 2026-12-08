@@ -1,0 +1,50 @@
+{
+  "$comment": "Closes whose landing commit did not name the issue. `scripts/check-close-proof.mjs` refuses a close whose cited commit's message does not name the issue, which is right: without it a close passes on any commit that happens to be on main. But a landing that forgot the number leaves an issue that is genuinely fixed and cannot be closed honestly - a hand close reds the gate, and a commit whose only content is the number is a cosmetic commit. So each such close gets one row here: the issue, the commit on main that fixed it, and the reason in a line. A row excuses nothing unless the close it audits cites that exact commit. Delete a row once the close it explains is old enough that nobody will re-audit it, and do not add one for an issue whose fix is not on main.",
+  "allow": [
+    {
+      "issue": 6650,
+      "commit": "abaa0fb800817979b6ff2918a9795630a087f62a",
+      "reason": "fixed by this commit, which changed buildManifest and its case and did not name the issue in its message"
+    },
+    {
+      "issue": 6521,
+      "commit": "b99b857e9f69827cb3e6cc25dd1e0c66c8ca8011",
+      "reason": "fixed by this commit, which trimmed the mount baseline to 10 and gave the gate its stale half, and did not name the issue in its message"
+    },
+    {
+      "issue": 6625,
+      "commit": "53739ab7dd882619efeaa640038386776eef9da9",
+      "reason": "fixed by this commit, which made the check compare the half a checkout can answer and say which half ran, and did not name the issue in its message"
+    },
+    {
+      "issue": 6767,
+      "commit": "fe7c445147b5399a786589929ce2ff5e2cb550e8",
+      "reason": "fixed by this commit, which gave the collection wrapper the executed-case floor this issue asks for, and named #5824 and #5947 instead"
+    },
+    {
+      "issue": 5109,
+      "commit": "f84728257fc5094ecdfa467703b9c37d483959ec",
+      "reason": "fixed by this commit, which gives a11y/settings.ts its caller in the appearance engine (packages/core/src/settings/appearance.ts:130) and drops it from the unreachable list, and whose message does not name the issue"
+    },
+    {
+      "issue": 5389,
+      "commit": "85ca2c193e989122ea7843895c1a2ba2c488f999",
+      "reason": "fixed by this commit, which replaced the last vi.mock of the @learning-hub/db package index with a real capability key across six suites, and named #4861 instead"
+    },
+    {
+      "issue": 2359,
+      "commit": "c1cf6aa9f2ad4686949b64ad8a092524b9278e21",
+      "reason": "fixed by this commit, which took the static import of the migration set out of packages/db/src/client.ts and made it a registry the migrations module installs, so the web server's db closures no longer carry 462 migration modules; its message names #6635 instead"
+    },
+    {
+      "issue": 6613,
+      "commit": "bac3d6466016adbdf8d7f72ee02410bd0ab94848",
+      "reason": "resolved by this commit, which deleted packages/core/src/focus/breaks/nudge.ts on purpose and recorded why in docs/wiring-backlog-focus.md:47 - the app auto-starts the break and never nudges, and the module's chime forms contradict the three-sounds rule in packages/core/src/focus/app-sounds.ts:5 - and whose message names neither the issue nor the module"
+    },
+    {
+      "issue": 5913,
+      "commit": "51cb48fab75579bba3a726030c8cf0a292c83686",
+      "reason": "fixed by this commit, which added all 62 permission-copy keys that were missing in both locales, so the permission block reads in Arabic instead of an Arabic frame around English sentences, and whose message does not name the issue"
+    }
+  ]
+}

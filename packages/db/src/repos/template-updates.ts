@@ -10,7 +10,11 @@
  * document and the change log travels with it.
  */
 import { and, desc, eq, inArray, lt } from 'drizzle-orm'
-import type { ChangeEntry, GeneratedSummary, InstallSnapshot } from '@learning-hub/core/template-package'
+import type {
+  ChangeEntry,
+  GeneratedSummary,
+  InstallSnapshot,
+} from '@learning-hub/core/template-package'
 import { getDb, type LearningHubDB } from '../client'
 import {
   templateInstallSnapshots,
@@ -24,11 +28,7 @@ import {
 export class TemplateUpdateError extends Error {
   constructor(
     readonly code:
-      | 'not-found'
-      | 'already-published'
-      | 'rights-required'
-      | 'bad-status'
-      | 'note-required',
+      'not-found' | 'already-published' | 'rights-required' | 'bad-status' | 'note-required',
     message: string,
   ) {
     super(message)
@@ -103,7 +103,10 @@ export function setReleaseNotes(
     .select()
     .from(templateReleases)
     .where(
-      and(eq(templateReleases.templateId, input.templateId), eq(templateReleases.version, input.version)),
+      and(
+        eq(templateReleases.templateId, input.templateId),
+        eq(templateReleases.version, input.version),
+      ),
     )
     .get()
   if (!existing) {
@@ -219,7 +222,11 @@ export function getInstallCheckState(
   installId: string,
   database: LearningHubDB = getDb(),
 ): InstallCheckState | null {
-  const row = database.select().from(templateInstalls).where(eq(templateInstalls.id, installId)).get()
+  const row = database
+    .select()
+    .from(templateInstalls)
+    .where(eq(templateInstalls.id, installId))
+    .get()
   if (!row) return null
   return {
     installId: row.id,
@@ -321,10 +328,7 @@ function fromRow(row: TemplateInstallSnapshotRow): InstallSnapshot {
   }
 }
 
-export function getSnapshot(
-  id: string,
-  database: LearningHubDB = getDb(),
-): InstallSnapshot | null {
+export function getSnapshot(id: string, database: LearningHubDB = getDb()): InstallSnapshot | null {
   const row = database
     .select()
     .from(templateInstallSnapshots)

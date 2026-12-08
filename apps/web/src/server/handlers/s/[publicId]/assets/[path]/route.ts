@@ -10,6 +10,8 @@ import { parseByteRange, siteAssetCacheControl, siteCsp } from '@learning-hub/co
 import { withRoute } from '@/lib/api'
 import { notFound } from '../../../../sites/guard'
 
+export const access = { public: true, scope: 'possession' } as const
+
 export const GET = withRoute(async (req: Request) => {
   const segments = new URL(req.url).pathname.split('/').filter(Boolean)
   const publicId = decodeURIComponent(segments[segments.indexOf('s') + 1] ?? '')

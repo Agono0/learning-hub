@@ -10,10 +10,12 @@
  * Access: `requirePrincipal` is the first call in both handlers, so a request with no credential is
  * 401 and nothing is minted or written for it.
  */
+import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { generateTmrEarcon } from '@learning-hub/core/circadian'
+import { db } from '@learning-hub/db/client'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
 import {
-  cardExists,
   getTmrCuesForSleepReplay,
   mintTmrCuesForRecentReviews,
   recordSleepTmrPlayback,
@@ -22,6 +24,13 @@ import {
 import { recordCircadianAudioSession } from '@learning-hub/db/repos/circadian'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace, sameDeckWorkspace } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const tmrPostSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('mint_cue'), cardId: z.number().int().positive() }),
@@ -54,12 +63,13 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, tmrPostSchema)
 
   switch (body.action) {
     case 'mint_cue': {
-      if (!cardExists(body.cardId)) throw new ApiError(404, 'card not found')
+      // A cue is minted for a card the caller can reach (#2421).
+      requireCardInWorkspace(body.cardId, principal.workspaceId)
       const cue = upsertTmrCue(body.cardId, generateTmrEarcon(body.cardId))
       return Response.json({ ok: true, cue })
     }
@@ -69,8 +79,20 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({ ok: true, minted })
     }
     case 'record_sleep_playback': {
-      recordSleepTmrPlayback(body.playedCardIds)
-      return Response.json({ ok: true, playedCount: body.playedCardIds.length })
+      // A cue belongs to its card, and a card's workspace is its deck's, so the list from the body
+      // is narrowed to the cards the caller can see before anything is recorded (#2421).
+      const mine = body.playedCardIds.length
+        ? await db
+            .select({ id: cards.id })
+            .from(cards)
+            .innerJoin(decks, eq(decks.id, cards.deckId))
+            .where(
+              and(inArray(cards.id, body.playedCardIds), sameDeckWorkspace(principal.workspaceId)),
+            )
+        : []
+      const ids = mine.map((row) => row.id)
+      recordSleepTmrPlayback(ids)
+      return Response.json({ ok: true, playedCount: ids.length })
     }
     case 'record_sleep_session': {
       // One row per finished night, so the night is on record even when no flush ran first.

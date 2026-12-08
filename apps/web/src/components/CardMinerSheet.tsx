@@ -15,6 +15,8 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Draft {
   sentence: string
@@ -37,6 +39,7 @@ export function CardMinerSheet({
   onClose: () => void
 }) {
   const qc = useQueryClient()
+  const { t } = useAppTranslator()
   const [text, setText] = useState(initialText)
   const [deckId, setDeckId] = useState<number | ''>('')
   const [picked, setPicked] = useState<Record<number, boolean>>({})
@@ -48,7 +51,12 @@ export function CardMinerSheet({
     }
   }, [open, initialText])
 
-  const { data: decksData } = useQuery<{ decks: DeckInfo[] }>({
+  const {
+    data: decksData,
+    isError: decksFailed,
+    error: decksError,
+    refetch: refetchDecks,
+  } = useQuery<{ decks: DeckInfo[] }>({
     queryKey: queryKeys.decks,
     queryFn: () => apiGet<{ decks: DeckInfo[] }>('/api/decks'),
     enabled: open,
@@ -57,7 +65,7 @@ export function CardMinerSheet({
   const mine = useMutation({
     // A refused AI request (plan limit) is shown as its own named state below, not as a toast.
     onError: (err) => {
-      if (!planLimitRefusal(err)) reportWriteFailure(err, 'your mined cards')
+      if (!planLimitRefusal(err)) reportWriteFailure(err, 'failure.what.minedCards')
     },
     mutationFn: (mode: 'ai' | 'manual') =>
       apiSend<{ ok: boolean; usedAI: boolean; needsSetup?: boolean; drafts: Draft[] }>(
@@ -67,7 +75,7 @@ export function CardMinerSheet({
       ),
   })
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your mined cards'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.minedCards'),
     mutationFn: async (drafts: Draft[]) => {
       let saved = 0
       for (const d of drafts) {
@@ -150,26 +158,36 @@ export function CardMinerSheet({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            className="input w-52"
-            value={deckId}
-            onChange={(e) => setDeckId(e.target.value ? Number(e.target.value) : '')}
-          >
-            <option value="">Save to deck…</option>
-            {(decksData?.decks ?? []).map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-          <Button
-            onClick={() => save.mutate(chosen)}
-            disabled={deckId === '' || chosen.length === 0 || save.isPending}
-          >
-            Save {chosen.length || ''} card{chosen.length === 1 ? '' : 's'}
-          </Button>
-        </div>
+        {/* The deck picker is this read. A failed read left an empty picker and a Save button that
+            could never enable, so mining looked broken with nothing said. */}
+        {decksFailed ? (
+          <LocalizedLoadFailure
+            error={decksError}
+            what={t('failure.what.decks')}
+            onRetry={() => void refetchDecks()}
+          />
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              className="input w-52"
+              value={deckId}
+              onChange={(e) => setDeckId(e.target.value ? Number(e.target.value) : '')}
+            >
+              <option value="">Save to deck…</option>
+              {(decksData?.decks ?? []).map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            <Button
+              onClick={() => save.mutate(chosen)}
+              disabled={deckId === '' || chosen.length === 0 || save.isPending}
+            >
+              Save {chosen.length || ''} card{chosen.length === 1 ? '' : 's'}
+            </Button>
+          </div>
+        )}
       </div>
     </Sheet>
   )

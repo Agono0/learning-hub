@@ -14,6 +14,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { BillingScreen } from '@/components/BillingScreen'
 import { BillingSettings } from '@/components/BillingSettings'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
@@ -51,9 +52,9 @@ const summaryPopulated = {
     subtotals: [
       {
         currency: 'EGP',
-        net: '1250.00 EGP',
-        tax: '175.00 EGP',
-        gross: '1425.00 EGP',
+        netMinor: 125_000,
+        taxMinor: 17_500,
+        grossMinor: 142_500,
         invoiceCount: 3,
       },
     ],
@@ -255,10 +256,16 @@ document.body.className =
 
 // The page shell the app layout gives these routes: the component itself owns no outer padding.
 // The Arabic catalog is a lazy chunk in the app; wait for it so the first paint is already Arabic.
+// The route this entry stands in for: the shell highlights Billing rather than billing-screen.html.
+setHarnessPathname(screen === 'settings' ? '/settings/billing' : '/billing')
+
+// The layout's own tree, not a bare <main>: the shot is the app's chrome, glass layer and provider
+// tree around the page (#8002). The page's own outer padding still comes from the layout, so the
+// wrapper that used to sit here is gone.
 void ensureCatalog(lang).then(() => {
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <main className="mx-auto w-full max-w-3xl px-4 py-6">
+    <LayoutTree>
       {screen === 'settings' ? <BillingSettings /> : <BillingScreen />}
-    </main>,
+    </LayoutTree>,
   )
 })

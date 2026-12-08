@@ -1,7 +1,11 @@
 # Page render sweep
 
-Photographs **every page** in `apps/web/app`, at 360 and 1280, in light and dark, and records what
-each one did. It exists because a page can bundle and still be broken: `/online` shipped
+Photographs every page in `apps/web/app` that this harness can mount (216 of 296 today), at 360 and
+1280, in light and dark, and records what each one did. The 80 it cannot mount are server
+components: no client root, so nothing to render into a div. They get a `server-component` row and
+no frame, never a silent drop.
+
+It exists because a page can bundle and still be broken: `/online` shipped
 `<InstalledThemesPanel />` with no import, `/planner` shipped `useEffect` and `hydratePlannerDay`
 with no import. esbuild bundles all of that happily. A render does not.
 
@@ -31,6 +35,58 @@ node render-preview/sweep/sweep.cjs --from=60 --limit=40 --shoot   # a batch, wh
 
 A full run is about three seconds per page for four variants, so ~12 minutes for the app. Run it in
 batches if your session has a time limit; each batch re-bundles only what it shoots.
+
+## States: the shots a plain load cannot take
+
+A route shot is the page on load. The states where layout and copy break first need something the
+page does not do by itself: a fixture, a media feature, a theme, a panel. Each one is a file in
+`states/`, and the state says which routes it applies to.
+
+```bash
+cd apps/web
+node render-preview/sweep/build-css-sweep.mjs
+node render-preview/sweep/sweep.cjs --states=e-ink,reduced-motion,arabic --shoot --pages=app/scene/
+```
+
+A state file is the schema documented at the top of `sweep.cjs` (`viewports`, `themes`, `motion`,
+`lang`/`dir`, `click`, `focus`, `print`, `scroll`, `fixtures`, `fail`, `storage`, `battery`,
+`routes`, `probe`, `expect`).
+
+**A state is only shot when it was reached.** Every `probe`, `expect.selector`, `expect.text`,
+`expect.absent`, `focus` and `click` must hold after the page settles. A miss writes the shot with
+`reached: false`, prints `STATE NOT REACHED` with the selector and what it saw, and makes the run
+exit 1. The probes are `e-ink` (the class and the paper background), `motion-settled` (reduced
+motion on, and no text left at opacity 0), `arabic` (RTL and Arabic on the page), `empty` (an empty
+surface), `error` (a refusal) and `print` (print media). A selector that stops matching fails the
+run instead of photographing the loaded screen and calling it evidence.
+
+**Every shot names the state it is.** `<slug>-<state>-<width>-<theme>.png`, and the baseline row
+carries `state` and `reached`.
+
+## Claims: one command per board task
+
+`claims.json` maps a board task id (`RV-3`, `DT-8`, `AMB-4`) to the routes and states whose pictures
+answer it. `--plan` prints the matrix without a browser, and its command column is the one command
+that regenerates that claim's shots:
+
+```bash
+cd apps/web
+node render-preview/sweep/sweep.cjs --plan               # every claim: routes, states, shots
+node render-preview/sweep/sweep.cjs --plan --claim=RV-3
+node render-preview/sweep/sweep.cjs --claim=RV-3 --shoot
+```
+
+A baseline row written that way carries `claim: "<id>"`, so nobody has to guess which preset
+produced a picture.
+
+`--plan` counts frames only on pages the harness can render, and prints `routes` next to `mount` for
+that reason: the difference is the part of a claim no frame will answer. Below the table it lists
+those routes per claim. `verdicts/section-5-renders.md` section 5 keeps the same list with what it
+costs, so the gap is written down rather than found later.
+
+`--manifest` writes the coverage requirement as JSON (`coverage.json`, one row per route with the
+states it owes and why), which is what a lab shooting the built app works from. `COVERAGE.md` says
+what each frame has to show; the manifest says what to shoot.
 
 ## Output
 
@@ -86,21 +142,28 @@ renders only under `--lenient` keeps its crash on the record as "renders only wi
 
 ## Baseline (reading and scene routes)
 
-`baseline.json` is the committed record of the eight reading and scene pages: one row per page per
-variant (1280 and 360, light and dark) with `status`, `crashed`, `empty`, `errors`, `nodes`,
-`textLen`, the computed `bg` and `fg`, and `scrollWidth` against `clientWidth`. It holds nothing that
-changes between two runs of one commit, so a page that newly crashes, empties or overflows at 360 shows
-up as a diff in the PR that causes it.
+`baseline.json` is the committed record of the twelve reading and scene pages: one row per page per
+variant (1280 and 360, light and dark) with `status`, `crashed`, `empty`, `reached`, `errors`,
+`nodes`, `textLen`, the computed `bg` and `fg`, and `scrollWidth` against `clientWidth`. It holds
+nothing that changes between two runs of one commit, so a page that newly crashes, empties or
+overflows at 360 shows up as a diff in the PR that causes it.
 
 Taken 2026-12-04 at origin/main `54181d612` plus this slice's harness changes (Chromium from
 `/usr/bin/google-chrome`, node 22, CSS built with `build-css-sweep.mjs`). Two runs were byte-identical.
 
+Those rows predate the state axes and the `lh-theme` seed (a light shot used to leave the app's own
+theme key unset), so they describe the mount and the overflow and not yet the e-ink or reduced-motion
+frames. Regenerate them with the one command the claim prints:
+
 ```bash
 cd apps/web
 node render-preview/sweep/build-css-sweep.mjs
-node render-preview/sweep/sweep.cjs --shoot --baseline=render-preview/sweep/baseline.json \
-  --pages=app/reading/page.tsx,app/reading/studio/,app/reading/lists/,app/reading/split/,app/reading/highlights/,app/reading/book/,app/scene/
+node render-preview/sweep/sweep.cjs --claim=READ-6 --shoot --baseline=render-preview/sweep/baseline.json
+node render-preview/sweep/sweep.cjs --claim=AMB-4 --shoot --baseline=render-preview/sweep/baseline.json \
+  --baseline-merge
 ```
+
+`--baseline-merge` adds or replaces one claim's rows and leaves every other row as it was.
 
 `seeds/<slug>.json` seeds that page's localStorage automatically (`reading-lists`, `reading-split`).
 `/reading/book/[id]` is a thin server page, so the sweep mounts its client child `ReaderBookRoute`

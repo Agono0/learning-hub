@@ -148,12 +148,25 @@ export function probeLiveness(
 /* Why was this origin refused?                                                */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Why the guard would or would not call an origin same-origin, as the facts rather than a sentence
+ * (#7903): the panel that reports a 403 composes the words in the reader's language.
+ */
+export type OriginWhy =
+  | { code: 'same' }
+  | { code: 'notUrl' }
+  | { code: 'scheme'; protocol: string }
+  | { code: 'userinfo' }
+  | { code: 'path' }
+  | { code: 'query' }
+  | { code: 'host'; originHost: string; host: string }
+  | { code: 'port'; originPort: string; hostPort: string }
+
 export interface OriginProbe {
   origin: string
   host: string
   sameOrigin: boolean
-  /** The reason in a sentence, which is the part a caller reporting a 403 needs. */
-  reason: string
+  why: OriginWhy
 }
 
 /**
@@ -169,25 +182,23 @@ export function probeOrigin(origin: string, host: string): OriginProbe {
   try {
     parsed = new URL(origin)
   } catch {
-    return { origin, host, sameOrigin: false, reason: 'not a URL, so no request could carry it' }
+    return { origin, host, sameOrigin: false, why: { code: 'notUrl' } }
   }
   const same = sameOrigin(origin, { hostname, port })
   if (same) {
-    return { origin, host, sameOrigin: true, reason: 'the origin names this host and port' }
+    return { origin, host, sameOrigin: true, why: { code: 'same' } }
   }
-  const why = (): string => {
-    if (parsed!.protocol !== 'http:') {
-      return `the guard compares http: origins only, and this one is ${parsed!.protocol}`
-    }
-    if (parsed!.username || parsed!.password) return 'an origin may not carry userinfo'
-    if (parsed!.pathname !== '/') return 'an origin may not carry a path'
-    if (parsed!.search || parsed!.hash) return 'an origin may not carry a query or a fragment'
+  const why = (): OriginWhy => {
+    if (parsed!.protocol !== 'http:') return { code: 'scheme', protocol: parsed!.protocol }
+    if (parsed!.username || parsed!.password) return { code: 'userinfo' }
+    if (parsed!.pathname !== '/') return { code: 'path' }
+    if (parsed!.search || parsed!.hash) return { code: 'query' }
     if (parsed!.hostname.replace(/\.$/, '').toLowerCase() !== hostname) {
-      return `the origin names ${parsed!.hostname}, not ${hostname}`
+      return { code: 'host', originHost: parsed!.hostname, host: hostname }
     }
-    return `the port is ${parsed!.port || '80'} and this host listens on ${port || '80'}`
+    return { code: 'port', originPort: parsed!.port || '80', hostPort: port || '80' }
   }
-  return { origin, host, sameOrigin: false, reason: why() }
+  return { origin, host, sameOrigin: false, why: why() }
 }
 
 function splitHost(host: string): [string, string] {

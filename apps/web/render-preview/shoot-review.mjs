@@ -173,6 +173,9 @@ for (const state of states) {
       })
 
       const file = path.join(out, `review-${state}-${lang}-${theme}-${width}.png`)
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: file, fullPage: true })
       const row = { state, lang, theme, width, file, errors: errors.slice(0, 4), ...numbers }
       rows.push(row)

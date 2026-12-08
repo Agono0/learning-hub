@@ -39,6 +39,7 @@ import {
 } from '@learning-hub/core/focus/breaks/break-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 function mmss(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60)
@@ -74,6 +75,7 @@ export function BreakPanel({
     <section
       className="panel flex flex-col items-center gap-3 p-10 text-center opacity-90"
       aria-label={t('focus.break.title')}
+      data-testid="focus-break-panel"
       data-break-scene={dimsScene()}
     >
       <Coffee className="h-6 w-6 text-tertiary" aria-hidden="true" />
@@ -178,7 +180,12 @@ export function WrapUpPanel({
   if (view.shortVersion) {
     // AMB-1600 rule 5: under 2 minutes there is nothing to summarize.
     return (
-      <section className="panel space-y-3 p-6 text-center" aria-label={t('focus.wrapup.title')}>
+      <GlassPanel
+        as="section"
+        radius={18}
+        className="space-y-3 p-6 text-center"
+        aria-label={t('focus.wrapup.title')}
+      >
         <p className="text-sm">{t('focus.wrapup.short')}</p>
         <button
           type="button"
@@ -187,7 +194,7 @@ export function WrapUpPanel({
         >
           {t('focus.wrapup.close')}
         </button>
-      </section>
+      </GlassPanel>
     )
   }
 
@@ -204,6 +211,7 @@ export function WrapUpPanel({
       className="panel space-y-4 p-6 transition-opacity"
       style={{ transitionDuration: `${view.fadeMs}ms` }}
       aria-label={t('focus.wrapup.title')}
+      data-testid="focus-wrapup"
     >
       <h2 className="text-sm font-semibold text-strong">{t('focus.wrapup.title')}</h2>
       <p className="text-sm" data-wrap-up-wording="">

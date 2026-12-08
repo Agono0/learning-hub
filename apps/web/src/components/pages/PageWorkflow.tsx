@@ -7,8 +7,10 @@ import { MAX_REVIEW_NOTE, MAX_REVIEWERS } from '@learning-hub/core/pages/review'
 import { MotionSurface } from '@/motion'
 import { pagesRequest } from '@/lib/pages-api'
 import { HubApiError } from '@/lib/transport'
+import { PageReviewRequests } from './PageReviewRequests'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /**
  * The page workflow bar (spec 04.35 PGS-460 to PGS-465): the status chip with its menu, a review
@@ -48,12 +50,12 @@ interface WorkflowData {
 const CHIP: Record<StatusColor, string> = {
   neutral:
     'border-neutral-300 bg-neutral-100 text-neutral-700 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-200',
-  sky: 'border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200',
+ sky: 'border-sky-500/30 bg-sky-500/10 text-status-info-text',
   amber:
-    'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200',
+    'border-amber-300 bg-amber-50 text-status-warning-text dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200',
   emerald:
-    'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200',
-  rose: 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200',
+    'border-emerald-300 bg-emerald-50 text-status-success-text dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200',
+  rose: 'border-rose-300 bg-rose-50 text-danger-text dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200',
   violet:
     'border-violet-300 bg-violet-50 text-violet-800 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200',
 }
@@ -170,7 +172,7 @@ export function PageWorkflow({
 
   if (failed)
     return wrap(
-      <div role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+      <div role="alert" className="text-sm text-danger-text">
         <p>{t('workflow.error.load')}</p>
         <button type="button" className={`${BUTTON} mt-2`} onClick={() => void load()}>
           {t('workflow.retry')}
@@ -216,22 +218,22 @@ export function PageWorkflow({
         {data.verified.state === 'verified' && data.verified.until ? (
           <span
             data-testid="verified-badge"
-            className="inline-flex items-center gap-1 rounded-full border border-emerald-300 px-2 py-0.5 text-xs text-emerald-800 dark:border-emerald-700 dark:text-emerald-200"
+            className="inline-flex items-center gap-1 rounded-full border border-emerald-300 px-2 py-0.5 text-xs text-status-success-text dark:border-emerald-700 dark:text-emerald-200"
           >
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
             {t('workflow.verified.until', { date: when(data.verified.until) })}
           </span>
         ) : data.verified.state === 'invalidated' ? (
-          <span className="text-xs text-amber-700 dark:text-amber-300">
+          <span className="text-xs text-status-warning-text">
             {t('workflow.verified.invalidated')}
           </span>
         ) : data.verified.state === 'expired' ? (
-          <span className="text-xs text-amber-700 dark:text-amber-300">
+          <span className="text-xs text-status-warning-text">
             {t('workflow.verified.expired')}
           </span>
         ) : null}
         {data.freshness.outdated ? (
-          <span data-testid="outdated-note" className="text-xs text-amber-700 dark:text-amber-300">
+          <span data-testid="outdated-note" className="text-xs text-status-warning-text">
             {t('workflow.freshness.outdated', { count: data.freshness.overdueDays })}
           </span>
         ) : null}
@@ -304,7 +306,7 @@ export function PageWorkflow({
           </label>
           <label className="grid gap-1 text-xs">
             {t('workflow.review.due')}
-            <input
+            <TemporalInput
               type="date"
               value={due}
               onChange={(e) => setDue(e.target.value)}
@@ -351,7 +353,7 @@ export function PageWorkflow({
             </p>
           ) : null}
           {review.changedSinceRequest ? (
-            <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+            <p className="mt-1 text-xs text-status-warning-text">
               {t('workflow.review.changed')}
             </p>
           ) : null}
@@ -456,8 +458,9 @@ export function PageWorkflow({
           </button>
         )}
       </div>
+      <PageReviewRequests workspaceId={workspaceId} pageId={pageId} readOnly={readOnly} t={t} />
       {message ? (
-        <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-2 text-xs text-danger-text">
           {message}
         </p>
       ) : null}

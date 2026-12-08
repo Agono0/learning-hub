@@ -1,10 +1,17 @@
 /**
  * The deletion sweep starts in the web app's process (spec 22.17, REL-1905).
  *
- * Two things are checked here, and the second is the one that matters: that `register()` actually
+ * Two things are checked here, and the second is the one that matters: that the web host's boot hook
  * starts a sweep, and that neither host carries its own copy of the order of operations. A second
  * implementation is how one host keeps the pause check and the other forgets it, so the wiring test
  * reads both hosts' sources and refuses a `setInterval` in either.
+ *
+ * The hook is `src/instrumentation-node.ts`, reached from `src/instrumentation.ts` behind its
+ * `NEXT_RUNTIME === 'nodejs'` test. The boot wiring is read from that source rather than driven
+ * through `register()` for two reasons: driving it boots the whole Node runtime (migrations,
+ * catalogs, the backup ticker) inside a unit test, and the version of this file that did drive
+ * `register()` imported the root-level `apps/web/instrumentation.ts`, which Next ignores once the app
+ * has a `src` directory - so it was green about a file no deployment ever loaded. That file is gone.
  */
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -22,17 +29,21 @@ const repoFile = (relative: string) => readFileSync(join(WEB, relative), 'utf8')
 afterEach(async () => {
   const { stopDeletionSweep } = await import('../src/server/deletion-sweep')
   stopDeletionSweep()
-  delete process.env.LEARNING_HUB_DELETION_SWEEP
-  delete process.env.NEXT_RUNTIME
 })
 
 describe('the web app deletion sweep', () => {
-  it('starts a sweep when Next calls register()', async () => {
-    const { deletionSweepRunning } = await import('../src/server/deletion-sweep')
-    const { register } = await import('../instrumentation')
-    expect(deletionSweepRunning()).toBe(false)
-    await register()
-    expect(deletionSweepRunning()).toBe(true)
+  it('starts from the boot hook Next calls, and only when its switch says on', () => {
+    const hook = repoFile('src/instrumentation-node.ts')
+    // The Node half is only reached from the hook Next loads, behind its runtime test.
+    expect(repoFile('src/instrumentation.ts')).toContain("process.env.NEXT_RUNTIME === 'nodejs'")
+    expect(repoFile('src/instrumentation.ts')).toContain("import('./instrumentation-node')")
+    // Called from registerNodeRuntime, not defined and left unused.
+    expect(hook).toContain('await startDeletionSweep()')
+    // Off by default: the switch has to say `on`, and the old inverse variable is not consulted.
+    expect(hook).toContain("if (process.env.LH_DELETION_TICK !== 'on') return")
+    expect(hook).not.toContain('LEARNING_HUB_DELETION_SWEEP')
+    // The address is the owner's own, resolved per notice rather than once at boot.
+    expect(hook).toContain('start({ mailAddress: () => ownerMailAddress() })')
   })
 
   it('starts one sweep per process, not one per call', async () => {
@@ -41,15 +52,15 @@ describe('the web app deletion sweep', () => {
     expect(startDeletionSweep({ intervalMs: 60_000 }).started).toBe(false)
   })
 
-  it('does not start in an edge runtime, and does not start when told not to sweep here', async () => {
-    const { deletionSweepRunning } = await import('../src/server/deletion-sweep')
-    const { register } = await import('../instrumentation')
-    process.env.NEXT_RUNTIME = 'edge'
-    await register()
-    delete process.env.NEXT_RUNTIME
+  it('reports whether it is running, and stops when told to', async () => {
+    const { deletionSweepRunning, startDeletionSweep, stopDeletionSweep } = await import(
+      '../src/server/deletion-sweep'
+    )
+    stopDeletionSweep()
     expect(deletionSweepRunning()).toBe(false)
-    process.env.LEARNING_HUB_DELETION_SWEEP = 'off'
-    await register()
+    startDeletionSweep({ intervalMs: 60_000 })
+    expect(deletionSweepRunning()).toBe(true)
+    stopDeletionSweep()
     expect(deletionSweepRunning()).toBe(false)
   })
 

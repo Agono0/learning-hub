@@ -17,7 +17,15 @@ import {
 } from '@learning-hub/db/repos/exam-blueprints'
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest } from '../_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace } from '../_shared'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 const createSchema = z.object({
   profileId: z.number().int().positive(),
@@ -28,7 +36,7 @@ const createSchema = z.object({
 
 /** GET /api/exam-profiles/templates. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   return Response.json({
     templates: listExamBlueprints({ workspaceId }).map((t) => ({
       id: t.id,
@@ -45,7 +53,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/exam-profiles/templates. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const body = await readJson(req, createSchema)
   const profile = examProfilesRepo.getExamProfile(body.profileId, { workspaceId })
   if (!profile) throw new ApiError(404, 'Exam profile not found', undefined, 'profile_not_found')

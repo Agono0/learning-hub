@@ -7,6 +7,7 @@
  * it replaced so `theme-lifecycle.ts` can offer a rollback inside its window.
  */
 import { desc, eq } from 'drizzle-orm'
+import { inReadScope, requireContentScope, type ContentScope } from './content-scope'
 import { getDb, type LearningHubDB } from '../client'
 import { onlineThemes, type OnlineThemeRow } from '../schema'
 import type { Transaction } from '../transaction'
@@ -17,9 +18,14 @@ type Db = LearningHubDB | Transaction
 export type { OnlineThemeRow }
 
 /** Every installed theme, most recently touched first. */
-export function listInstalledThemes(database?: Db): OnlineThemeRow[] {
+export function listInstalledThemes(database?: Db, scope?: ContentScope): OnlineThemeRow[] {
   const conn = database ?? getDb()
-  return conn.select().from(onlineThemes).orderBy(desc(onlineThemes.updatedAt)).all()
+  const query = conn.select().from(onlineThemes)
+  // A theme installed in another named workspace is not this caller's (#7089).
+  const rows = scope
+    ? query.where(inReadScope(onlineThemes.workspaceId, scope.workspaceId))
+    : query
+  return rows.orderBy(desc(onlineThemes.updatedAt)).all()
 }
 
 export function getInstalledTheme(themeId: string, database?: Db): OnlineThemeRow | null {
@@ -44,7 +50,12 @@ export interface InstallThemeInput {
  * An update keeps the version and manifest it replaced, which is what a rollback restores; a first
  * install leaves both null. Returns the row as stored.
  */
-export function installTheme(input: InstallThemeInput, database?: Db): OnlineThemeRow {
+export function installTheme(
+  scope: ContentScope,
+  input: InstallThemeInput,
+  database?: Db,
+): OnlineThemeRow {
+  const workspaceId = requireContentScope(scope, 'installTheme')
   const conn = database ?? getDb()
   const now = new Date().toISOString()
   const existing = getInstalledTheme(input.themeId, conn)
@@ -73,6 +84,7 @@ export function installTheme(input: InstallThemeInput, database?: Db): OnlineThe
   conn
     .insert(onlineThemes)
     .values({
+      workspaceId,
       themeId: input.themeId,
       name: input.name,
       version: input.version,

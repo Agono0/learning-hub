@@ -8,6 +8,12 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { conflict, notFound, pageAction, pageScope } from '../../../../_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 type Context = { params: Promise<{ id: string; suggestionId: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {

@@ -5,9 +5,9 @@
  * `audit.read` is refused before either read happens.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
-import { mkdtempSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { ownerHeaders, makeTestOwner } from './helpers/principal'
 import { mintRestrictedKey } from './helpers/restricted-principal'
 
@@ -49,5 +49,31 @@ describe('admin storage', () => {
 
   it('refuses a key that does not hold audit.read', async () => {
     expect((await call(tenantId, keyHeaders)).status).toBe(403)
+  })
+
+  it('refuses rather than reporting zero bytes when the restore points cannot be read', async () => {
+    // The directory is there and cannot be opened, which is not the same fact as "no restore points
+    // yet": zero bytes is a value this workspace really can have, so the read must not invent it
+    // (#7983).
+    //
+    // This case needs a filesystem that honours mode bits. As root, `chmod 000` does not stop the
+    // read, the route answers 200, and this test fails loudly rather than passing silently - which is
+    // the only acceptable direction. If it ever has to run as root, replace the chmod with a fake
+    // `nodeFs()` that throws `EACCES`; do not delete the case, because the refusal is the behaviour
+    // the route exists to have.
+    const dir = join(
+      dirname(process.env.LEARNING_HUB_DB as string),
+      'workspace-restore-points',
+      pageWorkspaceId,
+    )
+    mkdirSync(dir, { recursive: true })
+    chmodSync(dir, 0o000)
+    try {
+      const res = await call(pageWorkspaceId, ownerHeaders())
+      expect(res.status).toBe(500)
+      expect(((await res.json()) as { code?: string }).code).toBe('restore_points_unreadable')
+    } finally {
+      chmodSync(dir, 0o700)
+    }
   })
 })

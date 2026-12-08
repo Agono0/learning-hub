@@ -11,6 +11,12 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const buddyActionSchema = z.object({
   action: z.enum(['nudge', 'invite', 'mark_read']),
   id: z.number().int().optional(),

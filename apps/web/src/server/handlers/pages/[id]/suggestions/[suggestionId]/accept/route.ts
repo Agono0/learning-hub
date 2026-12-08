@@ -17,6 +17,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { conflict, notFound, pageAction, pageScope, scopedPage } from '../../../../_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 type Context = { params: Promise<{ id: string; suggestionId: string }> }
 
 const bodySchema = z.object({ blockText: z.string().max(200000).optional() }).strict()

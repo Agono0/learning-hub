@@ -14,6 +14,12 @@ import * as trustedPeersRepo from '@learning-hub/db/repos/trusted-peers'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireOwnerPrincipal } from '../access'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const renameSchema = z.object({
   pairId: z.string().min(1).max(64),
   alias: z.string().max(80).nullable().optional(),

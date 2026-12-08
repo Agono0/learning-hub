@@ -1,5 +1,5 @@
 /**
- * Learning HUB server — HTTP helpers: zod body/query parsing and the error
+ * Learning HUB server — HTTP helpers: body and query parsing and the error
  * envelope shared with the web app (`{ error, detail? }` + 400/404/500 mapping).
  *
  * The envelope, the body cap and the error mapping are core's
@@ -8,7 +8,7 @@
  * package stays Next-free.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { z } from 'zod'
+import { validateTzOffsetQueryText } from '@learning-hub/core/platform-api-envelope'
 import {
   INVALID_BODY_CODE,
   INVALID_BODY_MESSAGE,
@@ -16,6 +16,7 @@ import {
   INVALID_JSON_MESSAGE,
   INVALID_QUERY_CODE,
   INVALID_QUERY_MESSAGE,
+  type JsonBodySchema,
   MAX_BODY_BYTES,
   PAYLOAD_TOO_LARGE_MESSAGE,
   PAYLOAD_TOO_LARGE_STATUS,
@@ -61,13 +62,13 @@ export function jsonError(
 }
 
 /**
- * Read the request body as JSON and validate it with the given zod schema.
+ * Read the request body as JSON and validate it with the given schema.
  * Throws ApiError(400) with flattened issues as `detail` on a malformed or invalid body, and
  * ApiError(413) when the body is over the byte limit (1 MiB unless `opts.maxBytes` raises it).
  */
 export async function readJson<T>(
   req: IncomingMessage,
-  schema: z.ZodType<T>,
+  schema: JsonBodySchema<T>,
   opts: { maxBytes?: number } = {},
 ): Promise<T> {
   const limit = opts.maxBytes ?? MAX_BODY_BYTES
@@ -105,10 +106,29 @@ export async function readJson<T>(
 }
 
 /**
- * Validate a URL's query string with the given zod schema (zod-coerced
+ * Read a timezone offset from the query string with the window the tree shares, without making the
+ * offset a schema-library field inside a query object (#6934): the raw value is narrowed by the core
+ * validator, so the decimal-digits rule stays in one place and this reader keeps its own envelope.
+ * A missing parameter reads as no offset, the same as an empty one.
+ */
+export function readTzOffsetQuery(url: URL, param = 'tzOffset'): number {
+  const result = validateTzOffsetQueryText(url.searchParams.get(param) ?? '')
+  if ('issues' in result) {
+    throw new ApiError(
+      400,
+      INVALID_QUERY_MESSAGE,
+      result.issues.map((issue) => ({ path: issue.path.map(String).join('.'), message: issue.message })),
+      INVALID_QUERY_CODE,
+    )
+  }
+  return result.data
+}
+
+/**
+ * Validate a URL's query string with the given schema (zod-coerced
  * primitives; query values are always strings). Throws ApiError(400) on failure.
  */
-export function readQuery<T>(url: URL, schema: z.ZodType<T>): T {
+export function readQuery<T>(url: URL, schema: JsonBodySchema<T>): T {
   const raw = Object.fromEntries(url.searchParams.entries())
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {

@@ -69,10 +69,25 @@ describe('overlapLine', () => {
 })
 
 describe('tutoring helpers', () => {
-  it('reads a clock both ways', () => {
-    expect(clockLabel(0)).toBe('00:00')
-    expect(clockLabel(18 * 60 + 30)).toBe('18:30')
-    expect(clockLabel(23 * 60 + 59)).toBe('23:59')
+  it('writes the clock in the digits the reader chose, not always Latin', () => {
+    // English keeps Western digits, and the padding is a Western zero.
+    expect(clockLabel(0, 'en', 'latn')).toBe('00:00')
+    expect(clockLabel(18 * 60 + 30, 'en', 'latn')).toBe('18:30')
+    expect(clockLabel(23 * 60 + 59, 'en', 'latn')).toBe('23:59')
+    // An Arabic-Indic reader gets Arabic-Indic digits, and the padding is their own zero: the
+    // `padStart` this replaced wrote 18:05 as "١٨:0٥", one figure in two numbering systems.
+    expect(clockLabel(0, 'ar', 'arab')).toBe('٠٠:٠٠')
+    expect(clockLabel(18 * 60 + 30, 'ar', 'arab')).toBe('١٨:٣٠')
+    expect(clockLabel(18 * 60 + 5, 'ar', 'arab')).toBe('١٨:٠٥')
+    expect(clockLabel(23 * 60 + 59, 'ar', 'arab')).toBe('٢٣:٥٩')
+    // An explicit preference wins over the locale in both directions.
+    expect(clockLabel(18 * 60 + 30, 'ar', 'latn')).toBe('18:30')
+    expect(clockLabel(18 * 60 + 30, 'en', 'arab')).toBe('١٨:٣٠')
+    // The end of the day stays the end of the day rather than rolling over to 00:00.
+    expect(clockLabel(24 * 60, 'en', 'latn')).toBe('24:00')
+  })
+
+  it('reads a clock back from a time input, which is a value and not text', () => {
     expect(clockMinutes('09:05')).toBe(545)
     expect(clockMinutes('18:30')).toBe(1110)
     expect(Number.isNaN(clockMinutes(''))).toBe(true)

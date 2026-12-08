@@ -12,6 +12,9 @@ import {
   getPagePermissionSettings,
   setPageLinkAccess,
 } from '@learning-hub/db/repos/page-permissions'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 import {
   availableStates,
   setLinkState,
@@ -20,6 +23,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, refuse, routeId, scopedPage, type IdContext } from '../../_collab'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.invite',
+} as const
 
 /** A fresh address, so a revoked link stops working the moment the state is turned back on. */
 const newAddress = () => globalThis.crypto.randomUUID()
@@ -34,7 +43,6 @@ function currentLink(pageId: string): LinkAccess {
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   return pageAction(() => {
@@ -55,12 +63,11 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
-    scopedPage(pageId, workspaceId)
+    const stored = scopedPage(pageId, workspaceId)
     const settings = getPagePermissionSettings(pageId)
     const next = setLinkState({
       link: currentLink(pageId),
@@ -70,7 +77,23 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     if (!next.ok) refuse(next.key)
     const level = input.level ?? settings.linkLevel
     const address = input.state === 'off' ? null : (settings.linkAddress ?? newAddress())
-    const saved = setPageLinkAccess({ pageId, state: input.state, level, address })
+    // A page's link is how someone outside the workspace reaches it, so turning it off, to the
+    // workspace or to anyone is an access change the workspace log records, in the same
+    // transaction as the row it describes.
+    const saved = withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      const written = setPageLinkAccess({ pageId, state: input.state, level, address }, { db })
+      appendAuditEvent(db, {
+        workspaceId,
+        actor: requirePrincipal(req, { allowMember: true }).actorId,
+        action: 'workspace.access.changed',
+        target: pageId,
+        targetTitle: stored.page.title,
+        oldValue: { state: settings.linkState, level: settings.linkLevel },
+        newValue: { state: written.linkState, level: written.linkLevel },
+      })
+      return written
+    })
     return Response.json({
       link: { state: saved.linkState, level: saved.linkLevel, address: saved.linkAddress },
       warningKey: next.warningKey,

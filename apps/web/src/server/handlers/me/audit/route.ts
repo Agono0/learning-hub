@@ -10,6 +10,12 @@ import { queryWorkspaceAudit } from '@learning-hub/db/repos/workspace-audit-read
 import { readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
   cursor: z.string().max(200).optional(),
@@ -17,7 +23,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const q = readQuery(req, querySchema)
   // The self view asks about the caller's own seat. A named member is not read, so naming one

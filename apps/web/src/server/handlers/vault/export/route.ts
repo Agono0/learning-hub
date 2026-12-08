@@ -14,7 +14,15 @@ import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { exportStoredVault } from '@learning-hub/db/repos/vault'
 import { contentDisposition } from '@learning-hub/core/export'
 import { ApiError, withRoute } from '@/lib/api'
-import { pageAction, pageScope, readableForCaller, requireWorkspaceOwner } from '../../pages/route'
+import { requirePrincipal } from '@/lib/auth'
+import { readablePageIds } from '@learning-hub/db/repos/page-access'
+import { pageAction, pageScope, requireWorkspaceOwner } from '../../pages/route'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req, 'content.read')
@@ -33,11 +41,11 @@ export const GET = withRoute(async (req: Request) => {
     const descendants = params.get('descendants')
     if (descendants !== null && descendants !== '0' && descendants !== '1')
       throw new ApiError(400, 'descendants must be 0 or 1')
-    const readable = readableForCaller(
-      req,
+    const readable = readablePageIds({
       workspaceId,
-      listStoredPages(workspaceId).map((p) => p.id),
-    )
+      pageIds: listStoredPages(workspaceId).map((p) => p.id),
+      principalId: requirePrincipal(req, { allowMember: true }).actorId,
+    })
     const out = exportStoredVault(workspaceId, undefined, {
       readablePageIds: readable,
       layout: layout === 'flat' ? 'flat' : 'folders',

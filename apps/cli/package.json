@@ -29,7 +29,7 @@
     "build": "bun run --filter @learning-hub/core build && bun run --filter @learning-hub/db build && bun run clean && tsc -p tsconfig.build.json && node scripts/ensure-shebang.mjs",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "typecheck": "node ../../scripts/tsc-native.mjs -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "node ../../scripts/check-test-collection.mjs --config vitest.config.ts"
   },
   "dependencies": {
     "@learning-hub/core": "*",

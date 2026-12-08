@@ -56,9 +56,11 @@ beforeAll(async () => {
 describe('expiry is fixed at issue', () => {
   it('stamps no expiry when the course states no period, and keeps it when the period changes later', async () => {
     const a = await seedCourse('No period', null)
-    expect(R.issueCertificate(a.courseId, 'staff').issued!.expiresAt).toBeNull()
+    expect(
+      R.issueCertificate({ workspaceId: null }, a.courseId, 'staff').issued!.expiresAt,
+    ).toBeNull()
     const b = await seedCourse('Twelve months', 12)
-    const issued = R.issueCertificate(b.courseId, 'staff').issued!
+    const issued = R.issueCertificate({ workspaceId: null }, b.courseId, 'staff').issued!
     expect(Date.parse(issued.expiresAt!) - Date.parse(issued.issuedAt)).toBeGreaterThan(360 * DAY)
     R.setValidity(b.courseId, 1, staff)
     expect(R.getCertificateView(b.courseId, 'staff', false)!.expiresAt).toBe(issued.expiresAt)
@@ -72,7 +74,7 @@ describe('expiry is fixed at issue', () => {
 describe('re-issue keeps the code and needs a current, complete audit', () => {
   it('refuses without an audit, then re-issues once, then says nothing changed', async () => {
     const { courseId, unitId } = await seedCourse('Reissue', null)
-    const before = R.issueCertificate(courseId, 'staff').issued!
+    const before = R.issueCertificate({ workspaceId: null }, courseId, 'staff').issued!
     expect(R.reissue(courseId, staff)).toEqual({ ok: false, error: { code: 'audit_missing' } })
     R.runAudit(courseId, staff)
     expect(R.getCertificateView(courseId, 'staff', false)!.reissueDue).toBe(true)
@@ -99,7 +101,7 @@ describe('re-issue keeps the code and needs a current, complete audit', () => {
 describe('revoke is permanent and its reason stays internal', () => {
   it('shows a revoked code as revoked with the title only', async () => {
     const { courseId } = await seedCourse('Revoke', null)
-    const cert = R.issueCertificate(courseId, 'staff').issued!
+    const cert = R.issueCertificate({ workspaceId: null }, courseId, 'staff').issued!
     expect(R.revoke(courseId, { reason: 'because', note: '' }, staff)).toEqual({
       ok: false,
       error: { code: 'bad_reason' },
@@ -107,6 +109,20 @@ describe('revoke is permanent and its reason stays internal', () => {
     expect(R.revoke(courseId, { reason: 'integrity_finding', note: 'copied work' }, staff).ok).toBe(
       true,
     )
+    // The certificate is the learner's record, not a workspace's, so the audit row is keyed to the
+    // learner and names who revoked it. The refused second revoke above wrote nothing.
+    const trail = db
+      .select()
+      .from(S.workspaceAuditLog)
+      .where(eq(S.workspaceAuditLog.action, 'certificate.revoked'))
+      .all()
+    expect(trail).toHaveLength(1)
+    expect(trail[0]!.scope).toBe('principal')
+    expect(trail[0]!.scopeKey).toBe('staff')
+    expect(trail[0]!.workspaceId).toBeNull()
+    expect(trail[0]!.actor).toBe('staff')
+    expect(trail[0]!.newValue).toMatchObject({ state: 'revoked', reason: 'integrity_finding' })
+
     const check = R.checkCode(cert.code)
     expect(check).toEqual({ found: true, state: 'revoked', courseTitle: 'Revoke', legacy: true })
     expect(JSON.stringify(check)).not.toContain('integrity')
@@ -124,7 +140,7 @@ describe('revoke is permanent and its reason stays internal', () => {
 describe('re-certification of an expired certificate', () => {
   it('gives a new code, keeps one row and leaves the old code expired', async () => {
     const { courseId } = await seedCourse('Recert', 1)
-    const cert = R.issueCertificate(courseId, 'staff').issued!
+    const cert = R.issueCertificate({ workspaceId: null }, courseId, 'staff').issued!
     const later = Date.now() + 40 * DAY
     expect(R.recertify(courseId, staff, Date.now())).toEqual({
       ok: false,
@@ -152,7 +168,7 @@ describe('re-certification of an expired certificate', () => {
 describe('checking a code', () => {
   it('finds nothing for a partial or mistyped code and never leaks a score', async () => {
     const { courseId } = await seedCourse('Check', null)
-    const cert = R.issueCertificate(courseId, 'staff').issued!
+    const cert = R.issueCertificate({ workspaceId: null }, courseId, 'staff').issued!
     expect(R.checkCode(cert.code.slice(0, 8))).toEqual({ found: false })
     expect(R.checkCode('')).toEqual({ found: false })
     const found = R.checkCode(cert.code.toLowerCase())

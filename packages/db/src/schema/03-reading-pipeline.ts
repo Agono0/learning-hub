@@ -22,6 +22,10 @@ export const sources = table(
     title: text('title').notNull(),
     url: text('url'),
     content: text('content').notNull(), // extracted full text
+    // The length of `content` in words, kept where the body is written so a list can show a
+    // document's size without reading the body (migration 761, #5806). Written by
+    // `createSource` and by `updateSource` whenever the text changes; 0 on an empty body.
+    wordCount: integer('word_count').notNull().default(0),
     priority: real('priority').notNull().default(50), // SuperMemo-style 0-100
     position: integer('position').notNull().default(0), // reading position %
     // Exact word offset the next chunk starts at (migration 514); null on older rows.
@@ -250,10 +254,15 @@ export const readingBookPages = table(
 export type ReadingBookPageRow = typeof readingBookPages.$inferSelect
 
 /**
- * Where the reader left off in a *source*, one row per source (18/30 RDM-006): a spine ordinal plus a
- * character offset, never a scroll pixel. Distinct accessor from the document-based `readingPositions`
- * above (migration 388): the two lanes wrote the same table name with different shapes, and this one is
- * the older contract still used by `repos/reading-book.ts`. Its lane has to move onto the document shape.
+ * Where the reader left off, keyed by source (18/30 RDM-006): a spine ordinal plus a character offset,
+ * never a scroll pixel, and - since migration 388 - the document lane's page, fraction and mode beside
+ * them.
+ *
+ * This declares the shape the migrations build, which is the shape production has. It used to declare
+ * only the six columns the source lane writes, while 388 had already added `document_id`, `actor_id`,
+ * `page`, `fraction`, `page_count` and `mode` to the same table; a `drizzle-kit push` from that
+ * narrower declaration would have dropped them. The document lane's own table is
+ * `reading_doc_positions` (migration 530), not this one.
  */
 export const readingOffsets = table(
   'reading_positions',
@@ -268,16 +277,41 @@ export const readingOffsets = table(
     updatedAt: text('updated_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
+    /** Migration 388: the document this position belongs to, when the lane reads documents. */
+    documentId: integer('document_id'),
+    /** Migration 388: who was reading, so two people's positions do not overwrite each other. */
+    actorId: text('actor_id'),
+    page: integer('page'),
+    fraction: real('fraction').default(0),
+    pageCount: integer('page_count'),
+    mode: text('mode').default('scroll'),
   },
-  (t) => [index('reading_positions_source_updated_idx').on(t.updatedAt)],
+  (t) => [
+    index('reading_positions_source_updated_idx').on(t.updatedAt),
+    uniqueIndex('reading_positions_doc_actor_uq').on(t.documentId, t.actorId),
+    index('reading_positions_actor_updated_idx').on(t.actorId, t.updatedAt),
+  ],
 )
 
 /**
  * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
  * column so an older build can ignore fields it does not know instead of failing to read the row.
  */
+/**
+ * The bucket a single-device install's reader settings live in (#7771). The same literal
+ * `feature_flags` uses for an install that holds no workspace row (migration 761). It is the
+ * install's own row and not an install-wide escape hatch: no read path treats it as every workspace.
+ */
+export const INSTALL_READING_PREFS_WORKSPACE = 'local'
+
 export const readingPrefs = table('reading_prefs', {
-  id: text('id').primaryKey().default('default'),
+  /**
+   * Whose settings these are: the workspace id, or `'local'` for a single-device install that holds no
+   * workspace row (#7771). The key used to be the literal `'default'`, one row for the whole install,
+   * so a member's font and direction choice changed the owner's reading screen and the other way
+   * round. Migration 785 moves the existing row onto this key.
+   */
+  workspaceId: text('workspace_id').primaryKey(),
   settings: text('settings').notNull().default('{}'),
   updatedAt: text('updated_at')
     .notNull()

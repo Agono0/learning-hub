@@ -47,7 +47,20 @@ interface ProbePayload {
     rows: Array<{ request: string; isProbe: boolean; answers: string }>
     bodyChecks: Array<{ body: string; exact: boolean }>
   }
-  origin: { origin: string; host: string; sameOrigin: boolean; reason: string }
+  origin: {
+    origin: string
+    host: string
+    sameOrigin: boolean
+    why:
+      | { code: 'same' }
+      | { code: 'notUrl' }
+      | { code: 'scheme'; protocol: string }
+      | { code: 'userinfo' }
+      | { code: 'path' }
+      | { code: 'query' }
+      | { code: 'host'; originHost: string; host: string }
+      | { code: 'port'; originPort: string; hostPort: string }
+  }
   retry: {
     status: number
     retryable: boolean
@@ -163,6 +176,17 @@ function Field({
 
 export function PlatformProbePanel() {
   const { t } = useAppTranslator()
+  // Two literal calls on purpose (#3454). `keyMapKeys` in `scripts/gen-surface-catalogs.mjs` reads a
+  // map only when the binding name contains KEY and every entry is a bare identifier; these codes
+  // carry a hyphen, so a map here would be invisible to the generator, the surface subset would miss
+  // both words, and the row would paint the dotted key in both locales.
+  // `scripts/check-i18n-dynamic-keys.mjs` ratchets that class, so it is not one to add to either.
+  const giveUpReason = (raw: string): string =>
+    raw === 'not-retryable'
+      ? t('s4.el.platformServer.reason.not-retryable')
+      : raw === 'attempts-exhausted'
+        ? t('s4.el.platformServer.reason.attempts-exhausted')
+        : raw
   const [path, setPath] = useState('/api/platform/server-surface')
   const [method, setMethod] = useState('GET')
   const [status, setStatus] = useState('503')
@@ -193,6 +217,31 @@ export function PlatformProbePanel() {
   })
 
   const probes = report.data?.probes
+  // The probe answers with a code and its facts, never a sentence (#7903): the words are composed
+  // here, in the reader's language.
+  const originWhyText = (why: ProbePayload['origin']['why']): string => {
+    switch (why.code) {
+      case 'same':
+        return t('s4.el.probe.origin.why.same')
+      case 'notUrl':
+        return t('s4.el.probe.origin.why.notUrl')
+      case 'scheme':
+        return t('s4.el.probe.origin.why.scheme', { protocol: why.protocol })
+      case 'userinfo':
+        return t('s4.el.probe.origin.why.userinfo')
+      case 'path':
+        return t('s4.el.probe.origin.why.path')
+      case 'query':
+        return t('s4.el.probe.origin.why.query')
+      case 'host':
+        return t('s4.el.probe.origin.why.host', { originHost: why.originHost, host: why.host })
+      case 'port':
+        return t('s4.el.probe.origin.why.port', {
+          originPort: why.originPort,
+          hostPort: why.hostPort,
+        })
+    }
+  }
 
   return (
     // Machine values (paths, statuses, bodies) stay Latin inside their own <pre>/input boxes;
@@ -311,8 +360,8 @@ export function PlatformProbePanel() {
                   <Row
                     label={t('s4.el.probe.route.table')}
                     value={t('s4.el.probe.route.table.value', {
-                      entries: probes.routeTable.entries,
-                      files: probes.routeTable.files,
+                      entries: probes.routeTable.entries ?? 0,
+                      files: probes.routeTable.files ?? 0,
                       dynamic: probes.routeTable.dynamic,
                     })}
                   />
@@ -359,7 +408,7 @@ export function PlatformProbePanel() {
                   : t('s4.el.probe.origin.different')
               }
             />
-            <Row label={t('s4.el.probe.origin.why')} value={probes.origin.reason} />
+            <Row label={t('s4.el.probe.origin.why')} value={originWhyText(probes.origin.why)} />
           </div>
 
           <div>
@@ -375,9 +424,13 @@ export function PlatformProbePanel() {
               value={
                 probes.retry.decision.kind === 'retry'
                   ? t('s4.el.probe.retry.retry', { ms: probes.retry.decision.delayMs ?? 0 })
-                  : t('s4.el.probe.retry.giveUp', {
-                      reason: probes.retry.decision.reason ?? probes.retry.decision.kind,
-                    })
+                  : probes.retry.decision.kind === 'delivered'
+                    ? t('s4.el.platformServer.delivery.delivered')
+                    : t('s4.el.probe.retry.giveUp', {
+                        reason: probes.retry.decision.reason
+                          ? giveUpReason(probes.retry.decision.reason)
+                          : probes.retry.decision.kind,
+                      })
               }
             />
             <Row

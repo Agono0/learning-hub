@@ -548,6 +548,9 @@ export const PRESETS = {
           .locator('[role="dialog"] .sheet-panel')
           .evaluate((el) => getComputedStyle(el).backgroundColor)
         probe.aidsPanel = await page.locator('[role="dialog"]').innerText()
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
           path: ctx.shotPath('exam-a11y-aids-{width}-{theme}.png'),
           fullPage: true,
@@ -562,6 +565,9 @@ export const PRESETS = {
         .locator('[role="dialog"] .sheet-panel')
         .evaluate((el) => getComputedStyle(el).backgroundColor)
       probe.selfCheck = await page.locator('[data-testid="exam-self-check"]').innerText()
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({
         path: ctx.shotPath('exam-a11y-pre-start-{width}-{theme}.png'),
         fullPage: true,
@@ -569,6 +575,9 @@ export const PRESETS = {
       await page.getByRole('button', { name: AR.fail }).first().click()
       await page.waitForTimeout(150)
       probe.selfCheckAfter = await page.locator('[data-testid="exam-self-check"]').innerText()
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({
         path: ctx.shotPath('exam-a11y-pre-start-failed-{width}-{theme}.png'),
         fullPage: true,
@@ -1175,11 +1184,21 @@ export const PRESETS = {
     // (`navigator.storage.estimate`) and sends nothing.
     writes: [{ method: 'POST', path: '/api/support/bundle' }],
     page: 'support.html',
+    // The query lives on each state, not on the preset: the shooter treats a preset-level
+    // `query` as a template string and calls `fill()` on it, so a function there threw
+    // "template.replace is not a function" and this preset could not run at all.
     states: [
-      { label: 'en', vars: { lang: 'en' } },
-      { label: 'ar', vars: { lang: 'ar' } },
+      {
+        label: 'en',
+        vars: { lang: 'en' },
+        query: (state, theme) => `theme=${theme}&lang=${state.vars.lang}`,
+      },
+      {
+        label: 'ar',
+        vars: { lang: 'ar' },
+        query: (state, theme) => `theme=${theme}&lang=${state.vars.lang}`,
+      },
     ],
-    query: (state, theme) => `theme=${theme}&lang=${state.vars.lang}`,
     widths: [
       { width: 1280, height: 800 },
       { width: 360, height: 780 },
@@ -1481,6 +1500,9 @@ export const PRESETS = {
       for (const [index, name] of names.entries()) {
         if (!/Delivery and retry|Ask the rules/i.test(name)) continue
         const file = path.join(ctx.out, `page-section-${ctx.width}-${index}.png`)
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await sections[index].screenshot({ path: file })
         console.log(`  section ${index} ${name}: ${path.basename(file)}`)
       }
@@ -1560,6 +1582,9 @@ export const PRESETS = {
         console.log(`  ${needle} NOT FOUND`)
         return {}
       }
+      // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+      // the font load is the right family at the wrong weight, which looks entirely right.
+      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({
         path: ctx.shotPath('measure-{state}-clip.png'),
         clip: {
@@ -1631,28 +1656,57 @@ export const PRESETS = {
     // returns and every 30 seconds while open"), and every queued row carries
     // `path: '/api/hud/capture'`. `capture-entry.tsx` seeds that outbox for the `outbox` states
     // (`seedOutbox`, one row `waiting`), so the two `share-outbox` shots send a real
-    // `POST /api/hud/capture` before the picture is taken. The other six states load with an empty
-    // outbox and send nothing; the `queue` screen's panel only reads
+    // `POST /api/hud/capture` before the picture is taken, and the two `share-offline` shots attempt
+    // one that the entry's stub rejects. The `queue` screen's panel only reads
     // (`CaptureQueuePanel`: `apiGet('/api/capture/queue')`, and its Retry is a click this preset
     // never makes), and `CaptureSettingsPanel` sends no request at all.
     writes: [
       { state: 'share-outbox-en', method: 'POST', path: '/api/hud/capture' },
       { state: 'share-outbox-ar', method: 'POST', path: '/api/hud/capture' },
+      { state: 'share-offline-en', method: 'POST', path: '/api/hud/capture' },
+      { state: 'share-offline-ar', method: 'POST', path: '/api/hud/capture' },
     ],
+    // The other click-path share states never leave the page: `held` is refused by the storage guard
+    // before any write (the device has less free space than the payload needs, which is the only
+    // thing `guardCapture` refuses on), and the scan state types a code and saves nothing. `/ingest`
+    // reads `/api/decks` and writes nothing until a person saves a card.
     page: 'capture.html',
     states: ['en', 'ar'].flatMap((lang) =>
       [
-        ['share', 'loaded'],
-        ['share', 'outbox'],
-        ['settings', 'loaded'],
-        ['settings', 'no-address'],
-        ['settings', 'held-mail'],
-        ['settings', 'rotated'],
-        ['queue', 'outbox'],
-        ['queue', 'server-rows'],
-      ].map(([screen, state]) => ({
+        ['share', 'loaded', ''],
+        ['share', 'outbox', ''],
+        // CAP-36: the three share states the harness could only build are reached by acting now,
+        // with the payload a real share carries in the address.
+        // `held` needs a payload bigger than the device's free space: the entry leaves 1.5 KB free
+        // and this text is about 4 KB, so the write cannot fit and the guard refuses it. A short
+        // share on the same device would fit and be saved, correctly.
+        [
+          'share',
+          'held',
+          `text=${encodeURIComponent(
+            'The mitochondrion makes ATP through oxidative phosphorylation. '.repeat(60),
+          )}&url=https%3A%2F%2Fexample.org%2Fmito&app=Chrome`,
+        ],
+        ['share', 'scan', ''],
+        ['share', 'offline', 'text=Mitochondria make ATP through oxidative phosphorylation.'],
+        ['settings', 'loaded', ''],
+        ['settings', 'no-address', ''],
+        ['settings', 'held-mail', ''],
+        ['settings', 'rotated', ''],
+        ['queue', 'outbox', ''],
+        ['queue', 'server-rows', ''],
+        // /ingest is the fourth capture screen and had never been rendered: the camera panel it
+        // opens on, then a page in it from a file the person picked.
+        ['ingest', 'camera', ''],
+        ['ingest', 'pages', ''],
+        // WFD-001 to WFD-005: the watched-folder panel. The directory picker is the one thing a
+        // headless shot cannot do, so the entry answers it with a real File list and the panel
+        // decides the rest. `failing` is the same folder after it was moved away.
+        ['watch', 'picked', ''],
+        ['watch', 'failing', ''],
+      ].map(([screen, state, extra]) => ({
         label: `${screen}-${state}-${lang}`,
-        query: `screen=${screen}&state=${state}&lang=${lang}`,
+        query: `screen=${screen}&state=${state}&lang=${lang}${extra ? `&${extra}` : ''}`,
         vars: { lang },
       })),
     ),
@@ -1689,10 +1743,213 @@ export const PRESETS = {
           shellPadX: style ? style.paddingLeft : null,
         }
       }),
+    // CAP-36: the states that used to exist only as a preset are driven here the way a person
+    // reaches them, and each probe answers whether the state was actually reached. A selector that
+    // stops matching fails the shot instead of photographing the loaded screen and calling it a
+    // verdict.
+    interact: async (page, ctx) => {
+      const label = ctx.state.label
+      /** Rows the outbox holds, read from the store the app writes: no copy of the app's state. */
+      const outboxRows = () =>
+        page.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const open = indexedDB.open('lh-capture-outbox')
+              open.onerror = () => resolve(-1)
+              open.onsuccess = () => {
+                const db = open.result
+                if (!db.objectStoreNames.contains('outbox')) return resolve(0)
+                const request = db.transaction('outbox', 'readonly').objectStore('outbox').count()
+                request.onsuccess = () => resolve(request.result)
+                request.onerror = () => resolve(-1)
+              }
+            }),
+        )
+      const screenText = () =>
+        page.evaluate(() => document.getElementById('screen')?.innerText || '')
+      const pressSave = () =>
+        page
+          .getByRole('button', { name: /^(Save|حفظ)$/ })
+          .first()
+          .click()
+
+      if (label.startsWith('share-held')) {
+        await pressSave()
+        await page.waitForTimeout(800)
+        const text = await screenText()
+        return {
+          probe: {
+            heldLine: /Not saved\./.test(text) || /لم يُحفظ/.test(text),
+            heldRetry: /Retry now/.test(text) || /أعد المحاولة الآن/.test(text),
+          },
+        }
+      }
+      if (label.startsWith('share-offline')) {
+        await pressSave()
+        await page.waitForTimeout(800)
+        return { probe: { queuedRows: await outboxRows() } }
+      }
+      if (label.startsWith('share-scan')) {
+        await page
+          .getByRole('tab', { name: /Scan a code|امسح رمزًا/ })
+          .first()
+          .click()
+        await page.waitForTimeout(250)
+        await page
+          .getByLabel(/Type or paste the code|اكتب الرمز|ألصق/)
+          .fill('https://example.org/a-printed-page')
+        await page.waitForTimeout(400)
+        const text = await screenText()
+        return {
+          probe: {
+            scanHost: /Host/.test(text) || /المضيف/.test(text),
+            scanPayload: text.includes('example.org'),
+          },
+        }
+      }
+      if (label.startsWith('ingest-pages')) {
+        // A page in the camera panel comes from a file the person picked, so the click path picks
+        // one: a 1x1 PNG is enough for the panel to list a page through its own upload path.
+        const png = Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+          'base64',
+        )
+        await page
+          .locator('input[type="file"]')
+          .first()
+          .setInputFiles({ name: 'page.png', mimeType: 'image/png', buffer: png })
+        await page.waitForTimeout(700)
+        const text = await screenText()
+        return {
+          probe: {
+            ingestPages: /page\.png/.test(text) || /1 page/.test(text) || /صفحة/.test(text),
+          },
+        }
+      }
+      if (label.startsWith('watch-')) {
+        // A watch starts from a folder a person picks, so the click path picks one. The panel reads
+        // the folder's names, sizes and times only; Import is not pressed here, because the point of
+        // the shot is the preview and the failure line.
+        await page.getByRole('button', { name: /Choose a folder|اختر مجلدًا/ }).first().click()
+        await page.waitForTimeout(800)
+        const text = await screenText()
+        return {
+          probe: {
+            // The three text files the scan would import, and neither the PDF nor the audio file,
+            // which this surface cannot send.
+            watchPicked:
+              /lecture-01\.md/.test(text) &&
+              /lecture-02\.txt/.test(text) &&
+              /notes\.html/.test(text) &&
+              !/handout\.pdf/.test(text),
+            // A folder that is gone says so, in the language the frame is in.
+            watchFailure: /no longer at this path|لم يعد في هذا المسار/.test(text),
+          },
+        }
+      }
+      return {}
+    },
     check: (probe) => [
       ...(probe.rootEmpty ? ['screen rendered nothing'] : []),
       ...(probe.rawKeys.length ? [`raw keys visible: ${probe.rawKeys.join(', ')}`] : []),
+      ...(probe.heldLine === false
+        ? ['the held state was not reached: no "Not saved" line after Save']
+        : []),
+      ...(typeof probe.queuedRows === 'number' && probe.queuedRows < 1
+        ? ['the offline state was not reached: nothing was queued after Save']
+        : []),
+      ...(probe.scanHost === false
+        ? ['the scan state was not reached: no host line after a code was typed']
+        : []),
+      ...(probe.ingestPages === false
+        ? ['the ingest page listed no page after a file was picked']
+        : []),
+      ...(probe.watchPicked === false
+        ? ['the watched-folder preview did not list the text files the folder holds']
+        : []),
+      ...(probe.watchFailure === false
+        ? ['the unreadable folder did not say why it could not be read']
+        : []),
     ],
+  },
+  // #5752: the scanned-card rows at phone width. A row exists only after a candidate is accepted, so
+  // the preset types a paragraph, accepts one candidate as a card and one as a cloze, and shoots the
+  // list with both kinds on screen - the type badge is the subject, and one row kind would not show
+  // it. 360 is the width the row collapsed at: the front text was squeezed behind the badge to a
+  // column one word wide, so the check is the front's width against its own row.
+  'capture-scan-cards': {
+    legacy: null,
+    // Accepting a candidate and making a cloze are local state, and Save stays disabled because the
+    // preset never picks a deck, so the one write on this screen (`PUT /api/cards?bulk=1`) cannot
+    // fire. The load reads `/api/decks`.
+    readOnly: true,
+    page: 'capture.html',
+    states: ['ar', 'en'].map((lang) => ({
+      label: `cards-${lang}`,
+      query: lang === 'ar' ? 'screen=scan&lang=ar&numerals=arab' : 'screen=scan&lang=en',
+      vars: { lang },
+    })),
+    widths: [{ width: 360, height: 900 }],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 500,
+    waitFor: '#screen textarea',
+    name: 'capture-scan-cards/{state}-{width}-{theme}.png',
+    interact: async (page) => {
+      // The shared extractor takes a cause ("because"), a definition or a number, and drops a
+      // sentence it has already taken: these three leave two candidates. The text stays English on
+      // the Arabic page, which is what a person pasting a scanned page into an Arabic app gets.
+      await page.fill(
+        '#screen textarea',
+        'Mitochondria are the powerhouse of the cell because they produce ATP. Osmosis happens because water moves across a membrane. Neurons fire because ion channels open.',
+      )
+      await page.waitForTimeout(300)
+      const candidates = page.locator('#screen ul li')
+      if ((await candidates.count()) === 0)
+        return { probe: { candidates: 0, rows: [], typeWords: [] } }
+      await candidates.first().locator('button').first().click()
+      await page.waitForTimeout(200)
+      if ((await candidates.count()) > 0) await candidates.first().locator('button').nth(1).click()
+      await page.waitForTimeout(300)
+      return {
+        probe: await page.evaluate(() => {
+          // Only the accepted cards: their front text is the `span[dir=auto]` beside the badge.
+          // A candidate row has a `p` instead, and it is not what the badge sits next to.
+          const rows = [...document.querySelectorAll('#screen ul li')]
+            .map((li) => {
+              const front = li.querySelector('span[dir="auto"]')
+              if (!front) return null
+              return {
+                row: Math.round(li.getBoundingClientRect().width),
+                front: Math.round(front.getBoundingClientRect().width),
+              }
+            })
+            .filter(Boolean)
+          const text = document.getElementById('screen')?.innerText || ''
+          return {
+            rows,
+            typeWords: [...new Set(text.match(/أساسية|ملء فراغ|\bbasic\b|\bcloze\b/gi) || [])],
+          }
+        }),
+      }
+    },
+    check: (probe, ctx) => {
+      const failures = []
+      const rows = probe.rows || []
+      if (rows.length < 2)
+        failures.push(`expected a card row and a cloze row, found ${rows.length}`)
+      for (const row of rows) {
+        if (row.row > 0 && row.front < row.row * 0.6)
+          failures.push(`card front squeezed to ${row.front}px of its ${row.row}px row`)
+      }
+      const words = (probe.typeWords || []).map((w) => w.toLowerCase())
+      const arabic = ctx.state.vars.lang === 'ar'
+      if (arabic && (!words.includes('أساسية') || !words.includes('ملء فراغ')))
+        failures.push(`card type badge is not Arabic: ${words.join(', ') || '(none)'}`)
+      if (!arabic && (!words.includes('basic') || !words.includes('cloze')))
+        failures.push(`card type badge missing: ${words.join(', ') || '(none)'}`)
+      return failures
+    },
   },
   // S4-S65: weakness and arena-3d, which the render manifest called unrun. The probe adds the check
   // the ProgressBar fix asks for: every bar's drawn fill against its own aria-valuenow, and that
@@ -1800,7 +2057,8 @@ export const PRESETS = {
             correct: run.correct,
             score: run.score,
           })),
-          resultsScore: document.querySelector('[data-testid="results-score"]')?.textContent ?? null,
+          resultsScore:
+            document.querySelector('[data-testid="results-score"]')?.textContent ?? null,
         }
       })
       return { probe: { ...probe, ...read } }
@@ -1905,7 +2163,9 @@ export const PRESETS = {
           () => {
             const card = document.querySelector('section[aria-label="Next up"]')
             const text = card?.textContent ?? ''
-            return text.length > 0 && !/One focus block/.test(text) && /Review 18 due cards/.test(text)
+            return (
+              text.length > 0 && !/One focus block/.test(text) && /Review 18 due cards/.test(text)
+            )
           },
           null,
           { timeout: 15000 },
@@ -1924,7 +2184,9 @@ export const PRESETS = {
         problems.push('the "Not today" control was not there to press')
       const kinds = probe.agendaKinds || []
       if (kinds.includes('focus'))
-        problems.push(`the agenda the read answers from still holds the focus row: ${kinds.join(', ')}`)
+        problems.push(
+          `the agenda the read answers from still holds the focus row: ${kinds.join(', ')}`,
+        )
       if (!/Review 18 due cards/.test(String(probe.cardText)))
         problems.push(`the card does not name the row that is now next up: ${probe.cardText}`)
       if (/One focus block/.test(String(probe.cardText)))
@@ -2172,6 +2434,9 @@ export const PRESETS = {
         // What the confirm says is the subject here, not only that it appeared: it used to give a
         // count and no name, which left a person at 390 unable to tell which card was changing.
         probe.preview = (await panel.innerText()).replace(/\s+/g, ' ').trim()
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
           path: ctx.shotPath('cards/preview-{width}-{theme}.png'),
           fullPage: false,
@@ -2200,6 +2465,9 @@ export const PRESETS = {
             }
           }),
         )
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({ path: ctx.shotPath('cards/ticked-row-{width}-{theme}.png') })
       }
       if (ctx.state.label === 'delete') {
@@ -2259,6 +2527,9 @@ export const PRESETS = {
             }
           }),
         )
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({ path: ctx.shotPath('cards/deleted-{width}-{theme}.png') })
       }
       if (ctx.state.label === 'suspend' || ctx.state.label === 'select-all') {
@@ -2314,6 +2585,9 @@ export const PRESETS = {
             }
           }),
         )
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
           path: ctx.shotPath(`cards/${ctx.state.label}-applied-{width}-{theme}.png`),
           fullPage: false,
@@ -2340,6 +2614,9 @@ export const PRESETS = {
         probe.totalAfterAdd = (
           await page.locator('p[aria-live="polite"]').first().innerText()
         ).trim()
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await page.evaluate(() => document.fonts.ready)
         await page.screenshot({
           path: ctx.shotPath('cards/added-{width}-{theme}.png'),
           fullPage: false,
@@ -2877,7 +3154,10 @@ export const PRESETS = {
       for (let attempt = 0; attempt < 5; attempt += 1) {
         const later = page.getByRole('button', { name: 'Later' })
         if ((await later.count()) === 0) break
-        await later.first().click({ timeout: 2000 }).catch(() => {})
+        await later
+          .first()
+          .click({ timeout: 2000 })
+          .catch(() => {})
         await page.waitForTimeout(200)
       }
       return {}
@@ -3046,6 +3326,146 @@ export const PRESETS = {
         else if (probe.primaryTop > 844)
           failures.push(`first primary action at ${probe.primaryTop}px, below one phone screen`)
       }
+      return failures
+    },
+  },
+  /**
+   * The three states a block only reaches by running one, photographed from the real page.
+   *
+   * This is the answer to "did moving the session panel out of the drawer fix the page": the running
+   * bar, the break and the wrap-up are the states the old layout hid behind a shut disclosure, and a
+   * claim about them that rests on a unit test is not the same as a picture of them.
+   *
+   * Nothing is posed. The fixture presses the page's own Start button, and then moves the clock, which
+   * is what a phone does when it comes back to a block it has been away from: the bar, the break and
+   * the wrap-up are drawn by the app's own machine from that. `clock` installs the fake clock before
+   * the page's first script, so the start time and the jump are the same clock.
+   *
+   * The two writes are declared because the page really sends them: the start creates the session row
+   * and the end PATCHes it. `focus-directions-entry.tsx` answers exactly those two paths, so the run
+   * follows the success path a person's device follows rather than the 404 a server-less fixture gives.
+   */
+  'focus-session-states': {
+    writes: [
+      { state: 'running', method: 'POST', path: '/api/focus' },
+      { state: 'running-ar', method: 'POST', path: '/api/focus' },
+      { state: 'break-due', method: 'POST', path: '/api/focus' },
+      { state: 'wrap-up', method: 'POST', path: '/api/focus' },
+      { state: 'wrap-up', method: 'PATCH', path: '/api/focus/1' },
+      { state: 'wrap-up', method: 'POST', path: '/api/sessions' },
+      // The notification centre logs the block's completion on its way out.
+      { state: 'wrap-up', method: 'POST', path: '/api/notifications/log' },
+      { state: 'wrap-up-ar', method: 'POST', path: '/api/focus' },
+      { state: 'wrap-up-ar', method: 'PATCH', path: '/api/focus/1' },
+      { state: 'wrap-up-ar', method: 'POST', path: '/api/sessions' },
+      { state: 'wrap-up-ar', method: 'POST', path: '/api/notifications/log' },
+    ],
+    legacy: null,
+    page: 'focus-directions.html',
+    clock: '2026-12-08T09:00:00',
+    states: [
+      // Started, nothing else: the clock and the bar under it.
+      {
+        label: 'running',
+        query: 'd=baseline&lang=en&phase=running&fixture=session',
+        vars: { phase: 'running' },
+      },
+      // The same start, in Arabic: the label and the row are the two things a Latin word shows up in.
+      {
+        label: 'running-ar',
+        query: 'd=baseline&lang=ar&phase=running&fixture=session',
+        vars: { phase: 'running' },
+      },
+      // The break the 20-minute rhythm brings due inside a 25-minute block.
+      {
+        label: 'break-due',
+        query: 'd=baseline&lang=en&phase=break&fixture=session',
+        vars: { phase: 'break-due' },
+      },
+      // The block over, with no breaks, so the wrap-up is the next thing on the page.
+      {
+        label: 'wrap-up',
+        query: 'd=baseline&lang=en&phase=wrap&fixture=session',
+        vars: { phase: 'wrap-up' },
+      },
+      // The same state in Arabic: the numbers are formatted per locale, so the frame has to be shot
+      // in the language whose plural rules the line is written for.
+      {
+        label: 'wrap-up-ar',
+        query: 'd=baseline&lang=ar&phase=wrap&fixture=session',
+        vars: { phase: 'wrap-up' },
+      },
+    ],
+    widths: [{ width: 390, height: 844 }],
+    themes: ['light'],
+    themeMode: 'both',
+    settle: 1400,
+    touch: true,
+    name: 'focus-session-states/{state}-{width}.png',
+    interact: async (page, ctx) => {
+      const phase = ctx.state.vars.phase
+      // The choices are made on the page's own controls: the summary's break select and the block
+      // card's one start button. Writing the draft straight into the store would photograph a screen
+      // nobody can produce.
+      // By test id, not by label: the label is translated, and a preset that can only find its
+      // controls in English cannot photograph the Arabic screen at all.
+      if (phase === 'wrap-up')
+        await page.selectOption('[data-testid="focus-break-interval"]', '0')
+      if (phase === 'break-due')
+        await page.selectOption('[data-testid="focus-break-interval"]', '20')
+      await page.getByTestId('focus-start').click()
+      await page.waitForSelector('[data-testid="focus-running-bar"]', { timeout: 20000 })
+      // Time is moved with `fastForward`, not by setting the system time: the block's length is
+      // measured against the monotonic clock (AMB-5300), so a wall-clock-only jump is deliberately
+      // ignored and would photograph a block that never ends. Each call fires the page's own
+      // one-second ticks, and the stages stay separate because a phase change re-creates that
+      // interval in a React effect, which only runs between stages.
+      const forward = async (minutes) => {
+        await page.clock.fastForward(minutes * 60_000)
+        await page.waitForTimeout(400)
+      }
+      if (phase === 'break-due') {
+        await forward(21)
+        await page.waitForSelector('[data-testid="focus-break-panel"]', { timeout: 20000 })
+      }
+      if (phase === 'wrap-up') {
+        // The block's own 25 minutes, then the break that follows it. Stepping past the block's end
+        // in the first jump is what used to make the wrap-up read 26 minutes: focus keeps accruing
+        // until the wrap-up renders, so a coarse jump turns a one-second behaviour into a one-minute
+        // number. Two stages, each ending where the thing they move to begins.
+        await forward(25)
+        await forward(5)
+        await page.waitForSelector('[data-testid="focus-wrapup"]', { timeout: 20000 })
+      }
+    },
+    probe: (page) =>
+      page.evaluate(() => {
+        const root = document.getElementById('root')
+        const text = root?.innerText || ''
+        const clock = document.querySelector('[data-testid="focus-clock"]')
+        return {
+          bar: document.querySelector('[data-testid="focus-running-bar"]') !== null,
+          breakPanel: document.querySelector('[data-testid="focus-break-panel"]') !== null,
+          wrapPanel: document.querySelector('[data-testid="focus-wrapup"]') !== null,
+          summary: document.querySelector('[data-testid="focus-start-summary"]') !== null,
+          clock: (clock?.innerText || '').trim().slice(0, 12),
+          rawKeys: [
+            ...new Set(text.match(/\b[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*){2,}\b/g) || []),
+          ],
+          blank: text.trim().length === 0,
+        }
+      }),
+    check: (probe, ctx) => {
+      const failures = []
+      if (probe.blank) failures.push('rendered nothing')
+      if (probe.rawKeys.length) failures.push(`raw keys visible: ${probe.rawKeys.join(', ')}`)
+      const phase = ctx.state.vars.phase
+      if (phase === 'running' && !probe.bar)
+        failures.push('no running bar: the block never started')
+      if (phase === 'break-due' && !probe.breakPanel) failures.push('the break never came due')
+      if (phase === 'wrap-up' && !probe.wrapPanel) failures.push('no wrap-up panel')
+      if (phase === 'wrap-up' && probe.summary)
+        failures.push('the pre-start summary is still on the page under the wrap-up')
       return failures
     },
   },

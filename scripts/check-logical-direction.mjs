@@ -28,8 +28,11 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sourceFileFilter } from './lib/source-files.mjs'
+import { missingBaselinePaths } from './lib/baseline-paths.mjs'
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)))
+// LH_GATE_ROOT lets the harness in scripts/gates-fail-on-findings.test.mjs point the gate at a
+// scratch tree, the way the other gates that already take it do. Unset, this is the checkout.
+const root = process.env.LH_GATE_ROOT ?? dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'logical-direction-baseline.json')
 const EXTS = /\.(tsx|ts|css)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
@@ -106,6 +109,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`baseline written: ${Object.keys(sorted).length} files`)
   } else {
     const baseline = requireBaseline(BASELINE, 'baseline')
+    // Present is not the same as describing this tree: a row for a file that is gone absorbs any
+    // future finding created at that path again, which is the slow version of the same fail-open.
+    const goneFiles = missingBaselinePaths(root, Object.keys(baseline))
+    if (goneFiles.length > 0) {
+      for (const file of goneFiles) console.error(`  missing ${file}: in the baseline, not in the tree`)
+      console.error(
+        `check-logical-direction: ${goneFiles.length} baseline row(s) name a file that is not in the tree. Run with --update to drop them.`,
+      )
+      process.exit(1)
+    }
     const bad = regressions(current, baseline)
     if (bad.length) {
       for (const b of bad)
@@ -126,7 +139,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-logical-direction: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-logical-direction: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))

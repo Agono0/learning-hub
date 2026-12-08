@@ -16,7 +16,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
-export const access = { public: false, scope: 'workspace-member' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'automation.write',
+} as const
 
 const postSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -32,6 +36,8 @@ export const POST = withRoute(async (req: Request) => {
   requireKeyHolds(principal, 'automation.write')
   const body = await readJson(req, postSchema)
   requireSeat(principal, body.workspaceId)
+  // Optional claim: the schema lets `actorId` be absent, and the route acts as the verified
+  // principal when it is, so an absent claim is not a mismatch here.
   assertClaim(principal, body.actorId)
   const actorId = principal.actorId
   const { template, draft } = l7Guard(() => instantiateTemplate(body.templateId, body.fills))

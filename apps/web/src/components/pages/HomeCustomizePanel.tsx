@@ -91,7 +91,7 @@ export function HomeNoteBanner({
   return (
     <div
       data-testid="home-note"
-      className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-900/30 dark:text-amber-100"
+      className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-status-warning-text dark:border-amber-800/60 dark:bg-amber-900/30 dark:text-amber-100"
     >
       <span>
         {note.text}
@@ -183,7 +183,10 @@ export function HomeCustomizeView({
         <p className="opacity-70">{t('s6aj.home.landing')}</p>
         <div className="mt-1 flex gap-3">
           {(['home', 'last', 'daily'] as const).map((kind) => (
-            <label key={kind} className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
+            <label
+              key={kind}
+              className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11"
+            >
               <input
                 type="radio"
                 name="home-landing"

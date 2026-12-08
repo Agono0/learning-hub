@@ -18,6 +18,14 @@ import { z } from 'zod'
 import * as importUndoRepo from '@learning-hub/db/repos/import-undo'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const deckIdSchema = z.coerce.number().int().positive()
 const postSchema = z.object({
@@ -26,18 +34,23 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const parsed = deckIdSchema.safeParse(new URL(req.url).searchParams.get('deckId'))
   if (!parsed.success) throw new ApiError(400, 'deckId must be a positive integer')
+  // The preview names the deck and counts its cards, so it is the caller's deck or nothing - the same
+  // call the POST below makes before it writes (#7795).
+  requireDeckInCallerScope(parsed.data, principal)
   const preview = importUndoRepo.previewImportUndo(parsed.data)
   if (!preview) return Response.json({ error: 'deck not found' }, { status: 404 })
   return Response.json(preview)
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
-  const result = importUndoRepo.undoImport({ workspaceId: null }, body.deckId, body.mode)
+  // The deck is the caller's, and the rows the undo creates are written in the caller's scope (#2421).
+  requireDeckInCallerScope(body.deckId, principal)
+  const result = importUndoRepo.undoImport(writeScope(principal), body.deckId, body.mode)
   if (result.ok) return Response.json(result)
   if (result.reason === 'not-found')
     return Response.json({ error: 'deck not found' }, { status: 404 })

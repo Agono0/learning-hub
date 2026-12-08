@@ -154,6 +154,17 @@ test('lang="en" on an element with an accessible name is a defect', () => {
   clean(result.dir)
 })
 
+test('lang="en" on visible prose passes: WCAG 3.1.2 asks for it, and a name in an attribute cannot carry markup', () => {
+  const result = run({
+    files: {
+      'page.tsx':
+        'export const A = () => (\n  <p>\n    <span lang="en">Learning Hub</span> هو تطبيق للمراجعة.\n  </p>\n)\n',
+    },
+  })
+  passes(result)
+  clean(result.dir)
+})
+
 test('nine translator shapes all pass', () => {
   const shapes = [
     "aria-label={t('k')}",
@@ -287,7 +298,10 @@ test('a path in the exclusion list drops its names, and the drop is printed', ()
     )
     const page = join(dir, 'apps/web/app')
     mkdirSync(page, { recursive: true })
-    writeFileSync(join(page, 'page.tsx'), 'export const B = () => <button aria-label="Close dialog" />\n')
+    writeFileSync(
+      join(page, 'page.tsx'),
+      'export const B = () => <button aria-label="Close dialog" />\n',
+    )
     writeFileSync(join(dir, 'baseline.json'), '[]')
     const result = spawnSync(process.execPath, [join(scripts, 'check-aria-labels.mjs')], {
       env: {

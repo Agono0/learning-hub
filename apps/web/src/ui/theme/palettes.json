@@ -1,14 +1,6 @@
 {
   "default": "calm",
-  "order": [
-    "calm",
-    "forest",
-    "ocean",
-    "sunset",
-    "blossom",
-    "midnight",
-    "atelier"
-  ],
+  "order": ["calm", "forest", "ocean", "sunset", "blossom", "midnight", "atelier"],
   "modes": {
     "calm": "dark",
     "forest": "dark",

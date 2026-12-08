@@ -103,6 +103,9 @@ export const ar: Record<string, string> = {
   'database.workspace.propertyType.edited_time': 'وقت التعديل',
   'database.workspace.propertyType.formula': 'معادلة',
   'database.workspace.propertyType.relation': 'ربط',
+  'database.workspace.propertyType.files': 'ملفات',
+  'database.files.count':
+    '{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}',
   'database.workspace.propertyType.rollup': 'تجميع',
   'database.workspace.propertyType.unique_id': 'معرّف فريد',
   'database.workspace.propertyType.auto_number': 'ترقيم تلقائي',
@@ -124,6 +127,11 @@ export const ar: Record<string, string> = {
   'blocks.loading': 'جارٍ تحميل الكتل…',
   'blocks.off': 'تحرير الكتل متوقف. أزل NEXT_PUBLIC_BLOCKS_EDITOR أو اضبطه على 1 لإعادة تشغيله.',
   'blocks.start': 'ابدأ الكتابة. اضغط Enter لتصبح أول كتلة.',
+  'pages.workspace.none': 'لم تختر مساحة عمل',
+  'pages.workspace.noneHint': 'الصفحات تعيش داخل مساحة عمل. اختر واحدة لتفتح صفحاتها.',
+  'pages.workspace.noneYet': 'لا توجد مساحة عمل بعد. أنشئ واحدة لتحفظ فيها الصفحات.',
+  'pages.workspace.pick': 'مساحة العمل',
+  'pages.workspace.open': 'افتح',
   'blocks.saving': 'جارٍ الحفظ…',
   'database.grid.addRow': 'إضافة صف',
   'blocks.editor.label': 'تم',
@@ -168,4 +176,5 @@ export const ar: Record<string, string> = {
   'database.row.action.apply_template': 'تطبيق قالب',
   'database.row.action.copy_link': 'نسخ الرابط',
   'database.row.action.delete': 'حذف',
+  'database.refusal.dateRangeEndsBeforeStart': 'تاريخ النهاية قبل تاريخ البداية',
 }

@@ -27,7 +27,7 @@ import {
   type FormValues,
 } from './analysis'
 
-export const CHANGES_SHOWN = 30
+const CHANGES_SHOWN = 30
 
 export function DiffList({ diff }: { diff: CourseDiff }) {
   const [all, setAll] = useState(false)
@@ -105,7 +105,10 @@ export function ConflictCard({
       <fieldset className="mt-2 flex gap-4 text-sm">
         <legend className="sr-only">{`Choose a side for ${conflict.path}`}</legend>
         {(['ours', 'theirs'] as const).map((c) => (
-          <label key={c} className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
+          <label
+            key={c}
+            className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11"
+          >
             <input type="radio" name={name} checked={choice === c} onChange={() => onChoose(c)} />
             {c === 'ours' ? 'Keep yours' : 'Take theirs'}
           </label>
@@ -287,7 +290,10 @@ export function RefactorForm({
       <div className="mt-2 grid gap-2">
         {kind.fields.map((f) =>
           f.kind === 'check' ? (
-            <label key={f.key} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
+            <label
+              key={f.key}
+              className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11"
+            >
               <input
                 type="checkbox"
                 checked={values[f.key] === true}

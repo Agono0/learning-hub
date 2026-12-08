@@ -28,6 +28,8 @@ export interface SharedCourseScreenProps {
   access: SharedCourseAccess | null
   busy: boolean
   enrolled: boolean
+  /** The course takes enrolments by approval: the request is in and waits. */
+  requested: boolean
   /** The enrol POST was refused. The link still opens, so the course stays on screen. */
   enrolFailed: boolean
   onEnrol: () => void
@@ -41,6 +43,7 @@ export function SharedCourseScreen({
   access,
   busy,
   enrolled,
+  requested,
   enrolFailed,
   onEnrol,
   onRetry,
@@ -120,6 +123,7 @@ export function SharedCourseScreen({
         access={access}
         busy={busy}
         enrolled={enrolled}
+        requested={requested}
         onEnrol={onEnrol}
         t={t}
       />
@@ -128,6 +132,11 @@ export function SharedCourseScreen({
           <Callout tone="warning" title={t.t('l9.shared.enrolFailed')}>
             {t.t('l9.shared.enrolFailedBody')}
           </Callout>
+        </div>
+      ) : null}
+      {requested ? (
+        <div className="mx-auto max-w-2xl px-6 pb-6">
+          <Callout title={t.t('l9.shared.requested')}>{t.t('l9.shared.requestedBody')}</Callout>
         </div>
       ) : null}
     </div>

@@ -21,6 +21,12 @@ import { isSearchScope, reopenSavedSearch } from '@learning-hub/core/search/save
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const postSchema = z.object({
   workspaceId: z.string().min(1).max(200),
   name: z.string().max(200),

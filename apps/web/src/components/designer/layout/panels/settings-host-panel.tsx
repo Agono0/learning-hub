@@ -21,8 +21,10 @@ import {
   showsControl,
   type DesignerLevel,
 } from '@learning-hub/core/designer/levels'
+import { validateSettings } from '@learning-hub/core/designer/validation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useConfigDraft } from '../../useConfigDraft'
+import { SettingsPanelFooter } from '../../SettingsPanelFooter'
 import { SettingsPanel } from '../../SettingsPanel'
 import { SettingsForm } from '../../SettingsForm'
 import { SettingsHistoryBar } from '../../SettingsHistoryBar'
@@ -31,6 +33,7 @@ import type { Announcement } from '../../use-designer-history'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
 import type { MessageParams } from '@learning-hub/core/i18n/index'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const KIND: Record<string, 'chart' | 'gauge' | 'text' | 'list' | 'progress' | 'timer' | 'unknown'> =
   {
@@ -82,9 +85,9 @@ export function WidgetSettingsHost({
 
   if (!widget) {
     return (
-      <div dir={dir} className="panel rounded-2xl p-4 text-sm text-secondary">
+      <GlassPanel radius={16} dir={dir} className="p-4 text-sm text-secondary">
         {t('designerPanels.settings.noSelection')}
-      </div>
+      </GlassPanel>
     )
   }
 
@@ -93,6 +96,11 @@ export function WidgetSettingsHost({
     field.advanced === true ? level !== 'basic' : true,
   )
   const inspectorOffer = raiseOffer(level, 'config-inspect')
+  // DSG-603: the footer is the one place that says the draft is unsaved, offers Cancel, and can take
+  // a reset back. It reads the same validation the form blocks a save with, so the two cannot
+  // disagree about whether saving is allowed.
+  const blockedCount = validateSettings(fields, draft.draft).errors.length
+  const fieldDefaults = Object.fromEntries(fields.map((field) => [field.key, field.default]))
   const density = resolveDensity(
     (draft.draft.density as Density | undefined) ?? 'comfortable',
     KIND[widget.id] ?? 'unknown',
@@ -135,10 +143,6 @@ export function WidgetSettingsHost({
             draft.resetField(key, next)
             onChange(key, next, 'reset')
           }}
-          onSave={() => {
-            draft.commit()
-            onSave(draft.draft)
-          }}
         />
 
         <SettingsHistoryBar
@@ -148,6 +152,19 @@ export function WidgetSettingsHost({
           announcement={history.announcement}
           onUndo={history.onUndo}
           onRedo={history.onRedo}
+        />
+
+        <SettingsPanelFooter
+          dirty={draft.dirty}
+          canUndo={draft.canUndo}
+          blockedCount={blockedCount}
+          onSave={() => {
+            draft.commit()
+            onSave(draft.draft)
+          }}
+          onCancel={() => draft.cancel()}
+          onReset={() => draft.resetAll(fieldDefaults)}
+          onUndo={() => draft.undo()}
         />
 
         <section className="rounded-xl border border-neutral-900/10 p-2.5 text-xs text-secondary dark:border-white/10">

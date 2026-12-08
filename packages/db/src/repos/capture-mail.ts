@@ -51,6 +51,18 @@ export function addressByLocalPart(
 }
 
 /** Every address ever issued, newest first, for the settings panel. */
+/** One address by its id, for the release path: the owner comes from the address, not the releaser. */
+export function addressById(id: string, opts: Opts = {}): CaptureMailAddressRow | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(captureMailAddresses)
+    .where(eq(captureMailAddresses.id, id))
+    .limit(1)
+    .all()
+  return row[0] ?? null
+}
+
 export function addresses(opts: Opts = {}): CaptureMailAddressRow[] {
   const db = opts.db ?? getDb()
   return db.select().from(captureMailAddresses).orderBy(desc(captureMailAddresses.createdAt)).all()
@@ -65,12 +77,15 @@ export function insertAddress(
     destinationId: string | null
     tags: string[]
     createdAt: number
+    /** The member the address files for; omitted by callers that predate migration 789. */
+    ownerId?: string | null
   },
   opts: Opts = {},
 ): void {
   const db = opts.db ?? getDb()
   db.insert(captureMailAddresses)
     .values({
+      ownerId: row.ownerId ?? null,
       id: row.id,
       localPart: row.localPart,
       label: row.label,
@@ -308,15 +323,70 @@ export function heldItem(id: number, opts: Opts = {}): CaptureMailHeldRow | null
   return row[0] ?? null
 }
 
-/** Mark a held message released, so the panel stops counting it. */
+/**
+ * Mark a held message released, so the panel stops counting it.
+ *
+ * The row stays as the audit record - which message, why it was held, when it was released - and the
+ * message itself lives in the capture the release made, so the body and subject are cleared here the
+ * way a delete clears them (#7958). Nothing draws a released row's text: `heldItems` filters resolved
+ * rows out, and the only reader of a resolved row is the release and delete action itself, which
+ * reads it before it acts. A second press answers from `captureIdForMessage`.
+ */
 export function markHeldReleased(id: number, now: number, opts: Opts = {}): boolean {
   const db = opts.db ?? getDb()
   const result = db
     .update(captureMailHeld)
-    .set({ releasedAt: iso(now) })
+    .set({ releasedAt: iso(now), body: '', subject: '' })
     .where(and(eq(captureMailHeld.id, id), isNull(captureMailHeld.releasedAt)))
     .run()
   return result.changes > 0
+}
+
+/** The capture a released message became, or null when the release never recorded one. */
+export function captureIdForMessage(
+  addressId: string,
+  messageId: string,
+  opts: Opts = {},
+): number | null {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ captureId: captureMailMessages.captureId })
+    .from(captureMailMessages)
+    .where(
+      and(
+        eq(captureMailMessages.addressId, addressId),
+        eq(captureMailMessages.messageId, messageId),
+      ),
+    )
+    .limit(1)
+    .all()
+  return rows[0]?.captureId ?? null
+}
+
+/**
+ * Name the capture a held message became, on the row the receiver already wrote.
+ *
+ * `recordMessage` is insert-or-nothing, and the receiver writes its `held` row when it holds the
+ * message, so the release's `captured` row loses the primary key and its capture id is dropped. This
+ * is the write that puts the id on the row that exists. Idempotent: it sets the same two values a
+ * second time and matches no row when the message was never recorded.
+ */
+export function setMessageCaptureId(
+  addressId: string,
+  messageId: string,
+  captureId: number,
+  opts: Opts = {},
+): void {
+  const db = opts.db ?? getDb()
+  db.update(captureMailMessages)
+    .set({ captureId, outcome: 'captured' })
+    .where(
+      and(
+        eq(captureMailMessages.addressId, addressId),
+        eq(captureMailMessages.messageId, messageId),
+      ),
+    )
+    .run()
 }
 
 /** Mark a held message deleted, which drops its body and subject from the list. */

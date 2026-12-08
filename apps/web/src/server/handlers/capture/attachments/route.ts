@@ -17,6 +17,13 @@ import * as captureIntakeRepo from '@learning-hub/db/repos/capture-intake'
 import { rejectionMessage, typeAccepted } from '@learning-hub/core/capture/policy'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { captureOwnerGuard } from '../owner-guard'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['capture.organize', 'capture.read'],
+} as const
 
 /** The JSON body cap: 8 MB of image as base64 (about 10.7 MB) plus the envelope. */
 export const MAX_ATTACHMENT_BODY_BYTES = 11 * 1024 * 1024
@@ -32,7 +39,7 @@ const refuse = (status: number, error: string, extra: Record<string, unknown> = 
   Response.json({ ok: false, error, ...extra }, { status })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const body = await readJson(req, attachSchema, { maxBytes: MAX_ATTACHMENT_BODY_BYTES })
   if (!typeAccepted('image', body.mimeType))
     return refuse(415, 'That image type is not accepted.', { mimeType: body.mimeType })
@@ -49,8 +56,11 @@ export const POST = withRoute(async (req: Request) => {
     return refuse(409, 'The capture this image belongs to is not saved yet.', {
       code: 'capture_not_found',
     })
+  const postRefusal = captureOwnerGuard(principal, capture.id)
+  if (postRefusal !== null) return postRefusal
   const { attachment, created } = captureAttachmentsRepo.addAttachment({
     captureId: capture.id,
+    ownerId: principal.actorId,
     clientId: body.clientId,
     mimeType: body.mimeType,
     dataBase64: body.dataBase64,
@@ -64,11 +74,13 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.read' })
+  const principal = requirePrincipal(req, { capability: 'capture.read' })
   const q = readQuery(req, querySchema)
   if (q.id !== undefined) {
     const row = captureAttachmentsRepo.getAttachment(q.id)
     if (row === null) return refuse(404, 'No such attachment.')
+    const refusal = captureOwnerGuard(principal, row.captureId, { error: 'No such attachment.' })
+    if (refusal !== null) return refusal
     return new Response(Buffer.from(row.dataBase64, 'base64'), {
       headers: {
         'content-type': row.mimeType,
@@ -78,5 +90,7 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
   if (q.captureId === undefined) return refuse(400, 'Give an id or a captureId.')
+  const refusal = captureOwnerGuard(principal, q.captureId)
+  if (refusal !== null) return refusal
   return Response.json({ attachments: captureAttachmentsRepo.listAttachments(q.captureId) })
 })

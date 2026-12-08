@@ -10,6 +10,7 @@ import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivati
 import { createGoal, listGoals } from '@learning-hub/db/repos/goals'
 import { readJson, sendJson } from '../http'
 import type { Route } from './shared'
+import { INSTALL_CONTENT_SCOPE } from '@learning-hub/db/repos/content-scope'
 
 const createGoalSchema = z.object({
   wish: z.string().optional(),
@@ -47,7 +48,7 @@ async function postGoal(req: IncomingMessage, res: ServerResponse): Promise<void
   if (!validation.ok) {
     return sendJson(res, 400, { error: validation.errors.join(' '), errors: validation.errors })
   }
-  sendJson(res, 200, { ok: true, goal: createGoal({ ...goal, wish: wish.trim() }) })
+  sendJson(res, 200, { ok: true, goal: createGoal(INSTALL_CONTENT_SCOPE, { ...goal, wish: wish.trim() }) })
 }
 
 export const goalsRoutes: Route[] = [

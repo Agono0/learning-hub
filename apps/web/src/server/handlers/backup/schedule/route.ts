@@ -13,8 +13,18 @@ import {
   validateKeep,
 } from '@learning-hub/core/pages/index'
 import { getBackupSchedule, setBackupSchedule } from '@learning-hub/db/repos/backup-schedule'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'settings.workspace',
+} as const
 
 const body = z
   .object({
@@ -52,6 +62,27 @@ export const PUT = withRoute(async (req: Request) => {
   const nextRunAt = merged.enabled
     ? nextBackupRunAt(merged.frequency, merged.hour, Date.now())
     : null
-  const schedule = setBackupSchedule({ ...input, workspaceId, nextRunAt })
+  // When, where and how many backups are kept is a workspace setting, so the log records the old
+  // and the new schedule in the same transaction as the row.
+  const schedule = withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    const written = setBackupSchedule({ ...input, workspaceId, nextRunAt }, { db })
+    const settings = (s: typeof written) => ({
+      enabled: s.enabled,
+      frequency: s.frequency,
+      hour: s.hour,
+      keep: s.keep,
+      destination: s.destination,
+    })
+    appendAuditEvent(db, {
+      workspaceId,
+      actor: requirePrincipal(req, { allowMember: true }).actorId,
+      action: 'workspace.settings.changed',
+      target: 'backup.schedule',
+      oldValue: settings(current),
+      newValue: settings(written),
+    })
+    return written
+  })
   return Response.json({ schedule })
 })

@@ -23,6 +23,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../../../workspace'
 import { loadDocumentSource } from '../../document-source'
 
+export const access = { public: false, scope: 'actor', capability: 'billing.view' } as const
+
 const querySchema = z
   .object({
     workspaceId: z.string().min(1).max(64).optional(),
@@ -32,7 +34,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'billing.view', allowMember: true })
   const { id } = await ctx.params
   const query = readQuery(req, querySchema)
   const { workspaceId, role } = resolveBillingWorkspace(principal, query.workspaceId ?? null)

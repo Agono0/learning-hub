@@ -2,7 +2,10 @@ import { z } from 'zod'
 import { deleteHabit, getHabit, updateHabit } from '@learning-hub/db/repos/habits'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
+
+export const access = { public: false, scope: 'actor', capability: 'habits.write' } as const
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -20,12 +23,13 @@ const patchHabitSchema = z.object({
 
 /** PATCH /api/habits/[id] — edit fields or archive. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
+  const principal = requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
   const { id } = await params
   const habitId = Number.parseInt(id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const existing = getHabit(habitId)
   if (!existing) return Response.json({ error: 'Habit not found' }, { status: 404 })
+  requireRowInCallerScope(existing.workspaceId, principal)
 
   const body = await readJson(req, patchHabitSchema)
   // present-and-empty clears the field (→ null); absent keeps the stored value
@@ -52,10 +56,12 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
 
 /** DELETE /api/habits/[id] — deletes when no logs reference it, otherwise archives. */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
+  const principal = requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
   const { id } = await params
   const habitId = Number.parseInt(id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
+  const existing = getHabit(habitId)
+  if (existing) requireRowInCallerScope(existing.workspaceId, principal)
   const res = deleteHabit(habitId)
   return Response.json(res)
 })

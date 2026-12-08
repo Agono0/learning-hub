@@ -1,0 +1,360 @@
+{
+  "$comment": "Every mutating route the scan reaches no write for, one line each, with the reason it is filed here. The check fails on a no-write route that is missing from this file and on a line here the scan no longer reports the same way, so a route that appears without a reason stops the gate. A line here is not proof the route stores nothing: three hops, the token list and a callee handed over as a value are the detector’s limits, and the lines that name a write past the bound or behind a module the scan cannot follow say so in their own text. Reading this file is what keeps that limit from becoming a hiding place.",
+  "rows": [
+    {
+      "method": "POST",
+      "route": "/api/admin/members/import",
+      "reason": "the CSV dry run (CSV-001, spec 15.35). Classifies every row: would invite, already a member, already invited, invalid address, unknown role, with…. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/ai/chat/summary",
+      "reason": "summarises a tutor session into understood/gaps plus draft starter flashcards. The metering it triggers writes plan usage in packages/db/src/repos/plans-usage.ts at five hops, past the bound, so this row records the bound rather than a route that writes nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/ai/rubric",
+      "reason": "scores a written answer against a rubric. The metering it triggers writes plan usage in packages/db/src/repos/plans-usage.ts at five hops, past the bound, so this row records the bound rather than a route that writes nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/ai/transport",
+      "reason": "prompt transport (\"bring your own AI\", fully offline). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 7 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/anchored",
+      "reason": "runtime-neutral handler for Anchored Instruction & Situated Problem Solving. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/apprenticeship",
+      "reason": "runtime-neutral handler for the Cognitive Apprenticeship & Expert Modeling Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/argumentation",
+      "reason": "runtime-neutral handler for Claim-Evidence-Reasoning & Argumentation Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/audio/grade",
+      "reason": "Evaluates user spoken answer with phonetic & fuzzy matching. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/automations/dry-run",
+      "reason": "plan a draft rule against a sample trigger and say what WOULD happen, running nothing and storing nothing (AUE-009). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/backup/legacy-scan",
+      "reason": "/api/backup/legacy-scan: tells a learner whether an older backup file, or the cloud copy, may hold data that should never have left the device. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/calendar/import",
+      "reason": "Feed size cap: iCal and CalDAV multistatus bodies are text; 10 MB is generous for a calendar. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/capture/link",
+      "reason": "what a captured link is filed under, and the article body the clipper previews (spec 17.02 QCP-009; 17.01 CLP-002; spec 17/69 HLM-001, HLM-003). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/capture/organize/merge/preview",
+      "reason": "/api/capture/organize/merge/preview (spec 17.26, MSC-001 rule 3: \"merge asks first\"). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 4 hops it reaches the merge module’s own write token, the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/capture/organize/split/preview",
+      "reason": "/api/capture/organize/split/preview (spec 17.26, MSC-002). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/capture/settings/import",
+      "reason": "preview or apply a capture settings file (spec 17.07, CST-010; CAP-33). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cards/from-text",
+      "reason": "turns pasted text into cloze card drafts. The metering it triggers writes plan usage in packages/db/src/repos/plans-usage.ts at five hops, past the bound, so this row records the bound rather than a route that writes nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/causal",
+      "reason": "runtime-neutral handler for Structural Causal Modeling & Counterfactual Simulator. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive-load",
+      "reason": "runtime-neutral handler for Cognitive Load Theory (CLT) & Flow State Balancer Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive/difficulty-audit",
+      "reason": "Dunlosky et al. (2013) technique audit over the learner's REAL review telemetry. GET  → Derive the MEASURED behavior stream from revlog for the…. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive/dual-coding",
+      "reason": "Paivio Dual Coding Theory analysis & multimodal reinforcement. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive/feynman-eval",
+      "reason": "Feynman Teach-Back Simplification & Socratic Reflection Engine. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive/flow-state",
+      "reason": "Flow State & Ultradian Rhythm session assessment. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive/generation",
+      "reason": "Slamecka & Graf Generation Effect & Desirable Difficulties Engine. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive/hypercorrection",
+      "reason": "Butterfield & Metcalfe (2001) crucible. GET  → Derive error-correction trials from REAL revlog history: every miss (not `isCorrectGrade`)…. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive/metacognition",
+      "reason": "Koriat & Bjork metacognitive calibration & fluency-illusion engine, fed by REAL review history. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive/pretesting",
+      "reason": "Kornell, Hays & Bjork (2009) pretesting-effect protocol over REAL card content. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/cognitive/tmr",
+      "reason": "Rasch & Born sleep memory consolidation & TMR cue planner, fed by REAL FSRS card state. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/collaborative",
+      "reason": "runtime-neutral handler for Collaborative Scripts & Transactive Discourse Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/complex-problem-solving",
+      "reason": "runtime-neutral handler for Complex Problem Solving (CPS) Micro-World Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/conceptual-change",
+      "reason": "runtime-neutral handler for the Conceptual Change & Ontological Category Shift Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/contrasting",
+      "reason": "runtime-neutral handler for Contrasting Cases & Inventing with Examples. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/curiosity",
+      "reason": "runtime-neutral handler for the Epistemic Curiosity & Information Gap Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/curriculum/graph/remedial",
+      "reason": "Evaluates remedial prerequisite blocks. GET ?conceptId= → honest verdict from REAL skill mastery (matched by name); POST → caller-supplied nodes…. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/curriculum/prompt",
+      "reason": "the copy-paste prompts that make any AI write a course in LHCF. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 7 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/decks/[id]/weekly-pattern/preview",
+      "reason": "what a proposed pattern would do to the next fourteen days, before anything is saved (spec 10.84 LWD-003 rule 3). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/deliberate",
+      "reason": "runtime-neutral handler for the Deliberate Practice & Progressive Error Recovery Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/dual-process",
+      "reason": "runtime-neutral handler for the Dual-Process Diagnostic & Cognitive Forcing Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/elaborative-interrogation",
+      "reason": "runtime-neutral handler (Request → Response). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/embodied-learning",
+      "reason": "runtime-neutral handler (Request → Response). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/free-recall",
+      "reason": "/api/free-recall: stateless free-recall (\"brain dump\") scoring. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/ideas/brainwrite",
+      "reason": "generates angles and merges the near-duplicates. The metering it triggers writes plan usage in packages/db/src/repos/plans-usage.ts at five hops, past the bound, so this row records the bound rather than a route that writes nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/images",
+      "reason": "stores image bytes through the ImageStore port, base64 in the images.data column. The write is inside the port implementation, which the scan does not follow, so this row records a detector gap rather than a route that writes nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/ingest/multimodal",
+      "reason": "Universal ingestion: YouTube transcripts, papers & code. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/knowledge-space",
+      "reason": "runtime-neutral handler for Knowledge Space Theory (KST) & Adaptive Prerequisite Graph Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/marketplace/sound-packs/updates",
+      "reason": "which installed packs may update now (AMB-3800). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/model-inquiry",
+      "reason": "runtime-neutral handler for Model-Based Inquiry & Gedankenexperiment Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/online/library/governance",
+      "reason": "the checklist a workspace clears before shared designs go on (MKT-506). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 7 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/online/library/ratings",
+      "reason": "takes one rating per device key per item. The rating write is in packages/db/src/repos/online.ts, four hops away, past the bound, so this row records the bound rather than a route that writes nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/online/status",
+      "reason": "whether the community library is open, as this device last saw it. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/online/usage",
+      "reason": "the workspace's aggregated design usage (MKT-504). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/peer-instruction",
+      "reason": "runtime-neutral handler for Peer Instruction & ConcepTest Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/planner/deadlines",
+      "reason": "/api/planner/deadlines: where the learner's own deadlines stand now (spec 19.9 PLN-180). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/platform/capabilities",
+      "reason": "/api/platform/capabilities (spec 25): the platform layer's own answers, for Settings > Platform runtime and Settings > Platform intake. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/platform/runtime",
+      "reason": "/api/platform/runtime (spec 25, unit T4): the capability layer answering for itself. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the plural helper the route calls for its copy, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/productive-failure",
+      "reason": "runtime-neutral handler for Productive Failure & Canonical Consolidation Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/reader/documents/[id]/text-layers",
+      "reason": "stores a document’s text layers. The write is in packages/db/src/repos/page-text-layers.ts, four hops away, past the bound, so this row records the bound rather than a route that writes nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/reciprocal-teaching",
+      "reason": "runtime-neutral handler for Reciprocal Teaching & Dialogic Questioning Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/review/search-session",
+      "reason": "start a review session from a saved search (spec 10.57, RQS-001/002). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/search/export",
+      "reason": "a set of shared-search results as a file (spec 09 COL-432). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the plural helper the route calls for its copy, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/search/nl",
+      "reason": "plans a search over the library. The metering it triggers writes plan usage in packages/db/src/repos/plans-usage.ts at five hops, past the bound, so this row records the bound rather than a route that writes nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/sessions/custom",
+      "reason": "the count a custom session would yield, and the cards it would run over (spec 10.107 CSM-001). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/settings",
+      "reason": "GET/PUT user settings (AI provider/model/baseUrl/apiKey/ headers, desiredRetention, sessionMinutes, theme); POST { action: 'test', settings? }…. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/share/export",
+      "reason": "Exports a deck or course into an `lh-share/v1` envelope. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 7 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/social/duels",
+      "reason": "1v1 rapid-recall duel matchmaking & results. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the plural helper the route calls for its copy, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/study-plan",
+      "reason": "deletes the saved plan through the deleteStudyPlan helper. The scan does not reach that helper’s write, so this row records a detector gap rather than a route that writes nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/support/bundle",
+      "reason": "the diagnostics bundle a person builds before contacting support (spec 27.15, ENC-141). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/support/crash-report",
+      "reason": "what a crash report would carry (spec 27.47, ENC-464). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/system-dynamics",
+      "reason": "runtime-neutral handler for System Dynamics & Feedback Loop Modeling Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/tasks/import",
+      "reason": "the dry run, and the list of past imports (19.08, PLN-174). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops. At 6 hops it reaches the schema-stamp and table-rebuild statements in the database client, which every route that opens the database shares, so this row records the bound rather than a route proven to write nothing."
+    },
+    {
+      "method": "POST",
+      "route": "/api/themes/harness/run",
+      "reason": "the publisher's pre-flight check on a theme (spec 19 MKT-1800). No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    },
+    {
+      "method": "POST",
+      "route": "/api/zpd",
+      "reason": "runtime-neutral handler for Dynamic Assessment & Zone of Proximal Development Studio. No insert, update, delete or prepared-SQL write is reachable from the handler within three hops."
+    }
+  ]
+}

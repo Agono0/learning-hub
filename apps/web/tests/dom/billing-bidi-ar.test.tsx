@@ -3,13 +3,14 @@
  *
  * In an Arabic page a Latin run that sits next to terminal punctuation (a currency amount, a
  * correction line the core wrote in English, an error from the transport) is moved by the bidi
- * algorithm: the full stop or colon lands on the wrong side of it. The translator isolates the
- * values it interpolates; text that reaches the page outside `t()` has to carry its own isolate.
- * The three totals do, as a `<bdi dir="auto">` wrapper, and this test is the guard.
+ * algorithm: the full stop or colon lands on the wrong side of it, and a Latin currency code
+ * beside Arabic-Indic digits takes its side from the paragraph rather than from the number. The
+ * translator isolates the values it interpolates; an amount is isolated by the billing formatter
+ * itself, once, so the totals and the rows beside them cannot disagree. This test is the guard.
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, waitFor } from '@testing-library/react'
 
 const apiGet = vi.fn(async (_path: string, _query?: unknown) => ({}) as Record<string, unknown>)
 
@@ -30,6 +31,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 import { BillingScreen } from '../../src/components/BillingScreen'
+import { formatAppNumber } from '../../src/lib/format'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 
 const WORKSPACE = 'ws-billing-bidi'
@@ -49,11 +51,33 @@ const summary = {
   summary: {
     ok: true,
     year: 2026,
-    subtotals: [{ currency: 'EGP', net: '1250.00 EGP', tax: '175.00 EGP', gross: '1425.00 EGP' }],
+    subtotals: [
+      { currency: 'EGP', netMinor: 125_000, taxMinor: 17_500, grossMinor: 142_500, invoiceCount: 1 },
+    ],
     splitByCurrency: false,
     emptyLine: null,
   },
   corrections: ['CN-2026-0002: credit note, shown with its effect on the totals'],
+}
+
+/**
+ * One invoice, so the table is on screen: the totals and the row must format the same amount the
+ * same way, and the row's date is where `day()` proves it reaches the table rather than being
+ * imported and unused.
+ */
+const invoiceRow = {
+  number: 'INV-2026-0104',
+  issuedOn: '2026-11-05',
+  status: 'open',
+  buyerReference: null,
+  amountMinor: 22_300,
+  currency: 'EGP',
+  dueOn: '2026-11-19',
+  kind: 'invoice',
+  disputeOpen: false,
+  invoiceId: 'inv-1',
+  handSettledOn: null,
+  paymentState: { state: 'due', daysOverdue: 0 },
 }
 
 beforeEach(async () => {
@@ -64,7 +88,7 @@ beforeEach(async () => {
   await ensureCatalog('ar')
   apiGet.mockImplementation(async (path: string) =>
     String(path).includes('/api/billing/invoices')
-      ? { rows: [], totalCount: 0, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
+      ? { rows: [invoiceRow], totalCount: 1, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
       : summary,
   )
 })
@@ -74,14 +98,35 @@ afterEach(() => {
 })
 
 describe('the billing screen in Arabic', () => {
-  it('wraps the three totals in a direction-auto isolate and keys the correction line', async () => {
-    const { container } = render(<BillingScreen />)
-    await waitFor(() => expect(container.textContent).toContain('1250.00 EGP'))
+  it('gives every amount its own isolate and keys the correction line', async () => {
+    // The route sends minor units and the screen formats them the way it formats an invoice row, so
+    // the totals read in the reader's digits rather than in a string the server wrote. This test
+    // guards the isolate, not the glyphs: the expected strings come from the same formatter.
+    const net = formatAppNumber(1_250, { style: 'currency', currency: 'EGP' })
+    const tax = formatAppNumber(175, { style: 'currency', currency: 'EGP' })
+    const gross = formatAppNumber(1_425, { style: 'currency', currency: 'EGP' })
 
-    const wrapped = [...container.querySelectorAll('bdi[dir="auto"]')].map((el) => el.textContent)
-    expect(wrapped).toContain('1250.00 EGP')
-    expect(wrapped).toContain('175.00 EGP')
-    expect(wrapped).toContain('1425.00 EGP')
+    const { container } = render(<BillingScreen />)
+    await waitFor(() => expect(container.textContent).toContain(net))
+
+    // FSI ... PDI around the whole amount, so the currency code's side of the number is decided by
+    // the amount and never by the right-to-left paragraph it sits in.
+    for (const amount of [net, tax, gross]) {
+      expect(container.textContent).toContain(`\u2068${amount}\u2069`)
+    }
+    // The row's amount carries the same isolate as the totals: one formatter, both places, which is
+    // what the "$US against US$" split was.
+    const rowAmount = formatAppNumber(223, { style: 'currency', currency: 'EGP' })
+    expect(container.textContent).toContain(`\u2068${rowAmount}\u2069`)
+    // The row's issue date goes through day(), not the stored ISO: an Arabic month name is the
+    // proof the formatter reaches the table, and the raw key appearing would mean it was imported
+    // and unused.
+    const issueDate = new Intl.DateTimeFormat('ar-u-nu-latn', {
+      dateStyle: 'long',
+      timeZone: 'UTC',
+    }).format(new Date('2026-11-05'))
+    expect(container.textContent).toContain(issueDate)
+    expect(container.textContent).not.toContain('2026-11-05')
     // The correction is keyed Arabic, so it is page-direction text with the number isolated by
     // the translator, not an auto-direction island (which would take its direction from the
     // Latin number and read the Arabic sentence left to right).
@@ -91,7 +136,5 @@ describe('the billing screen in Arabic', () => {
     expect(li).toBeTruthy()
     expect(li?.textContent).toContain('\u2068CN-2026-0002\u2069')
     expect(li?.querySelector('bdi')).toBeNull()
-    // Nothing is left as a bare text node beside its label.
-    expect(screen.queryByText('1250.00 EGP', { selector: 'span' })).toBeNull()
   })
 })

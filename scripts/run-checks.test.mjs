@@ -12,6 +12,7 @@ import {
   missingTools,
   renderTable,
   requiredTools,
+  selectSteps,
 } from './run-checks.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -51,8 +52,29 @@ test('a step that ran to a test summary is FAIL, whatever its output quotes (#62
   assert.equal(classify({ exitCode: 1, output: 'Cannot find module ./fixture' }), 'NO-START')
 })
 
-test('a timeout is a failure', () => {
-  assert.equal(classify({ timedOut: true, exitCode: null, output: '' }), 'FAIL')
+test('a timeout is could-not-run, not a failure', () => {
+  assert.equal(classify({ timedOut: true, exitCode: null, output: '' }), 'COULD-NOT-RUN')
+  // A killed child still reports an exit code from the signal; the state must not follow it.
+  assert.equal(
+    classify({ timedOut: true, exitCode: 137, output: 'warn: something' }),
+    'COULD-NOT-RUN',
+  )
+})
+
+test('a missing dependency is NO-TOOL, even when the step reached a summary', () => {
+  assert.equal(
+    classify({
+      exitCode: 1,
+      output:
+        "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'vitest' imported from /repo/node_modules/.bin/x\n1..3\n# tests 3\n",
+    }),
+    'NO-TOOL',
+  )
+  // A broken import of a repository path is still a failure of the code under test.
+  assert.equal(
+    classify({ exitCode: 1, output: 'Cannot find module ./fixture\n1..3\n# tests 3\n' }),
+    'FAIL',
+  )
 })
 
 test('the table counts the states apart', () => {
@@ -224,4 +246,20 @@ test('surface manifest invariants run as a required repository check', () => {
     'check:surface-lane-manifests must run after check:surface-catalogs',
   )
   assert.ok(!NOT_IN_RUNNER['check:surface-lane-manifests'])
+})
+
+test('a member named positionally selects that member, and nothing else', () => {
+  // The defect this pins: `node scripts/run-checks.mjs check:parses` used to run all 134 steps,
+  // because a bare argument was ignored and the full group ran instead.
+  assert.deepEqual(selectSteps(['check:parses']), ['check:parses'])
+  assert.deepEqual(selectSteps(['--group', 'members', 'check:parses']), ['check:parses'])
+  assert.deepEqual(selectSteps(['--only', 'check:gate-map,check:parses']), [
+    'check:gate-map',
+    'check:parses',
+  ])
+  assert.deepEqual(selectSteps([]), MEMBERS)
+})
+
+test('a name that is not in the group is refused rather than silently running the sweep', () => {
+  assert.throws(() => selectSteps(['check:parse']), /unknown step check:parse/)
 })

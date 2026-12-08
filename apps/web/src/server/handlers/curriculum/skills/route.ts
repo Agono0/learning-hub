@@ -15,12 +15,19 @@ import {
 import { weaknessRadar } from '@learning-hub/core/weakness'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const WEEK_MS = 7 * 86_400_000
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // The catalog, the prereq edges and the mastery table are the caller's own: each read carries the
+  // workspace the principal is working in, so a second workspace's skills stay out of this page.
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = writeScope(principal).workspaceId
   const { cards, revlog } = await import('@learning-hub/db/schema/01-content')
   const { mastery, skills, skillEdges } = await import('@learning-hub/db/schema/04-curriculum')
   // Three independent reads, started together, each carrying only the columns this page renders:
@@ -33,10 +40,12 @@ export const GET = withRoute(async (req: Request) => {
         description: skills.description,
         trackId: skills.trackId,
       })
-      .from(skills),
+      .from(skills)
+      .where(inCurriculumWorkspace(skills.workspaceId, workspaceId)),
     db
       .select({ fromSkillId: skillEdges.fromSkillId, toSkillId: skillEdges.toSkillId })
-      .from(skillEdges),
+      .from(skillEdges)
+      .where(inCurriculumWorkspace(skillEdges.workspaceId, workspaceId)),
     db
       .select({
         skillId: mastery.skillId,
@@ -45,7 +54,8 @@ export const GET = withRoute(async (req: Request) => {
         correct: mastery.correct,
         elo: mastery.elo,
       })
-      .from(mastery),
+      .from(mastery)
+      .where(inCurriculumWorkspace(mastery.workspaceId, workspaceId)),
   ])
   const masteryInputs = masteryRows.map((m): MasteryInput => ({
     skillId: m.skillId,
@@ -75,11 +85,20 @@ export const GET = withRoute(async (req: Request) => {
   })
 
   // weakness radar: weakest skills + leeches + confident-wrong count
+  // #8234: the two card numbers carry the same scopes the weakness-history snapshot records - the
+  // leeches are the workspace's cards, the confident-wrong count is this caller's own reviews. Both
+  // were the whole install's here, so a member's radar read every workspace's leeches and every
+  // seat's misses as their own weakness, and the snapshot beside it then recorded those numbers.
   const leechRows = await db
     .select({ id: cards.id, lapses: cards.lapses, type: cards.type, content: cards.content })
     .from(cards)
     // One leech threshold for every surface (spec 46.06 MTC-605): the same constant weakness-v2 uses.
-    .where(gte(cards.lapses, LEECH_LAPSE_THRESHOLD))
+    .where(
+      and(
+        gte(cards.lapses, LEECH_LAPSE_THRESHOLD),
+        inCurriculumWorkspace(cards.workspaceId, workspaceId),
+      ),
+    )
     .limit(10)
   const [overconfident] = await db
     .select({ n: sql<number>`count(distinct ${revlog.cardId})` })
@@ -88,6 +107,8 @@ export const GET = withRoute(async (req: Request) => {
       and(
         eq(revlog.confidence, 1),
         eq(revlog.rating, 1),
+        eq(revlog.actorId, principal.actorId),
+        inCurriculumWorkspace(revlog.workspaceId, workspaceId),
         gte(revlog.reviewedAt, new Date(Date.now() - 4 * WEEK_MS).toISOString()),
         notUndoneReview(revlog.id),
       ),

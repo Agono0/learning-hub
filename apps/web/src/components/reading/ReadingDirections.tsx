@@ -19,7 +19,8 @@
  */
 import React, { useState } from 'react'
 import { BookOpen, ChevronDown, ListChecks, Plus, Sparkles, ArrowRight } from 'lucide-react'
-import { Button, PageHeader, ProgressBar, Scroller, Tabs } from '@/ui'
+import { Button, PageHeader, ProgressBar, Scroller } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 // The barrel does not re-export Markdown on purpose (src/ui/index.ts:119); it is imported directly.
 import { Markdown } from '@/ui/Markdown'
 import { formatPercent, withNumberingSystem } from '@learning-hub/core/i18n/index'

@@ -49,8 +49,8 @@ export function waitingIsFailure(): false {
 }
 
 /** ENC-432 rule 4: an item with unsent changes carries a marker. */
-export function unsentMarker(): { template: 'privatevault.queue.unsent' } {
-  return { template: 'privatevault.queue.unsent' }
+export function unsentMarker(): { template: 'secrets.queue.unsent' } {
+  return { template: 'secrets.queue.unsent' }
 }
 
 export interface WaitingAction {

@@ -13,14 +13,17 @@ import type { InstallSnapshot } from '@learning-hub/core/template-package/snapsh
 import type { ReleaseState } from '@learning-hub/core/template-package/release-controls'
 import type { ConflictResolution } from '@learning-hub/core/template-package/conflicts'
 
-export interface InstallPin { version: string; at: number }
+export interface InstallPin {
+  version: string
+  at: number
+}
 
-export const CHECKS_KEY = 'learning-hub.template-update-checks.v1'
+const CHECKS_KEY = 'learning-hub.template-update-checks.v1'
 export const SNAPSHOTS_KEY = 'learning-hub.template-install-snapshots.v1'
-export const PINS_KEY = 'learning-hub.template-install-pins.v1'
-export const AUTO_APPLY_KEY = 'learning-hub.template-auto-updates.v1'
-export const RESOLUTIONS_KEY = 'learning-hub.template-conflict-resolutions.v1'
-export const RELEASES_KEY = 'learning-hub.template-release-states.v1'
+const PINS_KEY = 'learning-hub.template-install-pins.v1'
+const AUTO_APPLY_KEY = 'learning-hub.template-auto-updates.v1'
+const RESOLUTIONS_KEY = 'learning-hub.template-conflict-resolutions.v1'
+const RELEASES_KEY = 'learning-hub.template-release-states.v1'
 export const PAUSED_KEY = 'learning-hub.template-paused-channels.v1'
 
 const hasWindow = (): boolean => typeof window !== 'undefined' && !!window.localStorage
@@ -53,7 +56,7 @@ export interface UpdatePorts {
   saveInstall(install: unknown): void
 }
 
-export function readChecks(): Record<string, CheckState> {
+function readChecks(): Record<string, CheckState> {
   return read<Record<string, CheckState>>(CHECKS_KEY, {})
 }
 
@@ -80,7 +83,7 @@ export function saveSnapshots(installId: string, snapshots: InstallSnapshot[]): 
   return write(SNAPSHOTS_KEY, all)
 }
 
-export function readPins(): Record<string, InstallPin> {
+function readPins(): Record<string, InstallPin> {
   return read<Record<string, InstallPin>>(PINS_KEY, {})
 }
 

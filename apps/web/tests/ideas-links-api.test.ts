@@ -48,8 +48,8 @@ describe('no credential: every verb answers 401 before touching a row', () => {
     expect(res.status).toBe(401)
   })
   it('POST /api/ideas/links does not create', async () => {
-    const a = db.createIdea({ title: 'bare a' })
-    const b = db.createIdea({ title: 'bare b' })
+    const a = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'bare a' })
+    const b = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'bare b' })
     const res = await links.POST(
       bare('/api/ideas/links', {
         method: 'POST',
@@ -61,8 +61,8 @@ describe('no credential: every verb answers 401 before touching a row', () => {
     expect(db.listIdeaLinks({ ideaId: a.id })).toEqual([])
   })
   it('DELETE /api/ideas/links does not delete', async () => {
-    const a = db.createIdea({ title: 'del a' })
-    const b = db.createIdea({ title: 'del b' })
+    const a = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'del a' })
+    const b = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'del b' })
     const link = db.createIdeaLink({ fromIdeaId: a.id, toIdeaId: b.id })
     const res = await links.DELETE(
       bare(`/api/ideas/links?id=${link.id}`, { method: 'DELETE' }),
@@ -96,8 +96,8 @@ describe('a cross-site write with the owner cookie is refused', () => {
 
 describe('owner session', () => {
   it('creates, lists, repeats idempotently and deletes a link', async () => {
-    const a = db.createIdea({ title: 'owner a' })
-    const b = db.createIdea({ title: 'owner b' })
+    const a = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'owner a' })
+    const b = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'owner b' })
     const body = { fromIdeaId: a.id, toIdeaId: b.id, type: 'supports', context: 'why' }
     const created = await links.POST(
       owner.request('/api/ideas/links', { method: 'POST', json: body }),
@@ -131,7 +131,7 @@ describe('owner session', () => {
   })
 
   it('answers 400 for a self link and 404 for an unknown idea', async () => {
-    const a = db.createIdea({ title: 'self' })
+    const a = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'self' })
     const self = await links.POST(
       owner.request('/api/ideas/links', {
         method: 'POST',
@@ -151,8 +151,8 @@ describe('owner session', () => {
   })
 
   it('rejects an unknown type and an oversized context', async () => {
-    const a = db.createIdea({ title: 'v a' })
-    const b = db.createIdea({ title: 'v b' })
+    const a = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'v a' })
+    const b = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'v b' })
     for (const extra of [{ type: 'nonsense' }, { context: 'x'.repeat(1001) }]) {
       const res = await links.POST(
         owner.request('/api/ideas/links', {
@@ -166,7 +166,7 @@ describe('owner session', () => {
   })
 
   it('lists promoted projects with the source idea', async () => {
-    const a = db.createIdea({ title: 'grows into a project' })
+    const a = db.createIdea(db.INSTALL_CONTENT_SCOPE, { title: 'grows into a project' })
     db.updateIdea(a.id, { promote: true })
     const res = await projects.GET(owner.request('/api/ideas/projects'), ctx)
     expect(res.status).toBe(200)

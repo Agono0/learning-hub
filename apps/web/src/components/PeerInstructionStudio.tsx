@@ -16,7 +16,8 @@ import {
   type ConcepTestSuite,
   type PIMetrics,
 } from '@learning-hub/core/peer-instruction'
-import { Badge, Button, Panel, ProgressBar, Tabs } from '@/ui'
+import { Badge, Button, Panel, ProgressBar } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { PeerInstructionHUD } from '@/ui/PeerInstructionHUD'
 import {
   ArrowRight,
@@ -136,7 +137,7 @@ export function PeerInstructionStudio() {
             htmlFor="conceptest-select"
             className="text-xs font-semibold text-secondary whitespace-nowrap"
           >
-            ConcepTest Suite:
+            {t('s4m.peerinstruction.suite.label')}
           </label>
           <select
             id="conceptest-select"
@@ -162,14 +163,14 @@ export function PeerInstructionStudio() {
             className="text-xs px-2.5 py-1 text-secondary flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Restart ConcepTest Cycle
+            {t('s4m.peerinstruction.suite.restart')}
           </Button>
         </div>
       </div>
 
       {/* Segmented Phase Tabs */}
       <Tabs
-        label="Peer Instruction Phases"
+        label={t('s4m.peerinstruction.tabs.label')}
         value={activeTab}
         onChange={(k) =>
           setActiveTab(k as 'initial_vote' | 'peer_discussion' | 'revote' | 'isomorphic_transfer')
@@ -177,19 +178,19 @@ export function PeerInstructionStudio() {
         items={[
           {
             key: 'initial_vote',
-            label: '1. Individual Vote (Q1)',
+            label: t('s4m.peerinstruction.tab.vote'),
           },
           {
             key: 'peer_discussion',
-            label: '2. Peer Deliberation',
+            label: t('s4m.peerinstruction.tab.deliberation'),
           },
           {
             key: 'revote',
-            label: '3. Revote & Synthesis',
+            label: t('s4m.peerinstruction.tab.revote'),
           },
           {
             key: 'isomorphic_transfer',
-            label: '4. Isomorphic Q2 & Cards',
+            label: t('s4m.peerinstruction.tab.transfer'),
           },
         ]}
       />
@@ -200,8 +201,8 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
-                  Step 1: Silent Individual Poll (Mazur 1997)
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text">
+                  {t('s4m.peerinstruction.step1.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">{suite.title}</h2>
                 <p className="text-xs text-secondary">{suite.subtitle}</p>
@@ -215,16 +216,16 @@ export function PeerInstructionStudio() {
             <div className="panel-inset p-3.5 text-xs space-y-1">
               <span className="font-semibold text-strong flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-status-info-text" />
-                Underlying Physical Premise:
+                {t('s4m.peerinstruction.step1.premise')}
               </span>
               <p className="text-secondary leading-relaxed">{suite.priorKnowledgePremise}</p>
             </div>
 
             {/* Q1 Qualitative Problem Prompt */}
-            <div className="p-4 rounded-xl bg-sky-50/30 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/40 space-y-2">
-              <span className="text-xs font-bold text-sky-800 dark:text-status-info-text flex items-center gap-1.5">
+            <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-2">
+ <span className="text-xs font-bold text-status-info-text flex items-center gap-1.5">
                 <HelpCircle className="w-3.5 h-3.5" />
-                Qualitative ConcepTest Challenge (Q1):
+                {t('s4m.peerinstruction.step1.challenge')}
               </span>
               <p className="text-xs sm:text-sm font-medium text-strong leading-relaxed whitespace-pre-line">
                 {suite.q1Prompt}
@@ -234,7 +235,7 @@ export function PeerInstructionStudio() {
             {/* Multiple-Choice Options */}
             <div className="space-y-2.5">
               <span className="text-xs font-semibold text-strong">
-                Cast Your Individual Vote (No consulting peers yet):
+                {t('s4m.peerinstruction.step1.cast')}
               </span>
               {suite.q1Options.map((opt) => {
                 const isSelected = q1InitialVote === opt.id
@@ -254,7 +255,7 @@ export function PeerInstructionStudio() {
                     }}
                     className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
-                        ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/30 font-medium'
+                        ? 'border-sky-500 bg-sky-500/10 font-medium'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                     }`}
                   >
@@ -272,17 +273,19 @@ export function PeerInstructionStudio() {
             {/* Confidence Slider */}
             <div className="panel-inset p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-secondary">Your Confidence Level:</span>
+                <span className="font-semibold text-secondary">
+                  {t('s4m.peerinstruction.step1.confidence')}
+                </span>
                 <span className="font-mono font-bold text-strong">
                   {q1InitialConfidence === 1
-                    ? '1 - Wild Guess'
+                    ? t('s4m.peerinstruction.confidence.1')
                     : q1InitialConfidence === 2
-                      ? '2 - Unsure'
+                      ? t('s4m.peerinstruction.confidence.2')
                       : q1InitialConfidence === 3
-                        ? '3 - Moderate Confidence'
+                        ? t('s4m.peerinstruction.confidence.3')
                         : q1InitialConfidence === 4
-                          ? '4 - Fairly Confident'
-                          : '5 - Completely Certain'}
+                          ? t('s4m.peerinstruction.confidence.4')
+                          : t('s4m.peerinstruction.confidence.5')}
                 </span>
               </div>
               <input
@@ -309,7 +312,7 @@ export function PeerInstructionStudio() {
                   }}
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
-                  Submit Vote &amp; View Classroom Polling
+                  {t('s4m.peerinstruction.step1.submit')}
                   <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
@@ -317,14 +320,14 @@ export function PeerInstructionStudio() {
               <div className="flex justify-between items-center pt-2">
                 <span className="text-xs text-status-success-text font-semibold flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  Vote 1 Recorded!
+                  {t('s4m.peerinstruction.step1.recorded')}
                 </span>
                 <Button
                   variant="primary"
                   onClick={() => setActiveTab('peer_discussion')}
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
-                  Proceed to Peer Deliberation
+                  {t('s4m.peerinstruction.step1.next')}
                   <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
@@ -340,25 +343,23 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
-                  Step 2: The Mazur Decision Window
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text">
+                  {t('s4m.peerinstruction.step2.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">
-                  Classroom Polling Distribution &amp; Cognitive Dissonance
+                  {t('s4m.peerinstruction.step2.title')}
                 </h2>
-                <p className="text-xs text-secondary">
-                  30% - 70% accuracy activates mandatory paired peer discussion
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.peerinstruction.step2.subtitle')}</p>
               </div>
               <Badge tone="accent" className="text-xs">
-                38% Initial Accuracy (Optimal Mazur Window)
+                {t('s4m.peerinstruction.step2.badge')}
               </Badge>
             </div>
 
             {/* Classroom Vote 1 Histogram */}
             <div className="space-y-2">
               <span className="text-xs font-semibold text-strong">
-                Classroom Vote 1 Polling Results:
+                {t('s4m.peerinstruction.step2.results')}
               </span>
               <div className="space-y-2">
                 {suite.q1Options.map((opt) => {
@@ -369,11 +370,11 @@ export function PeerInstructionStudio() {
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-strong">
-                            Option {opt.label}
+                            {t('s4m.peerinstruction.option', { label: opt.label })}
                           </span>
                           {isYourChoice && (
-                            <span className="text-10 px-1.5 py-0.2 rounded bg-sky-100 dark:bg-sky-950 text-status-info-text dark:text-status-info-text font-semibold">
-                              Your Vote
+                            <span className="text-10 px-1.5 py-0.2 rounded bg-sky-500/10 text-status-info-text font-semibold">
+                              {t('s4m.peerinstruction.step2.yourVote')}
                             </span>
                           )}
                         </div>
@@ -391,13 +392,9 @@ export function PeerInstructionStudio() {
             <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-secondary space-y-1">
               <strong className="text-strong flex items-center gap-1.5">
                 <Flame className="w-3.5 h-3.5 text-status-warning-text" />
-                Mazur Pedagogical Protocol:
+                {t('s4m.peerinstruction.step2.protocol')}
               </strong>
-              <p>
-                Because between 30% and 70% of the class answered correctly, direct lecture is
-                withheld. You are now paired with a peer who holds an opposing perspective. Discuss
-                your reasoning and convince them of your mental model.
-              </p>
+              <p>{t('s4m.peerinstruction.step2.protocolBody')}</p>
             </div>
           </Panel>
 
@@ -408,9 +405,11 @@ export function PeerInstructionStudio() {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-status-info-text" />
-                  Your Discussion Partner
+                  {t('s4m.peerinstruction.peer.title')}
                 </h3>
-                <span className="text-xs text-tertiary">Switch discussion partner</span>
+                <span className="text-xs text-tertiary">
+                  {t('s4m.peerinstruction.peer.switch')}
+                </span>
               </div>
 
               <div className="flex gap-2">
@@ -435,39 +434,45 @@ export function PeerInstructionStudio() {
                 )
 
                 return (
-                  <Panel className="p-5 rounded-xl border border-sky-300/60 dark:border-sky-800/60 bg-sky-50/20 dark:bg-sky-950/20 space-y-3">
-                    <div className="flex items-center justify-between border-b border-sky-200 dark:border-sky-900/50 pb-2">
+                  <Panel className="p-5 rounded-xl border border-sky-500/30 bg-sky-500/10 space-y-3">
+                    <div className="flex items-center justify-between border-b border-sky-500/30 pb-2">
                       <div>
                         <h4 className="text-xs font-bold text-strong">{activePeer.peerName}</h4>
                         <span className="text-10 text-tertiary">
-                          Advocating Option {peerChoice?.label} (Confidence:{' '}
-                          {activePeer.initialConfidence}/5)
+                          {t('s4m.peerinstruction.peer.advocating', {
+                            label: peerChoice?.label,
+                            confidence: activePeer.initialConfidence,
+                          })}
                         </span>
                       </div>
                       <Badge tone="accent" className="text-10">
-                        Option {peerChoice?.label}
+                        {t('s4m.peerinstruction.option', { label: peerChoice?.label })}
                       </Badge>
                     </div>
 
                     <div className="panel-inset p-3 space-y-2">
                       <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                         <MessageSquare className="w-3.5 h-3.5 text-status-info-text" />
-                        Peer Argument:
+                        {t('s4m.peerinstruction.peer.argument')}
                       </span>
                       <p className="text-xs text-secondary italic leading-relaxed">
-                        &quot;{activePeer.qualitativeArgument}&quot;
+                        {t('s4m.peerinstruction.peer.quote', {
+                          argument: activePeer.qualitativeArgument,
+                        })}
                       </p>
                     </div>
 
                     <div className="text-11 space-y-1">
-                      <strong className="text-strong">Underlying Heuristic Model: </strong>
+                      <strong className="text-strong">
+                        {t('s4m.peerinstruction.peer.heuristic')}{' '}
+                      </strong>
                       <span className="text-secondary">{activePeer.heuristicMentalModel}</span>
                     </div>
 
                     <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-strong space-y-1">
-                      <strong className="flex items-center gap-1.5 text-status-warning-text dark:text-status-warning-text">
+                      <strong className="flex items-center gap-1.5 text-status-warning-text">
                         <Sparkles className="w-3.5 h-3.5" />
-                        Socratic Counter-Challenge to Ask Peer:
+                        {t('s4m.peerinstruction.peer.counter')}
                       </strong>
                       <p className="text-secondary">{activePeer.counterArgumentTrigger}</p>
                     </div>
@@ -481,21 +486,17 @@ export function PeerInstructionStudio() {
               <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Lightbulb className="w-4 h-4 text-status-warning-text" />
-                  Cognitive Deliberation Synthesis
+                  {t('s4m.peerinstruction.synthesis.title')}
                 </h3>
-                <p className="text-xs text-secondary">
-                  Reflect on whether your peer’s argument challenged your initial intuition.
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.peerinstruction.synthesis.intro')}</p>
               </div>
 
               <div className="panel-inset p-3.5 space-y-2 text-xs">
                 <span className="font-semibold text-strong">
-                  Michelle Smith et al. (Science 2009) Insight:
+                  {t('s4m.peerinstruction.synthesis.insight')}
                 </span>
                 <p className="text-secondary leading-relaxed">
-                  In classroom trials across thousands of students, paired peer discussion resulted
-                  in correct mental model restructuring in over 85% of conflicting pairs, even when
-                  neither student was initially certain of the answer.
+                  {t('s4m.peerinstruction.synthesis.body')}
                 </p>
               </div>
 
@@ -507,10 +508,7 @@ export function PeerInstructionStudio() {
                     onChange={(e) => setDiscussionAcknowledged(e.target.checked)}
                     className="mt-0.5 rounded border-neutral-300 text-status-info-text focus:ring-sky-500"
                   />
-                  <span>
-                    I have deliberated with my peer, critically evaluated their heuristic, and am
-                    ready to cast my revote.
-                  </span>
+                  <span>{t('s4m.peerinstruction.synthesis.ack')}</span>
                 </label>
               </div>
 
@@ -521,7 +519,7 @@ export function PeerInstructionStudio() {
                   onClick={() => setActiveTab('revote')}
                   className="w-full text-xs py-2 flex items-center justify-center gap-1.5"
                 >
-                  Proceed to Post-Discussion Revote (Q1&apos;)
+                  {t('s4m.peerinstruction.synthesis.next')}
                   <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
@@ -536,24 +534,26 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
-                  Step 3: Individual Revote (Q1&apos;)
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text">
+                  {t('s4m.peerinstruction.step3.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">
-                  Post-Discussion Revote &amp; Canonical Synthesis
+                  {t('s4m.peerinstruction.step3.title')}
                 </h2>
-                <p className="text-xs text-secondary">
-                  Cast your final individual decision after peer dialogue
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.peerinstruction.step3.subtitle')}</p>
               </div>
               <Badge tone="success" className="text-xs">
-                Normalized Gain ⟨g⟩ = {metrics.hakeNormalizedGain.toFixed(2)}
+                {t('s4m.peerinstruction.step3.gain', {
+                  value: metrics.hakeNormalizedGain.toFixed(2),
+                })}
               </Badge>
             </div>
 
             {/* Q1 Options Revote */}
             <div className="space-y-2.5">
-              <span className="text-xs font-semibold text-strong">Cast Your Final Vote on Q1:</span>
+              <span className="text-xs font-semibold text-strong">
+                {t('s4m.peerinstruction.step3.cast')}
+              </span>
               {suite.q1Options.map((opt) => {
                 const isSelected = q1Revote === opt.id
                 let optionStyle =
@@ -593,7 +593,7 @@ export function PeerInstructionStudio() {
                           <p className="text-strong leading-relaxed">{opt.text}</p>
                           {q1RevoteSubmitted && opt.commonMisconception && (
                             <p className="text-11 text-tertiary mt-1">
-                              <strong>Common Misconception: </strong>
+                              <strong>{t('s4m.peerinstruction.step3.misconception')} </strong>
                               {opt.commonMisconception}
                             </p>
                           )}
@@ -617,11 +617,14 @@ export function PeerInstructionStudio() {
             {/* Revote Confidence */}
             <div className="panel-inset p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-secondary">Post-Discussion Confidence:</span>
+                <span className="font-semibold text-secondary">
+                  {t('s4m.peerinstruction.step3.confidence')}
+                </span>
                 <span className="font-mono font-bold text-strong">
-                  {q1RevoteConfidence}/5 (Calibration shift:{' '}
-                  {metrics.confidenceCalibrationDelta > 0 ? '+' : ''}
-                  {metrics.confidenceCalibrationDelta})
+                  {t('s4m.peerinstruction.step3.calibration', {
+                    confidence: q1RevoteConfidence,
+                    shift: `${metrics.confidenceCalibrationDelta > 0 ? '+' : ''}${metrics.confidenceCalibrationDelta}`,
+                  })}
                 </span>
               </div>
               <input
@@ -643,7 +646,7 @@ export function PeerInstructionStudio() {
                   onClick={() => setQ1RevoteSubmitted(true)}
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
-                  Confirm Revote &amp; Reveal Invariant
+                  {t('s4m.peerinstruction.step3.confirm')}
                   <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
@@ -653,7 +656,7 @@ export function PeerInstructionStudio() {
                 <div className="p-4 rounded-xl bg-neutral-900 text-neutral-100 dark:bg-black border border-neutral-800 space-y-2">
                   <span className="text-10 uppercase font-mono tracking-wider text-status-warning-text flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
-                    Deep Invariant Principle
+                    {t('s4m.peerinstruction.step3.invariant')}
                   </span>
                   <p className="text-xs sm:text-sm font-semibold leading-relaxed">
                     {suite.canonicalInvariant}
@@ -662,9 +665,9 @@ export function PeerInstructionStudio() {
 
                 {/* Instructor Explanation */}
                 <div className="p-4 rounded-xl bg-emerald-50/30 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 text-xs space-y-1.5">
-                  <span className="font-bold text-emerald-800 dark:text-status-success-text flex items-center gap-1.5">
+                  <span className="font-bold text-status-success-text flex items-center gap-1.5">
                     <GraduationCap className="w-4 h-4" />
-                    Instructor Canonical Synthesis:
+                    {t('s4m.peerinstruction.step3.instructor')}
                   </span>
                   <p className="text-secondary leading-relaxed">{suite.instructorExplanation}</p>
                 </div>
@@ -675,7 +678,7 @@ export function PeerInstructionStudio() {
                     onClick={() => setActiveTab('isomorphic_transfer')}
                     className="text-xs px-4 py-2 flex items-center gap-1.5"
                   >
-                    Proceed to Isomorphic Transfer Test (Q2)
+                    {t('s4m.peerinstruction.step3.next')}
                     <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                   </Button>
                 </div>
@@ -692,26 +695,24 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
-                  Step 4: Michelle Smith Isomorphic Verification
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text">
+                  {t('s4m.peerinstruction.step4.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">
-                  Isomorphic Transfer Challenge (Q2)
+                  {t('s4m.peerinstruction.step4.title')}
                 </h2>
-                <p className="text-xs text-secondary">
-                  Testing the identical structural invariant in a completely novel surface context
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.peerinstruction.step4.subtitle')}</p>
               </div>
               <Badge tone="accent" className="text-xs">
-                Science 2009 Protocol
+                {t('s4m.peerinstruction.step4.badge')}
               </Badge>
             </div>
 
             {/* Q2 Prompt */}
-            <div className="p-4 rounded-xl bg-sky-50/30 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/40 space-y-2">
-              <span className="text-xs font-bold text-sky-800 dark:text-status-info-text flex items-center gap-1.5">
+            <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-2">
+ <span className="text-xs font-bold text-status-info-text flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5" />
-                Transfer Problem Statement (Q2):
+                {t('s4m.peerinstruction.step4.prompt')}
               </span>
               <p className="text-xs sm:text-sm font-medium text-strong leading-relaxed">
                 {suite.q2IsomorphicPrompt}
@@ -731,7 +732,7 @@ export function PeerInstructionStudio() {
                     optionStyle = 'border-rose-500 bg-rose-50/40 dark:bg-rose-950/30'
                   }
                 } else if (isSelected) {
-                  optionStyle = 'border-sky-500 bg-sky-50/30 dark:bg-sky-950/20'
+                  optionStyle = 'border-sky-500 bg-sky-500/10'
                 }
 
                 return (
@@ -780,18 +781,18 @@ export function PeerInstructionStudio() {
                   onClick={() => setQ2TransferSubmitted(true)}
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
-                  Submit Transfer Answer
+                  {t('s4m.peerinstruction.step4.submit')}
                   <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
             ) : (
               <div className="panel-inset p-3.5 text-xs space-y-1.5">
                 <div>
-                  <strong className="text-strong">Deep Structural Mapping: </strong>
+                  <strong className="text-strong">{t('s4m.peerinstruction.step4.deep')} </strong>
                   <span className="text-secondary">{suite.deepStructuralMapping}</span>
                 </div>
                 <div>
-                  <strong className="text-strong">Surface Context Contrast: </strong>
+                  <strong className="text-strong">{t('s4m.peerinstruction.step4.surface')} </strong>
                   <span className="text-secondary">{suite.surfaceContextDifference}</span>
                 </div>
               </div>
@@ -802,16 +803,18 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
-                  Long-Term Consolidation
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text">
+                  {t('s4m.peerinstruction.deck.kicker')}
                 </span>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-status-warning-text" />
-                  Calibrated FSRS-6 Flashcards ({fsrsCards.length})
+                  {t('s4m.peerinstruction.deck.title', { count: fsrsCards.length })}
                 </h3>
                 <p className="text-xs text-secondary">
-                  Stability S₀ = {fsrsCards[0]?.initialStabilityDays}d | Difficulty D₀ ={' '}
-                  {fsrsCards[0]?.initialDifficulty}
+                  {t('s4m.peerinstruction.deck.stability', {
+                    days: fsrsCards[0]?.initialStabilityDays ?? 0,
+                    difficulty: fsrsCards[0]?.initialDifficulty ?? 0,
+                  })}
                 </p>
               </div>
 
@@ -821,7 +824,7 @@ export function PeerInstructionStudio() {
                 className="text-xs px-3 py-1.5 flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
-                {deckExported ? t('s4m.deck.builtNotSaved') : 'Export to Review Deck'}
+                {deckExported ? t('s4m.deck.builtNotSaved') : t('s4m.peerinstruction.deck.export')}
               </Button>
             </div>
 
@@ -840,14 +843,14 @@ export function PeerInstructionStudio() {
                     }}
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
+                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between text-10 text-tertiary mb-1">
                         <span className="font-mono uppercase font-bold text-secondary">
                           {card.cardDepth}
                         </span>
-                        <span>Click to flip</span>
+                        <span>{t('s4m.peerinstruction.deck.flip')}</span>
                       </div>
                       <p className="text-xs font-semibold text-strong leading-relaxed">
                         {isFlipped ? card.back : card.front}

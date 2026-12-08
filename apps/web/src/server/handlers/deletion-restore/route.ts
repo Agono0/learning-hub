@@ -25,6 +25,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const bodySchema = z.object({
   workspaceId: z.string().min(1).optional(),
   /** Omit to consider every deleted page in the workspace. */
@@ -48,22 +54,21 @@ function refusal(code: string): Response {
 
 export const GET = withRoute(async (request: Request) => {
   const principal = requirePrincipal(request, { capability: 'content.read' })
-  if (!principal.isOwner)
-    return refusal('owner_only')
+  if (!principal.isOwner) return refusal('owner_only')
   const url = new URL(request.url)
   const workspaceId = url.searchParams.get('workspaceId') ?? principal.workspaceId
-  if (!workspaceId)
-    return Response.json(
-      { ok: false, code: 'workspace_required' },
-      { status: 400 },
-    )
+  if (!workspaceId) return Response.json({ ok: false, code: 'workspace_required' }, { status: 400 })
   const plan = planPageRestore(workspaceId, principal.actorId)
   return Response.json({
     ok: true,
     windowDays: CONTENT_RESTORE_WINDOW_DAYS,
     statement: contentRestoreStatement(),
     statementKey: CONTENT_RESTORE_STATEMENT_KEY,
-    restore: plan.restore.map((row) => ({ id: row.id, title: row.title, deletedAt: row.deletedAt })),
+    restore: plan.restore.map((row) => ({
+      id: row.id,
+      title: row.title,
+      deletedAt: row.deletedAt,
+    })),
     notRestored: plan.notRestored,
     notCovered,
   })
@@ -71,15 +76,10 @@ export const GET = withRoute(async (request: Request) => {
 
 export const POST = withRoute(async (request: Request) => {
   const principal = requirePrincipal(request, { capability: 'content.edit' })
-  if (!principal.isOwner)
-    return refusal('owner_only')
+  if (!principal.isOwner) return refusal('owner_only')
   const body = await readJson(request, bodySchema)
   const workspaceId = body.workspaceId ?? principal.workspaceId
-  if (!workspaceId)
-    return Response.json(
-      { ok: false, code: 'workspace_required' },
-      { status: 400 },
-    )
+  if (!workspaceId) return Response.json({ ok: false, code: 'workspace_required' }, { status: 400 })
   const outcome = restoreDeletedPages(workspaceId, principal.actorId, { ids: body.ids })
   return Response.json({
     ok: true,

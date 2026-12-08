@@ -119,16 +119,12 @@ export function SyncStatusView({
           </p>
           <p className="mt-1">{t('sync.pending', { count: snapshot.pending })}</p>
           {snapshot.warning !== 'none' && (
-            <p className="mt-2 text-amber-700 dark:text-amber-400">
+            <p className="mt-2 text-status-warning-text">
               {t(snapshot.warning === 'over-limit' ? 'sync.warning-over' : 'sync.warning-near')}
             </p>
           )}
           {Boolean(snapshot.unreadable) && (
-            <p
-              role="alert"
-              className="mt-2 text-rose-700 dark:text-rose-400"
-              data-testid="sync-unreadable"
-            >
+            <p role="alert" className="mt-2 text-danger-text" data-testid="sync-unreadable">
               {t('sync.unreadable')}
             </p>
           )}
@@ -160,7 +156,7 @@ export function SyncStatusView({
                       {t('sync.rejected-copy')}
                     </button>
                     {copyFailedSeq === change.seq && (
-                      <span role="status" className="ms-2 text-rose-700 dark:text-rose-400">
+                      <span role="status" className="ms-2 text-danger-text">
                         {t('sync.rejected-copy-failed')}
                       </span>
                     )}

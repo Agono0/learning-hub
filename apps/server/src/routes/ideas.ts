@@ -22,6 +22,7 @@ import {
 import { IDEA_LIMITS, incubatorScore } from '@learning-hub/core/ideas'
 import { ApiError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
+import { INSTALL_CONTENT_SCOPE } from '@learning-hub/db/repos/content-scope'
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
 
@@ -97,7 +98,7 @@ const createIdeaLinkSchema = z.object({
 async function postIdea(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, createIdeaSchema)
   // Transactional repo path: the idea and its optional incoming link land together.
-  const idea = createIdea({
+  const idea = createIdea(INSTALL_CONTENT_SCOPE, {
     title: body.title,
     content: body.content,
     tags: body.tags,
@@ -139,6 +140,7 @@ async function listResurfaceIdeas(
 /** GET /ideas/detail?id= — one idea with forward links, incoming links and the incubator decay score. */
 async function getIdea(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const q = readQuery(url, ideaIdQuerySchema)
+  // Single-user surface: one shared token, no per-request principal, so there is no scope to pass (#7810).
   const detail = getIdeaDetail(q.id)
   if (!detail) throw new ApiError(404, 'idea not found')
   sendJson(res, 200, detail)
@@ -161,6 +163,7 @@ async function searchIdeas(req: IncomingMessage, res: ServerResponse, url: URL):
 async function postIdeaUpdate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, updateIdeaSchema)
   const { id, ...patch } = body
+  // Single-user surface: one shared token, no per-request principal, so there is no scope to pass (#7810).
   const result = updateIdea(id, patch)
   if (!result.idea) throw new ApiError(404, 'idea not found')
   sendJson(res, 200, { ok: true, idea: result.idea, project: result.project ?? null })

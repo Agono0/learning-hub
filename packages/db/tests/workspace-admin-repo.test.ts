@@ -412,6 +412,39 @@ describe('member admin (ADX-001/003/004)', () => {
   })
 })
 
+describe('invite resends (PRM-022 rule 3, PRM-024 rule 2)', () => {
+  it('counts resends, not first sends, against the workspace daily cap (#7822)', () => {
+    const { created, owner } = setup()
+    // Twenty invites created today. Creation stamps `lastSentAt`, so a counter that read the invites
+    // sent today saw twenty resends before this workspace had resent one, and refused the first real
+    // resend with a message about twenty.
+    const invites = Array.from({ length: 20 }, (_, i) =>
+      createInvite(
+        {
+          workspaceId: created.workspaceId,
+          actorId: owner.id,
+          email: `bulk-${i}@x.com`,
+          role: 'viewer',
+        },
+        { db, now: NOW, seatLimit: null },
+      ),
+    )
+    const later = new Date(Date.parse(NOW) + 61 * 60 * 1000).toISOString()
+    const resent = resendInvite(
+      { workspaceId: created.workspaceId, actorId: owner.id, inviteId: invites[0]!.inviteId },
+      { db, now: later },
+    )
+    expect(resent.inviteId).toBe(invites[0]!.inviteId)
+    // The number it reads now is the audit log, which records the resend and not the creation.
+    const resentRows = db
+      .select()
+      .from(workspaceAuditLog)
+      .all()
+      .filter((e) => e.workspaceId === created.workspaceId && e.action === 'invite.resent')
+    expect(resentRows).toHaveLength(1)
+  })
+})
+
 describe('settings (ADX-005)', () => {
   it('writes typed settings with old/new audit, and gates pro settings (rules 2 and 8)', () => {
     const { created, owner } = setup()
@@ -490,5 +523,114 @@ describe('settings (ADX-005)', () => {
       },
       { db },
     )
+  })
+})
+
+describe('deletion may start (SUS-001 rule 7, SUS-002)', () => {
+  // No repo function writes `workspace_legal_holds` yet (issue #5885): an operator puts a hold on
+  // the row, so the fixture is a row in the shape the table stores.
+  function placeHold(workspaceId: string) {
+    db.insert(workspaceLegalHolds)
+      .values({
+        workspaceId,
+        authorityRef: 'CASE-2026-14',
+        endsAtMs: null,
+        openEnded: true,
+        sinceMs: Date.parse(NOW),
+        setBy: 'operator',
+      })
+      .run()
+  }
+
+  const workspaceRow = (id: string) =>
+    db
+      .select()
+      .from(workspaces)
+      .all()
+      .find((w) => w.id === id)!
+  const schedules = (id: string) =>
+    db
+      .select()
+      .from(workspaceDeletions)
+      .all()
+      .filter((row) => row.workspaceId === id)
+
+  it('refuses to schedule a delete for a suspended workspace, and schedules once it is lifted', () => {
+    const { created, owner } = setup()
+    workspaceRulesRepo.suspendByOwnerRequest(
+      { workspaceId: created.workspaceId, actorId: owner.id },
+      { db, now: NOW },
+    )
+    expect(() =>
+      scheduleWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+        { db, now: NOW },
+      ),
+    ).toThrow(/suspended/)
+    // Refused before anything was written: no schedule, and the workspace is not read-only-deleting.
+    expect(schedules(created.workspaceId)).toHaveLength(0)
+    expect(workspaceRow(created.workspaceId).state).toBe('active')
+    // The guard is the state, not the function: lifting the suspension reopens the path.
+    workspaceRulesRepo.liftOwnerSuspension(
+      { workspaceId: created.workspaceId, actorId: owner.id },
+      { db, now: NOW },
+    )
+    expect(
+      scheduleWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+        { db, now: NOW },
+      ).scheduledFor,
+    ).toBeTruthy()
+  })
+
+  it('refuses to schedule a delete for a workspace on legal hold', () => {
+    const { created, owner } = setup()
+    placeHold(created.workspaceId)
+    expect(() =>
+      scheduleWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+        { db, now: NOW },
+      ),
+    ).toThrow(/legal hold/)
+    expect(schedules(created.workspaceId)).toHaveLength(0)
+    expect(workspaceRow(created.workspaceId).state).toBe('active')
+  })
+
+  it('refuses to confirm a delete when the workspace was suspended during the grace period', () => {
+    const { created, owner } = setup()
+    scheduleWorkspaceDelete(
+      { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+      { db, now: NOW },
+    )
+    workspaceRulesRepo.suspendByOwnerRequest(
+      { workspaceId: created.workspaceId, actorId: owner.id },
+      { db, now: NOW },
+    )
+    expect(() =>
+      confirmWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, freshConfirmation: true },
+        { db, now: '2026-03-01T12:00:00.000Z' },
+      ),
+    ).toThrow(/suspended/)
+    // The deletion record is untouched and the workspace is not marked deleted.
+    expect(schedules(created.workspaceId)[0].completedAt).toBeNull()
+    expect(workspaceRow(created.workspaceId).deletedAt).toBeNull()
+  })
+
+  it('refuses to confirm a delete when a legal hold is placed during the grace period', () => {
+    const { created, owner } = setup()
+    scheduleWorkspaceDelete(
+      { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+      { db, now: NOW },
+    )
+    placeHold(created.workspaceId)
+    expect(() =>
+      confirmWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, freshConfirmation: true },
+        { db, now: '2026-03-01T12:00:00.000Z' },
+      ),
+    ).toThrow(/legal hold/)
+    expect(schedules(created.workspaceId)[0].completedAt).toBeNull()
+    expect(workspaceRow(created.workspaceId).deletedAt).toBeNull()
   })
 })

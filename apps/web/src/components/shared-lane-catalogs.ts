@@ -107,6 +107,7 @@ import { en as en_vault_archive_S27 } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 import { en as en_a11_metacognition } from '@learning-hub/core/i18n/catalogs/lanes/a11-metacognition'
 import { en as en_a11_weakness_history } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-history'
+import { en as en_cmd_palette } from '@learning-hub/core/i18n/catalogs/lanes/cmd-palette'
 import { en as en_cognitive_prefs_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/cognitive-prefs-S6-U'
 import { en as en_l14_first_run } from '@learning-hub/core/i18n/catalogs/lanes/l14-first-run'
 import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
@@ -126,6 +127,12 @@ import '@/ui/lane-catalogs/subsets/src-components--bil-documents'
 // The connection pill's five messages, as the generated subset: ReachabilityBanner paints them
 // through literal calls now, and no other surface paints a t4-reachability key (#5502).
 import '@/ui/lane-catalogs/subsets/src-components--t4-reachability'
+import { en as en_are_disputes } from '@learning-hub/core/i18n/catalogs/lanes/are-disputes'
+import { en as en_foc_end } from '@learning-hub/core/i18n/catalogs/lanes/foc-end'
+import { en as en_foc_phone } from '@learning-hub/core/i18n/catalogs/lanes/foc-phone'
+import { en as en_l11b_calendar_feed } from '@learning-hub/core/i18n/catalogs/lanes/l11b-calendar-feed'
+import { en as en_l11b_weekly_pattern } from '@learning-hub/core/i18n/catalogs/lanes/l11b-weekly-pattern'
+import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
 
 registerLaneCatalogs({
   'a11-calibration-panel': en_a11_calibration_panel,
@@ -144,6 +151,7 @@ registerLaneCatalogs({
   'a8-vault-keys': en_a8_vault_keys,
   'c1-capture-intake': en_c1_capture_intake,
   'c6-platform-server': en_c6_platform_server,
+  'cmd-palette': en_cmd_palette,
   'cognitive-prefs-S6-U': en_cognitive_prefs_S6_U,
   'editor-prefs-S6-C': en_editor_prefs_S6_C,
   'failure-what': en_failure_what,
@@ -219,4 +227,10 @@ registerLaneCatalogs({
   'a11-weakness-radar': en_a11_weakness_radar,
   't2-plan-sharing': en_t2_plan_sharing,
   'a6-ambient-blocklist': en_a6_ambient_blocklist,
+  'are-disputes': en_are_disputes,
+  'foc-end': en_foc_end,
+  'foc-phone': en_foc_phone,
+  'l11b-calendar-feed': en_l11b_calendar_feed,
+  'l11b-weekly-pattern': en_l11b_weekly_pattern,
+  'l7-review-flow': en_l7_review_flow,
 })

@@ -21,7 +21,15 @@ import {
   type DisputeActor,
 } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest } from '../../exam-profiles/_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace } from '../../exam-profiles/_shared'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 const bodySchema = z.object({
   attemptId: z.coerce.number().int().positive(),
@@ -41,7 +49,7 @@ function attemptOr404(attemptId: number, workspaceId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const params = new URL(req.url).searchParams
   // The grader's queue: every dispute waiting on someone in this workspace (ARE-470).
   if (params.get('queue') === '1') {
@@ -72,7 +80,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { principal, workspaceId } = await examRequest(req)
+  const principal = requireSessionOnly(req, { capability: 'exam.sit' })
+  const workspaceId = examWorkspace(principal)
   const body = await readJson(req, bodySchema)
   const attempt = attemptOr404(body.attemptId, workspaceId)
   const actor: DisputeActor = { role: 'learner', id: principal.actorId }
@@ -88,7 +97,6 @@ export const POST = withRoute(async (req: Request) => {
           // Both fields: the transport reads `code`, and `error` stays the human sentence.
           error: result.code,
           code: result.code,
-          ...(result.params ? { detail: { params: result.params } } : {}),
         },
         { status: 409 },
       )
@@ -101,15 +109,14 @@ export const POST = withRoute(async (req: Request) => {
     workspaceId,
   )
   if (!result.ok) {
-      return Response.json(
-        {
-          // Both fields: the transport reads `code`, and `error` stays the human sentence.
-          error: result.code,
-          code: result.code,
-          ...(result.params ? { detail: { params: result.params } } : {}),
-        },
-        { status: 409 },
-      )
+    return Response.json(
+      {
+        // Both fields: the transport reads `code`, and `error` stays the human sentence.
+        error: result.code,
+        code: result.code,
+      },
+      { status: 409 },
+    )
   }
   return Response.json({ dispute: result.dispute }, { status: 201 })
 })

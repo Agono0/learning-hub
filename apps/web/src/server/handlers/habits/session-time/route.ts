@@ -4,7 +4,10 @@ import { listHabits } from '@learning-hub/db/repos/habits'
 import { listSessionRecords } from '@learning-hub/db/repos/sessions'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
+
+export const access = { public: false, scope: 'actor', capability: 'habits.read' } as const
 
 /**
  * GET /api/habits/session-time?tzOffset=N[&format=csv] (AMB-405)
@@ -16,12 +19,12 @@ import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
  * a habit's schedule or completion. `format=csv` returns the plain table.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsRead })
+  const principal = requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsRead })
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
   const habits = listHabits({ includeArchived: false, tzOffset: tz }).habits
   const totals = habitTimeTotals(
-    listSessionRecords().map((r) => ({
+    listSessionRecords(writeScope(principal).workspaceId).map((r) => ({
       habitId: r.habitId ?? undefined,
       localDate: r.localDate,
       focusedSeconds: r.focusedSeconds,

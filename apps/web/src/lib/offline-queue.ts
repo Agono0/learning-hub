@@ -136,7 +136,7 @@ function queueBytes(entries: QueuedWrite[]): number {
   return entries.reduce((total, entry) => total + entryBytes(entry), 0)
 }
 
-export type DroppedReason = 'writes' | 'bytes' | 'expired'
+type DroppedReason = 'writes' | 'bytes' | 'expired'
 
 /** A write the queue could not keep. The body is not stored: this says what was lost. */
 export interface DroppedWrite {
@@ -435,10 +435,25 @@ export async function flushQueue(
   return { sent, remaining: pending.length, rejected, expired }
 }
 
+/**
+ * What a queue change carries besides the queue itself.
+ *
+ * `expired` is what `flushQueue` dropped because it was too old to replay. It rides the change
+ * notification because that is the one moment every surface already listens for, and a person whose
+ * week-old edit was dropped has to be told rather than left to notice it missing (#5036).
+ */
+export interface QueueChangeReport {
+  expired?: QueuedWrite[]
+}
+
 /** Notifies listeners whenever the queue changes, for a pending-count badge. */
-export function subscribeQueue(listener: (entries: QueuedWrite[]) => void): () => void {
+export function subscribeQueue(
+  listener: (entries: QueuedWrite[], report: QueueChangeReport) => void,
+): () => void {
   if (typeof window === 'undefined') return () => {}
-  const handler = () => listener(loadQueue())
+  const handler = (event: Event) => {
+    listener(loadQueue(), (event as CustomEvent<QueueChangeReport>).detail ?? {})
+  }
   window.addEventListener(QUEUE_CHANGED_EVENT, handler)
   window.addEventListener('storage', handler)
   return () => {
@@ -449,9 +464,10 @@ export function subscribeQueue(listener: (entries: QueuedWrite[]) => void): () =
 
 export const QUEUE_CHANGED_EVENT = 'lh:offline-queue-changed'
 
-/** Call after any mutation of the queue so subscribers see it. */
-export function announceQueueChange(): void {
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT))
+/** Call after any mutation of the queue so subscribers see it, with what else the change did. */
+export function announceQueueChange(report: QueueChangeReport = {}): void {
+  if (typeof window === 'undefined') return
+  window.dispatchEvent(new CustomEvent(QUEUE_CHANGED_EVENT, { detail: report }))
 }
 
 /**

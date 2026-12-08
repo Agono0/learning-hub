@@ -11,11 +11,19 @@ import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { linkNoteBulletCard } from '@learning-hub/db/repos/notes'
-import { cards, noteBullets } from '@learning-hub/db/schema/01-content'
+import { cards, decks, noteBullets } from '@learning-hub/db/schema/01-content'
 import { lintCard, type LintResult } from '@learning-hub/core/linter'
 import { syncBulletCard, validateCardContent } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace, requireDeckInCallerScope } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  // The deck the card is written into is checked with requireDeckInCallerScope, a workspace gate.
+  scope: 'workspace-member',
+  capability: 'content.create',
+} as const
 
 const bulletCardSchema = z.object({
   noteId: z.number().int().positive('noteId required'),
@@ -26,13 +34,22 @@ const bulletCardSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, bulletCardSchema)
 
+  // Both ids come from the body (#2421): the deck the card is written into, and the bullet whose
+  // text becomes the card. A bullet in another workspace would be read and its card rewritten, so
+  // the lookup carries the caller's workspace rather than trusting the id.
+  requireDeckInCallerScope(body.deckId, principal)
   const [bullet] = await db
     .select()
     .from(noteBullets)
-    .where(eq(noteBullets.id, body.bulletId))
+    .where(
+      and(
+        eq(noteBullets.id, body.bulletId),
+        inCallerWorkspace(noteBullets.workspaceId, principal.workspaceId),
+      ),
+    )
     .limit(1)
   if (!bullet) return Response.json({ error: 'bullet not found' }, { status: 404 })
 
@@ -57,10 +74,19 @@ export const POST = withRoute(async (req: Request) => {
       .returning()
   }
   if (!card) {
+    // The card's workspace is its deck's, the same rule the repo applies in `addBasicCard`. The
+    // deck is read here rather than assumed from the body: `body.deckId` says which deck, not which
+    // workspace, and an unknown deck still reaches the insert's foreign key exactly as before.
+    const deck = db
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, body.deckId))
+      .get()
     ;[card] = await db
       .insert(cards)
       .values({
         deckId: body.deckId,
+        workspaceId: deck?.workspaceId ?? null,
         noteId: body.noteId,
         bulletId: body.bulletId,
         type,
@@ -71,7 +97,7 @@ export const POST = withRoute(async (req: Request) => {
       .returning()
   }
 
-  linkNoteBulletCard(body.bulletId, card!.id)
+  linkNoteBulletCard(body.bulletId, card!.id, { scope: { workspaceId: principal.workspaceId } })
 
   const siblings = await db
     .select()

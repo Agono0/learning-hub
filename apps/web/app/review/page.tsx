@@ -47,7 +47,7 @@ import {
   isCardAnswerCorrect,
   pickBasicFront,
   pickCardPrompt,
-} from '@learning-hub/core/cards'
+} from '@learning-hub/core/cards-text'
 import { isSpeechAvailable, speak } from '@/lib/speech'
 import { plainMathText } from '@learning-hub/core/notation'
 import { MathText } from '@/ui/MathText'
@@ -1386,7 +1386,7 @@ function ReviewPageInner() {
                   >
                     {d.emoji} {d.name}
                     <span className="ms-2 text-xs text-tertiary">
-                      {t('l7.review.dueCount', { count: d.due })}
+                      {t('l7.review.dueCount', { count: d.due ?? 0 })}
                     </span>
                   </button>
                 ))}
@@ -1415,7 +1415,7 @@ function ReviewPageInner() {
                         {isSelected ? '✓ ' : ''}
                         {d.emoji} {d.name}
                         <span className="ms-2 text-xs text-tertiary">
-                          {t('l7.review.dueCount', { count: d.due })}
+                          {t('l7.review.dueCount', { count: d.due ?? 0 })}
                         </span>
                       </button>
                     )
@@ -1518,7 +1518,7 @@ function ReviewPageInner() {
                   </div>
                 </div>
                 {/* Speed Drill sub-panel (unchanged handlers) */}
-                <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3 bg-white dark:bg-(--hub-panel)">
+                <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3 bg-(--glass-bg)">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Zap className="h-4 w-4 text-status-warning-text" />
@@ -3001,8 +3001,10 @@ function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean })
               }}
             >
               {(revealed || !isMasked) && rect.label && (
-                <span className="absolute inset-0 grid place-items-center text-xs font-semibold text-white drop-shadow">
-                  {rect.label}
+                <span className="absolute inset-0 grid place-items-center">
+                  <span className="rounded bg-neutral-900/80 px-1 text-xs font-semibold text-white drop-shadow">
+                    {rect.label}
+                  </span>
                 </span>
               )}
             </div>

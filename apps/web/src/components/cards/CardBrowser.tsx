@@ -23,6 +23,7 @@ import {
   toggleRowSelection,
   type RowSelection,
 } from '@/lib/database-selection'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
@@ -30,6 +31,7 @@ import { Button, Callout, PageHeader, SelectField, Sheet, Skeleton, TextField } 
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import './cards-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /**
  * One cell inside a stacked row on a phone: its own line under the card's front, with its column
@@ -221,6 +223,15 @@ export function CardBrowser() {
     queryFn: () => apiGet<{ decks: DeckSummary[] }>('/api/decks'),
   })
 
+  /**
+   * A deck list that did not load is not "no decks". The sheet says so for itself; the deck filter
+   * and the Move picker are drawn from the same read and had only `?? []` between them and an empty
+   * control, so a person whose read failed was shown a Move picker with nothing to move to and
+   * nothing on screen saying why. One notice says it, and both controls wait for an answer instead
+   * of drawing an empty list as the list.
+   */
+  const decksFailed = !decks.data && decks.isError
+
   const hasFilter =
     deckId !== null || state !== null || suspended !== null || tag.trim() !== '' || q.trim() !== ''
 
@@ -269,7 +280,7 @@ export function CardBrowser() {
   const canCreate = newDeckId !== null && front.trim() !== '' && back.trim() !== ''
 
   const preview = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that card change'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.cardChange'),
     mutationFn: (action: ActionDraft) =>
       apiSend<PreviewResponse>('/api/cards/bulk', 'POST', {
         mode: 'preview',
@@ -303,7 +314,7 @@ export function CardBrowser() {
   })
 
   const undoMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that card change'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.cardChange'),
     mutationFn: (record: BulkUndo) =>
       apiSend<UndoResponse>('/api/cards/bulk', 'POST', { mode: 'undo', undo: record }),
     onSuccess: (result) => {
@@ -378,6 +389,7 @@ export function CardBrowser() {
         <MoveControl
           label={t('cards.browser.action.move-deck')}
           decks={decks.data?.decks ?? []}
+          disabled={decksFailed}
           onPick={(target) => choose({ action: 'move-deck', deckId: target })}
         />
         <TagControl
@@ -438,6 +450,7 @@ export function CardBrowser() {
             <MoveControl
               label={t('cards.browser.action.move-deck')}
               decks={decks.data?.decks ?? []}
+              disabled={decksFailed}
               onPick={(target) => choose({ action: 'move-deck', deckId: target })}
             />
             <TagControl
@@ -607,6 +620,8 @@ export function CardBrowser() {
         <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
           <span>{t('cards.browser.deck')}</span>
           <select
+            data-testid="cards-deck-filter"
+            disabled={decksFailed}
             className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600 sm:w-auto"
             value={deckId ?? ''}
             onChange={(event) => {
@@ -759,6 +774,18 @@ export function CardBrowser() {
         )}
       </div>
 
+      {/* The deck read's failure, said once and only while the sheet is closed: the sheet draws its
+          own notice for the same read, and two identical sentences with two "Try again" buttons
+          would be one claim made twice. */}
+      {decksFailed && !adding && (
+        <LocalizedLoadFailure
+          error={decks.error}
+          what={t('failure.what.decks')}
+          onRetry={() => void decks.refetch()}
+          retryLabel={t('cards.browser.retry')}
+        />
+      )}
+
       {/* What the server says this filter matched. It arrives on every read (`described`) and was
           never shown, so a person looking at a five-control filter had to reconstruct the query from
           the fields they typed. The server already words it, in the same shape the action preview
@@ -813,9 +840,7 @@ export function CardBrowser() {
         </div>
       )}
 
-      {notice && (
-        <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text} />
-      )}
+      {notice && <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text} />}
 
       {/* The undo record is what the server can still reverse, so the affordance follows the record
           and nothing else. It used to render inside the notice callout, which put an Undo button
@@ -1071,13 +1096,27 @@ export function CardBrowser() {
         }
       >
         <div className="space-y-3">
-          {(decks.data?.decks ?? []).length === 0 ? (
+          {/* A deck list that did not load is not "no decks": `decks.data?.decks ?? []` is empty
+              for a failed read, for a read still in flight and for an account with none, so the
+              sheet told a person who has decks to go and create one. Only an answer may make that
+              claim; a failure says so and offers the read again; nothing is drawn while the read
+              has not answered. The retry label comes from this surface's own lane, because the
+              component's default label lives in a lane the cards manifest does not declare. */}
+          {!decks.data && decks.isError && (
+            <LocalizedLoadFailure
+              error={decks.error}
+              what={t('failure.what.decks')}
+              onRetry={() => void decks.refetch()}
+              retryLabel={t('cards.browser.retry')}
+            />
+          )}
+          {decks.data && (decks.data.decks ?? []).length === 0 ? (
             <Callout tone="info" title={t('cards.browser.addCard.noDeck')}>
               <a className="underline" href="/decks">
                 {t('cards.browser.addCard.openDecks')}
               </a>
             </Callout>
-          ) : (
+          ) : decks.data ? (
             <>
               <SelectField
                 label={t('cards.browser.targetDeck')}
@@ -1106,7 +1145,7 @@ export function CardBrowser() {
                 onChange={(event) => setBack(event.target.value)}
               />
             </>
-          )}
+          ) : null}
           {addIssues.length > 0 && (
             <Callout tone="danger" title={t('cards.browser.addCard.failed')}>
               <ul className="list-disc ps-4">
@@ -1136,7 +1175,7 @@ function BuryControl({ label, onPick }: { label: string; onPick: (until: string)
   return (
     <label className="flex items-center gap-1 text-sm">
       <span>{label}</span>
-      <input
+      <TemporalInput
         type="date"
         className="rounded-lg border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-600"
         value={value}
@@ -1152,16 +1191,21 @@ function BuryControl({ label, onPick }: { label: string; onPick: (until: string)
 function MoveControl({
   label,
   decks,
+  disabled,
   onPick,
 }: {
   label: string
   decks: DeckSummary[]
+  /** The deck read did not answer: the picker waits rather than drawing an empty list as the list. */
+  disabled?: boolean
   onPick: (deckId: number) => void
 }) {
   return (
     <label className="flex items-center gap-1 text-sm">
       <span>{label}</span>
       <select
+        data-testid="cards-move-deck-select"
+        disabled={disabled}
         className="rounded-lg border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-600"
         defaultValue=""
         onChange={(event) => {

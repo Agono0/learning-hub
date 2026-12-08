@@ -8,11 +8,22 @@
  * The keys are the contract: the client maps each one to its own localStorage key and ignores a key it
  * does not know, so an unknown key here would be a silent write. A value is stored as the JSON the
  * client sent and read back parsed, so it reads back what it wrote.
+ *
+ * Whose document (#8197): the scope is the caller's seat, taken from the principal and never from the
+ * request, so a member's energy fit is their own row and a member who has not set one reads the
+ * install's. The client is unchanged - it names no workspace, and the seat is what decides.
  */
 import { z } from 'zod'
 import * as plannerDayStoreRepo from '@learning-hub/db/repos/planner-day-store'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { seatActor, seatScope } from '@/server/seat-scope'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 /**
  * The largest one of the three documents may be, in bytes of JSON. They are small settings objects
@@ -27,9 +38,26 @@ const bodySchema = z.object({
   value: z.unknown(),
 })
 
+/**
+ * Which documents this caller reads and writes (#8197). A member session names its own seat; the
+ * install's own session, and an API key acting for it, name no seat, which is the row the install
+ * already has. The workspace comes from the principal and never from the request, so a caller cannot
+ * ask for another workspace's document by naming it.
+ */
+function dayStoreScope(
+  req: Request,
+  capability: 'content.read' | 'content.edit',
+): plannerDayStoreRepo.PlannerDayScope {
+  const principal = requirePrincipal(req, { capability, allowMember: true })
+  return {
+    workspaceId: principal.workspaceId,
+    learnerId: seatScope(principal).kind === 'actor' ? seatActor(principal) : null,
+  }
+}
+
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const entries = plannerDayStoreRepo.listPlannerDayStore().flatMap((row) => {
+  const scope = dayStoreScope(req, 'content.read')
+  const entries = plannerDayStoreRepo.listPlannerDayStore({ scope }).flatMap((row) => {
     try {
       return [{ key: row.key, value: JSON.parse(row.value) as unknown, updatedAt: row.updatedAt }]
     } catch {
@@ -41,7 +69,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  // The gate is the first call, as in every route: the scope below resolves the principal, so it has
+  // to happen before the body is read.
+  const scope = dayStoreScope(req, 'content.edit')
   const body = await readJson(req, bodySchema)
   // Measured on the JSON that will be stored, not on the request: the body cap above is about the
   // request, and this is about the document.
@@ -50,7 +80,7 @@ export const PUT = withRoute(async (req: Request) => {
     throw new ApiError(413, 'That document is too large to be one of these', {
       capBytes: MAX_DAY_STORE_BYTES,
     })
-  const stored = plannerDayStoreRepo.setPlannerDayValue(body.key, serialized)
+  const stored = plannerDayStoreRepo.setPlannerDayValue(body.key, serialized, { scope })
   return Response.json({
     ok: true,
     entry: { key: stored.key, value: body.value, updatedAt: stored.updatedAt },

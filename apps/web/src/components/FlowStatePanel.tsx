@@ -32,10 +32,10 @@ export interface FlowStatePanelProps {
 }
 
 const ZONE_TONE: Record<string, string> = {
-  flow: 'text-status-success-text dark:text-status-success-text',
-  boredom: 'text-status-info-text dark:text-status-info-text',
-  anxiety: 'text-danger-text dark:text-danger-text',
-  fatigue: 'text-status-warning-text dark:text-status-warning-text',
+  flow: 'text-status-success-text',
+  boredom: 'text-status-info-text',
+  anxiety: 'text-danger-text',
+  fatigue: 'text-status-warning-text',
 }
 
 /**
@@ -69,7 +69,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
   })
 
   const gradeMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your focus state'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.focusState'),
     mutationFn: (input: { strain: number }) =>
       apiSend<{ ok: boolean; flow: FlowStateEvaluation }>('/api/cognitive/flow-state', 'POST', {
         accuracy: accuracyRatio,
@@ -193,10 +193,12 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
                 action: t(`s54.flowstate.action.${flow.suggestedAction}`),
               })}
               {flow.latencyKnown
-                ? t('s54.flowstate.ratio', { ratio: formatAppNumber(flow.challengeSkillRatio, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  }) })
+                ? t('s54.flowstate.ratio', {
+                    ratio: formatAppNumber(flow.challengeSkillRatio, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    }),
+                  })
                 : null}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
@@ -215,7 +217,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
             </div>
           </>
         ) : current.isError ? (
-          <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
+          <p role="alert" className="text-xs text-danger-text">
             {t('s54.flowstate.failed')}
           </p>
         ) : null}

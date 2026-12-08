@@ -12,6 +12,9 @@
  */
 import { and, desc, eq, gt, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
+import { getExamDate, type ExamDateReadOptions } from './exam-dates'
+import { inCurriculumWorkspace } from './curriculum-scope'
+import type { ContentScope } from './content-scope'
 import { withTransaction } from '../transaction'
 import {
   cards,
@@ -52,9 +55,12 @@ export function saveExamPlan(
 /** The plan saved for this exam, or null when the learner has not saved one. */
 export function getSavedExamPlan(
   examId: number,
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; scope?: ExamDateReadOptions } = {},
 ): SavedExamPlanRow | null {
   const db = opts.db ?? getDb()
+  // The row is keyed on the exam and carries nothing that says whose it is, so it is the caller's only
+  // while that exam is (#7089). Same rule as the guard, read from the same place.
+  if (opts.scope !== undefined && getExamDate(examId, { ...opts.scope, db }) === null) return null
   return db.select().from(savedExamPlans).where(eq(savedExamPlans.examId, examId)).get() ?? null
 }
 
@@ -93,23 +99,39 @@ export function discardSavedPlan(
 }
 
 /** Cards reviewed after `since`, which is what moves a plan's estimate. */
-export function countCardsReviewedSince(since: string, opts: { db?: LearningHubDB } = {}): number {
+export function countCardsReviewedSince(
+  since: string,
+  opts: { db?: LearningHubDB; scope?: ContentScope } = {},
+): number {
   const db = opts.db ?? getDb()
   const row = db
     .select({ n: sql<number>`count(*)` })
     .from(cards)
-    .where(gt(cards.lastReview, since))
+    .where(
+      and(
+        gt(cards.lastReview, since),
+        opts.scope ? inCurriculumWorkspace(cards.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .get()
   return Number(row?.n ?? 0)
 }
 
 /** Cards added after `since`, which a saved plan never saw. */
-export function countCardsAddedSince(since: string, opts: { db?: LearningHubDB } = {}): number {
+export function countCardsAddedSince(
+  since: string,
+  opts: { db?: LearningHubDB; scope?: ContentScope } = {},
+): number {
   const db = opts.db ?? getDb()
   const row = db
     .select({ n: sql<number>`count(*)` })
     .from(cards)
-    .where(gt(cards.createdAt, since))
+    .where(
+      and(
+        gt(cards.createdAt, since),
+        opts.scope ? inCurriculumWorkspace(cards.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .get()
   return Number(row?.n ?? 0)
 }

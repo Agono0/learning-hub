@@ -15,6 +15,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'
 import { refusal } from '../../../_workflow'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 type Ctx = { params: Promise<{ id: string; reviewId: string }> }
 
 const schema = z.object({
@@ -31,14 +37,15 @@ const VOTE_STATUS = {
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
-  const { reviewId } = await ctx.params
+  const { id: pageId, reviewId } = await ctx.params
   const body = await readJson(req, schema)
   if (body.action === 'snooze') {
-    const done = snoozeReview({ workspaceId, reviewId, userId: principal.actorId })
+    const done = snoozeReview({ workspaceId, pageId, reviewId, userId: principal.actorId })
     return done ? Response.json({ ok: true }) : refusal('not-reviewer', 403)
   }
   const result = voteReview({
     workspaceId,
+    pageId,
     reviewId,
     userId: principal.actorId,
     vote: body.action,
@@ -51,8 +58,8 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
   const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
-  const { reviewId } = await ctx.params
-  const result = cancelReview({ workspaceId, reviewId, actorId: principal.actorId })
+  const { id: pageId, reviewId } = await ctx.params
+  const result = cancelReview({ workspaceId, pageId, reviewId, actorId: principal.actorId })
   if (!result.ok)
     return refusal(
       result.problem,

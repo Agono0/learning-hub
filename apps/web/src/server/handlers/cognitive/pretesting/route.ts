@@ -12,7 +12,7 @@
  *        relearning queue).
  */
 import { z } from 'zod'
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import {
   buildPretestQuestion,
   evaluatePretestingSession,
@@ -27,6 +27,14 @@ import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
 
 const pretestInputSchema = z.object({
   /** Card protocol states built by the studio (attempts + study episodes) */
@@ -72,7 +80,8 @@ function frontBackOf(content: unknown): { front: string; back: string } | null {
 
 /** GET /api/cognitive/pretesting — real candidates + built questions. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The caller's workspace (#7804): the candidates are their workspace's cards, not the install's.
   const rows: CandidateRow[] = db
     .select({
       id: cards.id,
@@ -82,7 +91,12 @@ export const GET = withRoute(async (req: Request) => {
       difficulty: cards.difficulty,
     })
     .from(cards)
-    .where(eq(cards.suspended, false))
+    .where(
+      and(
+        eq(cards.suspended, false),
+        inCallerWorkspace(cards.workspaceId, writeScope(principal).workspaceId),
+      ),
+    )
     .orderBy(asc(cards.stability))
     .limit(120)
     .all()

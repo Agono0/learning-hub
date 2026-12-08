@@ -20,6 +20,7 @@ import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { motionOK } from '@/lib/motion'
 import '../pages-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export interface ChecklistItemView {
   id: string
@@ -74,8 +75,9 @@ export function ChecklistBlock({
           : t('designer.checklist.writeFailed')
 
   return (
-    <section
-      className="panel w-full p-3 sm:p-4"
+    <GlassPanel
+      radius={18}
+      className="w-full p-3 sm:p-4"
       aria-label={t('designer.checklist.label')}
       aria-busy={loading || undefined}
     >
@@ -140,7 +142,7 @@ export function ChecklistBlock({
           {errorLine}
         </p>
       )}
-    </section>
+    </GlassPanel>
   )
 }
 

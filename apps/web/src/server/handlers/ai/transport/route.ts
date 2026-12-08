@@ -12,7 +12,7 @@
  * validates it at the boundary. No provider is contacted by this route.
  */
 import { z } from 'zod'
-import { eq, gte } from 'drizzle-orm'
+import { and, eq, gte } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { getChatSession } from '@learning-hub/db/repos/canvas'
 import { getIdea } from '@learning-hub/db/repos/ideas'
@@ -37,7 +37,11 @@ import { dayKey } from '@learning-hub/core/streaks'
 import { getAISettingsFromDb } from '@/lib/ai'
 import { jsonError, readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace } from '@/server/deck-scope'
+import { worldUserId } from '@/server/handlers/world/owner'
 import { sourcesWorkspace } from '../../reading/_workspace'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** Prompt builders per feature. Query/body params only — DB lookups happen here. */
 async function buildPrompt(
@@ -45,6 +49,7 @@ async function buildPrompt(
   params: URLSearchParams,
   tzOffset: number,
   workspaceId: string,
+  userId: string,
 ): Promise<string> {
   const text = (key: string): string => (params.get(key) ?? '').trim()
 
@@ -53,7 +58,15 @@ async function buildPrompt(
       let context = text('context')
       const contextId = Number(params.get('contextId') ?? 0)
       if (!context && contextId) {
-        const [note] = await db.select().from(notes).where(eq(notes.id, contextId)).limit(1)
+        // The note's text goes into the prompt, so it is the caller's note or nothing (#7745): the
+        // id arrives in the query, and `content.read` says nothing about whose row it is.
+        const [note] = await db
+          .select()
+          .from(notes)
+          .where(
+            and(eq(notes.id, contextId), inCallerWorkspace(notes.workspaceId, workspaceId)),
+          )
+          .limit(1)
         if (note) context = `[${note.title}] ${note.content.slice(0, 2000)}`
       }
       return context
@@ -112,7 +125,12 @@ async function buildPrompt(
     }
     case 'coach': {
       const since = dayKey(new Date(Date.now() - 7 * 86_400_000), tzOffset)
-      const week = db.select().from(journalEntries).where(gte(journalEntries.date, since)).all()
+      // The coach reads the caller's week, not everyone's (#7736).
+      const week = db
+        .select()
+        .from(journalEntries)
+        .where(and(gte(journalEntries.date, since), eq(journalEntries.userId, userId)))
+        .all()
       const moods = week.map((e) => e.mood).filter((m): m is number => m != null)
       const metrics: Record<string, number | string | null> = {
         journalEntries: week.length,
@@ -167,7 +185,8 @@ async function buildPrompt(
  * With `feature`: the envelope + manual mode for that feature.
  */
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = sourcesWorkspace(principal)
   const url = new URL(req.url)
   const featureName = url.searchParams.get('feature')
   const settings = await getAISettingsFromDb()
@@ -195,7 +214,13 @@ export const GET = withRoute(async (req: Request) => {
 
   let prompt: string
   try {
-    prompt = await buildPrompt(feature, url.searchParams, tzOffsetFromQuery(req), workspaceId)
+    prompt = await buildPrompt(
+      feature,
+      url.searchParams,
+      tzOffsetFromQuery(req),
+      workspaceId,
+      worldUserId(principal),
+    )
   } catch (e) {
     return jsonError(400, e instanceof Error ? e.message : String(e))
   }
@@ -243,7 +268,13 @@ export const POST = withRoute(async (req: Request) => {
     const params = new URLSearchParams(body.params ?? {})
     let prompt: string
     try {
-      prompt = await buildPrompt(feature, params, tzOffsetFromQuery(req), workspaceId)
+      prompt = await buildPrompt(
+        feature,
+        params,
+        tzOffsetFromQuery(req),
+        workspaceId,
+        worldUserId(principal),
+      )
     } catch (e) {
       return jsonError(400, e instanceof Error ? e.message : String(e))
     }

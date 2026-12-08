@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { ensurePluginsLoaded } from '@/lib/plugins'
@@ -10,6 +10,8 @@ import { XP_REWARDS } from '@learning-hub/core/xp'
 import { eventBus } from '@learning-hub/core/events'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -37,12 +39,22 @@ const endSessionSchema = z.object({
  * or a new task label must not stamp `endedAt`, or the block would end the moment it was extended.
  */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   await ensurePluginsLoaded() // plugins must be registered before events can fire
   const { id } = await params
   const sessionId = Number.parseInt(id, 10)
   if (!Number.isInteger(sessionId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  const [existing] = db.select().from(focusSessions).where(eq(focusSessions.id, sessionId)).all()
+  // The id comes from the address, and `study.state` says what the caller may do in their
+  // workspace, not whose block this is: a focus block belongs to the actor who started it, so the
+  // row is selected by both. A block of somebody else's answers the same 404 a missing one does,
+  // and the update below carries the same pair rather than trusting the read above it (#7089).
+  // A block written before `actor_id` existed has null there and matches nobody, which is the
+  // rule the column's own comment states: nobody can prove who owns that block.
+  const [existing] = db
+    .select()
+    .from(focusSessions)
+    .where(and(eq(focusSessions.id, sessionId), eq(focusSessions.actorId, principal.actorId)))
+    .all()
   if (!existing) return Response.json({ error: 'Session not found' }, { status: 404 })
 
   const body = await readJson(req, endSessionSchema)
@@ -70,7 +82,7 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
         mood: body.mood !== undefined ? body.mood : existing.mood,
         notes,
       })
-      .where(eq(focusSessions.id, sessionId))
+      .where(and(eq(focusSessions.id, sessionId), eq(focusSessions.actorId, principal.actorId)))
       .returning()
       .all()
 

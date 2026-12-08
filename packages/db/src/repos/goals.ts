@@ -5,6 +5,7 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq } from 'drizzle-orm'
+import { inReadScope, requireContentScope, type ContentScope } from './content-scope'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../client'
 import { goals, goalsQuotes, ifthenPlans } from '../schema'
@@ -66,12 +67,20 @@ export function listGoals(
     status?: string
     limit?: number
     db?: LearningHubDB
+    /** The caller's scope (#7089). A local host omits it; every HTTP route passes it. */
+    scope?: ContentScope
   } = {},
 ): GoalRow[] {
   const db = opts.db ?? getDb()
+  const visible = opts.scope ? inReadScope(goals.workspaceId, opts.scope.workspaceId) : undefined
   const base = opts.status
-    ? db.select().from(goals).where(eq(goals.status, opts.status))
-    : db.select().from(goals)
+    ? db
+        .select()
+        .from(goals)
+        .where(visible ? and(eq(goals.status, opts.status), visible) : eq(goals.status, opts.status))
+    : visible
+      ? db.select().from(goals).where(visible)
+      : db.select().from(goals)
   const query = base.orderBy(desc(goals.createdAt))
   return (opts.limit !== undefined ? query.limit(rowLimit(opts.limit)) : query).all()
 }
@@ -88,11 +97,17 @@ export function getGoal(id: number, opts: { db?: LearningHubDB } = {}): GoalRow 
 /**
  * Insert a new WOOP goal.
  */
-export function createGoal(input: CreateGoalInput, opts: { db?: LearningHubDB } = {}): GoalRow {
+export function createGoal(
+  scope: ContentScope,
+  input: CreateGoalInput,
+  opts: { db?: LearningHubDB } = {},
+): GoalRow {
+  const workspaceId = requireContentScope(scope, 'createGoal')
   const db = opts.db ?? getDb()
   const [created] = db
     .insert(goals)
     .values({
+      workspaceId,
       wish: input.wish.trim(),
       outcome: input.outcome ?? null,
       obstacle: input.obstacle ?? null,

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { coinTransactionReasonSchema } from '@learning-hub/core/world'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
 import { revlog } from '../src/schema'
 import {
@@ -279,7 +280,17 @@ describe('3D World & Economy Repositories', () => {
     expect(resolvePayableReview(now - 3_600_000, cardId, userId, now).ok).toBe(false) // too old
 
     const ok = resolvePayableReview(now, cardId, userId, now)
-    expect(ok).toEqual({ ok: true, rating: 3, timeMs: 4200, referenceId: `review_${now}` })
+    // The row names the workspace the coin belongs to, and the card and time the review was
+    // written at, because the route posts the ledger row into that workspace.
+    expect(ok).toEqual({
+      ok: true,
+      rating: 3,
+      timeMs: 4200,
+      referenceId: `review_${now}`,
+      workspaceId: '',
+      cardId,
+      reviewedAt: base.reviewedAt,
+    })
     recordCoinTransaction({
       userId,
       amount: 2,
@@ -360,8 +371,8 @@ describe('3D World & Economy Repositories', () => {
 
   it('the ledger reason list matches the core schema and refuses others (MKT-39203)', () => {
     expect([...COIN_REASONS]).toEqual([...coinTransactionReasonSchema.options])
-    expect(() => recordCoinTransaction({ amount: 1, reason: 'made_up' })).toThrow(
-      'Unknown coin reason',
-    )
+    expect(() =>
+      recordCoinTransaction({ userId: LOCAL_LEARNER, amount: 1, reason: 'made_up' }),
+    ).toThrow('Unknown coin reason')
   })
 })

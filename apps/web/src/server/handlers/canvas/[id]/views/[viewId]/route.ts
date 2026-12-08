@@ -10,6 +10,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 type Ctx = { params: Promise<{ id: string; viewId: string }> }
 
 const patchSchema = z

@@ -33,6 +33,10 @@ const KEYS = [
   'studios.ingest.save',
   'studios.ingest.savedTo',
   'studios.ingest.selectedDeck',
+  'studios.ingest.selectAll',
+  'studios.ingest.deselectAll',
+  'studios.ingest.cardFront',
+  'studios.ingest.cardBack',
 ]
 
 /** The English that used to be in the component, word for word. */
@@ -50,6 +54,13 @@ const GONE = [
   "label: 'Codebase / Syntax'",
   "label: 'Markdown & Study Notes'",
   "|| 'the selected deck'",
+  // The four #5347 keyed. Their old inline text is now the catalog's own value, so the assertion
+  // imports it rather than typing it: a test that types a sentence the catalog owns keeps asserting
+  // the sentence it used to be while the app says something else.
+  en['studios.ingest.selectAll'],
+  en['studios.ingest.deselectAll'],
+  en['studios.ingest.cardFront'],
+  en['studios.ingest.cardBack'],
 ]
 
 describe('/ingest studio copy (#2813)', () => {

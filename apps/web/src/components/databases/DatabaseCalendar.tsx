@@ -14,11 +14,13 @@ import {
 import { queryDatabaseCalendar } from '@/lib/databases-api'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
+import { titleDirection } from '@/lib/title-direction'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
 import { databaseRefusalText } from '@/lib/database-refusal'
 import { writeFailureText } from '@/lib/write-failure'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** Core's week-start names to the grid's day index (0 Sunday, 1 Monday, 6 Saturday). */
 const weekStartIndex = (start: string): 0 | 1 | 6 => (start === 'sat' ? 6 : start === 'sun' ? 0 : 1)
@@ -148,7 +150,7 @@ export function DatabaseCalendar({
     try {
       await fn()
     } catch (e) {
-      setActionError(databaseRefusalText(e, 'failure.what.change'))
+      setActionError(databaseRefusalText(e, 'failure.what.change', locale))
     } finally {
       setBusy(false)
     }
@@ -161,7 +163,10 @@ export function DatabaseCalendar({
       className="flex min-h-11 max-h-14 items-center overflow-hidden rounded border border-neutral-300 px-1 py-1 text-xs underline dark:border-neutral-600"
       href={`/p?pageId=${encodeURIComponent(event.row.pageId)}`}
     >
-      <bdi className="line-clamp-2 break-words">
+      {/* The chip clips, so it has to state its direction: `dir="auto"` would follow the first
+          strong letter of an Arabic title that opens with a Latin parenthetical and clip the wrong
+          end (#5753). */}
+      <bdi dir={titleDirection(event.row.title)} className="line-clamp-2 break-words">
         {event.row.title || t('database.calendar.untitled')}
       </bdi>
     </a>
@@ -260,7 +265,7 @@ export function DatabaseCalendar({
             <button className={control} onClick={() => navigate(1)}>
               {t('database.calendar.next')}
             </button>
-            <input
+            <TemporalInput
               type="date"
               className={control}
               aria-label={t('database.calendar.focus')}
@@ -475,7 +480,7 @@ export function DatabaseCalendar({
             <p className="text-xs">{t('database.calendar.confirmNote')}</p>
             <label className="grid gap-1 text-sm">
               {t('database.calendar.target')}
-              <input
+              <TemporalInput
                 className={control}
                 aria-label={t('database.calendar.target')}
                 type="date"
@@ -583,7 +588,7 @@ export function DatabaseCalendar({
         </>
       )}
       {error && (
-        <p dir="auto" role="alert" className="break-words text-sm text-rose-700 dark:text-rose-300">
+        <p dir="auto" role="alert" className="break-words text-sm text-danger-text">
           {error}
         </p>
       )}

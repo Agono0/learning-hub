@@ -84,6 +84,5 @@ export const en = {
   's5rv5y.export.json': 'JSON',
 
   // The reader-tools page's own words.
-  's5rv5y.tools.regionPage': 'p. 4',
   's5rv5y.tools.fragmentKinds': '{count} {kind}',
 } as const

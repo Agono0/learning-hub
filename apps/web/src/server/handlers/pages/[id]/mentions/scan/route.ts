@@ -9,6 +9,12 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageScope } from '../../../../links/_shared'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 type Context = { params: Promise<{ id: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {

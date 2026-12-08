@@ -35,7 +35,7 @@ describe('vault export says the archive is not encrypted (ENC-036)', () => {
     expect(warning).toMatch(/anyone who opens the file/)
     expect(warning).toMatch(/attachment file name/)
     expect(html.indexOf('data-testid="vault-export-warning"')).toBeLessThan(
-      html.indexOf('Download vault (.zip)'),
+      html.indexOf('Download pages (.zip)'),
     )
     expect(html).toContain('role="note"')
   })
@@ -46,7 +46,7 @@ describe('vault export says the archive is not encrypted (ENC-036)', () => {
     expect(html).toContain('غير مشفّر')
     expect(html).toContain('كل عنوان صفحة وكل اسم ملف مرفق')
     expect(html.indexOf('data-testid="vault-export-warning"')).toBeLessThan(
-      html.indexOf('تنزيل المخزن (.zip)'),
+      html.indexOf('تنزيل الصفحات (.zip)'),
     )
   })
 
@@ -58,6 +58,6 @@ describe('vault export says the archive is not encrypted (ENC-036)', () => {
   })
 
   it('still renders the download action itself', () => {
-    expect(render('en')).toContain('Download vault (.zip)')
+    expect(render('en')).toContain('Download pages (.zip)')
   })
 })

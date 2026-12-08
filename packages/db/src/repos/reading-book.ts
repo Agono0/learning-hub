@@ -18,6 +18,7 @@ import {
 import { type BookSection } from '@learning-hub/core/reading/book-structure'
 import { getDb, type LearningHubDB } from '../client'
 import {
+  INSTALL_READING_PREFS_WORKSPACE,
   readingBookChapters,
   readingBookPages,
   readingBooks,
@@ -225,7 +226,12 @@ export function saveReadingPosition(
       },
     })
     .run()
-  return values
+  // The row the table holds, not the six fields this lane wrote: `reading_positions` also carries the
+  // document lane's columns (migration 388), and their defaults belong to the database, not to us.
+  return (
+    db.select().from(readingOffsets).where(eq(readingOffsets.sourceId, input.sourceId)).all()[0] ??
+    values
+  )
 }
 
 export function getReadingPosition(
@@ -238,25 +244,46 @@ export function getReadingPosition(
   )
 }
 
-/** The reader's settings, tolerant of a row written by an older build: a bad field falls back on its own. */
-export function getReaderSettings(opts: { db?: LearningHubDB } = {}): ReaderSettings {
+/**
+ * The key a workspace's settings row lives under (#7771).
+ *
+ * A route passes the workspace its principal resolved to; a caller with no workspace - the CLI, a
+ * headless host, a single-device install - gets the install's own row. `null` is not "every
+ * workspace" here: it is the one row that install holds.
+ */
+export const readingPrefsKey = (workspaceId: string | null | undefined): string =>
+  workspaceId ?? INSTALL_READING_PREFS_WORKSPACE
+
+/**
+ * The reader's settings, tolerant of a row written by an older build: a bad field falls back on its own.
+ *
+ * The row is the caller's workspace's, so two seats on one install can read in different sizes.
+ */
+export function getReaderSettings(
+  opts: { db?: LearningHubDB; workspaceId?: string | null } = {},
+): ReaderSettings {
   const db = opts.db ?? getDb()
-  const row = db.select().from(readingPrefs).where(eq(readingPrefs.id, 'default')).all()[0]
+  const row = db
+    .select()
+    .from(readingPrefs)
+    .where(eq(readingPrefs.workspaceId, readingPrefsKey(opts.workspaceId)))
+    .all()[0]
   if (!row) return { ...DEFAULT_READER_SETTINGS }
   return parseReaderSettings(row.settings)
 }
 
 export function saveReaderSettings(
   settings: ReaderSettings,
-  opts: { db?: LearningHubDB; now?: Date } = {},
+  opts: { db?: LearningHubDB; now?: Date; workspaceId?: string | null } = {},
 ): ReaderSettings {
   const db = opts.db ?? getDb()
   const at = (opts.now ?? new Date()).toISOString()
   const stored = parseReaderSettings(settings)
+  const key = readingPrefsKey(opts.workspaceId)
   db.insert(readingPrefs)
-    .values({ id: 'default', settings: serializeReaderSettings(stored), updatedAt: at })
+    .values({ workspaceId: key, settings: serializeReaderSettings(stored), updatedAt: at })
     .onConflictDoUpdate({
-      target: readingPrefs.id,
+      target: readingPrefs.workspaceId,
       set: { settings: serializeReaderSettings(stored), updatedAt: at },
     })
     .run()

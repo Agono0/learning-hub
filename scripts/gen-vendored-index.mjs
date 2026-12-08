@@ -105,15 +105,21 @@ export function readFragments(dir = VENDORED_DIR) {
         return
       }
       if (!SHA.test(row.sha256)) {
-        problems.push(`${lane}.json[${i}] (${row.component}): sha256 is not 64 lowercase hex characters`)
+        problems.push(
+          `${lane}.json[${i}] (${row.component}): sha256 is not 64 lowercase hex characters`,
+        )
       }
       const adapted = row.adapted === true
       if (row.adapted !== undefined && typeof row.adapted !== 'boolean') {
-        problems.push(`${lane}.json[${i}] (${row.component}): adapted is true or absent, not ${JSON.stringify(row.adapted)}`)
+        problems.push(
+          `${lane}.json[${i}] (${row.component}): adapted is true or absent, not ${JSON.stringify(row.adapted)}`,
+        )
       }
       if (adapted) {
         if (typeof row.adaptedWhy !== 'string' || row.adaptedWhy.trim() === '') {
-          problems.push(`${lane}.json[${i}] (${row.component}): adapted: true needs adaptedWhy, one line saying what changed`)
+          problems.push(
+            `${lane}.json[${i}] (${row.component}): adapted: true needs adaptedWhy, one line saying what changed`,
+          )
         }
       } else if (row.upstreamSha256 === undefined) {
         problems.push(
@@ -125,7 +131,8 @@ export function readFragments(dir = VENDORED_DIR) {
         )
       }
       const extra = Object.keys(row).filter((k) => !FIELDS.includes(k) && !OPTIONAL.includes(k))
-      if (extra.length) problems.push(`${lane}.json[${i}] (${row.component}): unknown field(s) ${extra.join(', ')}`)
+      if (extra.length)
+        problems.push(`${lane}.json[${i}] (${row.component}): unknown field(s) ${extra.join(', ')}`)
     })
     lanes[lane] = rows
   }
@@ -196,7 +203,7 @@ export function findNoticeProblems(lanes, base = root) {
   const file = join(base, 'docs', 'motion', 'vendored', 'NOTICES.md')
   if (!existsSync(file)) {
     problems.push(
-      'no docs/motion/vendored/NOTICES.md: every vendored library\'s licence text has to travel with the copies',
+      "no docs/motion/vendored/NOTICES.md: every vendored library's licence text has to travel with the copies",
     )
     return problems
   }

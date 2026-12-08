@@ -9,6 +9,13 @@ import { getReaderSettings, saveReaderSettings } from '@learning-hub/db/repos/re
 import { withSetting, type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const prefsSchema = z.object({
   fontId: z.string().trim().max(60).optional(),
@@ -18,14 +25,17 @@ const prefsSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  return Response.json({ settings: getReaderSettings() })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The caller's workspace, not the install's one row (#7771): font, size and direction are what one
+  // person reads with, and the row is keyed by the workspace for exactly that reason.
+  return Response.json({ settings: getReaderSettings({ workspaceId: writeScope(principal).workspaceId }) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = writeScope(principal).workspaceId
   const body = await readJson(req, prefsSchema)
-  const current: ReaderSettings = getReaderSettings()
-  const next = saveReaderSettings(withSetting(current, body))
+  const current: ReaderSettings = getReaderSettings({ workspaceId })
+  const next = saveReaderSettings(withSetting(current, body), { workspaceId })
   return Response.json({ ok: true, settings: next })
 })

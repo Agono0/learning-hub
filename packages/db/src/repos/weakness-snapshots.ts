@@ -6,6 +6,13 @@
  * takes the owner id and filters by it, so a row of another owner is the same as a row that does not
  * exist. The owner id is the verified principal's actor id, passed in by the route and never read from
  * a request body. A second snapshot on the same day replaces the first, so a refresh cannot stack rows.
+ *
+ * #8234: the row also records WHICH scope each count was taken over, because a snapshot is a claim
+ * about what the caller was looking at and a number with no scope in it cannot be read back. The two
+ * card counts are the caller's workspace's cards, which is `workspace_id` - a column the table has
+ * carried since migration 769 and that nothing wrote until now, so every older row's null means what
+ * it always meant, the install's own curriculum. The overconfidence count is the caller's own reviews,
+ * which is `owner_id` itself: the row's owner and the counted seat are the same id.
  */
 import { and, desc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
@@ -20,6 +27,12 @@ export interface WeaknessCounts {
   leechCount: number
   overconfidentCards: number
   leechThreshold: number
+  /**
+   * The workspace the two card counts were taken over (#8234). `null` is the install's own curriculum,
+   * the meaning a row written before this carried. Optional so a caller with no workspace to name
+   * writes null rather than guessing one.
+   */
+  workspaceId?: string | null
 }
 
 /** UTC calendar day, the key a snapshot is filed under. */
@@ -41,6 +54,7 @@ export function recordSnapshot(
   const now = opts.now ?? new Date()
   const row = {
     ownerId,
+    workspaceId: counts.workspaceId ?? null,
     day: dayOf(now),
     takenAt: now.toISOString(),
     totalCards: Math.max(0, Math.trunc(counts.totalCards)),
@@ -54,6 +68,7 @@ export function recordSnapshot(
     .onConflictDoUpdate({
       target: [weaknessSnapshots.ownerId, weaknessSnapshots.day],
       set: {
+        workspaceId: row.workspaceId,
         takenAt: row.takenAt,
         totalCards: row.totalCards,
         leechCount: row.leechCount,

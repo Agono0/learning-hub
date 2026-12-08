@@ -82,7 +82,7 @@ describe('who may enrol', () => {
     const draft = mkCourse()
     const live = mkCourse('approval')
     R.publishCourse(live, NOW, db)
-    expect(R.listEnrolableCourses(db)).toEqual([
+    expect(R.listEnrolableCourses({ workspaceId: null }, db)).toEqual([
       {
         courseId: live,
         title: 'Course 2',
@@ -90,7 +90,9 @@ describe('who may enrol', () => {
         unstaffed: false,
       },
     ])
-    expect(R.listEnrolableCourses(db).some((c) => c.courseId === draft)).toBe(false)
+    expect(
+      R.listEnrolableCourses({ workspaceId: null }, db).some((c) => c.courseId === draft),
+    ).toBe(false)
   })
 
   it('needs an invite for a course by invite', () => {

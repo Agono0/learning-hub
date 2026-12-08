@@ -10,12 +10,20 @@
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { validateExamProfile } from '@learning-hub/core/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
-import { examProfileId, examRequest, type IdContext } from '../_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examProfileId, examWorkspace, type IdContext } from '../_shared'
 import { updateExamProfileSchema } from '../schema'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 /** GET /api/exam-profiles/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const profile = examProfilesRepo.getExamProfile(id, { workspaceId })
@@ -38,7 +46,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** PATCH /api/exam-profiles/[id] { draft }. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const { draft } = await readJson(req, updateExamProfileSchema)
@@ -53,7 +61,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** DELETE /api/exam-profiles/[id] - archive, never delete. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const archived = examProfilesRepo.archiveExamProfile(id, { workspaceId })

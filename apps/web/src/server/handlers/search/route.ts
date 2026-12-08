@@ -11,6 +11,7 @@ import {
   searchAll,
   searchAllParsed,
   SEARCH_KINDS,
+  UNSCOPABLE_SEARCH_KINDS,
   SUPPORTED_SEARCH_FILTERS,
   APPLIED_EXTRA_FILTERS,
   type SearchKind,
@@ -39,6 +40,8 @@ import { liveTagRegistry } from '@/lib/tag-registry'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 /** GET /api/search?q=… — top hits across every knowledge surface + tasks. */
 function tagChips(parsed: ReturnType<typeof parseOperatorQuery>) {
   const registry = liveTagRegistry()
@@ -54,7 +57,10 @@ function tagChips(parsed: ReturnType<typeof parseOperatorQuery>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The palette searches the caller's own workspace (#7867). A principal with no pin - an unpinned
+  // owner - keeps the install-wide read it has always had.
+  const workspaceId = principal.workspaceId ?? undefined
   const url = new URL(req.url)
   const q = (url.searchParams.get('q') ?? '').slice(0, 200)
   const kind = url.searchParams.get('kind') ?? 'all'
@@ -85,6 +91,19 @@ export const GET = withRoute(async (req: Request) => {
       : scope !== null && scope !== 'all'
         ? [...kindsForScope(scope)]
         : null
+  // A kind with no workspace path cannot be narrowed (#7867), and the engine refuses a scoped call
+  // that names one. The palette searches the kinds it can narrow and reports the rest in
+  // `notSearched`, so a tab for one of those kinds is an honest empty answer rather than a 500.
+  const namedKinds: string[] | null =
+    scopedKinds ?? (kind !== 'all' && kind !== 'task' ? [kind] : null)
+  const droppedNamed =
+    workspaceId === undefined || namedKinds === null
+      ? []
+      : namedKinds.filter((value) => (UNSCOPABLE_SEARCH_KINDS as readonly string[]).includes(value))
+  const narrowedKinds =
+    droppedNamed.length === 0
+      ? namedKinds
+      : (namedKinds as string[]).filter((value) => !droppedNamed.includes(value))
   const limit = number('limit', scopedKinds ? SCOPE_PAGE_SIZE : 24, 1, 50)
   const offset = number('offset', 0, 0, 5000)
   if (
@@ -119,24 +138,25 @@ export const GET = withRoute(async (req: Request) => {
     parsedQuery.excluded.length > 0 ||
     parsedQuery.phrases.length > 0 ||
     extraOperators.length > 0
-  const result =
-    kind === 'task'
+  const everyNamedKindIsUnscopable = narrowedKinds !== null && narrowedKinds.length === 0
+  const result = everyNamedKindIsUnscopable
+    ? { hits: [], mode: 'fts5' as const, unsupported: [] as string[] }
+    : kind === 'task'
       ? { hits: [], mode: 'fts5' as const, unsupported: [] as string[] }
       : usesOperators && scopedKinds === null
         ? searchAllParsed(db, parsedQuery, limit, {
             extraUnsupported: extraOperators,
             extraFilters,
+            workspaceId,
           })
         : {
             ...searchAll(
               db,
               q,
               limit,
-              scopedKinds !== null
-                ? { kinds: scopedKinds as SearchKind[], offset }
-                : scoped
-                  ? { kind: kind as SearchKind, offset }
-                  : undefined,
+              narrowedKinds !== null
+                ? { kinds: narrowedKinds as SearchKind[], offset, workspaceId }
+                : { workspaceId },
             ),
             unsupported: [] as string[],
           }
@@ -185,7 +205,9 @@ export const GET = withRoute(async (req: Request) => {
   // Counted only when the page asks for the overview (`scope=all`): 17 count queries are not worth
   // paying on every palette keystroke.
   const perKind =
-    kind === 'all' && scopedKinds === null && scope === 'all' && q.trim() ? countAll(db, q) : null
+    kind === 'all' && scopedKinds === null && scope === 'all' && q.trim()
+      ? countAll(db, q, { workspaceId })
+      : null
   // The four named scopes, plus the kinds no scope covers (#5074): the All overview renders those
   // in a trailing section, and its heading carries a count like every other section's.
   const counts = perKind
@@ -201,6 +223,14 @@ export const GET = withRoute(async (req: Request) => {
         ),
       }
     : null
+  // What a workspace scope could not search. The overview presents itself as everything, so it has
+  // to say what it did not cover rather than return fewer rows as if they were all of them (#7867).
+  const notSearched = [
+    ...new Set([
+      ...droppedNamed,
+      ...('unscopedKinds' in result ? (result.unscopedKinds ?? []) : []),
+    ]),
+  ]
   // Existing callers without scope/bounds retain their original envelope.
   const detailed = ['kind', 'limit', 'offset', 'scope', 'kinds'].some((key) =>
     url.searchParams.has(key),
@@ -217,6 +247,7 @@ export const GET = withRoute(async (req: Request) => {
     tagChips: tagChips(operatorParsed),
     filters: [...parsedQuery.filters, ...extraFilters],
     unsupported: result.unsupported,
+    ...(notSearched.length > 0 ? { notSearched } : {}),
     // QRY-006 rule 7: one count per group for the `All` overview. Only sent when an overview was
     // asked for, so a caller that sends no options keeps its exact old envelope.
     ...(counts ? { counts } : {}),

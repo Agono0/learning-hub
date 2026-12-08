@@ -15,6 +15,7 @@
  * The `match` strings are the interim until the repos carry error types; the follow-up issue names
  * the call sites that will switch to a code instead of a sentence.
  */
+import { repoErrorStatus, RepoError } from '@learning-hub/db'
 import { ApiError } from '../http'
 
 /** One cause a route can establish, and the status it answers with. */
@@ -33,6 +34,15 @@ export interface KnownCause {
  * caller asked for, or it throws the original error unchanged.
  */
 export function repoFailure(err: unknown, known: readonly KnownCause[]): never {
+  // A repo that names its cause is answered from the code (#6601). The substring list below is the
+  // interim for the repos not converted yet, and each family deletes its entries as it converts, so
+  // this fallback shrinks rather than living on beside the codes.
+  if (err instanceof RepoError) {
+    const status = repoErrorStatus(err.code)
+    if (status !== null) throw new ApiError(status, err.message, undefined, err.code)
+    // A code no table names is a bug in the repo, not the caller's mistake: fall through to the 500.
+    throw err
+  }
   const message = err instanceof Error ? err.message : String(err)
   const cause = known.find((entry) => message.includes(entry.match))
   if (cause) throw new ApiError(cause.status, message, undefined, cause.code)

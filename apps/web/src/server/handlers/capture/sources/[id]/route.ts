@@ -11,6 +11,8 @@ import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'capture.rules' } as const
+
 type Ctx = { params: Promise<{ id: string }> }
 
 const sourceSchema = z.object({

@@ -20,6 +20,12 @@ import { auditRetentionDays } from '@learning-hub/db/repos/workspace-audit-trail
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** Nothing declared yet: the starting state, so a first visit shows what is left. */
 const NOTHING_DECLARED: Answers = {
   memberThemeDecided: false,

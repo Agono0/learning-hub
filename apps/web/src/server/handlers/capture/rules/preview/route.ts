@@ -13,11 +13,16 @@ import { previewRules, RULES_PREVIEW_CAPTURES } from '@learning-hub/core/capture
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'capture.rules' } as const
+
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.rules' })
+  const principal = requirePrincipal(req, { capability: 'capture.rules' })
   const stop = new URL(req.url).searchParams.get('stopOnFirstMatch') === '1'
   const rules = captureRulesRepo.listRules()
-  const rows = listQuickCaptures(RULES_PREVIEW_CAPTURES, true)
+  const rows = listQuickCaptures(RULES_PREVIEW_CAPTURES, true, {
+    actorId: principal.actorId,
+    isOwner: principal.isOwner,
+  })
   const captures = rows.map((r) => ({
     text: r.text,
     sourceTitle: r.sourceTitle,

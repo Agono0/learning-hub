@@ -96,6 +96,9 @@ export function useReadResult<T>(
   const enabled = options.enabled ?? true
 
   useEffect(() => {
+    // key re-runs the read when the caller's identity changes; attempt is the retry counter.
+    void key
+    void attempt
     if (!enabled) return
     // `key` and `attempt` are read here on purpose, and this is the shape every reader in the tree
     // follows: a retry calls the load, and the effect depends on the reader rather than on a counter

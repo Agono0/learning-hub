@@ -8,8 +8,14 @@
  * the core helpers are what apply it.
  */
 
-import { formatNumber } from '@learning-hub/core/i18n/format-options'
-import { formatDate, formatMinutes, formatTime } from '@learning-hub/core/i18n/format-dates'
+import { formatNumber, formatSize } from '@learning-hub/core/i18n/format-options'
+import {
+  formatClockMinute,
+  formatDate,
+  formatElapsed,
+  formatMinutes,
+  formatTime,
+} from '@learning-hub/core/i18n/format-dates'
 import { formatPercent } from '@learning-hub/core/i18n/index'
 import { readStoredSetting, useStoredSetting } from '@/lib/settings-store'
 
@@ -59,30 +65,37 @@ export function formatAppPercent(fraction: number, options?: { fractionDigits?: 
 }
 
 /**
- * A byte count with its unit, in the active locale and numeral preference.
+ * A byte count with its unit, in the reader's digits.
  *
  * Every surface that showed a size grew its own helper, and each one printed Latin digits and a
- * hard-coded unit whatever the reader's numerals were set to. The unit steps stay (GB, MB, KB, B)
- * because a list of two files must be comparable; only the digits and the separator follow the
- * locale now.
+ * hard-coded unit whatever the reader's numerals were set to. The stepping and the digits are
+ * core's now (`formatSize`); this reads the two stored settings and hands them over.
  */
 export function formatAppSize(bytes: number): string {
-  const n = Number.isFinite(bytes) ? Math.max(0, bytes) : 0
-  const steps: [string, number][] = [
-    ['GB', 1024 * 1024 * 1024],
-    ['MB', 1024 * 1024],
-    ['KB', 1024],
-  ]
-  for (const [unit, size] of steps) {
-    if (n >= size) {
-      return `${formatNumber(n / size, currentLocale(), { maximumFractionDigits: 1 }, currentNumerals())} ${unit}`
-    }
-  }
-  return `${formatNumber(n, currentLocale(), { maximumFractionDigits: 0 }, currentNumerals())} B`
+  return formatSize(bytes, currentLocale(), currentNumerals())
 }
 
 export function formatAppMinutes(totalMinutes: number): string {
   return formatMinutes(totalMinutes, currentLocale(), currentNumerals())
+}
+
+/**
+ * A wall-clock time from minutes since midnight, in the reader's digits: 555 -> "09:15" in English,
+ * "٠٩:١٥" for an Arabic-Indic reader.
+ *
+ * The one clock a surface reaches for. Building `${hh}:${mm}` at the call site wrote Latin digits on
+ * an Arabic screen, and `padStart` put a Western zero in front of a single Arabic-Indic digit.
+ */
+export function formatAppClock(minute: number): string {
+  return formatClockMinute(minute, currentLocale(), currentNumerals())
+}
+
+/**
+ * An elapsed time as a timer reads it (mm:ss, or h:mm:ss past an hour), in the reader's digits.
+ * `{ padMinutes: false }` keeps an `m:ss` shape for a countdown that has always read that way.
+ */
+export function formatAppElapsed(seconds: number, options?: { padMinutes?: boolean }): string {
+  return formatElapsed(seconds, currentLocale(), currentNumerals(), options)
 }
 
 export function formatAppDate(date: Date, options?: Intl.DateTimeFormatOptions): string {
@@ -132,6 +145,8 @@ export function useAppFormatters() {
     percent: (fraction: number, options?: { fractionDigits?: number }) =>
       formatPercent(fraction, locale, options, numerals),
     minutes: (totalMinutes: number) => formatMinutes(totalMinutes, locale, numerals),
+    clock: (minute: number) => formatClockMinute(minute, locale, numerals),
+    elapsed: (seconds: number) => formatElapsed(seconds, locale, numerals),
     date: (date: Date, options?: Intl.DateTimeFormatOptions) =>
       formatDate(date, locale, { calendar: cal, ...options }, numerals),
     time: (date: Date, options?: Intl.DateTimeFormatOptions) =>

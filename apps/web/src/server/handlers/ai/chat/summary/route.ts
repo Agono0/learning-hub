@@ -12,6 +12,12 @@ import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['ai:invoke', 'content.edit'],
+} as const
+
 const summarySchema = z.object({
   sessionId: z.number().int().positive(),
   mode: z.enum(['ai', 'manual']).optional().default('ai'),

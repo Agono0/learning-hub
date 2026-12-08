@@ -24,7 +24,7 @@ export const ar: Record<string, string> = {
   'l6u.lists.dueDay': 'يوم الاستحقاق',
   'l6u.lists.dueHint': 'يوم لا وقت، في منطقتك. اليوم ليس متأخرًا أبدًا.',
   'l6u.lists.delete': 'حذف القائمة',
-  'l6u.lists.pages': '{read} من {total} صفحة',
+  'l6u.lists.pages': '{read} من {total, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'l6u.lists.missingDoc': 'مستند لم يعد على الرف',
   'l6u.lists.missingCount':
     '{count, plural, zero {لا مستندات} one {مستند واحد} two {مستندان} few {# مستندات} many {# مستندًا} other {# مستند}} في هذه القائمة لم تعد على الرف.',
@@ -78,5 +78,5 @@ export const ar: Record<string, string> = {
 
   // The whole device state as a file (slice S15, READ-5).
   'l6u.state.ready':
-    'جاهز للاستيراد (القوائم: {lists}، العروض: {views}، الألسنة: {tabs}). هذا يستبدل ما على هذا الجهاز.',
+    'جاهز للاستيراد (القوائم: {lists, plural, zero {لا قائمة} one {قائمة واحدة} two {قائمتان} few {# قوائم} many {# قائمة} other {# قائمة}}، العروض: {views, plural, zero {لا عرض} one {عرض واحد} two {عرضان} few {# عروض} many {# عرضًا} other {# عرض}}، الألسنة: {tabs, plural, zero {لا لسان} one {لسان واحد} two {لسانان} few {# ألسنة} many {# لسانًا} other {# لسان}}). هذا يستبدل ما على هذا الجهاز.',
 }

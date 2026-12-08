@@ -8,6 +8,7 @@ import { dayKey } from '@learning-hub/core/src/streaks'
 import { AROUSAL_UNRATED_ADVICE, SHORT_SLEEP_MAX_H } from '@learning-hub/core/src/physio'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppClock } from '@/lib/format'
 import { PageHeader } from '@/ui'
 import { CardiacCoherenceHUD } from '@/ui/CardiacCoherenceHUD'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -308,7 +309,7 @@ export default function PhysiologyPage() {
               })}
             </p>
             {errorMsg && (
-              <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
+              <p role="alert" className="text-xs text-danger-text">
                 {errorMsg}
               </p>
             )}
@@ -454,12 +455,20 @@ export default function PhysiologyPage() {
               <p className="text-sm text-body">
                 {lastCutoff != null
                   ? t('physiology.log.lastCutoff', {
-                      time: `${String(lastCutoff).padStart(2, '0')}:00`,
+                      time: formatAppClock(lastCutoff * 60),
                     })
                   : failed
                     ? '—'
                     : t('physiology.log.noCutoff')}
               </p>
+              {lastCutoff != null && data.data?.bedtimeHour != null ? (
+                <p className="text-xs text-tertiary">
+                  {t('physiology.log.caffeineAdvice', {
+                    cutoff: `${String(lastCutoff).padStart(2, '0')}:00`,
+                    bedtime: `${String(data.data.bedtimeHour).padStart(2, '0')}:00`,
+                  })}
+                </p>
+              ) : null}
               <p className="text-xs text-tertiary">{t('physiology.log.ownRecord')}</p>
             </div>
             <div className="panel space-y-2">
@@ -540,7 +549,7 @@ export default function PhysiologyPage() {
                         <td className="py-1.5 whitespace-nowrap">
                           <button
                             type="button"
-                            className="text-xs text-rose-700 dark:text-rose-400 underline"
+                            className="text-xs text-danger-text underline"
                             disabled={remove.isPending}
                             onClick={() => void confirmDelete(h.date)}
                           >

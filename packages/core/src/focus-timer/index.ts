@@ -406,14 +406,6 @@ export function isFocusing(state: FocusTimerState): boolean {
 /* Presentation helpers                                                */
 /* ------------------------------------------------------------------ */
 
-/** mm:ss clock (zero-padded, tabular-nums friendly). */
-export function formatClock(totalSeconds: number): string {
-  const s = Math.max(0, Math.floor(totalSeconds))
-  const mm = Math.floor(s / 60)
-  const ss = s % 60
-  return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
-}
-
 /** Human phase label for chips/widgets: "Focus 3", "Break", "Paused". */
 export function describePhase(state: FocusTimerState): string {
   switch (state.phase) {

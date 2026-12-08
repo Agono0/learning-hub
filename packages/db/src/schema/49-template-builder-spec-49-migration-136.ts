@@ -1,6 +1,6 @@
 /** Split from schema.ts — // ─── Template builder (spec 49, migration 136) ────────────────────────────── */
 
-import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { sqliteTable as table, index, integer, sql, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 // ─── Template builder (spec 49, migration 136) ──────────────────────────────
 
@@ -114,6 +114,12 @@ export const studyDays = table(
   'study_days',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /**
+     * Whose study day this is (#787). Null is a row written before the column existed: nothing on it
+     * says who wrote it, so it is shown to nobody rather than attributed by guess. Every new row
+     * carries the id `worldUserId(principal)` gives, which is `'default'` for the install owner.
+     */
+    userId: text('user_id'),
     day: text('day').notNull(),
     plannedMinutes: integer('planned_minutes').notNull().default(0),
     doneMinutes: integer('done_minutes').notNull().default(0),
@@ -129,7 +135,17 @@ export const studyDays = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('study_days_day_uq').on(t.day)],
+  // One row per person per day, and the unattributed rows keep a key of their own: a unique index
+  // over a nullable column does not constrain two NULLs, so each shape needs its own partial index
+  // (#787, the same split 783 made for `journal_entries`).
+  (t) => [
+    uniqueIndex('study_days_day_uq')
+      .on(t.day)
+      .where(sql`"user_id" IS NULL`),
+    uniqueIndex('study_days_owner_uq')
+      .on(t.userId, t.day)
+      .where(sql`"user_id" IS NOT NULL`),
+  ],
 )
 export type StudyDayRow = typeof studyDays.$inferSelect
 

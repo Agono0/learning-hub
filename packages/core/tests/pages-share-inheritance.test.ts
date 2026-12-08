@@ -133,7 +133,11 @@ describe('levelOnPage', () => {
   it('gives the owner full access whatever the rows say', () => {
     expect(levelOnPage({ isOwner: true, actorId: 'owner', grants: [] })).toBe('full')
     expect(
-      levelOnPage({ isOwner: true, actorId: 'owner', grants: [{ principalId: 'owner', level: 'view' }] }),
+      levelOnPage({
+        isOwner: true,
+        actorId: 'owner',
+        grants: [{ principalId: 'owner', level: 'view' }],
+      }),
     ).toBe('full')
   })
 
@@ -152,7 +156,11 @@ describe('levelOnPage', () => {
   })
 
   it('answers null for a caller with no grant on the page', () => {
-    const level = levelOnPage({ isOwner: false, actorId: 'u9', grants: [{ principalId: 'u1', level: 'edit' }] })
+    const level = levelOnPage({
+      isOwner: false,
+      actorId: 'u9',
+      grants: [{ principalId: 'u1', level: 'edit' }],
+    })
     expect(level).toBeNull()
     expect(canManageInheritance({ level })).toBe(false)
   })

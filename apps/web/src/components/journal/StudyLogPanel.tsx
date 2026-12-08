@@ -17,10 +17,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { secondsToDisplayMinutes } from '@learning-hub/core/focus/stats-rules'
 import { apiGet, apiSend } from '@/lib/transport'
-import { ReadGate } from '@/components/ReadGate'
+import { formatAppClock } from '@/lib/format'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { readResultOf } from '@/lib/read-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface SessionRow {
   id: string
@@ -45,10 +48,10 @@ function formatFocused(seconds: number): string {
   return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')} min`
 }
 
-/** HH:MM from an ISO timestamp in the viewer's locale-independent clock. */
+/** HH:MM from an ISO timestamp, in the reader's own digits. */
 function startTime(iso: string): string {
   const d = new Date(iso)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  return formatAppClock(d.getHours() * 60 + d.getMinutes())
 }
 
 const RATING_LABELS = ['', 'rough', 'ok', 'good', 'great', 'flow'] as const
@@ -91,7 +94,7 @@ export function StudyLogPanel() {
   })
 
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your study log'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.studyLog'),
     mutationFn: (id: string) => apiSend(`/api/sessions/${id}`, 'DELETE'),
     onSuccess: invalidate,
   })
@@ -136,19 +139,19 @@ export function StudyLogPanel() {
             day the session counts toward, even across midnight.
           </p>
           <div className="flex flex-wrap gap-2">
-            <input
+            <TemporalInput
               type="date"
               className="input"
               value={fDate}
               onChange={(e) => setFDate(e.target.value)}
-              aria-label="session date"
+              aria-label={t('worklog.session.date.aria')}
             />
-            <input
+            <TemporalInput
               type="time"
               className="input"
               value={fStart}
               onChange={(e) => setFStart(e.target.value)}
-              aria-label="start time"
+              aria-label={t('worklog.session.startTime.aria')}
             />
             <input
               type="number"
@@ -157,7 +160,7 @@ export function StudyLogPanel() {
               max={720}
               value={fMinutes}
               onChange={(e) => setFMinutes(Number(e.target.value))}
-              aria-label="minutes focused"
+              aria-label={t('worklog.session.minutes.aria')}
             />
             <input
               type="text"
@@ -199,14 +202,13 @@ export function StudyLogPanel() {
         </p>
       )}
 
-      <ReadGate
-        query={sessionsQ}
+      <ReadOutcome
+        state={readResultOf(sessionsQ)}
+        onRetry={() => void sessionsQ.refetch()}
         what={t('failure.what.studySessions')}
-        skeleton={<p className="text-sm text-tertiary">Loading…</p>}
+        loading={<p className="text-sm text-tertiary">Loading…</p>}
         isEmpty={(answer) => answer.sessions.length === 0}
-        empty={
-          <p className="text-sm text-tertiary">{t('worklog.sessions.empty')}</p>
-        }
+        empty={<p className="text-sm text-tertiary">{t('worklog.sessions.empty')}</p>}
       >
         {(answer) => (
           <div className="overflow-x-auto">
@@ -265,7 +267,7 @@ export function StudyLogPanel() {
                       <button
                         type="button"
                         className="btn-ghost p-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                        aria-label="edit rating"
+                        aria-label={t('worklog.session.editRating.aria')}
                         onClick={() => setEditingId(editingId === s.id ? null : s.id)}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -273,7 +275,7 @@ export function StudyLogPanel() {
                       <button
                         type="button"
                         className="btn-ghost p-1 text-status-warning-text h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                        aria-label="delete session"
+                        aria-label={t('worklog.session.delete.aria')}
                         onClick={() => {
                           void ask({
                             title: t('destructive.journal.session.title'),
@@ -294,7 +296,7 @@ export function StudyLogPanel() {
             </table>
           </div>
         )}
-      </ReadGate>
+      </ReadOutcome>
       {confirmDialog}
     </div>
   )

@@ -284,7 +284,7 @@ export function InterleavingStudio({
       key: 'drill' as const,
       label: (
         <>
-          <Shuffle className="me-1.5 h-4 w-4 text-ac-text" /> Discrimination Drill
+          <Shuffle className="me-1.5 h-4 w-4 text-ac-text" /> {t('s4m.interleaving.tab.drill')}
         </>
       ),
     },
@@ -292,7 +292,8 @@ export function InterleavingStudio({
       key: 'contrast' as const,
       label: (
         <>
-          <Grid3X3 className="me-1.5 h-4 w-4 text-status-info-text" /> Contrast Matrix
+          <Grid3X3 className="me-1.5 h-4 w-4 text-status-info-text" />{' '}
+          {t('s4m.interleaving.tab.matrix')}
         </>
       ),
     },
@@ -300,7 +301,8 @@ export function InterleavingStudio({
       key: 'deck' as const,
       label: (
         <>
-          <Download className="me-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({deckCards.length})
+          <Download className="me-1.5 h-4 w-4 text-ac-text" />{' '}
+          {t('s4m.interleaving.tab.deck', { count: deckCards.length })}
         </>
       ),
     },
@@ -312,7 +314,7 @@ export function InterleavingStudio({
       <Panel className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-            Practice Schedule
+            {t('s4m.interleaving.schedule')}
           </span>
           <div className="flex gap-1.5">
             <button
@@ -326,7 +328,7 @@ export function InterleavingStudio({
               }`}
             >
               <Shuffle className="h-3.5 w-3.5" />
-              Interleaved (shuffled)
+              {t('s4m.interleaving.mode.interleaved')}
             </button>
             <button
               type="button"
@@ -339,7 +341,7 @@ export function InterleavingStudio({
               }`}
             >
               <Grid3X3 className="h-3.5 w-3.5" />
-              Blocked (comparator)
+              {t('s4m.interleaving.mode.blocked')}
             </button>
           </div>
         </div>
@@ -380,8 +382,10 @@ export function InterleavingStudio({
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-10 font-semibold uppercase tracking-wider text-tertiary">
-                    Problem {state.cursor + 1} of {state.schedule.length} · identify the deep
-                    structure
+                    {t('s4m.interleaving.progress', {
+                      current: state.cursor + 1,
+                      total: state.schedule.length,
+                    })}
                   </span>
                   <Badge tone="neutral">{currentProblem.title}</Badge>
                 </div>
@@ -447,33 +451,35 @@ export function InterleavingStudio({
                         <>
                           <CheckCircle2 className="h-4 w-4 text-status-success-text" />
                           <span className="text-status-success-text">
-                            Correct — structure identified
+                            {t('s4m.interleaving.correct')}
                           </span>
                         </>
                       ) : (
                         <>
                           <XCircle className="h-4 w-4 text-danger-text" />
-                          <span className="text-danger-text">
-                            Surface lure taken — the story lied
-                          </span>
+                          <span className="text-danger-text">{t('s4m.interleaving.lure')}</span>
                         </>
                       )}
                     </div>
                     <div className="mt-2 space-y-1.5 text-xs leading-relaxed text-tertiary">
                       <p>
-                        <span className="font-semibold text-strong">Deep invariant:</span>{' '}
+                        <span className="font-semibold text-strong">
+                          {t('s4m.interleaving.deepInvariant')}
+                        </span>{' '}
                         {trueCat.deepPrinciple}
                       </p>
                       {answeredProblem.surfaceLure && (
                         <p>
                           <span className="font-semibold text-status-warning-text">
-                            Why it tricks you:
+                            {t('s4m.interleaving.tricks')}
                           </span>{' '}
                           {answeredProblem.surfaceLure}
                         </p>
                       )}
                       <p>
-                        <span className="font-semibold text-strong">Discrimination hint:</span>{' '}
+                        <span className="font-semibold text-strong">
+                          {t('s4m.interleaving.hint')}
+                        </span>{' '}
                         {trueCat.discriminationHint}
                       </p>
                     </div>
@@ -497,28 +503,30 @@ export function InterleavingStudio({
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2">
                   <Zap className="h-5 w-5 text-ac-text" />
-                  <h3 className="text-sm font-bold text-strong">Session Complete</h3>
+                  <h3 className="text-sm font-bold text-strong">
+                    {t('s4m.interleaving.complete.title')}
+                  </h3>
                   <Badge tone={telemetry.accuracy >= 0.7 ? 'success' : 'warning'}>
-                    {formatAppPercent(telemetry.accuracy)} discrimination accuracy
+                    {t('s4m.interleaving.accuracy', {
+                      value: formatAppPercent(telemetry.accuracy),
+                    })}
                   </Badge>
                 </div>
                 <p className="text-xs leading-relaxed text-tertiary">
-                  Remember: practice-phase accuracy <em>underestimates</em> long-term retention
-                  under interleaving (Rohrer &amp; Taylor 2007). Export the deck below so FSRS can
-                  schedule the identify-the-invariant cards, then drill another shuffled pass.
+                  {t('s4m.interleaving.complete.body')}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     icon={<RotateCcw className="h-4 w-4" />}
                     onClick={() => handleModeChange(mode)}
                   >
-                    Restart {mode === 'interleaved' ? 'shuffled' : 'blocked'} pass
+                    {t('s4m.interleaving.restart', { mode })}
                   </Button>
                   <Button variant="ghost" onClick={() => handleModeChange('interleaved')}>
-                    Switch to shuffled
+                    {t('s4m.interleaving.switchShuffled')}
                   </Button>
                   <Button variant="ghost" onClick={() => setActiveTab('deck')}>
-                    Review FSRS deck
+                    {t('s4m.interleaving.reviewDeck')}
                   </Button>
                 </div>
               </div>
@@ -542,23 +550,20 @@ export function InterleavingStudio({
             <div className="flex items-center gap-2">
               <Grid3X3 className="h-5 w-5 text-ac-text" />
               <h3 className="text-sm font-bold text-strong">
-                Category Contrast Matrix (Carvalho &amp; Goldstone 2014)
+                {t('s4m.interleaving.matrix.title')}
               </h3>
             </div>
             <p className="text-xs leading-relaxed text-tertiary">
-              Each cell contrasts two problem categories. <strong>Surface distance</strong> — how
-              different the stories look; <strong>structural distance</strong> — how different the
-              solution invariants are. High contrast utility = look-alike problems that solve
-              differently: exactly the pairs shuffled practice must force together.
+              {t('s4m.interleaving.matrix.body')}
             </p>
             <div className="overflow-x-auto scroll-x">
               <table className="min-w-full text-start text-xs">
                 <thead>
                   <tr className="text-10 uppercase tracking-wide text-tertiary">
-                    <th className="px-2 py-1.5">Pair</th>
-                    <th className="px-2 py-1.5">Surface</th>
-                    <th className="px-2 py-1.5">Structure</th>
-                    <th className="px-2 py-1.5 min-w-32">Contrast Utility</th>
+                    <th className="px-2 py-1.5">{t('s4m.interleaving.table.pair')}</th>
+                    <th className="px-2 py-1.5">{t('s4m.interleaving.table.surface')}</th>
+                    <th className="px-2 py-1.5">{t('s4m.interleaving.table.structure')}</th>
+                    <th className="px-2 py-1.5 min-w-32">{t('s4m.interleaving.table.utility')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -584,7 +589,10 @@ export function InterleavingStudio({
                             <span className="w-8 tabular-nums text-strong">
                               {cell.contrastUtility.toFixed(2)}
                             </span>
-                            <ProgressBar value={cell.contrastUtility} label="Contrast utility" />
+                            <ProgressBar
+                              value={cell.contrastUtility}
+                              label={t('s4m.interleaving.table.utility')}
+                            />
                           </div>
                         </td>
                       </tr>
@@ -604,7 +612,7 @@ export function InterleavingStudio({
               <div className="flex items-center gap-2">
                 <Download className="h-5 w-5 text-ac-text" />
                 <h3 className="text-sm font-bold text-strong">
-                  FSRS Identify-the-Invariant Deck ({deckCards.length} cards)
+                  {t('s4m.interleaving.deck.title', { count: deckCards.length })}
                 </h3>
               </div>
               <div className="flex flex-wrap items-center gap-2 max-w-full">
@@ -638,22 +646,19 @@ export function InterleavingStudio({
                   variant="ghost"
                   onClick={handleCopyDeck}
                 >
-                  Copy deck
+                  {t('s4m.interleaving.deck.copy')}
                 </Button>
                 <Button
                   icon={<Download className="h-4 w-4" />}
                   variant="ghost"
                   onClick={handleExport}
                 >
-                  Export to FSRS
+                  {t('s4m.interleaving.deck.export')}
                 </Button>
               </div>
             </div>
             <p className="text-xs leading-relaxed text-tertiary">
-              One card per problem: the front is the surface story, the back names the deep
-              structural invariant, its discrimination hint and the surface lure. Suggested initial
-              stability scales with each category&apos;s maximum contrast utility — well-contrasted
-              pairs produce more durable schema induction.
+              {t('s4m.interleaving.deck.body')}
             </p>
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {deckCards.slice(0, 6).map((card) => (
@@ -669,7 +674,7 @@ export function InterleavingStudio({
                   </Markdown>
                   <details className="mt-2">
                     <summary className="cursor-pointer text-11 font-semibold text-ac-text">
-                      Show invariant
+                      {t('s4m.interleaving.showInvariant')}
                     </summary>
                     <Markdown className="mt-1.5 text-xs">{card.back}</Markdown>
                   </details>
@@ -688,13 +693,7 @@ export function InterleavingStudio({
       {/* Guiding heuristic */}
       <div className="panel-inset flex items-start gap-2 p-3 text-xs leading-relaxed text-tertiary">
         <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
-        <span>
-          <strong className="text-strong">How to use this studio:</strong> pick the category by
-          asking <em>&ldquo;what kind of computation does the structure demand?&rdquo;</em> — never{' '}
-          <em>&ldquo;what does the story mention?&rdquo;</em> Every surface family here (pool pipes,
-          railway, office machines) appears under all four deep structures, so the story alone can
-          never tell you the answer.
-        </span>
+        <span>{t('s4m.interleaving.howTo')}</span>
       </div>
     </div>
   )

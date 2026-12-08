@@ -58,8 +58,10 @@ interface TeachingView {
     label: string
     blurb: string
     teaching: Record<string, unknown>
-    mechanisms: string[]
-    notYet: string[]
+    // `mechanisms` and `notYet` are deliberately absent: the cited reasoning lives in
+    // packages/core/src/teaching-systems/profiles.ts and is not sent to this panel (#5937). If the
+    // panel is ever given something to teach with, it travels again as learner-facing lines in both
+    // locales, not as the cited paragraphs.
   }[]
   rejected: { id: string; label: string; reason: string }[]
   /** The server's own staff answer for this caller: the same check its write path enforces. */
@@ -273,7 +275,7 @@ export function CourseTeachingSystemPanel({
               {copy(systemCopyKey(chosen.id, 'evidence'), chosen.evidence)}
             </p>
             {chosen.caveat ? (
-              <p className="text-amber-800">
+              <p className="text-status-warning-text">
                 <span className="font-medium">{t.t('tch.caveat')}: </span>
                 {copy(systemCopyKey(chosen.id, 'caveat'), chosen.caveat)}
               </p>
@@ -327,34 +329,15 @@ export function CourseTeachingSystemPanel({
                 <p className="text-neutral-600">
                   {copy(profileCopyKey(profile.id, 'blurb'), profile.blurb)}
                 </p>
-                {profile.mechanisms.length > 0 ? (
-                  <div className="mt-2 space-y-1">
-                    <h5 className="text-xs font-medium text-neutral-600">
-                      {t.t('tch.profile.mechanisms')}
-                    </h5>
-                    <ul className="list-disc space-y-1 ps-4 text-xs text-neutral-600">
-                      {profile.mechanisms.map((line, index) => (
-                        <li key={line}>
-                          {copy(profileCopyKey(profile.id, 'mechanism', index), line)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-                {profile.notYet.length > 0 ? (
-                  <div className="mt-2 space-y-1">
-                    <h5 className="text-xs font-medium text-amber-800">
-                      {t.t('tch.profile.notYet')}
-                    </h5>
-                    <ul className="list-disc space-y-1 ps-4 text-xs text-amber-900">
-                      {profile.notYet.map((line, index) => (
-                        <li key={line}>
-                          {copy(profileCopyKey(profile.id, 'notYet', index), line)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
+                {/* The cited `mechanisms` and `notYet` paragraphs are not rendered here. They are
+                    English prose carrying study years, and the module's own header says the panel
+                    shows the mechanism line and never a figure, "because a number in a learner's
+                    face reads as a promise this code cannot keep". A learner-facing version is a
+                    rewrite with Arabic in the same register, not this prose (#5937), so the
+                    arrays stay in packages/core as the note for whoever writes it, and the payload
+                    does not carry them (#5808). This block used to read `profile.mechanisms` and
+                    `profile.notYet` after the payload stopped sending them, which is a render that
+                    throws rather than a panel that explains. */}
                 <Button
                   className="mt-2"
                   disabled={saving}
@@ -419,7 +402,7 @@ export function CourseTeachingSystemPanel({
           <Button onClick={() => void clearAdaptation()} disabled={saving}>
             {t.t('tch.clear')}
           </Button>
-          {saved ? <span className="text-xs text-emerald-700">{t.t('tch.saved')}</span> : null}
+          {saved ? <span className="text-xs text-status-success-text">{t.t('tch.saved')}</span> : null}
         </div>
         <p className="text-xs text-neutral-500">{t.t('tch.onlySelf')}</p>
       </section>

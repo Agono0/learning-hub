@@ -60,6 +60,8 @@ export const en: Record<string, string> = {
   'cls.mock.tracks': 'Tracks',
   'cls.mock.noCourses': 'No courses yet. Generate one.',
   'cls.mock.studyNext': 'Study next',
+  'cls.mock.recUnlocks': '{count, plural, one {# skill unlocks once this is mastered} other {# skills unlock once this is mastered}}',
+  'cls.mock.recUnlocked': 'unlocked, not yet mastered',
   'cls.mock.weakness': 'Weakness radar',
   // The radar's one sentence. It is built in core (weakness.ts) from these keys, never written
   // there: the percentage and the lapse count are numbers, so the translator writes the digits and

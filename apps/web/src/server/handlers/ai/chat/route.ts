@@ -16,7 +16,7 @@
  * every POST duplicated it O(n²) across a session.
  */
 import { z } from 'zod'
-import { eq, like, or, sql } from 'drizzle-orm'
+import { and, eq, like, or, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import {
   createChatSession,
@@ -34,6 +34,13 @@ import {
 import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['ai:invoke', 'content.edit'],
+} as const
 
 const HINT_ASK = /\b(hint|clue|stuck|don'?t know|no idea|just tell|give up|answer)\b/i
 
@@ -129,7 +136,7 @@ function streamResponse(
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   requirePrincipal(req, { capability: 'ai:invoke' })
   const body = await readJson(req, chatSchema)
   const kind = body.kind ?? 'tutor'
@@ -149,14 +156,32 @@ export const POST = withRoute(async (req: Request) => {
   const q = keywordQuery(lastUser)
   try {
     if (body.contextType === 'note' && body.contextId) {
-      const [note] = await db.select().from(notes).where(eq(notes.id, body.contextId)).limit(1)
+      // The note the body names is read in the caller's workspace, because its text goes into the
+      // prompt (#2421). The lesson below carries a workspace of its own for the same reason (#7740):
+      // its text goes into the same prompt, so another workspace's lesson is not this caller's to
+      // read. A lesson written before workspaces carries null and belongs to the install.
+      const [note] = await db
+        .select()
+        .from(notes)
+        .where(
+          and(
+            eq(notes.id, body.contextId),
+            inCallerWorkspace(notes.workspaceId, principal.workspaceId),
+          ),
+        )
+        .limit(1)
       if (note) snippets.push(`[${note.title}] ${note.content.slice(0, 600)}`)
     }
     if (body.contextType === 'lesson' && body.contextId) {
       const [lesson] = await db
         .select()
         .from(lessons)
-        .where(eq(lessons.id, body.contextId))
+        .where(
+          and(
+            eq(lessons.id, body.contextId),
+            inCallerWorkspace(lessons.workspaceId, principal.workspaceId),
+          ),
+        )
         .limit(1)
       if (lesson) {
         const bodyText = (() => {

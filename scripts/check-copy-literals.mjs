@@ -144,6 +144,39 @@ export function catalogEntries(root = REPO) {
 }
 
 /**
+ * Every catalog value keyed by the pair it came from, `file:key` -> text.
+ *
+ * `catalogEntries` above is keyed by the value, so two entries that share an English sentence keep
+ * only the last descriptor and the older pair disappears - and a baseline line naming the older pair
+ * then read as a key the catalog no longer has, which is a stale report for a live entry. The
+ * documented remedy for a stale line is to delete it, so a false stale is the one finding this gate
+ * must never produce. Keying on the pair cannot collide: two entries with the same sentence are two
+ * keys here, and both stay findable.
+ */
+export function catalogPairs(root = REPO) {
+  const pairs = new Map()
+  const dir = join(root, 'packages/core/src/i18n/catalogs')
+  if (!existsSync(dir)) return pairs
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      const p = join(d, name)
+      if (statSync(p).isDirectory()) {
+        walk(p)
+        continue
+      }
+      if (!/\.ts$/.test(name) || TEST_FILE.test(name)) continue
+      const rel = relative(root, p)
+      for (const m of readFileSync(p, 'utf8').matchAll(
+        /['"]([\w.-]+)['"]\s*:\s*(['"])((?:\\.|(?!\2)[^\\])*)\2/g,
+      ))
+        pairs.set(`${rel}:${m[1]}`, unescape(m[3]))
+    }
+  }
+  walk(dir)
+  return pairs
+}
+
+/**
  * English catalog templates with an argument, as `{ pair, value }`. Arabic is left out: its digits
  * and plural forms render differently, so a matcher built from it would be a guess.
  */
@@ -372,6 +405,73 @@ export function uncomparableRange(resolved, root = REPO) {
   return `copy-literals: cannot verify against ${resolved.base}: it resolves to HEAD and the working tree is clean, so the comparison range is empty`
 }
 
+/** The commit before `sha`, or null when it has no parent (a root commit). */
+export function parentCommit(sha, root = REPO) {
+  try {
+    return execFileSync('git', ['rev-parse', '--verify', `${sha}^`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim()
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The base and range this run should compare, with the one fallback the gate needs to report on main.
+ *
+ * A base that resolves to HEAD on a clean tree leaves an empty range, and refusing it is right: an
+ * empty pass is the thing this guard exists to stop. But on `main` itself - and on any clean
+ * checkout where `origin/main` *is* HEAD - that refusal is every run, so the gate could never report
+ * there at all (#6624). The change that matters on main is the commit HEAD just received, so the
+ * fallback compares `HEAD^..HEAD` and says so. A root commit has no parent and still refuses,
+ * because there is genuinely nothing to compare.
+ */
+export function resolveRange(base, { root = REPO, maintenance = false } = {}) {
+  let effectiveBase = base
+  let range = diffRange(effectiveBase, root)
+  if (!maintenance && uncomparableRange(range, root)) {
+    const parent = parentCommit(range.head, root)
+    if (parent) {
+      effectiveBase = parent
+      range = diffRange(effectiveBase, root)
+      return {
+        base: effectiveBase,
+        range,
+        note:
+          `copy-literals: ${base} resolves to HEAD and the working tree is clean, so this run ` +
+          `compares the commit HEAD just received (${parent.slice(0, 12)})`,
+      }
+    }
+  }
+  return { base: effectiveBase, range, note: null }
+}
+
+/**
+ * The base to compare when the caller named none.
+ *
+ * `origin/main` is the right base on a branch. On `main` itself it resolves to `HEAD`, the range is
+ * empty, and the gate can never report: the refusal below is correct and the outcome is useless
+ * (#6624). There the last commit is the change worth reading, so the base becomes `HEAD^`, which is
+ * still a real comparison rather than a pass over nothing. A dirty tree keeps `origin/main`: the
+ * working-tree comparison is the one the caller meant, and `uncomparableRange` lets it through.
+ */
+export function defaultBase(root = REPO) {
+  const git = (args) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  try {
+    if (git(['status', '--porcelain']).trim() !== '') return 'origin/main'
+    const head = git(['rev-parse', 'HEAD']).trim()
+    const base = git(['rev-parse', '--verify', 'origin/main^{commit}']).trim()
+    if (base !== head) return 'origin/main'
+    git(['rev-parse', '--verify', 'HEAD^'])
+    return 'HEAD^'
+  } catch {
+    return 'origin/main'
+  }
+}
+
 /**
  * The lines this branch added, per changed test file: `{ 'packages/core/tests/x.test.ts': Set([12,13]) }`.
  * A modified line counts as added, which is what a changed assertion is.
@@ -466,7 +566,7 @@ export function newFindings(file, src, catalogs, baseline, lines, rendered) {
  * failed on that would be red on every branch that touched the file. The new-finding scan is diff-scoped
  * on purpose, but slack has no diff to hide in, so this walks every file the baseline names.
  */
-export function staleEntries(baseline, catalogs, root = REPO, rendered) {
+export function staleEntries(baseline, catalogs, root = REPO, rendered, pairs = catalogPairs(root)) {
   const byFile = new Map()
   const byCatalogKey = new Map()
   for (const [text, v] of catalogs)
@@ -492,7 +592,10 @@ export function staleEntries(baseline, catalogs, root = REPO, rendered) {
       const left = entry.slice(0, lastBar)
       const testFile = entry.slice(lastBar + 1)
       const colon = left.indexOf(':')
-      const text = colon === -1 ? undefined : byCatalogKey.get(left)
+      // The pair map first: it is the only lookup that survives two catalog entries sharing one
+      // English sentence. `byCatalogKey` stays as the fallback so a caller that hands in its own
+      // value-keyed map (the tests do) keeps the behaviour it was written against.
+      const text = colon === -1 ? undefined : (pairs.get(left) ?? byCatalogKey.get(left))
       const matchers = rendered?.byPair.get(left) ?? []
       if (text === undefined && matchers.length === 0) {
         out.push(entry)
@@ -511,7 +614,6 @@ export function staleEntries(baseline, catalogs, root = REPO, rendered) {
       continue
     }
     const file = entry.slice(0, sep)
-    const site = entry.slice(sep + 1)
     const text = entry.slice(bar + 1)
     if (!catalogs.has(text)) {
       out.push(entry)
@@ -562,7 +664,7 @@ function describeRange({ base, baseSha, mergeBase, head, worktree }) {
 
 async function main(argv) {
   const baseFlag = argv.indexOf('--base')
-  const base = baseFlag === -1 ? 'origin/main' : argv[baseFlag + 1]
+  const base = baseFlag === -1 ? defaultBase() : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
   // A path, so a migration can be proved against a fixture instead of the tree's own baseline.
   const baselineFlag = argv.indexOf('--baseline')
@@ -576,15 +678,20 @@ async function main(argv) {
   const maintenance = argv.includes('--seed-rendered') || argv.includes('--migrate-keys')
   let range
   let changed
+  let baseNote = null
   try {
-    range = diffRange(base)
+    const resolved = resolveRange(base, { maintenance })
+    range = resolved.range
+    baseNote = resolved.note
     // A range that resolves to HEAD on a clean tree is empty: the gate would scan nothing and pass.
+    // resolveRange falls back to the commit HEAD just received when there is one, so what reaches
+    // here is the case where there is genuinely nothing to compare.
     const uncomparable = maintenance ? null : uncomparableRange(range)
     if (uncomparable) {
       console.error(uncomparable)
       return 2
     }
-    changed = changedTestLines(base, REPO, range)
+    changed = changedTestLines(resolved.base, REPO, range)
   } catch (error) {
     if (!(error instanceof GateError)) throw error
     console.log(error.message)
@@ -597,6 +704,7 @@ async function main(argv) {
       `copy-literals: ${catalogs.size} catalog strings, ${Object.keys(baseline).length} baselined, ${files.length} changed test files against ${base}`,
     )
     console.log(`copy-literals: range ${describeRange(range)}`)
+    if (baseNote) console.log(baseNote)
     // A run over no changed files is not a verdict about the tree: nothing was read. Saying which
     // it is keeps "I looked and it is clean" apart from "I was not asked to look" (#6089). The
     // stale check below still covers the whole tree, so a drifted baseline is still reported here.

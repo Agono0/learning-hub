@@ -50,6 +50,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const SUBJECT_LIMIT = 200
 
 const idSchema = z.string().min(1).max(80)
@@ -114,7 +120,7 @@ function graphView(userId: string, subjectId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const { actorId } = principal
   const subjectId = new URL(req.url).searchParams.get('subjectId')
@@ -125,7 +131,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit', allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const { actorId } = principal
   const body = await readJson(req, bodySchema)

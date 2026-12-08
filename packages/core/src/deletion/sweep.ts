@@ -2,7 +2,7 @@
  * The account deletion sweep, once, for every host (spec 22.17, REL-1905).
  *
  * Two hosts run deletions: the headless server (`apps/server`) and the web app's Node process
- * (`apps/web/instrumentation.ts`). They must not each carry their own timer around their own copy of
+ * (`apps/web/src/instrumentation-node.ts`). They must not each carry their own timer around their own copy of
  * the order of operations, because a second copy is how the two drift apart: one keeps the pause
  * check, the other forgets it, and nobody finds out until a deletion that should have waited did
  * not. So the sequence lives here, and a host supplies only the runner, the notifier and the clock.

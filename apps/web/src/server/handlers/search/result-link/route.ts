@@ -31,6 +31,12 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { requirePageAccess } from '../../pages/route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 type Caller = ReturnType<typeof requirePrincipal>
 
 /**
@@ -42,7 +48,11 @@ type Caller = ReturnType<typeof requirePrincipal>
  * is not a secret.
  */
 function scopedWorkspace(req: Request, workspaceId: string): Caller {
-  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
+  const principal = requirePrincipal(req, {
+    allowMember: true,
+    capability: 'content.read',
+    workspaceId,
+  })
   const workspace = listPageWorkspaces().find(
     (row) => row.id === workspaceId && row.deletedAt === null,
   )

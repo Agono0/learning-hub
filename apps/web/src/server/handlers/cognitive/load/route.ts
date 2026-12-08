@@ -9,13 +9,19 @@
  */
 import { z } from 'zod'
 import { computeKeystrokeJitter, evaluateCognitiveLoad } from '@learning-hub/core/cognitive-load'
-import { cardExists } from '@learning-hub/db/repos/circadian'
 import {
   getRecentCognitiveTelemetry,
   recordCognitiveTelemetryEvent,
 } from '@learning-hub/db/repos/cognitive-telemetry'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'study.state'],
+} as const
 
 const telemetryInputSchema = z.object({
   cardId: z.number().int().positive().optional(),
@@ -47,12 +53,11 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, telemetryInputSchema)
-  // Telemetry rows FK onto cards — an unknown id is the caller's error, not a 500.
-  if (body.cardId !== undefined && !cardExists(body.cardId)) {
-    throw new ApiError(404, 'card not found')
-  }
+  // Telemetry rows FK onto cards — an unknown id is the caller's error, not a 500, and a card in
+  // another workspace answers exactly as an unknown one does (#2421).
+  if (body.cardId !== undefined) requireCardInWorkspace(body.cardId, principal.workspaceId)
   // Keystrokes may arrive out of order from batched input events — sort before
   // measuring intervals (negative gaps would inflate the jitter).
   const keystrokes = body.keystrokeTimestamps

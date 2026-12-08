@@ -13,34 +13,10 @@
  * registered; it never falls back to the global `fetch`.
  */
 import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
-import { getPinnedSender } from '@/server/pinned-sender'
+import { pinnedWebhookSender } from '@/server/pinned-sender'
 
 /** The sender `emitAccessChanged` delivers through. Exported so tests can drive it directly. */
-export const accessChangedSender: Sender = async (req) => {
-  const started = Date.now()
-  const send = getPinnedSender()
-  if (!send) return { error: 'blocked', durationMs: Date.now() - started }
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), req.timeoutMs)
-  try {
-    const res = await send(req.url, {
-      method: 'POST',
-      headers: req.headers,
-      body: req.body,
-      redirect: 'manual',
-      signal: controller.signal,
-    })
-    return { status: res.status, durationMs: Date.now() - started }
-  } catch (error) {
-    const name = error instanceof Error ? error.name : 'network'
-    return {
-      error: name === 'AddressRefusedError' ? 'blocked' : name,
-      durationMs: Date.now() - started,
-    }
-  } finally {
-    clearTimeout(timer)
-  }
-}
+export const accessChangedSender: Sender = pinnedWebhookSender
 
 export const ACCESS_CHANGED_EVENT = 'workspace.access.changed'
 

@@ -8,10 +8,12 @@
  * (IPT-004): skip (default), update in place, or create a copy.
  */
 import { z } from 'zod'
-import { confirmImportJob, getImportJob } from '@learning-hub/db/repos/notes-import'
+import { confirmImportJob, getImportJobInScope } from '@learning-hub/db/repos/notes-import'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
 
 const confirmSchema = z.object({
   fingerprint: z.string().min(1, 'fingerprint required'),
@@ -36,7 +38,12 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
     throw new ApiError(400, 'invalid import job id')
   }
   const body = await readJson(req, confirmSchema)
-  const job = getImportJob(jobId)
+  // The job is addressed by id from the address, and this route WRITES it, so it is selected in the
+  // caller's own scope the same way the read beside it is (#7089, #7334): `getImportJobInScope`
+  // compares `import_jobs.requestedBy` to the caller's actorId, and admits a legacy 'local' row only
+  // on an install with one actor. Without it any caller holding `content.create` confirmed any
+  // actor's dry run, and wrote that person's parsed file contents into their own workspace (#7757).
+  const job = getImportJobInScope({ actorId: principal.actorId }, jobId)
   if (!job) throw new ApiError(404, 'import job not found')
 
   const payload = (job.payload ?? {}) as StoredPayload

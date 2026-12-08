@@ -54,6 +54,11 @@ describe('filing a refund request (RFD-001)', () => {
     expect(file({ requestedMinor: 0 }).ok).toBe(false)
     expect(file({ requestedMinor: 2500 }).ok).toBe(true)
   })
+  it('refuses an invoice credited to zero, which this file could not even name before', () => {
+    // `credited-zero` is `payment-links`' state, and it compiles here only because the two
+    // declarations of `InvoicePayState` are one type now.
+    expect(file({ invoice: { ...inv, payState: 'credited-zero' } }).ok).toBe(false)
+  })
   it('refuses a second open request and names the open one', () => {
     const r = file({ existing: [rec()] })
     expect(r.ok === false && r.reason).toMatch(/r1/)
@@ -99,6 +104,14 @@ describe('approving a refund (RFD-002)', () => {
         approvedMinor: 1500,
       }).ok,
     ).toBe(false)
+  })
+  it('a second refund that clears the remainder is the full refund, not a partial one', () => {
+    expect(
+      ok({
+        invoice: { payState: 'paid', chargedMinor: 5000, alreadyRefundedMinor: 4000 },
+        approvedMinor: 1000,
+      }),
+    ).toMatchObject({ refundMinor: 1000, partial: false, newInvoiceState: 'refunded' })
   })
   it('needs no provider step for a hand-settled invoice, and only an open request can be approved', () => {
     expect(

@@ -1,4 +1,7 @@
 {
+  "apps/web/tests/dom/free-recall-send-gaps-retry.test.tsx:22|ltr": "capture.i18n.templates.dirLtr",
+  "apps/web/tests/dom/free-recall-send-gaps-retry.test.tsx:36|low": "s57.techniqueaudithud.15",
+  "apps/web/tests/dom/free-recall-send-gaps-retry.test.tsx:63|unavailable": "diagnostics.space.unavailable",
   "packages/core/src/i18n/catalogs/legacy-en.ts:focus.cue.visual.start|apps/web/tests/a11y-compliance.test.ts": "focus.cue.visual.start",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:shell.skip|apps/web/tests/a11y-compliance.test.ts": "shell.skip",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:a11y.panel.clean|apps/web/tests/a11y-panel.test.ts": "a11y.panel.clean",
@@ -131,7 +134,7 @@
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:settings.diagnostics.emptyTitle|apps/web/tests/diagnostics-section.test.ts": "settings.diagnostics.emptyTitle",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:settings.diagnostics.preview|apps/web/tests/diagnostics-section.test.ts": "settings.diagnostics.preview",
   "packages/core/src/i18n/catalogs/lanes/l8d-platform.ts:platform.intake.clear|apps/web/tests/diagnostics-section.test.ts": "platform.intake.clear",
-  "packages/core/src/i18n/catalogs/lanes/l5-security-vault.ar.ts:privatevault.editor.heading.new|apps/web/tests/dictation.test.ts": "privatevault.editor.heading.new",
+  "packages/core/src/i18n/catalogs/lanes/l5-security-vault.ar.ts:secrets.editor.heading.new|apps/web/tests/dictation.test.ts": "secrets.editor.heading.new",
   "packages/core/src/i18n/catalogs/lanes/l12-device-discovery.ts:devices.discovery.status.idle|apps/web/tests/discovery-panel.test.ts": "devices.discovery.status.idle",
   "packages/core/src/i18n/catalogs/lanes/l12-device-discovery.ts:devices.discovery.status.scanning|apps/web/tests/discovery-panel.test.ts": "devices.discovery.status.scanning",
   "packages/core/src/i18n/catalogs/lanes/l12-device-discovery.ts:devices.discovery.session.start|apps/web/tests/discovery-panel.test.ts": "devices.discovery.session.start",
@@ -376,7 +379,6 @@
   "packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ts:marketplace.updates.offline|apps/web/tests/marketplace-update-queue.test.ts": "marketplace.updates.offline",
   "packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ar.ts:marketplace.updates.title|apps/web/tests/marketplace-update-queue.test.ts": "marketplace.updates.title",
   "packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ar.ts:marketplace.updates.choose|apps/web/tests/marketplace-update-queue.test.ts": "marketplace.updates.choose",
-  "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:maxfocus.history.title|apps/web/tests/max-focus-history-ui.test.ts": "maxfocus.history.title",
   "packages/core/src/i18n/catalogs/lanes/a4-links-mentions.ts:links.mentions.heading|apps/web/tests/mentions-section-design.test.ts": "links.mentions.heading",
   "packages/core/src/i18n/catalogs/lanes/a4-links-mentions.ts:links.mentions.linkItLabel|apps/web/tests/mentions-section-design.test.ts": "links.mentions.linkItLabel",
   "packages/core/src/i18n/catalogs/lanes/a4-links-mentions.ts:links.mentions.ignoreLabel|apps/web/tests/mentions-section-design.test.ts": "links.mentions.ignoreLabel",
@@ -936,7 +938,6 @@
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:path.plan-count|apps/web/tests/learning-path-ui.test.ts": "rendered:path.plan-count",
   "packages/core/src/i18n/catalogs/lanes/l4d-p10-collab.ts:diagnostics.table.caption|apps/web/tests/link-index-panel-a11y.test.ts": "rendered:diagnostics.table.caption",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:diagnostics.rebuild-done|apps/web/tests/link-index-panel.test.ts": "rendered:diagnostics.rebuild-done",
-  "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:index.build.done|apps/web/tests/link-index-panel.test.ts": "rendered:index.build.done",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:diagnostics.corruption-count|apps/web/tests/link-index-panel.test.ts": "rendered:diagnostics.corruption-count",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:diagnostics.resolution-page-id|apps/web/tests/link-index-resolution-panel.test.ts": "rendered:diagnostics.resolution-page-id",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:diagnostics.resolution-none|apps/web/tests/link-index-resolution-panel.test.ts": "rendered:diagnostics.resolution-none",
@@ -1060,5 +1061,6 @@
   "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts:l6.data.category.statistics|packages/core/tests/planner-ics.test.ts": "fixture: a block title the test invents and reads back, not card copy",
   "packages/core/src/i18n/catalogs/lanes/sync-queue.ts:syncQueue.kind.create|packages/core/tests/planner-ics.test.ts": "fixture: an ICS SUMMARY the test invents and reads back, not card copy",
   "packages/core/src/i18n/catalogs/lanes/l6b-reading-panels.ts:l6b.tools.columns.one|packages/core/tests/planner-ics.test.ts": "fixture: an ICS SUMMARY the test invents and reads back, not card copy",
-  "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts:l6.data.category.statistics|packages/core/tests/planner-recurrence-exceptions.test.ts": "fixture: a series title the test invents and reads back, not card copy"
+  "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts:l6.data.category.statistics|packages/core/tests/planner-recurrence-exceptions.test.ts": "fixture: a series title the test invents and reads back, not card copy",
+  "packages/core/src/i18n/catalogs/lanes/s6e-workspace-rules.ts:s6e.rules.surface.notFound|apps/web/tests/member-seat-surfaces.test.ts": "api envelope: the 404 body the route handler returns, written as a literal in the handler and only coincidentally the same text as this UI key"
 }

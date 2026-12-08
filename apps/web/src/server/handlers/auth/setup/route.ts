@@ -18,6 +18,8 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { isInProcess } from '@/lib/in-process-mark'
 
+export const access = { public: true, scope: 'public' } as const
+
 const bodySchema = z.object({
   adoptActorId: z.string().trim().min(1).max(200).nullable().optional(),
 })

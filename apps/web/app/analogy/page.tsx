@@ -51,7 +51,7 @@ export default function AnalogyPage() {
 
       {/* Scientific Foundation Overview Banner */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-(--glass-bg) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-info-text uppercase tracking-wider">
             <GitCompare className="h-4 w-4" />
             <span>{t('s4m.analogy.02')}</span>
@@ -61,7 +61,7 @@ export default function AnalogyPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-(--glass-bg) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-indigo-400 uppercase tracking-wider">
             <Brain className="h-4 w-4" />
             <span>{t('s4m.analogy.03')}</span>
@@ -71,7 +71,7 @@ export default function AnalogyPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-(--glass-bg) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-success-text uppercase tracking-wider">
             <Sparkles className="h-4 w-4" />
             <span>{t('s4m.analogy.04')}</span>

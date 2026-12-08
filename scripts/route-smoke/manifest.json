@@ -2,9 +2,9 @@
   "generatedBy": "scripts/route-smoke/manifest.mjs",
   "appDir": "apps/web/app",
   "counts": {
-    "page": 294,
-    "api": 1090,
-    "total": 1384,
+    "page": 295,
+    "api": 1091,
+    "total": 1386,
     "dynamicPages": 6
   },
   "routes": [
@@ -21,6 +21,11 @@
     {
       "path": "/access/grants",
       "file": "apps/web/app/access/grants/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/access/review",
+      "file": "apps/web/app/access/review/page.tsx",
       "kind": "page"
     },
     {
@@ -57,6 +62,11 @@
     {
       "path": "/api/access/overview",
       "file": "apps/web/app/api/access/overview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/access/review",
+      "file": "apps/web/app/api/access/review/route.ts",
       "kind": "api"
     },
     {

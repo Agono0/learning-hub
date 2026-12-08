@@ -55,6 +55,7 @@ export const NON_WRITABLE_PROPERTY_TYPES = [
   'created_by',
   'unique_id',
   'auto_number',
+  'files',
 ] as const
 
 /** Property types the field picker offers (FFM-002): everything writable. */

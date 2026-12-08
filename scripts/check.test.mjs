@@ -27,7 +27,10 @@ test('a box that cannot hold the program takes the small-box path, and says whic
   const chosen = plan(1.9 * 1024 ** 3)
   assert.equal(chosen.path, 'small-box')
   assert.deepEqual(chosen.steps, SMALL_BOX_STEPS)
-  assert.ok(!chosen.steps.includes('typecheck'), 'the whole-program typecheck is the thing it skips')
+  assert.ok(
+    !chosen.steps.includes('typecheck'),
+    'the whole-program typecheck is the thing it skips',
+  )
   assert.match(chosen.line, /small-box path/)
   assert.match(chosen.line, /1\.9 GB available/)
   assert.match(chosen.line, /check:members carries typecheck:changed/)
@@ -49,7 +52,10 @@ test('the decision is printed, with the number it was made on', () => {
   const result = run(['--dry-run'], { CHECK_MEMORY_BYTES: SMALL })
   assert.equal(result.status, 0, result.stdout + result.stderr)
   assert.match(result.stdout, /check: small-box path \(1\.9 GB available/)
-  assert.match(result.stdout, /check: 4 step\(s\) through (bun|npm) run: lint, check:members, test:dom, test/)
+  assert.match(
+    result.stdout,
+    /check: 4 step\(s\) through (bun|npm) run: lint, check:members, test:dom, test/,
+  )
 })
 
 test('a step that fails stops the gate and is named', () => {

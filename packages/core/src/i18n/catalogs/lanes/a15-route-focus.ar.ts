@@ -1,6 +1,6 @@
 export const ar: Record<string, string> = {
   'shell.skipNav': 'تخطَّ إلى التنقل',
-  'focusRoute.deviceOwner.title': 'تعيين مالك الجهاز — وضع التركيز الأقصى، المستوى الأول (أندرويد)',
+  'focusRoute.deviceOwner.title': 'إعداد مالك الجهاز لجلسة مقفلة (أندرويد)',
   'focusRoute.deviceOwner.body':
     'إعداد لمرة واحدة من حاسوب عبر ADB، على جهاز لا يحتوي على حساب Google بعد. يفعّل هذا وضع قفل المهام؛ وتفعيل مسؤول الجهاز وحده لا يمنح شيئًا.',
   'focusRoute.deviceOwner.copy': 'نسخ الأمر',
@@ -14,10 +14,36 @@ export const ar: Record<string, string> = {
   'focusRoute.distraction.placeholder': 'أضف نطاقًا أو اسم تطبيق…',
   'focusRoute.distraction.addLabel': 'أضف تطبيق تشتيت أو نطاقًا',
   'focusRoute.distraction.add': 'إضافة',
-  'focusRoute.distraction.empty': 'لم يُسجَّل شيء بعد.',
+  'focusRoute.distraction.empty': 'التطبيقات التي تضيفها تظهر هنا.',
   'focus.history.title': 'سجل الجلسات',
   'focus.history.failed': 'تعذّر تحميل سجل الجلسات',
-  'focus.history.empty': 'لا جلسات بعد',
+  'focus.history.empty': 'الفترات المكتملة تظهر هنا',
   'focus.history.emptyBody':
-    'ابدأ أول فترة محمية بالأعلى - تظهر هنا الفترات المكتملة وعدد الانقطاعات كما هو.',
+    'ابدأ واحدة بالأعلى، فتظهر هنا بطولها وعدد المرات التي غادرت فيها الصفحة.',
+  'focus.max.duration': 'المدة الملتزم بها',
+  'focus.max.task': 'مهمة الدراسة المخصصة',
+  'focus.max.taskPlaceholder': 'مثال: مراجعة الانتشار العكسي في الشبكات العصبية',
+  'focus.max.preset': 'قالب القائمة المسموحة',
+  'focus.max.presetOption':
+    '{name} ({domains, plural, zero {لا مواقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعًا} other {# موقع}}, {apps, plural, zero {لا تطبيقات} one {تطبيق واحد} two {تطبيقين} few {# تطبيقات} many {# تطبيقًا} other {# تطبيق}})',
+  'focus.max.presetDefault': ' (افتراضي)',
+  'focus.max.extraSites': 'مواقع إضافية مسموحة',
+  'focus.max.extraSitesPlaceholder': 'مثال: github.com, stackoverflow.com',
+  'focus.max.extraApps': 'تطبيقات سطح المكتب الإضافية المسموحة (ويندوز فقط)',
+  'focus.max.extraAppsPlaceholder': 'مثال: Code.exe, Anki.exe',
+  'focus.max.minutes':
+    '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'focus.max.add': 'أضف',
+  'focus.extension.title': 'إضافة كروم هي اللي بتحظر المواقع',
+  'focus.extension.connected': 'متوصّلة',
+  'focus.extension.awaiting': 'مش متوصّلة لسه',
+  'focus.extension.installA': 'ثبّت الإضافة في كروم من',
+  'focus.extension.installB': 'وبعدين الزق الكود ده في نافذتها.',
+  'focus.extension.loadingToken': 'بنجيب الكود…',
+  'focus.extension.copy': 'انسخ',
+  'focus.extension.copied': 'اتنسخ',
+  'focus.max.sessionTitle': 'جلسة مقفلة',
+  'focus.max.sessionBody':
+    'المواقع والتطبيقات اللي مسموحش بيها بتتحظر، في كروم وعلى سطح المكتب. القفل بيفضل لحد ما المؤقت يخلص أو توصل أربع ساعات. والخروج بدري بياخد دقيقة وسبب.',
+  'focus.max.appPrefix': 'تطبيق: {name}',
 }

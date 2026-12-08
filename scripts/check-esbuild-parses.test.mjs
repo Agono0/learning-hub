@@ -15,6 +15,15 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { EXEMPT_DIR, isParseExempt, main, unbuildable } from './check-esbuild-parses.mjs'
 
+/**
+ * The second engine, resolved here so the cases below can drive it directly on a box that has
+ * typescript but no esbuild - the landing lane's shape - without uninstalling anything.
+ */
+const typescriptEngine = await import('typescript').then(
+  (ts) => ({ name: 'typescript', ts }),
+  () => null,
+)
+
 /** A throwaway git repo with `files` (path -> source) staged, so `trackedFiles` sees them. */
 function repoWith(files) {
   const dir = mkdtempSync(join(tmpdir(), 'parses-cli-'))
@@ -56,7 +65,10 @@ test('a file that cannot be built outside the exemption is still reported', asyn
   const problems = await unbuildable([file])
   assert.equal(problems.length, 1)
   assert.equal(problems[0].file, file)
-  assert.match(problems[0].text, /Expected identifier/)
+  // The message is the engine's own words, and there are two engines: esbuild says "Expected
+  // identifier", TypeScript's parser says "';' expected". The finding is the file either way.
+  assert.ok(problems[0].text.length > 0, 'the finding carries the parser message')
+  assert.match(problems[0].where, /^\d+:\d+$/, 'the finding carries a position')
 })
 
 test('a file that builds is not reported, so the check is not red on everything', async () => {
@@ -122,4 +134,52 @@ test('a file the sweep cannot read is a finding, not a skip', async () => {
   const problems = await unbuildable(['does-not-exist.ts'], { cwd: dir })
   assert.equal(problems.length, 1)
   assert.match(problems[0].text, /cannot read/)
+})
+
+test(
+  'the typescript engine reports a closing tag with no opening tag, and passes a clean file',
+  { skip: !typescriptEngine && 'typescript is not installed' },
+  async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'parses-tsx-'))
+    const broken = join(dir, 'SelfExplanation.tsx')
+    writeFileSync(
+      broken,
+      'export const A = () => (\n  <div>\n    <p>one</p>\n    text</p>\n  </div>\n)\n',
+    )
+    const fine = join(dir, 'Fine.tsx')
+    writeFileSync(fine, 'export const F = () => (\n  <div>\n    <p>fine</p>\n  </div>\n)\n')
+    const problems = await unbuildable([broken, fine], { engine: typescriptEngine })
+    assert.equal(problems.length, 1, JSON.stringify(problems))
+    assert.equal(problems[0].file, broken)
+    assert.match(problems[0].where, /^\d+:\d+$/)
+    assert.ok(problems[0].text.length > 0)
+  },
+)
+
+test('the gate returns 2, naming both engines, when neither is installed', async () => {
+  const dir = repoWith({ 'fine.ts': 'export const fine = { ok: true }\n' })
+  const lines = []
+  const code = await main({
+    argv: ['node', 'check-esbuild-parses.mjs'],
+    cwd: dir,
+    log: (l) => lines.push(l),
+    resolveEngine: async () => ({
+      name: null,
+      missing: [
+        'esbuild: Cannot find package esbuild',
+        'typescript: Cannot find package typescript',
+      ],
+    }),
+  })
+  assert.equal(code, 2, lines.join('\n'))
+  assert.ok(
+    lines.some(
+      (l) => l.includes('could not start') && l.includes('esbuild') && l.includes('typescript'),
+    ),
+    lines.join('\n'),
+  )
+  assert.ok(
+    !lines.some((l) => l.includes('unbuildable=0')),
+    'a run that could not parse must not print a clean count',
+  )
 })

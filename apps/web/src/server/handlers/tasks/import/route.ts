@@ -19,6 +19,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
 import { existingFromTasks } from '@/server/handlers/tasks/import/_shared'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.read'],
+} as const
+
 /** Enough to classify a file against the whole list; the store's own list is one person's tasks. */
 const EXISTING_LIMIT = 5000
 

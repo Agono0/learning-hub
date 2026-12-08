@@ -206,10 +206,10 @@ describe('task items CRUD', () => {
   it('refuses to complete a won\u2019t-do task and reopens instead', () => {
     const task = createTaskItem({ title: 'Cancel me' })
     const flipped = bulkApplyTaskItems([task.id], { op: 'wontdo' })
-    expect(flipped.applied[0]!.wonthado).toBe(true)
+    expect(flipped.applied[0]!.wontDo).toBe(true)
     expect(() => completeTaskItem(task.id)).toThrow(/won.t do/)
     const reopened = reopenTaskItem(task.id)!
-    expect(reopened.wonthado).toBe(false)
+    expect(reopened.wontDo).toBe(false)
     expect(reopened.isDone).toBe(false)
   })
 
@@ -287,13 +287,16 @@ describe('bulk + ordering', () => {
 
     const moved = bulkApplyTaskItems([a.id, b.id, 987], { op: 'setProject', projectId: p2.id })
     expect(moved.applied.map((t) => t.projectId)).toEqual([p2.id, p2.id])
-    expect(moved.skipped).toEqual([{ id: 987, reason: 'not found' }])
+    expect(moved.skipped).toEqual([{ id: 987, reason: { code: 'notFound' } }])
 
     // Completing a won't-do task is skipped with the domain reason.
     const completed = bulkApplyTaskItems([wontdo.id], { op: 'complete' })
     expect(completed.applied).toEqual([])
     expect(completed.skipped[0]!.id).toBe(wontdo.id)
-    expect(completed.skipped[0]!.reason).toMatch(/won.t do/)
+    expect(completed.skipped[0]!.reason).toEqual({
+      code: 'domain',
+      domainCode: 'wontdo-cannot-complete',
+    })
 
     const tagged = bulkApplyTaskItems([a.id], { op: 'addTags', tagIds: [tag.id] })
     expect(tagged.applied[0]!.tagIds).toEqual([tag.id])
@@ -712,5 +715,53 @@ describe('metric days', () => {
     expect(() => upsertMetricDay('2026-2-1', {})).toThrow(/YYYY-MM-DD/)
     expect(listMetricDays({ from: '2026-02-01' })).toHaveLength(1)
     expect(getMetricDay('2026-02-01')!.reflection).toBe('Solid day')
+  })
+})
+
+describe('deleting a task and the repeat config it owned (#6517)', () => {
+  const cfg = (title: string) =>
+    createRepeatCfgRow({
+      title,
+      cycle: 'd',
+      interval: 2,
+      startDate: '2026-02-01',
+      endDate: null,
+      skipDates: [],
+      reAnchor: 'scheduled',
+    })
+
+  it('keeps a config another task still points at, then removes it with the last one', () => {
+    const rule = cfg('Shared rule')
+    const first = createTaskItem({ title: 'First', repeatCfgId: rule.id })
+    const second = createTaskItem({ title: 'Second', repeatCfgId: rule.id })
+
+    expect(deleteTaskItem(first.id)).toBe(true)
+    // The survivor still owns it, so it is not an orphan yet.
+    expect(getRepeatCfg(rule.id)).not.toBeNull()
+    expect(getTaskItem(second.id)!.repeatCfgId).toBe(rule.id)
+
+    expect(deleteTaskItem(second.id)).toBe(true)
+    expect(getRepeatCfg(rule.id)).toBeNull()
+  })
+
+  it('leaves a config alone when the deleted task carried no rule of its own', () => {
+    const rule = cfg('Someone else rule')
+    const owner = createTaskItem({ title: 'Owner', repeatCfgId: rule.id })
+    const oneOff = createTaskItem({ title: 'One-off' })
+
+    expect(deleteTaskItem(oneOff.id)).toBe(true)
+    // A careless "delete the configs of everything I just deleted" would take this one with it.
+    expect(getRepeatCfg(rule.id)).not.toBeNull()
+    expect(getTaskItem(owner.id)!.repeatCfgId).toBe(rule.id)
+  })
+
+  it('removes a subtask-owned config with the parent that takes the subtask down', () => {
+    const rule = cfg('Subtask rule')
+    const parent = createTaskItem({ title: 'Parent' })
+    const child = createTaskItem({ title: 'Child', parentId: parent.id, repeatCfgId: rule.id })
+
+    expect(deleteTaskItem(parent.id)).toBe(true)
+    expect(getTaskItem(child.id)).toBeNull()
+    expect(getRepeatCfg(rule.id)).toBeNull()
   })
 })

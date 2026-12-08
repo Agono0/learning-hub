@@ -1,129 +1,89 @@
 /**
- * Copy for the skill graph editor (spec 05.26 KNW-351), English and Arabic side by side. It lives
- * with the screen instead of in a shared catalog so the screen lands whole; folding it into the
- * catalog lanes later is a move of these keys and nothing else. `{n}`, `{title}` style holes are
- * filled by `fill`.
+ * Copy for the skill graph editor (spec 05.26 KNW-351), owned by the `skill-graph` lane.
+ *
+ * The words used to sit here as `EN`/`AR` side by side, so no lane could lint them and the
+ * translations page could only list this file as unchecked copy. They now live in
+ * `@learning-hub/core/i18n/catalogs/lanes/skill-graph` (English) and its `.ar` sibling; this module
+ * keeps the key names, the `{n}`/`{title}` holes and the plural-block handling unchanged.
  */
 import { formatMessage, hasMessageBlock } from '@learning-hub/core/i18n/plural'
+import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/skill-graph'
+import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/skill-graph.ar'
 
-export type SkillGraphCopyKey = keyof typeof EN
+const PREFIX = 'skillGraph.'
 
-const EN = {
-  title: 'Skill graph',
-  intro:
-    'Draw what has to be learned before what. Pick a subject, add skills, and join them: an arrow from A to B means A is needed before B.',
-  notDriving:
-    'This graph is authored here and does not yet decide what unlocks for learners. Linking it to unlocking is still to come.',
-  subjects: 'Subjects',
-  subjectName: 'Subject name',
-  addSubject: 'Add subject',
-  noSubjects: 'No subjects yet. Add one to start drawing.',
-  deleteSubject: 'Delete subject',
-  confirmDeleteSubject: 'Delete this subject with all its skills and links?',
-  pickSubject: 'Pick a subject to edit its graph.',
-  skills: 'Skills',
-  skillTitle: 'Skill title',
-  skillDescription: 'Description (optional)',
-  addSkill: 'Add skill',
-  saveSkill: 'Save',
-  editSkill: 'Edit',
-  cancel: 'Cancel',
-  deleteSkill: 'Delete',
-  noSkills: 'No skills in this subject yet.',
-  needsFirst: 'Needed first: {n}',
-  leadsTo: 'Leads to: {n}',
-  links: 'Links',
-  linkFrom: 'Needed first',
-  linkTo: 'Needed before',
-  addLink: 'Add link',
-  noLinks: 'No links yet.',
-  removeLink: 'Remove link',
-  linkRow: '{from} is needed before {to}',
-  redundant: 'Skips a level: a longer path already joins these two, so this link adds nothing new',
-  redundantNote: 'This is a note, not an error. You can keep it, and nothing is removed for you.',
-  deleteAsk: 'What should happen to the links of "{title}"?',
-  reconnect: 'Join its prerequisites to what it leads to',
-  remove: 'Remove its links',
-  counts:
-    '{nodes, plural, one {# skill} other {# skills}}, {edges, plural, one {# link} other {# links}}',
-  loading: 'Loading',
-  failed: 'That did not work. Try again.',
-  'refused.empty-title': 'Give the skill a title.',
-  'refused.title-too-long': 'That title is too long.',
-  'refused.description-too-long': 'That description is too long.',
-  'refused.too-many-nodes': 'This subject has the most skills it can hold.',
-  'refused.title-clash': 'Another skill in this subject already has that title.',
-  'refused.empty-name': 'Give the subject a name.',
-  'refused.name-too-long': 'That name is too long.',
-  'refused.name-clash': 'You already have a subject with that name.',
-  'refused.too-many-subjects': 'You have the most subjects you can keep.',
-  'refused.self-edge': 'A skill cannot be needed before itself.',
-  'refused.duplicate': 'That link is already there.',
-  'refused.missing-node': 'One of those skills no longer exists.',
-  'refused.too-many-edges': 'This subject has the most links it can hold.',
-  'refused.cycle': 'That link would make a loop: the second skill already leads back to the first.',
-  'refused.subject-not-found': 'That subject is gone.',
-  'refused.node-not-found': 'That skill is gone.',
-  'refused.edge-not-found': 'That link is gone.',
-} as const
+/** The lane's keys with the lane prefix off, which is the shape this module reads. */
+function short(map: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(map).map(([key, value]) => [
+      key.startsWith(PREFIX) ? key.slice(PREFIX.length) : key,
+      value,
+    ]),
+  )
+}
 
-const AR: Record<SkillGraphCopyKey, string> = {
-  title: 'خريطة المهارات',
-  intro:
-    'ارسم ما يجب تعلّمه قبل ماذا. اختر موضوعًا وأضف مهارات واربط بينها: السهم من أ إلى ب يعني أن أ مطلوبة قبل ب.',
-  notDriving:
-    'هذه الخريطة تُكتب هنا ولا تحدد بعد ما يُفتح للمتعلمين. ربطها بالفتح التدريجي ما زال قادمًا.',
-  subjects: 'المواضيع',
-  subjectName: 'اسم الموضوع',
-  addSubject: 'إضافة موضوع',
-  noSubjects: 'لا توجد مواضيع بعد. أضف موضوعًا لتبدأ الرسم.',
-  deleteSubject: 'حذف الموضوع',
-  confirmDeleteSubject: 'هل تريد حذف هذا الموضوع بكل مهاراته وروابطه؟',
-  pickSubject: 'اختر موضوعًا لتعديل خريطته.',
-  skills: 'المهارات',
-  skillTitle: 'عنوان المهارة',
-  skillDescription: 'الوصف (اختياري)',
-  addSkill: 'إضافة مهارة',
-  saveSkill: 'حفظ',
-  editSkill: 'تعديل',
-  cancel: 'إلغاء',
-  deleteSkill: 'حذف',
-  noSkills: 'لا توجد مهارات في هذا الموضوع بعد.',
-  needsFirst: 'مطلوب قبلها: {n}',
-  leadsTo: 'تؤدي إلى: {n}',
-  links: 'الروابط',
-  linkFrom: 'مطلوبة أولًا',
-  linkTo: 'مطلوبة قبل',
-  addLink: 'إضافة رابط',
-  noLinks: 'لا توجد روابط بعد.',
-  removeLink: 'إزالة الرابط',
-  linkRow: '{from} مطلوبة قبل {to}',
-  redundant: 'يتخطى مستوى: يوجد مسار أطول يربط بين هاتين المهارتين، فلا يضيف هذا الرابط جديدًا',
-  redundantNote: 'هذه ملاحظة وليست خطأ. يمكنك إبقاء الرابط، ولا يُحذف شيء نيابةً عنك.',
-  deleteAsk: 'ماذا نفعل بروابط «{title}»؟',
-  reconnect: 'نربط متطلباتها بما تؤدي إليه',
-  remove: 'نزيل روابطها',
-  counts:
-    '{nodes, plural, zero {لا مهارات} one {مهارة واحدة} two {مهارتان} few {# مهارات} many {# مهارة} other {# مهارة}}، {edges, plural, zero {لا روابط} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}}',
-  loading: 'جارٍ التحميل',
-  failed: 'لم تنجح العملية. حاول مرة أخرى.',
-  'refused.empty-title': 'اكتب عنوانًا للمهارة.',
-  'refused.title-too-long': 'العنوان أطول من المسموح.',
-  'refused.description-too-long': 'الوصف أطول من المسموح.',
-  'refused.too-many-nodes': 'وصل هذا الموضوع إلى أقصى عدد من المهارات.',
-  'refused.title-clash': 'توجد مهارة أخرى في هذا الموضوع بالعنوان نفسه.',
-  'refused.empty-name': 'اكتب اسمًا للموضوع.',
-  'refused.name-too-long': 'الاسم أطول من المسموح.',
-  'refused.name-clash': 'لديك موضوع بهذا الاسم بالفعل.',
-  'refused.too-many-subjects': 'وصلت إلى أقصى عدد من المواضيع.',
-  'refused.self-edge': 'لا يمكن أن تكون المهارة مطلوبة قبل نفسها.',
-  'refused.duplicate': 'هذا الرابط موجود بالفعل.',
-  'refused.missing-node': 'إحدى المهارتين لم تعد موجودة.',
-  'refused.too-many-edges': 'وصل هذا الموضوع إلى أقصى عدد من الروابط.',
-  'refused.cycle': 'هذا الرابط يصنع حلقة: المهارة الثانية تؤدي أصلًا إلى الأولى.',
-  'refused.subject-not-found': 'هذا الموضوع لم يعد موجودًا.',
-  'refused.node-not-found': 'هذه المهارة لم تعد موجودة.',
-  'refused.edge-not-found': 'هذا الرابط لم يعد موجودًا.',
+export type SkillGraphCopyKey =
+  | 'title'
+  | 'intro'
+  | 'notDriving'
+  | 'subjects'
+  | 'subjectName'
+  | 'addSubject'
+  | 'noSubjects'
+  | 'deleteSubject'
+  | 'confirmDeleteSubject'
+  | 'pickSubject'
+  | 'skills'
+  | 'skillTitle'
+  | 'skillDescription'
+  | 'addSkill'
+  | 'saveSkill'
+  | 'editSkill'
+  | 'cancel'
+  | 'deleteSkill'
+  | 'noSkills'
+  | 'needsFirst'
+  | 'leadsTo'
+  | 'links'
+  | 'linkFrom'
+  | 'linkTo'
+  | 'addLink'
+  | 'noLinks'
+  | 'removeLink'
+  | 'linkRow'
+  | 'redundant'
+  | 'redundantNote'
+  | 'deleteAsk'
+  | 'reconnect'
+  | 'remove'
+  | 'counts'
+  | 'loading'
+  | 'failed'
+  | 'refused.empty-title'
+  | 'refused.title-too-long'
+  | 'refused.description-too-long'
+  | 'refused.too-many-nodes'
+  | 'refused.title-clash'
+  | 'refused.empty-name'
+  | 'refused.name-too-long'
+  | 'refused.name-clash'
+  | 'refused.too-many-subjects'
+  | 'refused.self-edge'
+  | 'refused.duplicate'
+  | 'refused.missing-node'
+  | 'refused.too-many-edges'
+  | 'refused.cycle'
+  | 'refused.subject-not-found'
+  | 'refused.node-not-found'
+  | 'refused.edge-not-found'
+
+const EN = short(laneEn) as Record<SkillGraphCopyKey, string>
+const AR = short(laneAr) as Record<SkillGraphCopyKey, string>
+
+/** Both locales, in the shape `scripts/check-arabic-quality.mjs` reads a copy module in. */
+export const SKILL_GRAPH_COPY: Record<SkillGraphLocale, Record<SkillGraphCopyKey, string>> = {
+  en: EN,
+  ar: AR,
 }
 
 /** The arrow for a prerequisite link: it has to point from the needed skill to the one it unlocks. */

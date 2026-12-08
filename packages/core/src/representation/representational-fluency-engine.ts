@@ -18,19 +18,22 @@
  *   Multiple representation principle and spatial/temporal contiguity in cross-modal integration.
  */
 
-
-import type { AinsworthDeFTFunction, RepresentationModality } from './representational-fluency-engine.schema'
-export type { AinsworthDeFTFunction, CrossModalMappingChallenge, ModalityArtifact, RepresentationModality, RepresentationalProblem, RepresentationalSessionMetrics } from './representational-fluency-engine.schema'
+import type {
+  AinsworthDeFTFunction,
+  RepresentationModality,
+} from './representational-fluency-engine.schema'
+export type {
+  AinsworthDeFTFunction,
+  CrossModalMappingChallenge,
+  ModalityArtifact,
+  RepresentationModality,
+  RepresentationalProblem,
+  RepresentationalSessionMetrics,
+} from './representational-fluency-engine.schema'
 
 // -----------------------------------------------------------------------------
 // Schemas & Types
 // -----------------------------------------------------------------------------
-
-
-
-
-
-
 
 export interface FSRSTranslationCard {
   id: string
@@ -55,7 +58,6 @@ export interface ModalityCatalogEntry {
   primaryStrength: string
   vulnerabilityToMisconception: string
 }
-
 
 export function calculateRepresentationalCoordinationGap(params: {
   totalChallenges: number

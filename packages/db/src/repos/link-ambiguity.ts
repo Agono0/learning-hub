@@ -20,6 +20,7 @@ import { invalidatePageBlocks, readPageBlocks } from './blocks'
 import { recordPageBodySnapshot, snapshotProps } from './page-history'
 import { rebuildWorkspacePageLinks } from './page-links'
 import { withTransaction } from '../transaction'
+import { readablePageIds } from './page-access'
 
 function livePages(db: LearningHubDB, workspaceId: string): Page[] {
   assertStoredWorkspace(workspaceId, db)
@@ -35,13 +36,27 @@ export interface AmbiguousLinkRow extends AmbiguousLink {
   sourceTitle: string
 }
 
-/** Ambiguous links in the workspace, or only those written in `pageId`. */
+/**
+ * Ambiguous links in the workspace, or only those written in `pageId`.
+ *
+ * A row carries the title of the page the link is written in and the titles of the pages it could
+ * mean, so both sides are disclosure. When a reader is named, the pages that reader cannot open are
+ * dropped before the list is built - the rule `readableBacklinkSources` applies to a backlink's
+ * sources. That covers the workspace-wide list too, which names no page to check.
+ */
 export function storedAmbiguousLinks(
   workspaceId: string,
-  opts: { pageId?: string; db?: LearningHubDB } = {},
+  opts: { pageId?: string; db?: LearningHubDB; readerId?: string } = {},
 ): AmbiguousLinkRow[] {
   const db = opts.db ?? getDb()
-  const pages = livePages(db, workspaceId)
+  const live = livePages(db, workspaceId)
+  const readable = opts.readerId
+    ? readablePageIds(
+        { workspaceId, pageIds: live.map((p) => p.id), principalId: opts.readerId },
+        { db },
+      )
+    : null
+  const pages = readable === null ? live : live.filter((p) => readable.has(p.id))
   if (opts.pageId && !pages.some((p) => p.id === opts.pageId)) {
     throw new PageError('not_found', 'Page not found')
   }

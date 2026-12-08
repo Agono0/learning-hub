@@ -55,7 +55,7 @@ export const ar: Record<string, string> = {
   'rooms.host.capacity': 'المقاعد',
   'rooms.host.capacityValue': 'المقاعد المشغولة: {filled} من {capacity}',
   'rooms.host.capacityHint':
-    'بين {min} و{max} مقعداً. من يأتي بعد امتلاء المقاعد ينتظر مقعداً بدل أن يُرفض.',
+    'بين {min} و{max, plural, zero {صفر مقاعد} one {مقعد واحد} two {مقعدين} few {# مقاعد} many {# مقعدًا} other {# مقعد}}. من يأتي بعد امتلاء المقاعد ينتظر مقعداً بدل أن يُرفض.',
   'rooms.host.capacityUp': 'أضف مقعداً',
   'rooms.host.capacityDown': 'أزل مقعداً',
   'rooms.host.lock': 'أقفل الغرفة',

@@ -32,6 +32,7 @@ import { type PlanStoredBlock } from '@learning-hub/core/planner/block-rows'
 import { appendPlanHistoryRow, listPlanHistory } from '@learning-hub/db/repos/plan-history'
 import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -50,7 +51,7 @@ const bodySchema = z.object({
 
 /** POST /api/planner/rebalance */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (body.lastDay < body.today) throw new ApiError(400, 'The last day cannot be before today')
   // PLN-184: the ceiling is the learner's own and is never raised above the model cap.
@@ -61,7 +62,10 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'refuse') return Response.json({ ok: true, action: 'refuse', changed: false })
 
   const readTo = planDayAdd(body.lastDay, READ_PAST_DAYS)
-  const stored: PlanStoredBlock[] = listPlannedBlocks({ from: body.today, to: readTo }).map(
+  const stored: PlanStoredBlock[] = listPlannedBlocks(
+    { from: body.today, to: readTo },
+    { scope: writeScope(principal) },
+  ).map(
     (r) => ({
       date: r.date,
       startMinute: r.startMinute,
@@ -143,7 +147,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 /** Planned blocks from `from` to `to` as one row per day, for the ceiling report. */
 function plannedDays(blocks: readonly PlanStoredBlock[], from: string, to: string): PlannedDay[] {

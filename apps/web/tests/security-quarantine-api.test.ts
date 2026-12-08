@@ -78,6 +78,47 @@ describe('queue', () => {
     )
     expect(res.status).toBe(403)
   })
+
+  it('refuses a workspace the caller is not seated in, and queues nothing', async () => {
+    // The workspace id in the body is the whole of the write's reach, so it is checked like any
+    // other named workspace: before this the owner session could queue a row into a workspace that
+    // does not exist and is not the caller's.
+    const res = await H.queue.POST(
+      Req(
+        url('/api/security/quarantine/queue'),
+        post({ fileId: 'file-unseated', workspaceId: 'ws-nowhere' }),
+      ),
+    )
+    expect(res.status).toBe(403)
+    expect((await readJson(res)).code).toBe('wrong_workspace')
+    const listed = await readJson(
+      await H.quarantine.GET(Req(url('/api/security/quarantine?workspaceId=ws-1'))),
+    )
+    expect((listed.scans as { fileId: string }[]).map((s) => s.fileId)).not.toContain('file-unseated')
+  })
+
+  it('refuses to move a file that is already queued into another workspace', async () => {
+    await H.queue.POST(
+      Req(
+        url('/api/security/quarantine/queue'),
+        post({ fileId: 'file-pinned', workspaceId: 'ws-1' }),
+      ),
+    )
+    const res = await H.queue.POST(
+      Req(
+        url('/api/security/quarantine/queue'),
+        post({ fileId: 'file-pinned', workspaceId: 'ws-2' }),
+      ),
+    )
+    expect(res.status).toBe(403)
+    const listed = await readJson(
+      await H.quarantine.GET(Req(url('/api/security/quarantine?workspaceId=ws-1'))),
+    )
+    const row = (listed.scans as { fileId: string; state: string }[]).find(
+      (scan) => scan.fileId === 'file-pinned',
+    )
+    expect(row?.state).toBe('pending')
+  })
 })
 
 describe('list', () => {
@@ -151,6 +192,19 @@ describe('results', () => {
       (scan) => scan.fileId === 'file-key',
     )
     expect(row?.state).toBe('pending')
+  })
+
+  it('refuses a result for a row that carries no workspace', async () => {
+    // A row queued without a workspace has no seat to check, so there is nobody the result can be
+    // held to. The route refuses it rather than writing blind: the alternative is a scan result that
+    // lands on a row no workspace owns, and `clean` is the state that un-holds a file.
+    const db = await import('@learning-hub/db')
+    db.queueFileScan({ fileId: 'file-no-workspace', workspaceId: null })
+    const res = await H.quarantine.POST(
+      Req(url('/api/security/quarantine'), post({ fileId: 'file-no-workspace', state: 'clean' })),
+    )
+    expect(res.status).toBe(403)
+    expect(await readJson(res)).toMatchObject({ code: 'wrong_workspace' })
   })
 
   it('refuses a file that was never queued', async () => {

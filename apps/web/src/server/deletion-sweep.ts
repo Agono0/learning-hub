@@ -12,52 +12,29 @@
  *
  * The sender is `./push`, which is core's delivery loop with the `web-push` library call, so the
  * reminder and the confirmation reach a device that has enabled push. `./deletion-mail` is the second
- * channel: a seam with no provider behind it yet (#3808), so it throws "mail is not configured" and
- * the reminder claim goes back rather than being spent. `createDeletionNotifier` tries push first and
- * mail second, and throws only when neither delivered - which is the honest answer for a person who
- * has not enabled push and has no address on file: nothing reached them.
+ * channel: mail, over whatever provider this process's environment configures, and a throw when it
+ * configures none (#3808). The order between the two - push first, mail second, a throw only when
+ * neither delivered - is core's (`createDeletionNotifier`), so this host and the headless server
+ * cannot disagree about which channel wins.
  */
 import { deletionRemindersDue, runDueDeletions } from '@learning-hub/db/repos/account-deletion'
 import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
 import type { DeletionNotice } from '@learning-hub/core/deletion/notify'
 import { startDeletionSweepTimer } from '@learning-hub/core/deletion/sweep'
+import { createDeletionNotifier } from '@learning-hub/core/deletion/notify'
 import type { RunSummary } from '@learning-hub/core/deletion/run'
 import { createDeletionPushNotifier } from './push'
-import { createDeletionMailNotifier } from './deletion-mail'
+import { createDeletionMailNotifier, realMailTransport } from './deletion-mail'
 
 /**
  * One notifier for the sweep, over both channels: push first, mail second.
  *
- * The contract is core's: return when the notice reached someone, throw when it reached nobody. A push
- * that delivered spends the claim and mail is not tried, so a person with a device is not also mailed.
- * When both fail the throw names both reasons, which is what the sweep logs and what releases the
- * reminder claim for the next hour.
+ * The rule and the order are core's (`createDeletionNotifier`), because both hosts deliver the same
+ * two messages: a push that delivered spends the claim and mail is not tried, and a throw when
+ * neither delivered is what releases the reminder claim for the next hour. Re-exported here because
+ * this module is where a host's wiring is read, and its tests import the chain from it.
  */
-export function createDeletionNotifier(
-  opts: {
-    push?: (notice: DeletionNotice) => Promise<unknown>
-    mail?: (notice: DeletionNotice) => Promise<unknown>
-  } = {},
-): (notice: DeletionNotice) => Promise<{ channel: 'push' | 'mail' }> {
-  const push = opts.push ?? createDeletionPushNotifier()
-  const mail = opts.mail ?? createDeletionMailNotifier()
-  return async (notice) => {
-    const failures: string[] = []
-    try {
-      await push(notice)
-      return { channel: 'push' }
-    } catch (error) {
-      failures.push(`push: ${(error as Error).message}`)
-    }
-    try {
-      await mail(notice)
-      return { channel: 'mail' }
-    } catch (error) {
-      failures.push(`mail: ${(error as Error).message}`)
-    }
-    throw new Error(`no channel delivered the deletion notice (${failures.join('; ')})`)
-  }
-}
+export { createDeletionNotifier }
 
 let running: ReturnType<typeof startDeletionSweepTimer> | null = null
 
@@ -87,9 +64,11 @@ export function startDeletionSweep(
     notifier:
       opts.notifier ??
       createDeletionNotifier({
-        mail: createDeletionMailNotifier(
-          opts.mailAddress ? { address: opts.mailAddress } : {},
-        ),
+        push: createDeletionPushNotifier(),
+        mail: createDeletionMailNotifier({
+          transport: realMailTransport(process.env),
+          ...(opts.mailAddress ? { address: opts.mailAddress } : {}),
+        }),
       }),
   })
   return { started: true, stop: running.stop }

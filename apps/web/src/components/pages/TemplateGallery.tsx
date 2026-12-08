@@ -203,7 +203,7 @@ export function TemplateGalleryView({
         <p
           dir="auto"
           role="alert"
-          className="text-sm text-rose-600"
+          className="text-sm text-danger-text"
           data-testid="template-gallery-error"
         >
           {error}
@@ -287,7 +287,7 @@ export function TemplateGalleryView({
                       {t('template.gallery.use')}
                     </button>
                     {card.disabledReason !== null ? (
-                      <p className="mt-1 text-xs text-amber-700">
+                      <p className="mt-1 text-xs text-status-warning-text">
                         {t('template.gallery.disabled', { reason: card.disabledReason })}
                       </p>
                     ) : null}
@@ -326,7 +326,7 @@ export function TemplateGalleryView({
                 <span>
                   {field.label}
                   {field.required ? (
-                    <span aria-hidden="true" className="text-rose-600">
+                    <span aria-hidden="true" className="text-danger-text">
                       {' '}
                       *
                     </span>
@@ -350,7 +350,7 @@ export function TemplateGalleryView({
                   onChange={(event) => onFieldChange?.(field.name, event.target.value)}
                 />
                 {invalid ? (
-                  <span className="mt-1 block text-xs text-rose-600">
+                  <span className="mt-1 block text-xs text-danger-text">
                     {t('template.gallery.field-missing', { label: field.label })}
                   </span>
                 ) : null}
@@ -429,7 +429,7 @@ export function TemplateGalleryView({
               </p>
             ) : null}
             {pack.problems.length > 0 ? (
-              <div role="alert" className="mt-2 text-sm text-rose-600">
+              <div role="alert" className="mt-2 text-sm text-danger-text">
                 <p>{t('template.pack.problems')}</p>
                 <ul className="list-disc ps-5">
                   {pack.problems.map((problem) => (
@@ -449,7 +449,7 @@ export function TemplateGalleryView({
               </ul>
             )}
             {pack.warnings.map((warning) => (
-              <p key={warning.code} className="mt-1 text-xs text-amber-700">
+              <p key={warning.code} className="mt-1 text-xs text-status-warning-text">
                 {warning.detail}
               </p>
             ))}
@@ -694,7 +694,9 @@ export function TemplateGalleryPanel({
       setPackReport(null)
       const removed = translate('template.gallery.deleted')
       setNotice(
-        (await load({ quiet: true })) ? removed : `${removed} ${translate('common.refresh-failed')}`,
+        (await load({ quiet: true }))
+          ? removed
+          : `${removed} ${translate('common.refresh-failed')}`,
       )
     } catch {
       setError(translate('template.pack.failed'))
@@ -729,7 +731,9 @@ export function TemplateGalleryPanel({
       )
       const removed = translate('template.gallery.deleted')
       setNotice(
-        (await load({ quiet: true })) ? removed : `${removed} ${translate('common.refresh-failed')}`,
+        (await load({ quiet: true }))
+          ? removed
+          : `${removed} ${translate('common.refresh-failed')}`,
       )
       if (form?.templateId === id) setForm(null)
     } catch {

@@ -16,9 +16,17 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import { formatDatePref, formatTimePref, resolveCalendarPrefs } from '@learning-hub/core/settings/calendar-prefs'
+import {
+  formatDatePref,
+  formatTimePref,
+  resolveCalendarPrefs,
+} from '@learning-hub/core/settings/calendar-prefs'
 import { optionKey } from '@learning-hub/core/settings/l3-definitions'
-import { SETTINGS_REGISTRY, settingDescription, settingOptionParams } from '@learning-hub/core/settings/registry'
+import {
+  SETTINGS_REGISTRY,
+  settingDescription,
+  settingOptionParams,
+} from '@learning-hub/core/settings/registry'
 import type { SettingDef } from '@learning-hub/core/settings/registry'
 import { detectDeviceZone, listZones, zoneChangePrompt } from '@learning-hub/core/time-prefs/zone'
 import { Button, Callout, SelectField, Toggle } from '@/ui'
@@ -27,6 +35,7 @@ import { FeedsPanel, PausesPanel } from './PausesAndFeeds'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppClock } from '@/lib/format'
 import '../settings-lane-catalogs'
 import { GlassPanel } from '@/components/ui/glass-panel'
 
@@ -205,7 +214,7 @@ export function CalendarSection() {
       >
         {[0, 1, 2, 3, 4, 5, 6].map((h) => (
           <option key={h} value={h}>
-            {String(h).padStart(2, '0')}:00
+            {formatAppClock(h * 60)}
           </option>
         ))}
       </SelectField>

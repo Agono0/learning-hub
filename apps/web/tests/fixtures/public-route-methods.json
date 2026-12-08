@@ -9,6 +9,7 @@
     "api/courses/shared/[token]": ["GET"],
     "api/embed/client.js": ["GET"],
     "api/f/[publicId]": ["GET"],
+    "api/f/[publicId]/draft": ["POST"],
     "api/f/[publicId]/embed": ["GET"],
     "api/f/[publicId]/plain": ["GET"],
     "api/f/[publicId]/q/[fieldId]": ["GET"],

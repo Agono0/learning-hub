@@ -39,6 +39,10 @@ import {
 import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { isCourseStaff } from '@/server/classroom'
+import { requireCourseStanding } from '@/server/course-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const id = z.number().int().positive()
 const kind = z.enum(['text', 'file', 'files', 'project_stage'])
@@ -135,10 +139,14 @@ export const GET = withRoute(async (req: Request) => {
     if (!Number.isInteger(numeric) || numeric <= 0) {
       return Response.json({ ok: false, error: 'pass id' }, { status: 400 })
     }
-    const assignment =
-      actor.role === 'publisher'
-        ? getAssignment(numeric)
-        : getAssignmentForLearner(numeric, actor.actorId)
+    // #7580: which view this is depends on the assignment's course, so the assignment is read
+    // first and the staff question is asked about the course it names.
+    const raw = getAssignment(numeric)
+    if (!raw) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, raw.courseId)
+    const assignment = isCourseStaff(actor, raw.courseId)
+      ? raw
+      : getAssignmentForLearner(numeric, actor.actorId)
     if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     const policy = latePolicyOf(assignment.courseId)
     const submissionCount = countAssignmentSubmissions(numeric)
@@ -156,17 +164,19 @@ export const GET = withRoute(async (req: Request) => {
   }
   const submissionsFor = url.searchParams.get('submissionsFor')
   if (submissionsFor !== null) {
-    // Every learner's submission for the assignment is staff-only. A key whose scopes do not carry
-    // the course-staff capability is refused here (#2816).
-    if (actor.role !== 'publisher') {
-      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
-    }
+    // Every learner's submission for the assignment is staff-only: the caller must be staff of the
+    // assignment's course (#7580, #2816), which is asked below once the assignment is read.
     const assignmentId = Number(submissionsFor)
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
       return Response.json({ ok: false, error: 'pass submissionsFor' }, { status: 400 })
     }
     const assignment = getAssignment(assignmentId)
     if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    requireCourseStanding(actor, assignment.courseId)
+    // #7580: staff of THIS assignment's course, asked once the course is known.
+    if (!isCourseStaff(actor, assignment.courseId)) {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
+    }
     const rows = listAssignmentSubmissions(assignmentId)
     const policy = latePolicyOf(assignment.courseId)
     return Response.json({
@@ -190,8 +200,9 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
-  if (actor.role === 'publisher') {
-    return Response.json({ ok: true, role: actor.role, assignments: listAssignments(courseId) })
+  requireCourseStanding(actor, courseId)
+  if (isCourseStaff(actor, courseId)) {
+    return Response.json({ ok: true, role: 'publisher', assignments: listAssignments(courseId) })
   }
   if (!learnerEnrolledIn(courseId, actor.actorId)) {
     return Response.json({ ok: false, error: 'not_enrolled' }, { status: 403 })
@@ -204,7 +215,38 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'courses.staff')
+  // #7803: identity is settled on `content.read`, the capability the route's `access` already names,
+  // and the course question below decides who may write. Asking `courses.staff` here refused a
+  // teacher on the course's roster who does not hold the capability somewhere in the install,
+  // before the course they teach was ever read.
+  const body = await readCourseJson(req, bodySchema, 'content.read')
+  const actor = await courseActor(req, 'content.read')
+  // Every action names its target one way or another, and the target's course is what decides
+  // whether the caller may touch it, so it is resolved before any repo is called: `create` and
+  // `latePolicy` name the course, the rest name an assignment that carries one.
+  const target =
+    'courseId' in body
+      ? body.courseId
+      : 'id' in body
+        ? getAssignment(body.id)?.courseId
+        : getAssignment(body.assignmentId)?.courseId
+  if (target !== undefined) {
+    requireCourseStanding(actor, target)
+    // #7803: every action in the switch below is teacher work on the course the target names -
+    // create, update, publish, delete, grade, reopen, extension, latePolicy - so staff of THAT
+    // course is the question, which is what the capability used to answer for every course at once.
+    if (!isCourseStaff(actor, target)) {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'not_staff')
+    }
+  }
+  // #8272: `reopenedBy` and `grantedBy` are the verified caller, never a field - the same rule
+  // `extensions` already makes for its own `grantedBy`. A body that names another account is refused
+  // rather than quietly replaced, because the change log is what a later reader trusts.
+  const namedBy =
+    'reopenedBy' in body ? body.reopenedBy : 'grantedBy' in body ? body.grantedBy : undefined
+  if (namedBy !== undefined && namedBy !== actor.actorId) {
+    throw new ApiError(403, 'The caller is always you', undefined, 'actor_mismatch')
+  }
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(
@@ -248,7 +290,7 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ok: true, versionNo: res.versionNo }) : fail(res.error)
     }
     case 'reopen': {
-      const res = reopenAssignment(body.assignmentId, body.reopenedBy, now)
+      const res = reopenAssignment(body.assignmentId, actor.actorId, now)
       return res.ok ? Response.json({ ok: true, reopenedAt: now }) : fail(res.error)
     }
     case 'extension': {
@@ -257,7 +299,7 @@ export const POST = withRoute(async (req: Request) => {
           assignmentId: body.assignmentId,
           userId: body.userId,
           newDueAt: body.newDueAt,
-          grantedBy: body.grantedBy,
+          grantedBy: actor.actorId,
         },
         now,
       )

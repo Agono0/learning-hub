@@ -26,7 +26,14 @@ import {
 } from '@learning-hub/db/repos/reading-book'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { sourceFor } from '../guard'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const patchSchema = z.object({
   direction: z.enum(['auto', 'rtl', 'ltr']),
@@ -115,7 +122,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
           updatedAt: position.updatedAt,
         }
       : null,
-    settings: getReaderSettings(),
+    settings: getReaderSettings({ workspaceId: writeScope(principal).workspaceId }),
     // A book is fixed when it has pages stored for it. There is no flag to drift out of step with the rows.
     layout: pages.length > 0 ? 'fixed' : 'reflow',
     pages,

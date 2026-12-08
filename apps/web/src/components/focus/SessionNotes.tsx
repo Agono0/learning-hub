@@ -12,7 +12,11 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { highlightRanges, REFLECTION_AUTODISMISS_SECONDS, NOTE_UNDO_SECONDS } from '@learning-hub/core/focus/session-notes'
+import {
+  highlightRanges,
+  REFLECTION_AUTODISMISS_SECONDS,
+  NOTE_UNDO_SECONDS,
+} from '@learning-hub/core/focus/session-notes'
 import { NOTE_MAX_CHARS } from '@learning-hub/core/focus/session-notes'
 import {
   deleteOffline,
@@ -51,6 +55,7 @@ import {
 } from '@/lib/session-notes-client'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type Tr = (key: string, params?: Record<string, string | number>) => string
 
@@ -207,7 +212,7 @@ function NoteCounter({ length, t }: { length: number; t: Tr }) {
     state === 'ok'
       ? 'text-tertiary'
       : state === 'near'
-        ? 'text-amber-600 dark:text-amber-400'
+        ? 'text-status-warning-text'
         : 'text-danger-text'
   return (
     <span className="flex flex-col">
@@ -413,7 +418,12 @@ export function SessionNotePanel({
   }
 
   return (
-    <section className="panel w-full max-w-xl p-3" aria-label={t('focus.notes.panel')}>
+    <GlassPanel
+      as="section"
+      radius={18}
+      className="w-full max-w-xl p-3"
+      aria-label={t('focus.notes.panel')}
+    >
       {sharedOn && (
         <p className="mb-2 text-xs text-tertiary">{t('focus.notesList.sharedNotice')}</p>
       )}
@@ -491,7 +501,7 @@ export function SessionNotePanel({
           {t('focus.notes.done')}
         </button>
       </div>
-    </section>
+    </GlassPanel>
   )
 }
 
@@ -705,7 +715,7 @@ export function SessionNotesList({
         return
       }
       // The note is still there, so offering undo would be a lie.
-      reportWriteFailure(err, 'that note delete')
+      reportWriteFailure(err, 'failure.what.noteDelete')
       return
     }
     setUndo(row.id)
@@ -728,7 +738,7 @@ export function SessionNotesList({
     try {
       await apiSend(`/api/session-notes/${undo}`, 'PATCH', { restore: true })
     } catch (err) {
-      reportWriteFailure(err, 'that note restore')
+      reportWriteFailure(err, 'failure.what.noteRestore')
       return
     }
     setUndo(null)
@@ -952,7 +962,7 @@ export function SessionNotesList({
                       </p>
                     )}
                     {warning && (
-                      <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                      <p className="mt-1 text-xs text-status-warning-text">
                         {t(warning)}
                       </p>
                     )}

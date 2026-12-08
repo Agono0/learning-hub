@@ -10,6 +10,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { ArrowRight, ChevronDown } from 'lucide-react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { useDashCopy } from '@/lib/dashboard-copy'
 import {
   Editable,
@@ -21,7 +22,6 @@ import {
   widgetTitle,
 } from './blocks'
 import type { DashboardSystem, SystemRenderProps } from './types'
-import { GlassPanel } from '@/components/ui/glass-panel'
 
 function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: SystemRenderProps) {
   const cp = useDashCopy()
@@ -51,9 +51,7 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
                 : c('dash.deck.also', 'Also waiting')}
             </span>
           </div>
-          <h2 className="mt-2.5 text-21 font-semibold leading-tight text-strong">
-            {active.title}
-          </h2>
+          <h2 className="mt-2.5 text-21 font-semibold leading-tight text-strong">{active.title}</h2>
           <p className="mt-1.5 text-13 leading-relaxed text-secondary">{active.detail}</p>
           <p className="mt-2.5 text-11 text-tertiary">{active.meta}</p>
           <div className="mt-3.5 flex items-center gap-2">

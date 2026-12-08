@@ -1,0 +1,33 @@
+{
+  "rule": "Every entry below was produced by running node scripts/check-authorize-and-discard.mjs on 2026-12-08 at 7153287e6: 18 findings in 1165 handlers. An entry may only be added for a finding the gate actually reported, and it must say which tables the handler reads without the principal. An entry is removed by fixing the handler, never by widening the gate rule or by editing an entry to match a different file. The gate fails on a finding that is not here and on an entry that no longer has one, so this list can only shrink honestly.",
+  "entries": [
+    {
+      "file": "apps/web/src/server/handlers/capture/settings/export/route.ts",
+      "why": "gates a caller and then reads userSettings without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
+    },
+    {
+      "file": "apps/web/src/server/handlers/friction/route.ts",
+      "why": "gates a caller and then reads frictionEvents without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
+    },
+    {
+      "file": "apps/web/src/server/handlers/onboarding/detox/route.ts",
+      "why": "gates a caller and then reads userSettings without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
+    },
+    {
+      "file": "apps/web/src/server/handlers/pages/learning-path/route.ts",
+      "why": "gates a caller and then reads skills without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
+    },
+    {
+      "file": "apps/web/src/server/handlers/reports/[id]/dismiss/route.ts",
+      "why": "gates a caller and then reads cardReports without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
+    },
+    {
+      "file": "apps/web/src/server/handlers/settings/capacity/route.ts",
+      "why": "gates a caller and then reads userSettings without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
+    },
+    {
+      "file": "apps/web/src/server/handlers/streaks/route.ts",
+      "why": "gates a caller and then reads streaks, xpEvents without it; found by the first measured run of this gate, not adjudicated here. Fixing it means deciding what the read should be scoped to, which is a handler change of its own."
+    }
+  ]
+}

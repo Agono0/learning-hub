@@ -6,11 +6,33 @@
 import { describe, expect, it } from 'vitest'
 import { parseTemplateDocument, type TemplateDocument } from '../src/template-doc'
 import { diffReleases } from '../src/template-package/diff'
-import { installFromRelease, mergeUpdate, type InstalledTemplate } from '../src/template-package/merge'
+import {
+  installFromRelease,
+  mergeUpdate,
+  type InstalledTemplate,
+} from '../src/template-package/merge'
 import { withUpdate, type StoredInstall } from '../src/template-package/install-store'
-import { validateChangeLog, summarizeDiff, CHANGE_NOTE_MAX } from '../src/template-package/change-log'
-import { shouldCheck, recordCheck, EMPTY_CHECK_STATE, staleNoticeDue, markStaleNotified, STALE_AFTER_MS, CHECK_INTERVAL_MS } from '../src/template-package/update-check'
-import { snapshotInstall, restoreSnapshot, planRollback, pruneSnapshots, SNAPSHOT_RETENTION_MS } from '../src/template-package/snapshot'
+import {
+  validateChangeLog,
+  summarizeDiff,
+  CHANGE_NOTE_MAX,
+} from '../src/template-package/change-log'
+import {
+  shouldCheck,
+  recordCheck,
+  EMPTY_CHECK_STATE,
+  staleNoticeDue,
+  markStaleNotified,
+  STALE_AFTER_MS,
+  CHECK_INTERVAL_MS,
+} from '../src/template-package/update-check'
+import {
+  snapshotInstall,
+  restoreSnapshot,
+  planRollback,
+  pruneSnapshots,
+  SNAPSHOT_RETENTION_MS,
+} from '../src/template-package/snapshot'
 import {
   applyResolutions,
   canUndo,
@@ -59,7 +81,16 @@ function installed(): { stored: StoredInstall; next: TemplateDocument } {
   install.doc.nodes[N1].props.text = 'mine'
   const next = doc()
   next.nodes[N1].props.text = 'theirs'
-  next.nodes[N3] = { id: N3, kind: 'text', lock: 'locked', label: 'New', props: {}, children: [], styleRefs: [], hidden: {} } as never
+  next.nodes[N3] = {
+    id: N3,
+    kind: 'text',
+    lock: 'locked',
+    label: 'New',
+    props: {},
+    children: [],
+    styleRefs: [],
+    hidden: {},
+  } as never
   next.nodes[R].children.push(N3)
   return { stored: { id: 'copy-1', installedAt: 0, install, updates: [] }, next }
 }
@@ -70,7 +101,10 @@ describe('main change-log API used by the flow', () => {
     expect(validateChangeLog({ note: 'A new hint for answers', changes }).ok).toBe(true)
     expect(validateChangeLog({ note: 'short', changes }).ok).toBe(false)
     expect(validateChangeLog({ note: 'x'.repeat(CHANGE_NOTE_MAX + 1), changes }).ok).toBe(false)
-    expect(validateChangeLog({ note: 'A new hint for answers', changes: [{ tag: 'tweak', text: 'x' }] }).ok).toBe(false)
+    expect(
+      validateChangeLog({ note: 'A new hint for answers', changes: [{ tag: 'tweak', text: 'x' }] })
+        .ok,
+    ).toBe(false)
   })
   it('derives its summary from the diff', () => {
     const { stored, next } = installed()
@@ -85,7 +119,9 @@ describe('main update-check API used by the UI', () => {
     expect(shouldCheck(checked, 'page-open', { now: now + 1 }).check).toBe(false)
     expect(shouldCheck(checked, 'manual', { now: now + 1 }).check).toBe(true)
     expect(shouldCheck(checked, 'page-open', { now: now + CHECK_INTERVAL_MS }).check).toBe(true)
-    expect(shouldCheck(checked, 'page-open', { now, metered: true, saveData: true }).check).toBe(false)
+    expect(shouldCheck(checked, 'page-open', { now, metered: true, saveData: true }).check).toBe(
+      false,
+    )
   })
   it('records failures for backoff and notifies staleness once', () => {
     expect(recordCheck(checked, { status: 'failed' }, now + 1).failureCount).toBe(1)
@@ -104,15 +140,24 @@ describe('main snapshot API used by the flow', () => {
   })
   it('keeps three snapshots inside the thirty-day window', () => {
     const now = SNAPSHOT_RETENTION_MS * 2
-    const snaps = [0, 1, 2, 3].map(i => snapshotInstall(stored, `s${i}`, now - i))
-    expect(pruneSnapshots(snaps, now).kept.map(s => s.id)).toEqual(['s0', 's1', 's2'])
+    const snaps = [0, 1, 2, 3].map((i) => snapshotInstall(stored, `s${i}`, now - i))
+    expect(pruneSnapshots(snaps, now).kept.map((s) => s.id)).toEqual(['s0', 's1', 's2'])
     expect(planRollback([snapshotInstall(stored, 'old', 0)], stored.id, now).allowed).toBe(false)
-    expect(planRollback(snaps, stored.id, now)).toMatchObject({ allowed: true, pinnedVersion: stored.install.version })
+    expect(planRollback(snaps, stored.id, now)).toMatchObject({
+      allowed: true,
+      pinnedVersion: stored.install.version,
+    })
   })
 })
 
 describe('the apply gate (VTB-520 rules 5-6)', () => {
-  const gate = { level: 'minor' as const, autoApply: false, templateOpen: false, pinned: false, tapped: false }
+  const gate = {
+    level: 'minor' as const,
+    autoApply: false,
+    templateOpen: false,
+    pinned: false,
+    tapped: false,
+  }
   it('a major update never applies without a tap', () => {
     expect(mayApplyNow({ ...gate, level: 'major', autoApply: true })).toBe(false)
     expect(mayApplyNow({ ...gate, level: 'major', tapped: true })).toBe(true)
@@ -128,7 +173,9 @@ describe('the apply gate (VTB-520 rules 5-6)', () => {
 })
 
 describe('applying an update (VTB-510 rule 9, VTB-530 rule 5)', () => {
-  function store(overrides: Partial<UpdateStorePort> = {}): UpdateStorePort & { saved: StoredInstall[]; snaps: string[] } {
+  function store(
+    overrides: Partial<UpdateStorePort> = {},
+  ): UpdateStorePort & { saved: StoredInstall[]; snaps: string[] } {
     const saved: StoredInstall[] = []
     const snaps: string[] = []
     return {
@@ -201,7 +248,12 @@ describe('applying an update (VTB-510 rule 9, VTB-530 rule 5)', () => {
       store: port,
     })
     if (!out.ok) throw new Error('expected apply')
-    const back = rollbackToSnapshot({ stored: out.install, snapshot: out.snapshot, now: 200, store: port })
+    const back = rollbackToSnapshot({
+      stored: out.install,
+      snapshot: out.snapshot,
+      now: 200,
+      store: port,
+    })
     expect(back.ok).toBe(true)
     expect(back.install.install).toEqual(stored.install)
     // Main snapshots restore the complete StoredInstall, including its history.

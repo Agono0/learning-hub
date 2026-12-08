@@ -36,9 +36,10 @@ if (throughBun) {
     how: `bun run --filter @learning-hub/web test -- ${file}`,
   }
 } else {
-  const bin = [join(root, 'node_modules', '.bin', 'vitest'), join(web, 'node_modules', '.bin', 'vitest')].find(
-    (candidate) => existsSync(candidate),
-  )
+  const bin = [
+    join(root, 'node_modules', '.bin', 'vitest'),
+    join(web, 'node_modules', '.bin', 'vitest'),
+  ].find((candidate) => existsSync(candidate))
   if (!bin) {
     console.error(
       'web-vitest: neither bun nor an installed vitest was found, so the suite could not run at all',

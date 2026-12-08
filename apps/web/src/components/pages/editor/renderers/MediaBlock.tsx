@@ -9,12 +9,8 @@
  */
 import React, { useEffect, useRef, useState } from 'react'
 import { FileText, Paperclip } from 'lucide-react'
-import {
-  allowHost,
-  formatFileSize,
-  hostAllowed,
-  mediaCarrierWithSrc,
-} from '@learning-hub/core/blocks/media'
+import { allowHost, hostAllowed, mediaCarrierWithSrc } from '@learning-hub/core/blocks/media'
+import { formatSize } from '@learning-hub/core/i18n/format-options'
 import { AddressForm } from './AddressForm'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -27,7 +23,7 @@ import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
 
-export const IMAGE_HOSTS_STORAGE_KEY = 'lh.editor.image-hosts'
+const IMAGE_HOSTS_STORAGE_KEY = 'lh.editor.image-hosts'
 
 function readHosts(): string[] {
   try {
@@ -46,6 +42,7 @@ const ALIGN: Record<'start' | 'center' | 'end', string> = {
 
 export function MediaBlock({ dir, meta, source, readOnly, setSource }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t } = useAppTranslator(locale)
   const [hosts, setHosts] = useState<string[] | null>(null)
   useEffect(() => setHosts(readHosts()), [])
@@ -198,7 +195,7 @@ export function MediaBlock({ dir, meta, source, readOnly, setSource }: BlockRend
       <span className="min-w-0 flex-1 truncate">{m.name}</span>
       {m.size !== null && (
         <bdi dir="ltr" className="text-xs text-secondary">
-          {formatFileSize(m.size)}
+          {formatSize(m.size, locale, numerals)}
         </bdi>
       )}
     </a>

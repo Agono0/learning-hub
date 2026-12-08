@@ -11,6 +11,23 @@ data/
 *.db-shm
 .env
 .env*.local
+# Credential files that carry no extension the block below catches: an SSH private key, a token
+# store, a package-registry auth file, a database password file, a service-account JSON. None of
+# these is tracked today; the point is that the next one cannot arrive through `git add .` without
+# someone seeing it in the diff. `scripts/check-gitignore-credentials.test.mjs` fails when one of
+# these names stops being ignored, and names it.
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+.netrc
+.npmrc
+.pypirc
+.pgpass
+.git-credentials
+*.ppk
+service-account.json
+credentials.json
 
 # Signing material — never commit (Android keystores, Windows code signing,
 # Tauri updater keys). Provide via CI secrets instead.
@@ -159,3 +176,14 @@ apps/web/public/hub/worker.js
 apps/web/public/hub/chunks/
 apps/web/public/hub/*/
 apps/web/render-preview/sweep/gen-live/
+
+# ── Page-frame harness scratch (scripts/render-page-frame.mjs) ──────────────
+apps/web/.frame-harness.cjs
+apps/web/.frame-nav-stub.tsx
+.page-frames/
+
+# ── Check-script fixtures that have to sit inside the repository ─────────────
+# scripts/check-surface-lanes.test.mjs builds its fixture tree at the repo root because the gate
+# asks git about the paths it walks, and a path outside the checkout is not in the repository. Each
+# case removes it in a finally, so this only covers the residue of a killed run.
+.surface-lanes-*

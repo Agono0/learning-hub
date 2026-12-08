@@ -16,7 +16,9 @@
  * same ones `createNote` uses: `wikilinkParse` for links, `parseBullets` for
  * outline rows.
  */
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, inArray, ne } from 'drizzle-orm'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import {
   isIsoTimestamp,
   isNoteStatus,
@@ -28,6 +30,7 @@ import {
 import { planRepeatImport, type RepeatImportChoice } from '@learning-hub/core/import/identity'
 import { type PARStatus } from '@learning-hub/core/types'
 import { getDb, type LearningHubDB } from '../client'
+import { getOwnerActorId } from './owner-auth'
 import {
   importJobs,
   importMappings,
@@ -35,6 +38,7 @@ import {
   noteBullets,
   noteLinks,
   notes,
+  workspaceMembers,
   type ImportJobSource,
 } from '../schema'
 import { ValidationError } from '../review-service'
@@ -131,6 +135,52 @@ export function getImportJob(id: number, opts: { db?: LearningHubDB } = {}): Imp
   const db = opts.db ?? getDb()
   const [row] = db.select().from(importJobs).where(eq(importJobs.id, id)).limit(1).all()
   return row ?? null
+}
+
+/**
+ * The import job, only when it is the caller's (#7089).
+ *
+ * `import_jobs.requestedBy` records who asked for the dry run. Until the route passed the principal
+ * every job was written as 'local', so those rows belong to the install rather than to any one person
+ * and answer null here rather than to whoever asks: a predicate that admitted 'local' would admit
+ * everyone, which is the hole this function exists to close.
+ */
+export function getImportJobInScope(
+  scope: { actorId: string },
+  id: number,
+  opts: { db?: LearningHubDB } = {},
+): ImportJobRow | null {
+  const db = opts.db ?? getDb()
+  const [row] = db.select().from(importJobs).where(eq(importJobs.id, id)).limit(1).all()
+  if (!row) return null
+  return importJobIsCallers(scope, row, { db }) ? row : null
+}
+
+/**
+ * Whether a job is the caller's (#7089).
+ *
+ * A job written before the route passed the principal says 'local'. That is not nobody's job, it is
+ * the job of an install that had one person: it is admitted when this install has exactly one actor,
+ * where there is only one possible owner and therefore no hole, and refused otherwise, where 'local'
+ * would name every caller at once. The check reads the owner row and asks whether any workspace
+ * membership names a different actor - one indexed lookup with `limit 1`, not a count of the tree.
+ */
+export function importJobIsCallers(
+  scope: { actorId: string },
+  row: ImportJobRow,
+  opts: { db?: LearningHubDB } = {},
+): boolean {
+  if (row.requestedBy === scope.actorId) return true
+  if (row.requestedBy !== 'local') return false
+  const db = opts.db ?? getDb()
+  if (getOwnerActorId({ db }) !== scope.actorId) return false
+  const anotherActor = db
+    .select({ actorId: workspaceMembers.actorId })
+    .from(workspaceMembers)
+    .where(ne(workspaceMembers.actorId, scope.actorId))
+    .limit(1)
+    .get()
+  return !anotherActor
 }
 
 /** Newest first; a job list is a history, not a queue. */
@@ -518,6 +568,24 @@ export function rollbackImportJob(
   }, db)
 }
 
+/**
+ * Undo one import job, only when it is the caller's (#7089).
+ *
+ * The rollback deletes the notes the job created, so an id from another caller is not a 404 to be
+ * reported politely: it must not reach the delete at all. A job that is not the caller's answers the
+ * same `ValidationError` a missing job does, and nothing is removed.
+ */
+export function rollbackImportJobInScope(
+  scope: { actorId: string },
+  id: number,
+  opts: { db?: LearningHubDB; nowIso?: string } = {},
+): RollbackResult {
+  const db = opts.db ?? getDb()
+  if (!getImportJobInScope(scope, id, { db }))
+    throw new ValidationError(`import job ${id} not found`)
+  return rollbackImportJob(id, opts)
+}
+
 /** Provenance rows for a source kind, newest first (repeat-import matching). */
 export function listImportedObjects(
   sourceKind: string,
@@ -603,18 +671,34 @@ export interface NotesExportBundle {
  * so a restore cannot confuse it with a full one (XAR-001 rule 7).
  */
 export function collectNotesForExport(
-  opts: { noteId?: number; limit?: number; db?: LearningHubDB } = {},
+  opts: { noteId?: number; limit?: number; db?: LearningHubDB; scope?: ContentScope } = {},
 ): NotesExportBundle {
   const db = opts.db ?? getDb()
   const limit = opts.limit ?? 5000
   if (opts.noteId !== undefined) {
-    const noteRows = db.select().from(notes).where(eq(notes.id, opts.noteId)).limit(1).all()
+    const noteRows = db
+      .select()
+      .from(notes)
+      .where(
+        and(
+          eq(notes.id, opts.noteId),
+          opts.scope ? inCurriculumWorkspace(notes.workspaceId, opts.scope.workspaceId) : undefined,
+        ),
+      )
+      .limit(1)
+      .all()
     if (noteRows.length === 0) return { notes: [], bullets: [], links: [] }
     const bullets = db.select().from(noteBullets).where(eq(noteBullets.noteId, opts.noteId)).all()
     const links = db.select().from(noteLinks).where(eq(noteLinks.fromNoteId, opts.noteId)).all()
     return { notes: noteRows, bullets, links }
   }
-  const noteRows = db.select().from(notes).orderBy(notes.id).limit(limit).all()
+  const noteRows = db
+    .select()
+    .from(notes)
+    .where(opts.scope ? inCurriculumWorkspace(notes.workspaceId, opts.scope.workspaceId) : undefined)
+    .orderBy(notes.id)
+    .limit(limit)
+    .all()
   const ids = noteRows.map((row) => row.id)
   const bullets =
     ids.length === 0

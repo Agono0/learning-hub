@@ -15,6 +15,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { titleDirection } from '@/lib/title-direction'
 import './databases-lane-catalogs'
 export function DatabaseList({
   database,
@@ -98,7 +99,7 @@ export function DatabaseList({
                     <a
                       className="min-h-11 min-w-0 break-words py-2 font-semibold underline"
                       href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
-                      dir="auto"
+                      dir={titleDirection(row.title)}
                     >
                       {row.title || t('database.presentation.untitled')}
                     </a>

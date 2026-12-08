@@ -15,12 +15,20 @@ import {
   listAccessLinks,
   revokeAccessLink,
 } from '@learning-hub/db/repos/access-grants'
-import { pageExists } from '@learning-hub/db/repos/pages'
+import { pageWorkspaceIdOf } from '@learning-hub/db/repos/pages'
 import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { LINK_EXPIRY_CHOICES } from '@learning-hub/core/access/index'
+import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { pageUnavailable, requirePageAccess } from '../../pages/_collab'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read', 'sharing.invite'],
+} as const
 
 const id = z.string().trim().min(1).max(200)
 const querySchema = z.object({
@@ -51,15 +59,27 @@ function actingMemberId(actorId: string, workspaceId: string): string {
   return memberId
 }
 
-/** A link names a page. A page that is not there is a 404, never a link to nothing. */
-function requirePage(pageId: string): void {
-  if (!pageExists(pageId)) throw new ApiError(404, 'Page not found')
+/**
+ * A link names a page, and being seated in the workspace is not access to it. The grants that decide
+ * what the caller may do with the page are written in the page's own workspace, which is not the
+ * workspace this screen names, so the page's workspace is where the seat is read. A page that is not
+ * there, and a page the caller cannot reach, answer the same 404.
+ */
+function requirePageSeat(
+  principal: Principal,
+  pageId: string,
+  need: 'content.read' | 'sharing.invite',
+  operation: 'read' | 'write',
+): void {
+  const pageWorkspaceId = pageWorkspaceIdOf(pageId)
+  if (pageWorkspaceId === null) throw pageUnavailable()
+  requirePageAccess(principal, pageWorkspaceId, pageId, need, operation)
 }
 
 // A key is bound by its own scopes as well as by its owner's seat: reading who has a link needs a
 // key that may read pages, and making or revoking one needs a key that may edit them (`page:write`).
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const q = readQuery(req, querySchema)
   if (!q.pageId) throw new ApiError(400, 'pageId is required')
@@ -70,19 +90,23 @@ export const GET = withRoute(async (req: Request) => {
   if (!who.active || !who.capabilities.includes('sharing.invite')) {
     return Response.json({ links: [] })
   }
-  requirePage(q.pageId)
+  // A share link names a page, and being seated in the workspace is not access to it: the caller's
+  // seat on the page is what decides, and a page they cannot open answers as a missing one does.
+  requirePageSeat(principal, q.pageId, 'content.read', 'read')
   return Response.json({ links: listAccessLinks(q.workspaceId, q.pageId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const b = await readJson(req, bodySchema)
   const actorId = actingMemberId(principal.actorId, b.workspaceId)
   // The page check comes after the capability check, so a seat without the capability learns
   // nothing about which pages exist.
   if (loadMemberCapabilities(b.workspaceId, actorId).capabilities.includes('sharing.invite'))
-    requirePage(b.pageId)
+    // Minting a link is a sharing decision about that page, so the need is the capability the link
+    // grants, asked of the caller on the page itself rather than of the workspace.
+    requirePageSeat(principal, b.pageId, 'sharing.invite', 'write')
   try {
     const { link, token } = await createAccessLink({
       workspaceId: b.workspaceId,

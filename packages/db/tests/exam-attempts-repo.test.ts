@@ -148,12 +148,16 @@ describe('a review of an attempt graded from a question bank', () => {
 
   it('names each line by the bank item key, in the order the exam drew them', async () => {
     const R = await import('../src/repos')
-    const bank = R.createBank({ ownerId: 'author-review', title: 'Review bank' })
-    const first = R.addBankItem(bank.id, mcq(1), 'author-review', 1_000)
-    const second = R.addBankItem(bank.id, mcq(0), 'author-review', 2_000)
+    const bank = R.createBank(
+      { workspaceId: null },
+      { ownerId: 'author-review', title: 'Review bank' },
+    )
+    const first = R.addBankItem({ workspaceId: null }, bank.id, mcq(1), 'author-review', 1_000)
+    const second = R.addBankItem({ workspaceId: null }, bank.id, mcq(0), 'author-review', 2_000)
     // A placement item is tagged with a unit and never graded (LMS-081 rule 7), so it must not
     // occupy a position in the review either, or every later line shifts by one.
     const placement = R.addBankItem(
+      { workspaceId: null },
       bank.id,
       { ...mcq(1), placementUnit: 'unit-1' },
       'author-review',
@@ -169,13 +173,16 @@ describe('a review of an attempt graded from a question bank', () => {
       .returning()
       .all()[0]!.id
     expect(
-      R.pinCourseBank({ courseId: bankedCourse, bankId: bank.id, by: 'author-review' }).ok,
+      R.pinCourseBank(
+        { workspaceId: null },
+        { courseId: bankedCourse, bankId: bank.id, by: 'author-review' },
+      ).ok,
     ).toBe(true)
 
-    const pinned = R.examItemsForCourse(bankedCourse)!
+    const pinned = R.examItemsForCourse({ workspaceId: null }, bankedCourse)!
     expect(pinned.items.map((i) => i.key)).toEqual([first.key, second.key, placement.key])
 
-    R.recordExamAttempt(bankedCourse, [1, 0], 0.5, {
+    R.recordExamAttempt({ workspaceId: null }, bankedCourse, [1, 0], 0.5, {
       questionCount: 2,
       bank: { bankId: pinned.bankId, bankVersion: pinned.bankVersion },
     })

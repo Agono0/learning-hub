@@ -54,9 +54,7 @@ export type CreateRequestResult =
   | {
       ok: false
       key:
-        | 'access.request.note-too-long'
-        | 'access.request.already-open'
-        | 'access.request.cooldown'
+        'access.request.note-too-long' | 'access.request.already-open' | 'access.request.cooldown'
       /** The numbers the refusal's sentence names, so the screen never hardcodes them. */
       params?: RefusalParams
     }
@@ -123,7 +121,11 @@ export function decideRequest(input: {
 }): DecideResult {
   if (input.request.state !== 'open') return { ok: false, key: 'access.request.closed' }
   if (input.at > input.request.createdAt + REQUEST_TTL_MS) {
-    return { ok: false, key: 'access.request.expired', params: { days: REQUEST_TTL_MS / 86_400_000 } }
+    return {
+      ok: false,
+      key: 'access.request.expired',
+      params: { days: REQUEST_TTL_MS / 86_400_000 },
+    }
   }
   const level = input.approve ? input.level : input.request.level
   return {

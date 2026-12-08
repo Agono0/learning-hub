@@ -201,23 +201,23 @@ export default function DuplicatesPage() {
           <p className="text-xs text-tertiary">{t('diagnostics.duplicates.why')}</p>
 
           {(report.data.unchecked.length > 0 || report.data.uncheckedIndexes.length > 0) && (
-          <section className="flex flex-col gap-2" data-testid="duplicates-unchecked">
-            <h2 className="text-sm font-semibold text-strong">
-              {t('diagnostics.duplicates.unchecked.title')}
-            </h2>
-            <p className="text-xs text-secondary">{t('diagnostics.duplicates.unchecked.body')}</p>
-            <ul className="flex flex-col gap-1 text-xs text-secondary">
-              {report.data.unchecked.map((entry) => (
-                <li key={entry.key}>
-                  <span className="font-mono text-tertiary">{entry.key}</span> —{' '}
-                  {t(uncheckedReasonKey(entry.key))}
-                </li>
-              ))}
-              {report.data.uncheckedIndexes.map((index) => (
-                <li key={index}>{t('diagnostics.duplicates.unchecked.index', { index })}</li>
-              ))}
-            </ul>
-          </section>
+            <section className="flex flex-col gap-2" data-testid="duplicates-unchecked">
+              <h2 className="text-sm font-semibold text-strong">
+                {t('diagnostics.duplicates.unchecked.title')}
+              </h2>
+              <p className="text-xs text-secondary">{t('diagnostics.duplicates.unchecked.body')}</p>
+              <ul className="flex flex-col gap-1 text-xs text-secondary">
+                {report.data.unchecked.map((entry) => (
+                  <li key={entry.key}>
+                    <span className="font-mono text-tertiary">{entry.key}</span> —{' '}
+                    {t(uncheckedReasonKey(entry.key))}
+                  </li>
+                ))}
+                {report.data.uncheckedIndexes.map((index) => (
+                  <li key={index}>{t('diagnostics.duplicates.unchecked.index', { index })}</li>
+                ))}
+              </ul>
+            </section>
           )}
         </>
       )}

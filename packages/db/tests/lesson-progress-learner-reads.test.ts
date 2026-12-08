@@ -52,14 +52,14 @@ beforeAll(async () => {
       .values({ courseId, userId: user, state: 'active', enrolledAt: NOW })
       .run()
   // learner-a finishes the lesson; learner-b only opens it.
-  L.completeLesson(lessonId, A, {}, db)
-  L.startLesson(lessonId, B, db)
+  L.completeLesson({ workspaceId: null }, lessonId, A, {}, db)
+  L.startLesson({ workspaceId: null }, lessonId, B, db)
 })
 
 describe('two learners on one lesson', () => {
   it('each read their own status and never the other learner', () => {
-    const a = L.getLessonView(lessonId, A, db)!
-    const b = L.getLessonView(lessonId, B, db)!
+    const a = L.getLessonView({ workspaceId: null }, lessonId, A, db)!
+    const b = L.getLessonView({ workspaceId: null }, lessonId, B, db)!
     expect(a.status).toBe('completed')
     expect(b.status).toBe('in_progress')
     expect(a.progress?.userId).toBe(A)
@@ -69,9 +69,15 @@ describe('two learners on one lesson', () => {
   })
 
   it('each see their own count in the catalog and the course page', () => {
-    expect(L.listCourses(A, db).find((c) => c.id === courseId)!.progress.completed).toBe(1)
-    expect(L.listCourses(B, db).find((c) => c.id === courseId)!.progress.completed).toBe(0)
-    const overview = L.getCourseOverview(courseId, B, db)!
+    expect(
+      L.listCourses({ workspaceId: null }, A, db).find((c) => c.id === courseId)!.progress
+        .completed,
+    ).toBe(1)
+    expect(
+      L.listCourses({ workspaceId: null }, B, db).find((c) => c.id === courseId)!.progress
+        .completed,
+    ).toBe(0)
+    const overview = L.getCourseOverview({ workspaceId: null }, courseId, B, db)!
     expect(overview.modules[0]!.lessons[0]!.status).toBe('in_progress')
   })
 

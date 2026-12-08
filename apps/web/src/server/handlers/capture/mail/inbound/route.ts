@@ -83,6 +83,8 @@ import { constantTimeEqual } from '@learning-hub/core/crypto-sync'
 import { createInboundRateTracker, hashPathToken } from '@learning-hub/core/webhooks/inbound'
 import { ApiError, readBoundedBodyText, withRoute } from '@/lib/api'
 
+export const access = { public: true, scope: 'possession' } as const
+
 // The flag and the secret live in `@learning-hub/core/capture/mail-live`, the one place both this
 // route and the settings route read them; they stay exported here for the callers that know them.
 export { MAIL_INBOUND_FLAG, MAIL_INBOUND_SECRET_ENV }
@@ -341,6 +343,8 @@ export const POST = withRoute(async (req: Request) => {
   const folder = deck === null ? null : normalizeFolder(deck.replace(/\//g, ' '))
   const { capture, duplicate } = createQuickCaptureOnce({
     text: inert.stored,
+    // The address decides whose mail this is (#7725); a webhook has no principal of its own.
+    ownerId: row.ownerId ?? null,
     sourceUrl: null,
     sourceTitle: body.subject,
     tags: filing.tags,

@@ -4,15 +4,21 @@ export const ar: Record<string, string> = {
     'لوحة المفاتيح التي يفتحها حقل الأرقام. لوحة الكسور فيها مفتاح فاصل للأرقام التي تحمل كسرًا.',
   'settings.appearance.numericKeypad.option.numeric': 'أرقام صحيحة',
   'settings.appearance.numericKeypad.option.decimal': 'مع كسور',
-  'settings.appearance.keepScreenOn.label': 'إبقاء الشاشة مضاءة أثناء القراءة',
-  'settings.appearance.keepScreenOn.description':
-    'لا تنام الشاشة ما دام نص مفتوحًا، فلا تخفت الصفحة الطويلة في منتصف السطر.',
   'settings.appearance.imageDimming.label': 'تخفيت الصور في الوضع الداكن',
   'settings.appearance.imageDimming.description':
     'الصورة الساطعة على صفحة داكنة متعبة للعين. هذا يخفّت الصور في الوضع الداكن فقط.',
   'settings.appearance.imageDimming.option.off': 'متوقف',
   'settings.appearance.imageDimming.option.soft': 'خفيف',
   'settings.appearance.imageDimming.option.strong': 'قوي',
+
+  'settings.member.ownerLine': 'إعدادات مساحة العمل والتثبيت يديرها مالك مساحة العمل.',
+  'settings.member.heading': 'تفضيلاتك',
+  'settings.member.body': 'هذه التفضيلات مرتبطة بحسابك على كل جهاز تسجّل الدخول منه.',
+  'settings.member.theme.label': 'المظهر',
+  'settings.member.haptics.label': 'الاهتزاز',
+  'settings.member.haptics.description': 'اهتزاز قصير عند الضغط على ما ينفّذ إجراءً.',
+  'settings.member.saved': 'تم الحفظ',
+  'settings.member.saveFailed': 'تعذّر حفظ التفضيل. حاول مرة أخرى.',
 
   'settings.study.readingTypography.open': 'نص القراءة',
   'settings.study.readingPreview.eyebrow': 'معاينة حيّة',
@@ -390,6 +396,17 @@ export const ar: Record<string, string> = {
   'diagnostics.integrity.confirm.one':
     '{count, plural, zero {لا صفوف وجدها الفحص: {check}.} one {يصلح هذا صفًّا واحدًا وجده الفحص: {check}. لا يمكن التراجع.} two {يصلح هذا صفّين وجدهما الفحص: {check}. لا يمكن التراجع.} few {يصلح هذا # صفوف وجدها الفحص: {check}. لا يمكن التراجع.} many {يصلح هذا # صفًّا وجدها الفحص: {check}. لا يمكن التراجع.} other {يصلح هذا # صف وجدها الفحص: {check}. لا يمكن التراجع.}}',
   'diagnostics.integrity.confirm.action': 'أصلح',
+  // قاعدة REL-1004 الثالثة: سبب الإصلاح، يُطلب على الشاشة ويُسجَّل معه.
+  'diagnostics.integrity.repairReason.label': 'لماذا تصلح هذه الصفوف؟',
+  'diagnostics.integrity.repairReason.hint':
+    'يُحفظ مع الإصلاح، مع اسمك والأعداد قبل الإصلاح وبعده. عشرة أحرف على الأقل.',
+  'diagnostics.integrity.repairReason.tooShort': 'عشرة أحرف على الأقل.',
+  // الإيصال: سطر لكل نوع إصلاح، بلا صيغة جمع لأنه يسمّي النوع ولا يعدّه.
+  'diagnostics.integrity.record.line': '{kind} - قبل: {before}، بعد: {after}',
+  'diagnostics.integrity.recurrence': 'أنواع إصلاح عادت بعد الإصلاح: {count}',
+  'diagnostics.integrity.kind.orphan': 'صفوف يتيمة',
+  'diagnostics.integrity.kind.countMismatch': 'عدد لا يطابق',
+  'diagnostics.integrity.kind.duplicate': 'صفوف مكررة',
   'diagnostics.integrity.fix': 'أصلح',
   'diagnostics.integrity.fixing': 'جار الإصلاح',
   'diagnostics.integrity.fixAll': 'أصلح كل ما يمكن إصلاحه',
@@ -422,6 +439,9 @@ export const ar: Record<string, string> = {
   'diagnostics.integrity.check.brokenRelationCell.title': 'خلايا ارتباط تشير إلى صف ذهب',
   'diagnostics.integrity.check.brokenRelationCell.body':
     'خلية ارتباط تسمي صفا لم يبق. تُعرض فقط هنا: الإصلاح يخص مسار ارتباطات قواعد البيانات، الذي يكتب الخلية كما تكتبها الشبكة، بتحققها وسجلها.',
+  'diagnostics.integrity.check.staleLinkIndex.title': 'صفوف فهرس روابط تخالف صفحتها',
+  'diagnostics.integrity.check.staleLinkIndex.body':
+    'الصفحة تسمّي روابطها والفهرس يحملها. حيث يختلف الاثنان، قد يوجد رابط لا تُظهره الروابط الخلفية، أو يشير رابط خلفي إلى نص لم يعد في الصفحة. يُعرض فقط: الإصلاح إعادة بناء الفهرس، لا حذف صف.',
   'diagnostics.integrity.reason.noLiveFileRow': 'لا صف ملف حي يسميها',
   'diagnostics.integrity.reason.noFileRow': 'لا ملف بهذا المعرّف',
   'diagnostics.integrity.reason.fileDeleted': 'الملف حُذف من الخزنة',
@@ -430,6 +450,9 @@ export const ar: Record<string, string> = {
   'diagnostics.integrity.reason.rowGone': 'الصف ذهب',
   'diagnostics.integrity.reason.noteGone': 'الملاحظة ذهبت',
   'diagnostics.integrity.reason.targetGone': 'الصف الهدف ذهب',
+  'diagnostics.integrity.reason.missingLinkRow': 'رابط تسمّيه الصفحة ولا يحمله الفهرس',
+  'diagnostics.integrity.reason.staleLinkRow': 'صف في الفهرس لم تعد الصفحة تسمّيه',
+  'diagnostics.integrity.reason.pagesNotChecked': 'صفحات لم يبلغها الفحص',
   'diagnostics.integrity.reason.unknown': 'سبب آخر',
   'diagnostics.integrity.outcome.cleared':
     '{count, plural, zero {لم يتغير شيء} one {تغيّر صف واحد} two {تغيّر صفان} few {تغيرت # صفوف} many {تغيّر # صفا} other {تغيّر # صف}}',
@@ -566,12 +589,42 @@ export const ar: Record<string, string> = {
   'notif.save.failed.body': 'تغييراتك محفوظة على الشاشة. اضغط حفظ مرة أخرى عند عودة الاتصال.',
   'notif.save': 'احفظ التفضيلات',
   'notif.unsaved': 'تغييرات غير محفوظة',
+  'notif.channel.review_due.title': 'مراجعات مستحقة',
+  'notif.channel.review_due.description': 'قائمة المراجعة المتباعدة اليومية جاهزة.',
+  'notif.channel.streak_saver.title': 'حماية سلسلة الأيام',
+  'notif.channel.streak_saver.description': 'تنبيه هادئ في المساء قبل أن تصبح سلسلة أيامك في خطر.',
+  'notif.channel.break_reminder.title': 'وقت الاستراحة',
+  'notif.channel.break_reminder.description': 'يقترح استراحة بعد فترة تركيز طويلة متصلة.',
+  'notif.channel.focus_complete.title': 'انتهاء مؤقّت التركيز',
+  'notif.channel.focus_complete.description':
+    'يصل لحظة انتهاء جلسة التركيز، حتى لو كان التطبيق في الخلفية.',
+  'notif.channel.break_complete.title': 'انتهت الاستراحة',
+  'notif.channel.break_complete.description': 'يعيدك إلى العمل عند انتهاء استراحة مجدولة.',
+  'notif.channel.max_focus.title': 'جلسة مقفلة',
+  'notif.channel.max_focus.description':
+    'يُرسل عند بدء جلسة مقفلة وعند فتحها: المؤقت، الخروج بالرمز، البطارية أو العبث.',
+  'notif.channel.curriculum_nudge.title': 'تنبيه المنهج',
+  'notif.channel.curriculum_nudge.description': 'دورة لم تلمسها منذ مدة.',
+  'notif.channel.idea_resurface.title': 'إعادة طرح فكرة',
+  'notif.channel.idea_resurface.description':
+    'يعيد فكرة أو ملاحظة خفتت إلى الواجهة لتنظر فيها بوعي.',
+  'notif.channel.exam_countdown.title': 'العدّ التنازلي للاختبار',
+  'notif.channel.exam_countdown.description': 'تنبيهات محطات مع اقتراب موعد اختبار.',
+  'notif.channel.friction_checkin.title': 'سؤال عن التشتت',
+  'notif.channel.friction_checkin.description': 'سؤال بعد رصد تشتت متكرر.',
+  'notif.channel.achievement.title': 'الإنجازات',
+  'notif.channel.achievement.description': 'احتفال بسلاسل الأيام والشارات والمحطات.',
+  'notif.channel.form_responses.title': 'ردود النماذج',
+  'notif.channel.form_responses.description':
+    'خلاصة، أو ملاحظة لكل رد إن اخترت، عندما يصل رد على أحد نماذجك.',
   'notif.channel.capture_waiting.title': 'التقاطات في الانتظار',
-  'notif.channel.capture_waiting.description': 'عدد عندما تنتظر التقاطات مشتركة الإرسال، أو عندما يتعذّر إرسال مشاركة.',
+  'notif.channel.capture_waiting.description':
+    'عدد عندما تنتظر التقاطات مشتركة الإرسال، أو عندما يتعذّر إرسال مشاركة.',
   'notif.channel.course_announcement.title': 'إعلانات الدورة',
   'notif.channel.course_announcement.description': 'رسالة من معلّم إلى كل المسجّلين في دورة تأخذها.',
   'notif.channel.billing_renewal.title': 'مواعيد الاشتراك',
-  'notif.channel.billing_renewal.description': 'موعد التجديد قبل الخصم، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
+  'notif.channel.billing_renewal.description':
+    'موعد التجديد قبل الخصم، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
   'notif.channel.collab_mention.title': 'الإشارات إليك',
   'notif.channel.collab_mention.description': 'شخص يذكرك في تعليق على صفحة تستطيع قراءتها.',
   'notif.channel.collab_reply.title': 'ردود التعليقات',
@@ -615,7 +668,6 @@ export const ar: Record<string, string> = {
   'semantic.kind.goal': 'أهداف',
   'semantic.kind.capture': 'التقاطات',
   'permission.push.enable.0': 'تسليم التذكيرات دون اتصال',
-  'permission.battery_optimization.denied.1': 'قد تتأخر التذكيرات في الخلفية حتى 15 دقيقة',
   'permission.status.granted': 'ممنوح',
   'permission.status.denied': 'مرفوض',
   'permission.status.undetermined': 'لم يُطلب بعد',
@@ -764,11 +816,9 @@ export const ar: Record<string, string> = {
   'dashboard.header.subtitle':
     '{date} · المستوى {level} · {xp, plural, zero {صفر نقطة خبرة} one {نقطة خبرة واحدة} two {نقطتا خبرة} few {# نقاط خبرة} many {# نقطة خبرة} other {# نقطة خبرة}} اليوم',
   'maxfocus.history.title': 'سجل التركيز الأقصى',
-  'maxfocus.history.loadError': 'تعذّر تحميل سجل التركيز الأقصى',
-  'maxfocus.history.retry': 'حاول مرة أخرى بعد قليل.',
-  'maxfocus.history.emptyTitle': 'لا توجد جلسات تركيز أقصى بعد',
-  'maxfocus.history.emptyBody': 'ستظهر هنا الفترات المقفلة وكيف انتهت.',
-  'maxfocus.history.sessionFallback': 'جلسة تركيز أقصى',
+  'maxfocus.history.emptyTitle': 'الجلسات المقفلة تظهر هنا',
+  'maxfocus.history.emptyBody': 'كل واحدة تُظهر كم استمرت وكيف انتهت.',
+  'maxfocus.history.sessionFallback': 'جلسة مقفلة',
   'maxfocus.history.planned': 'المخطط {minutes} د',
   'maxfocus.history.actual': 'الفعلي {minutes} د',
   'maxfocus.history.tier': 'المستوى {tier}',
@@ -1019,7 +1069,6 @@ export const ar: Record<string, string> = {
   'ambient.share.download': 'تنزيل ملف',
   'ambient.share.tooLarge': 'هذا المشهد كبير جدًا لنص المشاركة. نزّل الملف بدلًا من ذلك.',
   'ambient.share.note.video-not-included': 'الفيديو غير مضمّن. تم الاحتفاظ بلقطته الثابتة.',
-  'ambient.share.note.image-too-large': 'الصورة أكبر من 2 ميغابايت، لذلك استُخدم تدرّج من ألوانها.',
   'ambient.share.note.image-not-attached': 'الصورة غير مرفقة. تظهر فقط حيث توجد الصورة نفسها.',
   'ambient.share.importHeading': 'استيراد مشهد',
   'ambient.share.paste': 'الصق نص المشاركة',
@@ -1044,6 +1093,13 @@ export const ar: Record<string, string> = {
   'notifications.extras.history.retention':
     'تُحفظ الإشعارات المحجوبة لمدة {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'notifications.extras.history.empty': 'لم يُحجب شيء.',
+  'notifications.extras.why.deliver': 'تم التسليم',
+  'notifications.extras.why.suppress_master': 'الإشعارات موقوفة',
+  'notifications.extras.why.suppress_dnd': 'كان وضع عدم الإزعاج مفعّلًا',
+  'notifications.extras.why.suppress_quiet_hours': 'ساعات الهدوء (حماية النوم)',
+  'notifications.extras.why.suppress_channel': 'كنت قد أوقفت هذه القناة',
+  'notifications.extras.why.suppress_channel_hours': 'خارج ساعات هذه القناة المسموح بها',
+  'notifications.extras.why.suppress_cap': 'تم الوصول إلى الحد اليومي للإشعارات',
   'designer.appearance.title': 'المظهر',
   'designer.appearance.padding': 'المساحة داخل المكوّن',
   'designer.appearance.surface': 'سطح المكوّن',
@@ -1358,7 +1414,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'rooms.chat.title': 'دردشة الغرفة والتحفيز',
   'rooms.guild.totalXp': 'إجمالي نقاط الخبرة {xp}',
-  'rooms.guild.memberXp': '{xp, plural, zero {صفر نقطة خبرة} one {نقطة خبرة واحدة} two {نقطتا خبرة} few {# نقاط خبرة} many {# نقطة خبرة} other {# نقطة خبرة}}',
+  'rooms.guild.memberXp':
+    '{xp, plural, zero {صفر نقطة خبرة} one {نقطة خبرة واحدة} two {نقطتا خبرة} few {# نقاط خبرة} many {# نقطة خبرة} other {# نقطة خبرة}}',
   'rooms.guild.viewRoster': 'عرض القائمة \u2190',
   'rooms.chat.empty': 'لا رسائل بعد. ألقِ تحية أو شارك ما تدرسه.',
   'rooms.chat.placeholder': 'أرسل رسالة تشجيع أو سؤالًا عن الحال...',
@@ -1449,9 +1506,12 @@ export const ar: Record<string, string> = {
   'settings.read.failed.retry': 'حاول مرة أخرى',
   'settings.read.blocked.loading': 'بانتظار تحميل إعداداتك المخزّنة.',
   'settings.read.blocked.failed': 'الحفظ متوقف: تعذّر تحميل إعداداتك المخزّنة.',
-  'settings.lock.title': 'الإعدادات مقفلة أثناء Max Focus',
+  'settings.lock.title': 'الإعدادات مقفلة أثناء الجلسة',
   'settings.lock.body':
-    'جلسة Max Focus قيد التشغيل — إعدادات هذا الجهاز مجمدة حتى تنتهي. اخرج من الجلسة عبر Focus Studio لإجراء تغييرات.',
+    'جلسة مقفلة قيد التشغيل — إعدادات هذا الجهاز مجمدة حتى تنتهي. اخرج من الجلسة من Focus Studio لإجراء تغييرات.',
+  'settings.lock.unknown.title': 'تعذّر التحقق من قفل جلسة التركيز',
+  'settings.lock.unknown.body':
+    'جلسة التركيز القصوى ترفض تغييرات الإعدادات أثناء عملها. التحقق الذي يبلّغ عن وجودها لم يُجب، لذا يبقى الحفظ متوقفًا بدل عرض حفظ سترفضه الجلسة.',
   'settings.ai.heading': 'مزوّد الذكاء الاصطناعي',
   'settings.ai.provider.none': 'بدون (وضع يدوي)',
   'settings.ai.provider.google': 'Google Gemini',
@@ -1530,7 +1590,7 @@ export const ar: Record<string, string> = {
   'settings.haptics.label': 'الاهتزاز',
   'settings.haptics.description': 'ملاحظات اهتزازية عند التقييم وحدود الجلسات. إيقاف = صمت تام.',
   'settings.fsrs.heading': 'مُحسِّن أوزان FSRS-6 والمعايرة',
-  'settings.fsrs.badge.personalized': 'مخصصة (21 و)',
+  'settings.fsrs.badge.personalized': 'مخصصة (٢١ كلمة)',
   'settings.fsrs.badge.default': 'FSRS-6 الافتراضية',
   'settings.fsrs.intro':
     'يدرّب أوزان FSRS-6 ذات المعاملات الـ{weights} مباشرة على سجل مراجعاتك المحلي (تنظيم MAP نحو افتراضيات المجتمع؛ يتطلب {minReviews} مراجعة متباعدة على الأقل).',
@@ -1588,7 +1648,7 @@ export const ar: Record<string, string> = {
   'settings.reminders.kind.break_reminder':
     'استراحة تركيز (بعد {minutes, plural, zero{صفر دقيقة} one{دقيقة واحدة} two{دقيقتين} few{{minutes} دقائق} many{{minutes} دقيقة} other{{minutes} دقيقة}} عمل)',
   'settings.reminders.kind.curriculum_nudge':
-    'تنبيه المنهج (خامل منذ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} أو أكثر)',
+    'إشعار المنهج (خامل منذ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} أو أكثر)',
   'settings.reminders.format.perDay':
     '{count, plural, zero {لا شيء} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرة} other {# مرة}} / يوم',
   'settings.reminders.test.send': 'أرسل إشعارًا تجريبيًا',
@@ -1682,14 +1742,14 @@ export const ar: Record<string, string> = {
   'settings.anki.heading': 'مزامنة Anki المباشرة وAnkiConnect',
   'settings.anki.badge': 'AnkiConnect v6',
   'settings.anki.intro':
-    'زامن البطاقات وفواصل المراجعة بسلاسة مع Anki لسطح المكتب عبر localhost:8765، أو صدّر حزم .apkg محمولة.',
+    'زامن البطاقات وفواصل المراجعة بسلاسة مع Anki لسطح المكتب عبر localhost:8765، أو صدّر مجموعات .apkg محمولة.',
   'settings.anki.mode.label': 'وضع المزامنة',
   'settings.anki.mode.live.label': 'الاتصال المباشر (موصى به)',
   'settings.anki.mode.live.hint': 'مزامنة فورية مستمرة مع Anki قيد التشغيل عبر localhost:8765.',
-  'settings.anki.mode.apkg.label': 'حزم .apkg',
-  'settings.anki.mode.apkg.hint': 'تصدير واستيراد يدوي للحزم للأجهزة المعزولة أو النقل عبر الجوال.',
+  'settings.anki.mode.apkg.label': 'مجموعات .apkg',
+  'settings.anki.mode.apkg.hint': 'تصدير واستيراد يدوي للمجموعات للأجهزة المعزولة أو النقل عبر الجوال.',
   'settings.anki.mode.mirror.label': 'مرآة للقراءة فقط',
-  'settings.anki.mode.mirror.hint': 'يستورد الحزم وجداول البطاقات دون تعديل مكتبة Anki لديك.',
+  'settings.anki.mode.mirror.hint': 'يستورد المجموعات وجداول البطاقات دون تعديل مكتبة Anki لديك.',
   'settings.anki.test.idle': 'اختبر رابط AnkiConnect',
   'settings.anki.test.pending': 'جارٍ الاختبار…',
   'settings.anki.test.checking': 'جارٍ فحص الاتصال المحلي localhost:8765…',
@@ -1769,7 +1829,7 @@ export const ar: Record<string, string> = {
   'settings.diagnostics.title': 'التشخيص',
   'settings.diagnostics.intro':
     'لوقت حدوث مشكلة. يحتوي الملف على الإصدارات والأعداد ورموز الأخطاء الأخيرة. لا نصوص بطاقات ولا أسماء مجموعات ولا ملاحظات. لا يُرفع أبدًا؛ أنت من يقرر من يستلمه.',
-  'settings.diagnostics.preview': 'معاينة الحزمة',
+  'settings.diagnostics.preview': 'معاينة الرزمة',
   'settings.diagnostics.leak': 'وُجد ما يشبه المحتوى، لذا أُوقف التصدير. امسح السجل وحاول مرة أخرى.',
   'settings.diagnostics.export': 'تصدير',
   'settings.diagnostics.exportLabel': 'تصدير ملف التشخيص',
@@ -1868,7 +1928,8 @@ export const ar: Record<string, string> = {
   'dash.focusBadge.planned': 'التركيز جارٍ · {minutes} د',
   'dash.focusBadge.overrun': 'التركيز جارٍ · تجاوز الوقت',
   'dash.focusBadge.left': 'التركيز جارٍ · متبقي {minutes} د',
-  'dash.stats.bestOf': '/ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'dash.stats.bestOf':
+    '/ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'dash.stats.ready': 'جاهزة',
   'dash.stats.clean': 'منجز',
   'dash.stats.hintDue': 'بطاقات مجدولة للمراجعة',
@@ -1949,6 +2010,8 @@ export const ar: Record<string, string> = {
   'dash.cat.noneHint':
     'ادرس الأمثلة، وقيّم مدى نمطيتها، وصنّف عناصر لم ترها من قبل، وسيطابق المحرك النموذجين الرسميين مع إجاباتك.',
   'dash.plugin.empty': 'لا شيء من الإضافة بعد.',
+  'dash.widget.hero': 'اليوم',
+  'dash.widget.quick-review': 'مراجعة سريعة',
   'dash.widget.daily-loop': 'دورة المراجعة',
   'dash.widget.stats': 'الإحصاءات',
   'dash.widget.timer': 'مؤقّت التركيز',
@@ -2021,7 +2084,7 @@ export const ar: Record<string, string> = {
   'dash.tuned.undoFailed': 'تعذّر التراجع',
   'dash.tuned.dismiss': 'أغلق ملخص الضبط',
   'boards.title': 'اللوحات',
-  'boards.subtitle': 'اسحب الكارت على عمود، وهتتطبق قاعدة العمود على المهمة',
+  'boards.subtitle': 'اسحب البطاقة على عمود، وهتتطبق قاعدة العمود على المهمة',
   'boards.add': 'أضف مهمة',
   'boards.only': 'اللوحة بس',
   'boards.tabs': 'عرض اللوحة',
@@ -2110,9 +2173,9 @@ export const ar: Record<string, string> = {
   'dash.sys.rail.control': 'عدّل الخطة',
   'dash.sys.rail.rule': 'خطوة المراجعة ثابتة في الأول. رتّب أو خبّي اللي بعدها.',
   'dash.sys.deck.label': 'حاجة واحدة في المرة',
-  'dash.sys.deck.blurb': 'كارت واحد بزر واحد. اقلب للي بعده لما تخلص.',
-  'dash.sys.deck.control': 'عدّل الكروت',
-  'dash.sys.deck.rule': 'كارت المراجعة ثابت في الأول. رتّب أو خبّي الباقي.',
+  'dash.sys.deck.blurb': 'بطاقة واحدة بزر واحد. اقلب للي بعدها لما تخلص.',
+  'dash.sys.deck.control': 'عدّل البطاقات',
+  'dash.sys.deck.rule': 'بطاقة المراجعة ثابتة في الأول. رتّب أو خبّي الباقي.',
   'dash.sys.grid.label': 'كل حاجة مع بعض',
   'dash.sys.grid.blurb':
     'كل الأدوات في صفحة واحدة، في صناديق إنت بترتبها. القوالب واللوحات المحفوظة هنا.',
@@ -2133,7 +2196,7 @@ export const ar: Record<string, string> = {
   'dash.deck.notNow': 'مش دلوقتي',
   'dash.deck.also': 'مستنية كمان',
   'dash.deck.alsoToday': 'كمان النهارده',
-  'dash.deck.none': 'كل حاجة متخفية. استخدم زر التعديل ترجّع كارت.',
+  'dash.deck.none': 'كل حاجة متخفية. استخدم زر التعديل ترجّع بطاقة.',
   'dash.more.title': 'المزيد',
   'dash.more.summary': 'أجندة، اقتباس، زخم',
   'dash.more.empty': 'كل حاجة تانية متخفية. استخدم زر التعديل ترجّعها.',
@@ -2204,10 +2267,9 @@ export const ar: Record<string, string> = {
 
   // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
   // English catalog: the readiness line and the Permission Center both list these by id.
-  'permission.notifications.title':
-    'الإشعارات',
+  'permission.notifications.title': 'الإشعارات',
   'permission.notifications.summary':
-    'يتيح لـ Learning HUB إظهار تذكيرات المراجعة واكتمال مؤقت التركيز وتنبيهات السلسلة خارج التطبيق.',
+    'يتيح لـ Learning HUB إظهار تذكيرات المراجعة وتنبيهات انتهاء مؤقت التركيز وتنبيهات السلسلة خارج التطبيق.',
   'permission.notifications.denied.0': 'لا تظهر تذكيرات المراجعة وأنت بعيد عن التطبيق',
   'permission.notifications.denied.1': 'لا يصلك تنبيه عند انتهاء مؤقت التركيز في الخلفية',
   'permission.notifications.denied.2': 'تقتصر تنبيهات حفظ السلسلة على لافتات داخل التطبيق',
@@ -2224,44 +2286,57 @@ export const ar: Record<string, string> = {
   'permission.notifications.step.ios.0': 'افتح إعدادات iOS ← الإشعارات ← Learning HUB',
   'permission.notifications.step.ios.1': 'فعّل «السماح بالإشعارات»',
   'permission.notifications.step.ios.2': 'ارجع إلى Learning HUB',
-  'permission.notifications.step.desktop.0': 'افتح إعدادات الإشعارات في نظامك (ويندوز: النظام ← الإشعارات)',
+  'permission.notifications.step.desktop.0':
+    'افتح إعدادات الإشعارات في نظامك (ويندوز: النظام ← الإشعارات)',
   'permission.notifications.step.desktop.1': 'فعّل الإشعارات لـ Learning HUB',
   'permission.notifications.step.desktop.2': 'أعد تشغيل التطبيق',
-  'permission.push.summary': 'يوصّل تذكيرات المراجعة عبر المتصفح حتى ولو لم يكن Learning HUB مفتوحًا (للتثبيت على الويب فقط).',
+  'permission.push.summary':
+    'يوصّل تذكيرات المراجعة عبر المتصفح حتى ولو لم يكن Learning HUB مفتوحًا (للتثبيت على الويب فقط).',
   'permission.push.denied.0': 'تتوقف تذكيرات المتصفح عند إغلاق التبويب',
   'permission.push.denied.1': 'يبقى المجدول داخل التطبيق يعمل كلما فتحت Learning HUB',
   'permission.push.enable.1': 'تذكيرات والتبويب مغلق',
   'permission.push.step.web.0': 'اسمح لطلب المتصفح عندما يظهر',
   'permission.push.step.web.1': 'إن كان محظورًا سابقًا، افتح إعدادات الموقع من أيقونة القفل',
   'permission.push.step.web.2': 'اجعل «الإشعارات» على السماح، ثم أعد التحميل',
-  'permission.exact_alarms.summary': 'يجدول تنبيهات الاستراحة وإشعارات انتهاء المؤقت في الثانية المحددة، حتى في وضع Doze.',
+  'permission.exact_alarms.summary':
+    'يجدول تنبيهات الاستراحة وإشعارات انتهاء المؤقت في الثانية المحددة، حتى في وضع Doze.',
   'permission.exact_alarms.denied.0': 'قد تصل تنبيهات المؤقت متأخرة دقائق على أندرويد العادي',
-  'permission.exact_alarms.denied.1': 'تصدر تنبيهات الاستراحة في نوافذ تقريبية بدل المواعيد الدقيقة',
+  'permission.exact_alarms.denied.1':
+    'تصدر تنبيهات الاستراحة في نوافذ تقريبية بدل المواعيد الدقيقة',
   'permission.exact_alarms.enable.0': 'تنبيهات مؤقت التركيز الدقيقة',
   'permission.exact_alarms.enable.1': 'تنبيهات الاستراحة الدقيقة',
   'permission.exact_alarms.step.android.0': 'افتح إعدادات أندرويد ← التطبيقات ← Learning HUB',
-  'permission.exact_alarms.step.android.1': 'اضغط «المنبهات والتذكيرات» (أو «وصول التطبيقات الخاص»)',
+  'permission.exact_alarms.step.android.1':
+    'اضغط «المنبهات والتذكيرات» (أو «وصول التطبيقات الخاص»)',
   'permission.exact_alarms.step.android.2': 'اسمح بـ «المنبهات والتذكيرات»',
-  'permission.battery_optimization.summary': 'يستثني Learning HUB من تحسين البطارية كي تستمر جلسات التركيز الطويلة في الخلفية.',
-  'permission.battery_optimization.denied.0': 'قد يجمّد أندرويد مؤقتات التركيز الطويلة عند إطفاء الشاشة',
+  'permission.battery_optimization.summary':
+    'يستثني Learning HUB من تحسين البطارية كي تستمر جلسات التركيز الطويلة في الخلفية.',
+  'permission.battery_optimization.denied.0':
+    'قد يجمّد أندرويد مؤقتات التركيز الطويلة عند إطفاء الشاشة',
   'permission.battery_optimization.enable.0': 'جلسات التركيز في الخلفية',
   'permission.battery_optimization.enable.1': 'توقيت تذكيرات موثوق',
-  'permission.battery_optimization.step.android.0': 'افتح إعدادات أندرويد ← التطبيقات ← Learning HUB',
+  'permission.battery_optimization.step.android.0':
+    'افتح إعدادات أندرويد ← التطبيقات ← Learning HUB',
   'permission.battery_optimization.step.android.1': 'اضغط البطارية (أو «استهلاك بطارية التطبيق»)',
   'permission.battery_optimization.step.android.2': 'اختر «غير مقيّد»',
-  'permission.local_network.summary': 'يتيح لـ Learning HUB إيجاد أجهزتك الأخرى على الشبكة نفسها كي تقرنها المزامنة المحلية دون المرور بالسحابة.',
-  'permission.local_network.denied.0': 'يتوقف اكتشاف الأجهزة القريبة؛ وتبقى رموز الاقتران اليدوية تعمل',
+  'permission.local_network.summary':
+    'يتيح لـ Learning HUB إيجاد أجهزتك الأخرى على الشبكة نفسها كي تقرنها المزامنة المحلية دون المرور بالسحابة.',
+  'permission.local_network.denied.0':
+    'يتوقف اكتشاف الأجهزة القريبة؛ وتبقى رموز الاقتران اليدوية تعمل',
   'permission.local_network.denied.1': 'تحتاج المزامنة المحلية عندئذٍ إلى اقتران الجهازين برمز',
   'permission.local_network.enable.0': 'اكتشاف الأجهزة القريبة',
   'permission.local_network.enable.1': 'اقتران المزامنة المحلية',
   'permission.local_network.step.ios.0': 'افتح إعدادات iOS ← الخصوصية والأمان ← الشبكة المحلية',
   'permission.local_network.step.ios.1': 'فعّل Learning HUB',
   'permission.local_network.step.ios.2': 'ارجع إلى Learning HUB وافتح «قريب»',
-  'permission.local_network.step.desktop.0': 'افتح إعدادات النظام ← الخصوصية والأمان ← الشبكة المحلية',
+  'permission.local_network.step.desktop.0':
+    'افتح إعدادات النظام ← الخصوصية والأمان ← الشبكة المحلية',
   'permission.local_network.step.desktop.1': 'فعّل Learning HUB',
   'permission.local_network.step.desktop.2': 'ارجع إلى Learning HUB وافتح «قريب»',
-  'permission.nearby_devices.summary': 'يتيح لـ Learning HUB البحث عن أجهزتك الأخرى والاتصال بها عبر البلوتوث وواي فاي دايركت.',
-  'permission.nearby_devices.denied.0': 'اكتشاف البلوتوث وواي فاي دايركت متوقف؛ وتبقى المزامنة عبر الشبكة المحلية تعمل',
+  'permission.nearby_devices.summary':
+    'يتيح لـ Learning HUB البحث عن أجهزتك الأخرى والاتصال بها عبر البلوتوث وواي فاي دايركت.',
+  'permission.nearby_devices.denied.0':
+    'اكتشاف البلوتوث وواي فاي دايركت متوقف؛ وتبقى المزامنة عبر الشبكة المحلية تعمل',
   'permission.nearby_devices.denied.1': 'تبقى رموز الاقتران اليدوية تعمل في كل الحالات',
   'permission.nearby_devices.enable.0': 'اكتشاف البلوتوث',
   'permission.nearby_devices.enable.1': 'اكتشاف واي فاي دايركت',
@@ -2269,38 +2344,13 @@ export const ar: Record<string, string> = {
   'permission.nearby_devices.step.android.0': 'افتح إعدادات أندرويد ← التطبيقات ← Learning HUB',
   'permission.nearby_devices.step.android.1': 'اضغط الأذونات ← الأجهزة القريبة واسمح بها',
   'permission.nearby_devices.step.android.2': 'ارجع إلى Learning HUB وافتح «قريب»',
-  'permission.push.title':
-    'إشعارات الويب (المتصفح، والتطبيق مغلق)',
-  'permission.exact_alarms.title':
-    'المنبهات الدقيقة (أندرويد)',
-  'permission.battery_optimization.title':
-    'بطارية بلا قيود (أندرويد)',
-  'permission.local_network.title':
-    'الشبكة المحلية (آبل)',
-  'permission.nearby_devices.title':
-    'الأجهزة القريبة (أندرويد)',
-  'notif.channel.achievement.description': 'احتفل بسلاسل الأيام والشارات والمعالم.',
-  'notif.channel.achievement.title': 'الإنجازات',
-  'notif.channel.break_complete.description': 'ينبهك للعودة عند انتهاء استراحة مجدولة.',
-  'notif.channel.break_complete.title': 'انتهت الاستراحة',
-  'notif.channel.break_reminder.description': 'يقترح استراحة بعد فترة تركيز متواصلة طويلة.',
-  'notif.channel.break_reminder.title': 'وقت الاستراحة',
-  'notif.channel.curriculum_nudge.description': 'دورة لم تلمسها منذ فترة.',
-  'notif.channel.curriculum_nudge.title': 'تنبيه المنهج',
-  'notif.channel.exam_countdown.description': 'تنبيهات مراحل مع اقتراب الامتحان.',
-  'notif.channel.exam_countdown.title': 'العدّ التنازلي للامتحان',
-  'notif.channel.focus_complete.title': 'انتهى مؤقت التركيز',
-  'notif.channel.form_responses.title': 'ردود النماذج',
-  'notif.channel.friction_checkin.description': 'متابعة بعد رصد تشتتات متكررة.',
-  'notif.channel.friction_checkin.title': 'متابعة التشتت',
-  'notif.channel.idea_resurface.title': 'إعادة إظهار الأفكار',
+  'permission.push.title': 'إشعارات الويب (المتصفح، والتطبيق مغلق)',
+  'permission.exact_alarms.title': 'المنبهات الدقيقة (أندرويد)',
+  'permission.battery_optimization.title': 'بطارية بلا قيود (أندرويد)',
+  'permission.local_network.title': 'الشبكة المحلية (آبل)',
+  'permission.nearby_devices.title': 'الأجهزة القريبة (أندرويد)',
   'notif.channel.league.description': 'انتصارات الجولات والترقيات والهبوط في دوريات المذاكرة.',
   'notif.channel.league.title': 'نتائج الدوري',
-  'notif.channel.max_focus.title': 'قفل التركيز الأقصى',
-  'notif.channel.review_due.description': 'قائمة التكرار المتباعد اليومية جاهزة.',
-  'notif.channel.review_due.title': 'المراجعات المستحقة',
-  'notif.channel.streak_saver.description': 'تنبيه مسائي لطيف قبل أن تتعرض سلسلتك للخطر.',
-  'notif.channel.streak_saver.title': 'منقذ السلسلة',
   'notifications.channel.achievement.description': 'يعلن عن إنجاز حققته',
   'notifications.channel.achievement.maxFrequency': 'مرة لكل إنجاز',
   'notifications.channel.achievement.offConsequence': 'تظهر الإنجازات داخل التطبيق فقط',
@@ -2356,22 +2406,34 @@ export const ar: Record<string, string> = {
   'notifications.channel.streak_saver.description': 'ينبّهك قبل انقطاع السلسلة',
   'notifications.channel.streak_saver.maxFrequency': 'مرة واحدة يوميًا كحد أقصى',
   'notifications.channel.streak_saver.offConsequence': 'لن تصلك تنبيهات قبل انقطاع السلسلة',
-  'notif.channel.focus_complete.description': 'يعمل لحظة اكتمال جلسة التركيز، حتى والتطبيق في الخلفية.',
-  'notif.channel.form_responses.description': 'ملخص (أو تنبيه لكل رد إن اخترت) عندما تصل ردود على نموذج لك.',
-  'notif.channel.idea_resurface.description': 'يعيد إظهار فكرة أو ملاحظة خبا ذكرها لإعادة النظر فيها عمدًا.',
-  'notif.channel.max_focus.description': 'يعمل عند تفعيل قفل التركيز الأقصى وعند فتحه: بالمؤقت أو رمز PIN أو البطارية أو العبث.',
-  'notifications.channel.billing_renewal.description': 'تاريخ التجديد قبل التحصيل، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
-  'notifications.channel.billing_renewal.maxFrequency': 'تذكير واحد لكل تجديد، ورسالتان لكل تجربة، وإشعار واحد لكل إيقاف.',
-  'notifications.channel.billing_renewal.offConsequence': 'لن تعرف بموعد التحصيل إلا من سجلاتك أنت.',
-  'notifications.channel.capture_waiting.description': 'يخبرك بعدد اللقطات المشاركة المنتظرة للإرسال أو بتعذر إرسال إحداها',
-  'notifications.channel.capture_waiting.offConsequence': 'لن يتم إبلاغك بوجود لقطة مشاركة منتظرة أو بتعذر إرسالها',
-  'notifications.channel.collab_access_granted.description': 'يخبرك عندما تُمنح الوصول إلى صفحة أو مساحة عمل',
-  'notifications.channel.collab_access_removed.description': 'يخبرك عندما يُزال وصولك إلى صفحة أو مساحة عمل',
-  'notifications.channel.collab_mention.description': 'يخبرك عندما يشير إليك أحد في تعليق على صفحة يمكنك قراءتها',
-  'notifications.channel.collab_reply.description': 'يخبرك عندما يرد أحد في سلسلة تعليقات أنت طرف فيها',
-  'notifications.channel.collab_resolution.description': 'يخبرك عندما تُحل سلسلة تعليقات أنت طرف فيها أو يُعاد فتحها',
-  'notifications.channel.collab_resolution.offConsequence': 'لن يتم إبلاغك عندما تُحل سلاسل تعليقاتك أو يُعاد فتحها',
-  'notifications.channel.collab_review_request.offConsequence': 'لن يتم إبلاغك عندما يطلب منك أحد مراجعة صفحة',
-  'notifications.channel.course_announcement.description': 'يخبرك عندما ينشر المعلم رسالة في دورة أنت مسجل فيها',
-  'notifications.channel.course_announcement.offConsequence': 'تبقى الإعلانات ظاهرة في صفحة الدورة، لكن لن يصلك إشعار بها',
+  'notifications.channel.billing_renewal.description':
+    'تاريخ التجديد قبل التحصيل، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
+  'notifications.channel.billing_renewal.maxFrequency':
+    'تذكير واحد لكل تجديد، ورسالتان لكل تجربة، وإشعار واحد لكل إيقاف.',
+  'notifications.channel.billing_renewal.offConsequence':
+    'لن تعرف بموعد التحصيل إلا من سجلاتك أنت.',
+  'notifications.channel.capture_waiting.description':
+    'يخبرك بعدد اللقطات المشاركة المنتظرة للإرسال أو بتعذر إرسال إحداها',
+  'notifications.channel.capture_waiting.offConsequence':
+    'لن يتم إبلاغك بوجود لقطة مشاركة منتظرة أو بتعذر إرسالها',
+  'notifications.channel.collab_access_granted.description':
+    'يخبرك عندما تُمنح الوصول إلى صفحة أو مساحة عمل',
+  'notifications.channel.collab_access_removed.description':
+    'يخبرك عندما يُزال وصولك إلى صفحة أو مساحة عمل',
+  'notifications.channel.collab_mention.description':
+    'يخبرك عندما يشير إليك أحد في تعليق على صفحة يمكنك قراءتها',
+  'notifications.channel.collab_reply.description':
+    'يخبرك عندما يرد أحد في سلسلة تعليقات أنت طرف فيها',
+  'notifications.channel.collab_resolution.description':
+    'يخبرك عندما تُحل سلسلة تعليقات أنت طرف فيها أو يُعاد فتحها',
+  'notifications.channel.collab_resolution.offConsequence':
+    'لن يتم إبلاغك عندما تُحل سلاسل تعليقاتك أو يُعاد فتحها',
+  'notifications.channel.collab_review_request.offConsequence':
+    'لن يتم إبلاغك عندما يطلب منك أحد مراجعة صفحة',
+  'notifications.channel.course_announcement.description':
+    'يخبرك عندما ينشر المعلم رسالة في دورة أنت مسجل فيها',
+  'notifications.channel.course_announcement.offConsequence':
+    'تبقى الإعلانات ظاهرة في صفحة الدورة، لكن لن يصلك إشعار بها',
+  'freeRecall.retryNote':
+    'قد تكون بعض هذه الفجوات في البنك بالفعل، والمحاولة مرة أخرى لن تضيفها مرتين.',
 }

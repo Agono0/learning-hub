@@ -18,22 +18,25 @@
  *
  * What the number is not. It counts one thing: handlers the scanner reads as taking a workspace id
  * and asking for no seat in it. It is not a count of exploits, and reading it as one is the mistake
- * this comment exists to prevent. Three kinds of entry sit in the list and they are worth different
- * amounts:
+ * this comment exists to prevent. At 45e7c688 the list holds 32 entries, in three kinds worth
+ * different amounts:
  *
- * - Fixed, and proved live. A real key, pinned to another workspace, drove the route and read the
- *   other workspace's row before the fix: `cards/[id]` PATCH (200, and it rewrote the content),
- *   `capture/items/[id]/accept` POST (200), `decks/[id]/reset-settings` GET and POST (200). Each
- *   carries a PR with the before and the after.
- * - Pin-only. `requireDeckInWorkspace(deckId, principal.workspaceId)` compares the row's workspace
- *   against the caller's pin. That refuses a key pinned elsewhere, but it never asks for a seat, so
- *   it does not cover a session whose workspace label and seat disagree. Eight entries, all in the
- *   deck family.
- * - Unclassified. The other forty-one. No probe has been run on any of them. They may be reachable
- *   cross-tenant, or guarded by a shape the scanner does not recognise - it has learned
- *   `requireVaultHistoryScope` by name, and that is the only helper it recognises for this rule - or
- *   they may name a workspace in the request and check membership by some other means. Until each one
- *   is read, the count says only that that many handlers look alike to a regex.
+ * - Proved live (2). A real key, pinned to another workspace, drove the route and read the other
+ *   workspace's row before the fix. Each carries the PR in its `removedBy`.
+ * - Pin-only (15). `requireDeckInWorkspace(deckId, principal.workspaceId)` - or `deckExists`, the
+ *   same comparison under another name - compares the row's workspace against the caller's **label**.
+ *   That refuses a key pinned elsewhere, but it never asks for a seat, so it does not cover a
+ *   session whose workspace label outlived the member row that made it a seat. `writeScope` re-reads
+ *   the seat; `principal.workspaceId` is what the session was minted with.
+ * - Unread (15). No probe has been run on any of them. They may be reachable cross-tenant, or guarded
+ *   by a shape the scanner does not recognise, or they may name a workspace in the request and check
+ *   membership by some other means. Until each one is read, the count says only that that many
+ *   handlers look alike to a regex.
+ *
+ * A fourth group is deliberately not in this file: 22 handlers on main are the pin-only shape and
+ * were not in the aecc9ac32 baseline, so they are fresh and the ratchet is red on them. They stay
+ * fresh until they are fixed - putting them in the baseline would take the ratchet from red to green
+ * by renaming the gap. #7625 carries the list and the fix shape.
  *
  *   This paragraph used to say the scanner had also learned `getOwnedForm` and
  *   `requireInstallRowSessionOnly` that way. Neither is recognised: the names are in neither
@@ -48,7 +51,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { expect, it } from 'vitest'
-import { scanSeatViolations, type Violation } from './helpers/seat-scan'
+import { PIN_ONLY, scanSeatViolations, scanSeatViolationsDetailed, type Violation } from './helpers/seat-scan'
 import { fileURLToPath } from 'node:url'
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -110,6 +113,43 @@ it('the baseline is not stale: every entry still names a handler in the tree', (
   expect(stale.map(key), 'these are fixed - delete them from the baseline').toEqual([])
 })
 
+/**
+ * The count reads as three shapes, not one number.
+ *
+ * The header above explains why: a handler that compares a row against the caller's own workspace
+ * refuses a key pinned elsewhere but never asks for a seat, and a handler nobody has read may be a
+ * hole or may be guarded by a shape the scanner does not know. Those are different amounts of
+ * information and the baseline is the only place they are recorded, so they are counted apart:
+ *
+ * - **pin-only**: the code calls `requireDeckInWorkspace(<id>, principal.workspaceId)`. Read from
+ *   the handler body, not from the baseline's prose, so the label cannot drift from the code.
+ * - **proved live**: the row names the PR that drove the route with a key pinned to another
+ *   workspace and read the refusal - the `removedBy` field carries `#<number>`.
+ * - **unread**: everything else, which is the honest description.
+ *
+ * A row that is both pin-only and carrying a PR is a classification nobody made, and fails here.
+ */
+it('counts the baseline as three shapes rather than one number', () => {
+  const detailed = scanSeatViolationsDetailed(files)
+  const pinOnly = new Set(detailed.filter((v) => PIN_ONLY.test(v.block)).map(key))
+  const proved = new Set(baseline.filter((e) => /#[0-9]+/.test(e.removedBy ?? '')).map(key))
+  const unread = new Set(baseline.filter((e) => !pinOnly.has(key(e)) && !proved.has(key(e))).map(key))
+  const split = `${pinOnly.size} pin-only, ${proved.size} proved live, ${unread.size} unread`
+
+  expect(
+    pinOnly.size + proved.size + unread.size,
+    `the baseline splits as ${split}, against ${baseline.length} entries`,
+  ).toBe(baseline.length)
+  expect(
+    [...pinOnly].filter((k) => proved.has(k)),
+    'a pin-only row also names a PR that proved it - classify it one way',
+  ).toEqual([])
+  expect(
+    [...pinOnly].filter((k) => !new Set(baseline.map(key)).has(k)),
+    'a pin-only handler is flagged but missing from the baseline, so the split would not add up',
+  ).toEqual([])
+})
+
 it('says what the rule says: flags the unguarded handler, passes the guarded one', () => {
   const bad = {
     'demo/route.ts': [
@@ -161,4 +201,36 @@ it('says what the rule says: flags the unguarded handler, passes the guarded one
     ].join('\n'),
   }
   expect(scanSeatViolations(pinned)).toHaveLength(0)
+
+  // A handler that reads the request for something that is not a workspace id, and whose only
+  // workspace is the caller's own, is not taking a workspace id from anyone. `ai/feynman/grade`
+  // POST is this shape: `readJson(req, feynmanPostSchema)` carries no workspace id, and the handler
+  // compares the deck against `principal.workspaceId`. Two independent block-level tests - "reads
+  // the request" and "mentions workspaceId" - used to flag it, because two separate lines satisfied
+  // both. This is the case that made them one test.
+  const ownWorkspaceOnly = {
+    'demo/route.ts': [
+      'export const POST = withRoute(async (req: Request) => {',
+      '  const body = await readJson(req, postSchema)',
+      '  const deck = decksRepo.find(body.deckId, sameDeckWorkspace(principal.workspaceId))',
+      '  return Response.json({ deck })',
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanSeatViolations(ownWorkspaceOnly)).toHaveLength(0)
+
+  // The same handler naming a workspace from the request is still a violation: the narrowing is
+  // about where the id comes from, not about which checks the handler happens to call.
+  const requestWorkspaceAndOwnPin = {
+    'demo/route.ts': [
+      'export const POST = withRoute(async (req: Request) => {',
+      '  const { workspaceId } = await readJson(req, postSchema)',
+      '  const deck = decksRepo.find(workspaceId, sameDeckWorkspace(principal.workspaceId))',
+      '  return Response.json({ deck })',
+      '})',
+      '',
+    ].join('\n'),
+  }
+  expect(scanSeatViolations(requestWorkspaceAndOwnPin)).toHaveLength(1)
 })

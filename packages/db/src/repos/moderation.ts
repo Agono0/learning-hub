@@ -239,7 +239,14 @@ export function moderationView(
     final,
     outstanding: outstandingLine(final),
     disagreement: disagreement
-      ? { required: disagreement.required, sentence: disagreement.sentence }
+      ? {
+          required: disagreement.required,
+          first: disagreement.first,
+          second: disagreement.second,
+          bandA: disagreement.bandA,
+          bandB: disagreement.bandB,
+          sentence: disagreement.sentence,
+        }
       : null,
   }
 }

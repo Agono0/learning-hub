@@ -22,7 +22,7 @@ import {
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../client'
 import { courseRecords } from './lifecycle'
-import { deleteCourse } from './curriculum'
+import { courseWorkspaceId, deleteCourse } from './curriculum'
 import {
   courseNoticesSent,
   coursePrerequisiteExceptions,
@@ -200,7 +200,7 @@ export function deleteCourseGuarded(
   const recorded =
     records.certificates + records.submissions + records.examAttempts + records.learners
   if (recorded > 0) return { allowed: false, dependents: [], records }
-  deleteCourse(courseId, db)
+  deleteCourse({ workspaceId: courseWorkspaceId(courseId, db) }, courseId, db)
   return decision
 }
 

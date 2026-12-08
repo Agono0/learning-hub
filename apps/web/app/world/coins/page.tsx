@@ -214,9 +214,7 @@ export default function WorldCoinsPage() {
                   className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-neutral-200 bg-white/60 p-3 text-sm dark:border-(--hub-border) dark:bg-white/5"
                 >
                   <div className="min-w-0">
-                    <div className="font-medium text-strong">
-                      {ledgerReasonText(row.reason, t)}
-                    </div>
+                    <div className="font-medium text-strong">{ledgerReasonText(row.reason, t)}</div>
                     <div className="text-xs text-tertiary">
                       {formatMoment(row.createdAt, currentAppLocale(), 'date', {
                         format: {
@@ -256,9 +254,7 @@ export default function WorldCoinsPage() {
                 disabled={loadingMore}
                 onClick={() => void loadPage(rows.length, true)}
               >
-                {loadingMore
-                  ? t('s4.el.worldCoins.loadingMore')
-                  : t('s4.el.worldCoins.loadMore')}
+                {loadingMore ? t('s4.el.worldCoins.loadingMore') : t('s4.el.worldCoins.loadMore')}
               </Button>
             </div>
           )}

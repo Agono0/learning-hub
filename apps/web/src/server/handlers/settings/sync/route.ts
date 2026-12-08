@@ -20,6 +20,12 @@ import { planSyncWrites, writesSince, SYNC_WRITE_LIMIT } from '@learning-hub/cor
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['settings.read', 'settings.write'],
+} as const
+
 const device = z.string().min(1).max(100)
 const since = z.number().int().nonnegative()
 

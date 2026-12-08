@@ -8,6 +8,13 @@ import { z } from 'zod'
 import { deletePalace, getPalaceWithItems, updatePalace } from '@learning-hub/db/repos/memory'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireRowInCallerScope } from '@/server/row-workspace'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
 
 const patchPalaceSchema = z.object({
   name: z.string().optional(),
@@ -31,18 +38,22 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const palaceId = Number(id)
   const result = getPalaceWithItems(palaceId)
   if (!result) return Response.json({ error: 'not found' }, { status: 404 })
+  requireRowInCallerScope(result.palace.workspaceId, principal)
   return Response.json(result)
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const palaceId = parseId(id)
+  const existing = getPalaceWithItems(palaceId)
+  if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
+  requireRowInCallerScope(existing.palace.workspaceId, principal)
   const body = await readJson(req, patchPalaceSchema)
   const result = updatePalace(palaceId, body)
   if (!result) return Response.json({ error: 'not found' }, { status: 404 })
@@ -50,9 +61,12 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const palaceId = parseId(id)
+  const existing = getPalaceWithItems(palaceId)
+  if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
+  requireRowInCallerScope(existing.palace.workspaceId, principal)
   deletePalace(palaceId)
   return Response.json({ ok: true })
 })

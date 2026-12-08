@@ -25,6 +25,8 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 const putSchema = z

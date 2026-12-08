@@ -112,7 +112,7 @@ describe('MCP task tools', () => {
     expect(await call('task_track_time', { id: 987654, minutes: 5 })).toMatchObject({ ok: false })
 
     const t = await call('task_add', { title: 'Skip me' })
-    D.db.update(D.taskItems).set({ wonthado: true }).where(eq(D.taskItems.id, t.task.id)).run()
+    D.db.update(D.taskItems).set({ wontDo: true }).where(eq(D.taskItems.id, t.task.id)).run()
     const res = await call('task_complete', { id: t.task.id })
     expect(res.ok).toBe(false)
     expect(res.code).toBeTruthy()

@@ -18,6 +18,7 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import './tasks-lane-catalogs'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** Impact scale (SP parity: 1 = drift, 4 = deep meaningful progress). */
 export const IMPACT_SCALE: ReadonlyArray<{ value: 1 | 2 | 3 | 4; label: string }> = [
@@ -77,7 +78,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
   }, [existing.data, day])
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your evaluation'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.evaluation'),
     mutationFn: () =>
       apiSend<{ day: MetricDayRow }>('/api/tasks-metrics', 'POST', {
         day,
@@ -102,14 +103,18 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
   }
 
   return (
-    <div className="panel space-y-4">
+    <GlassPanel radius={18} className="space-y-4 p-4">
       <p className="label flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-indigo-400" /> How did {day} land?
       </p>
 
       <fieldset className="space-y-1.5">
         <legend className="text-xs text-secondary">Impact</legend>
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('taskspanels.evaluation.impact')}>
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="radiogroup"
+          aria-label={t('taskspanels.evaluation.impact')}
+        >
           {IMPACT_SCALE.map((s) => (
             <Button
               key={s.value}
@@ -129,7 +134,11 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
         <legend className="flex items-center gap-1.5 text-xs text-secondary">
           <Battery className="h-3.5 w-3.5" aria-hidden /> Energy
         </legend>
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('taskspanels.evaluation.energy')}>
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="radiogroup"
+          aria-label={t('taskspanels.evaluation.energy')}
+        >
           {ENERGY_SCALE.map((s) => (
             <Button
               key={s.value}
@@ -175,7 +184,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
           </span>
         )}
       </div>
-    </div>
+    </GlassPanel>
   )
 }
 

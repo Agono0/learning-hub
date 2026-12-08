@@ -7,9 +7,19 @@
  * ingestion never bypasses card validation or writes cards the learner didn't keep.
  */
 import { z } from 'zod'
-import { extractMarkdownNotesAndClozes, extractPaperFormulasAndDefinitions, generateCodeClozeCards, generateVideoCards, ingestedCardToCardItem, parseTranscriptSegments, type IngestedCardOutput } from '@learning-hub/core/multimodal'
+import {
+  extractMarkdownNotesAndClozes,
+  extractPaperFormulasAndDefinitions,
+  generateCodeClozeCards,
+  generateVideoCards,
+  ingestedCardToCardItem,
+  parseTranscriptSegments,
+  type IngestedCardOutput,
+} from '@learning-hub/core/multimodal'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 /** ~500 KB of text — a long lecture transcript or paper; beyond that, split it. */
 const MAX_CONTENT_CHARS = 500_000

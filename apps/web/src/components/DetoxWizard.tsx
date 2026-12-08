@@ -84,7 +84,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
     // wizard can offer a retry, and the failure is reported in the same place every other write
     // failure is; two onError keys in one object would have dropped the report.
     onError: (err, step) => {
-      reportWriteFailure(err, 'your detox setup')
+      reportWriteFailure(err, 'failure.what.detoxSetup')
       setLastAttempt(step)
     },
   })
@@ -121,7 +121,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
           className={cx(
             'rounded-full border px-2.5 py-0.5 text-xs font-bold',
             q.data?.done
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-status-success-text dark:text-status-success-text'
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-status-success-text'
               : 'border-neutral-300 text-tertiary dark:border-(--hub-border) dark:text-faint',
           )}
         >
@@ -139,7 +139,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
             <div className="h-24 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
           ) : q.isError ? (
             <div className="flex flex-wrap items-center gap-2">
-              <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
+              <p role="alert" className="text-xs text-danger-text">
                 {t('detox.loadError') === 'detox.loadError'
                   ? LOAD_ERROR_TEXT
                   : t('detox.loadError')}
@@ -161,7 +161,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
               </p>
               {retryStep && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
+                  <p role="alert" className="text-xs text-danger-text">
                     {TOGGLE_ERROR_TEXT}
                   </p>
                   <button

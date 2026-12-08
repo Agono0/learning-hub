@@ -23,7 +23,8 @@ import {
   type PromptAttemptEvent,
   type ZpdMetrics,
 } from '@learning-hub/core/dynamic-assessment'
-import { Badge, Button, Panel, Tabs, useAnnounce } from '@/ui'
+import { Badge, Button, Panel, useAnnounce } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { DynamicAssessmentHUD } from '@/ui/DynamicAssessmentHUD'
 import {
   answerAnnouncement,
@@ -57,7 +58,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Maps the plain-English strings that lib/studio-a11y returns onto the active locale. */
 function loc(t: (k: string, p?: Record<string, string | number>) => string, s: string): string {
-  const exact: Record<string, string> = {
+  const EXACT_KEYS: Record<string, string> = {
     Correct: 's4n.a11y.correct',
     'Not correct': 's4n.a11y.notCorrect',
     'ADL, actual developmental level': 's4n.a11y.adl',
@@ -71,7 +72,7 @@ function loc(t: (k: string, p?: Record<string, string | number>) => string, s: s
     'Cognitive modifiability index': 's4n.a11y.cmi',
     'Feuerstein, 0 to 1': 's4n.a11y.cmiNote',
   }
-  if (exact[s]) return t(exact[s])
+  if (EXACT_KEYS[s]) return t(EXACT_KEYS[s])
   const step = /^Step (\d+) of (\d+): (.*)$/.exec(s)
   if (step) {
     const names: Record<string, string> = {
@@ -324,7 +325,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/20 flex items-center justify-center text-10">
                   1
                 </span>
                 <span>{t('s4m.dynamicassessment.03')}</span>
@@ -344,7 +345,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/20 flex items-center justify-center text-10">
                   2
                 </span>
                 <span>{t('s4m.dynamicassessment.04')}</span>
@@ -364,7 +365,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/20 flex items-center justify-center text-10">
                   3
                 </span>
                 <span>{t('s4m.dynamicassessment.05')}</span>
@@ -442,7 +443,7 @@ export function DynamicAssessmentStudio() {
                         'border-status-success-text bg-emerald-50/50 dark:bg-emerald-950/20 text-status-success-text'
                     } else if (isSelected) {
                       optionClass =
-                        'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 text-danger-text dark:text-danger-text'
+                        'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 text-danger-text'
                     }
                   } else if (isSelected) {
                     optionClass =
@@ -499,7 +500,7 @@ export function DynamicAssessmentStudio() {
                           <CheckCircle2 className="w-4 h-4" /> {t('s4m.dynamicassessment.11')}
                         </span>
                       ) : (
-                        <span className="text-status-warning-text dark:text-status-warning-text font-semibold flex items-center gap-1">
+                        <span className="text-status-warning-text font-semibold flex items-center gap-1">
                           <HelpCircle className="w-4 h-4" /> {t('s4m.dynamicassessment.12')}
                         </span>
                       )}
@@ -582,7 +583,7 @@ export function DynamicAssessmentStudio() {
                   <div className="space-y-3 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                     <div className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-ac-text" />
-                      <span>{t('s4n.dyn.cascade', { n: revealedPrompts.length })}</span>
+                      <span>{t('s4n.dyn.cascade', { n: revealedPrompts.length ?? 0 })}</span>
                     </div>
 
                     <div className="space-y-2.5">
@@ -645,7 +646,7 @@ export function DynamicAssessmentStudio() {
                           'border-status-success-text bg-emerald-50/50 dark:bg-emerald-950/20 text-status-success-text'
                       } else if (isSelected) {
                         optionClass =
-                          'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 text-danger-text dark:text-danger-text'
+                          'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 text-danger-text'
                       }
                     } else if (isSelected) {
                       optionClass =
@@ -698,7 +699,7 @@ export function DynamicAssessmentStudio() {
                     <div className="flex items-center justify-between w-full">
                       <div className="text-xs text-secondary flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-status-success-text" />
-                        <span>{t('s4n.dyn.cycle', { n: revealedPrompts.length })}</span>
+                        <span>{t('s4n.dyn.cycle', { n: revealedPrompts.length ?? 0 })}</span>
                       </div>
                       <Button
                         variant="primary"
@@ -776,7 +777,7 @@ export function DynamicAssessmentStudio() {
                         'border-status-success-text bg-emerald-50/50 dark:bg-emerald-950/20 text-status-success-text'
                     } else if (isSelected) {
                       optionClass =
-                        'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 text-danger-text dark:text-danger-text'
+                        'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 text-danger-text'
                     }
                   } else if (isSelected) {
                     optionClass =
@@ -1223,7 +1224,7 @@ export function DynamicAssessmentStudio() {
                               'border-status-success-text bg-emerald-50/50 dark:bg-emerald-950/20 text-status-success-text'
                           } else if (isOptSelected) {
                             optStyle =
-                              'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 text-danger-text dark:text-danger-text'
+                              'border-rose-500 bg-rose-50/50 dark:bg-rose-950/20 text-danger-text'
                           }
                         } else if (isOptSelected) {
                           optStyle =

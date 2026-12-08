@@ -68,8 +68,10 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a respondent begins a timed attempt on a published form, sent by whoever holds the form link and before they have any session; the publicId is the only credential. The handler reads nothing but that form, records one attempt row (only the hash of the attempt token is stored) and returns the token, deadline and time disclosure, never form content or other respondents data. It answers the same 404 for a draft or unknown form, 400 for an untimed form and 409 for a closed one.',
   'api/f/[publicId]/upload':
     'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
+  'api/f/[publicId]/draft':
+    "PUBLIC_BY_DESIGN: a respondent saves their answers on a published form, sent by whoever holds the form link and before any session exists; the publicId is the only credential. The handler reads nothing but that form, refuses a timed form (a draft that outlives its clock is a way around the clock) and a form that is not accepting responses, stores one draft row bound to that form with only the sha256 hash of the token, and answers the token once. The answers are never readable from the publicId, and a token that belongs to another form is refused rather than rewritten.",
   'api/forms/draft':
-    'PUBLIC_BY_DESIGN: the save-and-resume token is the credential - random, stored hashed, expires in 30 days, and the answers never live in the token; the submitter has no session yet. The token travels in the request body, never in the URL, so it cannot reach an access log or a referrer header',
+    'PUBLIC_BY_DESIGN: a respondent resumes the draft they saved on a published form; the token is the credential - random, stored only as a sha256 hash, bound to the form it saved for, and expired by the retention the write applies. It travels in the body, never in the path, so it reaches no access log or referrer header, and the answer is that form id, those answers and the expiry, never another form and never anything about the workspace.',
   'api/forms/submission/[token]':
     'PUBLIC_BY_DESIGN: the confirmation token is the credential - issued once, stored hashed, and it is the only thing a submitter holds',
   'api/forms/submission/[token]/deletion-request':
@@ -139,6 +141,14 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
   'api/preferences':
     "own data: theme, haptics and the collapsed sidebar groups of the caller, named by the verified actor rather than by the request, so a member session is admitted (allowMember) and no capability is asked for. An API key is refused (403 session_required) rather than admitted on identity alone: with no capability named, nothing else would bound it, and a key minted for a page scope must not write a person's preferences",
+  'api/access/review':
+    'admin-only: the handler calls requirePrincipal with members.read and then requireWorkspaceMember for the workspaceId in the query, which refuses a caller with no principal (401), a principal that does not hold members.read (403 capability_missing), and a caller with no seat in that workspace or a key pinned to another one (403 wrong_workspace). The snapshot is read for the workspace that check passed and every line is filtered by mayReadReviewLine, so the audiences - the list that says which items are wider than expected - are returned only to a caller who can manage members',
+  'api/auth/seat':
+    'per-learner, one bit: the handler calls requirePrincipal with allowMember, which refuses a caller with no principal (401) and admits any signed-in learner, owner or member. The answer is the seat alone - no actor id, no workspace, no capability list - so a member session can ask which panels to mount without being handed anything it could not already read, and nothing is written',
+  'api/billing/quotes':
+    'owner-only: GET calls requirePrincipal with billing.view and POST with billing.manage, neither with a member arm, and both resolve the workspace through resolveBillingWorkspace, which answers 403 wrong_workspace for a named workspaceId that is not one of the caller\'s own seats and 403 capability_missing for a principal that does not hold the capability. A role other than owner is refused 403 billing.quotes.owner_only before a quote is issued or accepted, so a commitment is recorded only for the workspace the caller holds the owner seat in',
+  'api/elaborative-interrogation/cards':
+    "per-learner: the handler calls requirePrincipal with content.edit, which refuses a caller with no principal (401) and a principal that does not hold content.edit (403 capability_missing). Every read and write is narrowed by inCallerWorkspace(cards.workspaceId, principal.workspaceId) and the deck is found or created under sameDeckWorkspace(principal.workspaceId), so a card is filed into the caller's own workspace and the card ids the update branch reaches come only from that filtered read",
   'api/admin/health':
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
   'api/admin/agreements':

@@ -10,9 +10,18 @@ import { setPageGrant } from '@learning-hub/db/repos/page-permissions'
 import { checkGrantCeiling } from '@learning-hub/core/access/ceiling'
 import { grantRoleForLevel } from '@learning-hub/core/access/grant-role'
 import { resolveRoleCapabilities } from '@learning-hub/core/workspace/capabilities'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { conflict, notFound, pageAction, pageScope, refuse } from '../../../../_collab'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.invite',
+} as const
 
 type Context = { params: Promise<{ id: string; requestId: string }> }
 
@@ -48,15 +57,31 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
       })
       if (!ceiling.ok) refuse('access.grant.ceiling')
     }
-    const decided = decideAccessRequest({
-      id: requestId,
-      approverId: principal.actorId,
-      approve: input.approve,
+    const decided = withTransaction((tx) => {
+      const db = tx as unknown as LearningHubDB
+      const answer = decideAccessRequest(
+        { id: requestId, approverId: principal.actorId, approve: input.approve },
+        { db },
+      )
+      if (!answer) return null
+      if (answer.state === 'approved') {
+        // Approving a request writes the direct share row, so the grant and the row that records
+        // it land in one transaction: a page someone can open always has the entry that says who
+        // opened it.
+        const level = input.level ?? answer.level
+        setPageGrant({ pageId, principalId: answer.userId, level }, { db })
+        appendAuditEvent(db, {
+          workspaceId,
+          actor: principal.actorId,
+          action: 'grant.created',
+          target: pageId,
+          oldValue: null,
+          newValue: { principalId: answer.userId, level, requestId },
+        })
+      }
+      return answer
     })
     if (!decided) conflict('access.request.closed')
-    if (decided.state === 'approved') {
-      setPageGrant({ pageId, principalId: decided.userId, level: input.level ?? decided.level })
-    }
     return Response.json({ request: decided })
   })
 })

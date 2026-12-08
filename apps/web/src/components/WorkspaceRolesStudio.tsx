@@ -181,7 +181,12 @@ export function WorkspaceRolesStudio() {
         }
       />
 
-      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('roles.pick.workspace')}>
+      <GlassPanel
+        as="section"
+        radius={24}
+        className="p-4 sm:p-5"
+        aria-label={t('roles.pick.workspace')}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1">
             <span className="label block">{t('roles.pick.workspace')}</span>
@@ -331,7 +336,7 @@ export function WorkspaceRolesStudio() {
                     <span className="text-sm font-medium">{role.name}</span>
                     <Badge>{t(`roles.builtin.${role.baseRole}`)}</Badge>
                     <span className="text-xs text-faint">
-                      {t('roles.role.caps', { granted: counts.granted, base: counts.base })}
+                      {t('roles.role.caps', { granted: counts.granted, base: counts.base ?? 0 })}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-faint">

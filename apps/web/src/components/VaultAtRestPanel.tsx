@@ -7,11 +7,17 @@
  * The panel is controlled: the caller owns the key work and the resumable job (ENC-062) and passes its state in.
  */
 import React, { useState } from 'react'
-import { AT_REST_DISABLE_WORD, effectiveMode, type AtRestJob, type AtRestMode } from '@learning-hub/core/private-vault/at-rest'
+import {
+  AT_REST_DISABLE_WORD,
+  effectiveMode,
+  type AtRestJob,
+  type AtRestMode,
+} from '@learning-hub/core/private-vault/at-rest'
 import { MIN_PASSPHRASE_LENGTH } from '@learning-hub/core/private-vault/key-ring'
 import { Badge, Button, Callout, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { createAppTranslator } from '@/lib/app-translator'
+import { useResolvedLocale } from '@/lib/use-resolved-locale'
 import '@/ui/lane-catalogs/subsets/src-components--a8-vault-keys'
 
 /** The Arabic word accepted when the interface is Arabic (ENC-054 and ENC-055 rule 6). */
@@ -22,8 +28,7 @@ export function canDisableAtRest(typed: string, locale?: string): boolean {
   const word = typed.trim()
   if (word.toLowerCase() === AT_REST_DISABLE_WORD) return true
   return (
-    createAppTranslator(locale ?? 'en', 'latn').locale === 'ar' &&
-    word === AT_REST_DISABLE_WORD_AR
+    createAppTranslator(locale ?? 'en', 'latn').locale === 'ar' && word === AT_REST_DISABLE_WORD_AR
   )
 }
 
@@ -56,6 +61,7 @@ export function VaultAtRestPanel({
   busy = false,
 }: VaultAtRestPanelProps) {
   const { t, dir } = useAppTranslator(locale)
+  const resolvedLocale = useResolvedLocale(locale)
   const state = effectiveMode(mode, job)
   const [pass, setPass] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -79,7 +85,7 @@ export function VaultAtRestPanel({
 
   const submitDisable = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!canDisableAtRest(typed, locale)) return setError('typed')
+    if (!canDisableAtRest(typed, resolvedLocale)) return setError('typed')
     setError(null)
     onDisable(pass)
     setPass('')
@@ -127,7 +133,10 @@ export function VaultAtRestPanel({
       />
 
       {converting && (
-        <div role="status" className="flex flex-col gap-2 text-sm text-neutral-600 dark:text-white/80">
+        <div
+          role="status"
+          className="flex flex-col gap-2 text-sm text-neutral-600 dark:text-white/80"
+        >
           <progress
             className="w-full"
             value={job.cursor}

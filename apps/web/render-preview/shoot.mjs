@@ -32,6 +32,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
+import { createHash } from 'node:crypto'
 import { PRESETS } from './presets.mjs'
 import { lintPreset, readRecordedCalls, unbackedWrites } from './write-proofs.mjs'
 
@@ -118,6 +119,29 @@ function commonProbe() {
     })(),
     text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 200),
   }
+}
+
+/**
+ * Put a full-page capture in the state a person reaches by scrolling.
+ *
+ * `MotionSurface when="view"` starts at opacity 0 and only runs its entrance once it is 10% inside
+ * the viewport (`useInView`, `once`). A full-page screenshot never scrolls: Playwright captures the
+ * whole document in one pass from the top, so every deferred block below the fold is photographed
+ * before it ever entered view and lands in the picture as an empty gap. The 390px /access shots lost
+ * two panes exactly that way and read as a responsive defect. Scrolling the document through the
+ * viewport first runs those entrances; the wait afterwards is the entrance duration plus its
+ * stagger, so the last block is at rest when the shutter opens.
+ */
+async function revealDeferredSurfaces(page, settleMs) {
+  const viewport = page.viewportSize()?.height ?? 800
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  const step = Math.max(200, Math.round(viewport * 0.8))
+  for (let top = 0; top < height; top += step) {
+    await page.evaluate((y) => window.scrollTo(0, y), top)
+    await page.waitForTimeout(60)
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(settleMs ?? 700)
 }
 
 /**
@@ -339,6 +363,11 @@ async function shootOne(browser, job, preset, state, size, theme) {
   }
   const shotPath = (template) => path.join(job.out, fill(template, nameValues))
 
+  // A preset that photographs a state the clock produces declares `clock: '<ISO local time>'` and
+  // the page runs on a fake clock from its first script: timers and `Date.now()` move only when the
+  // preset's own `interact` moves them, so "twenty minutes into the block" is a state a shot can be
+  // taken in instead of a state only a person who waited twenty minutes can see.
+  if (job.clock) await page.clock.install({ time: new Date(job.clock) })
   await page.goto(url, { waitUntil: 'load' })
   await applyTheme(page, theme, job.themeMode, job.palette)
   if (job.rtl) {
@@ -361,7 +390,15 @@ async function shootOne(browser, job, preset, state, size, theme) {
   // A state may ask for the viewport rather than the whole page: a fixed bar or a modal backdrop is
   // painted at the viewport in a full-page capture, which puts it somewhere the person never sees it.
   const fullPage = state.fullPage ?? job.fullPage
+  // A whole-page shot has to scroll once first, or every `when="view"` surface below the fold is
+  // photographed before it entered the viewport and comes out blank.
+  if (fullPage) await revealDeferredSurfaces(page, job.settle)
+  // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+  // the font load is the right family at the wrong weight, which looks entirely right.
+  await page.evaluate(() => document.fonts.ready)
   const png = await page.screenshot({ path: file, fullPage })
+  // The bytes, so two states that drew the same screen can be caught instead of published.
+  const hash = createHash('md5').update(png).digest('hex')
   // The frame's own colours, read back from the picture the shot just produced.
   const frame = await sampleFrame(page, png, probe.panelBox ?? null, fullPage)
 
@@ -415,7 +452,7 @@ async function shootOne(browser, job, preset, state, size, theme) {
   if (errors.length) console.log(`  errors: ${JSON.stringify(errors.slice(0, 4))}`)
   for (const failure of failures) console.log(`  FAIL  ${failure}`)
 
-  return { label, file, probe, errors, pageErrors, failures }
+  return { label, file, hash, state: state.label || pagePath, probe, errors, pageErrors, failures }
 }
 
 async function runJob(job, preset = {}) {
@@ -437,6 +474,23 @@ async function runJob(job, preset = {}) {
     }
   } finally {
     await browser.close()
+  }
+  // Two states of one preset that produced byte-identical pictures are not two pictures. The first
+  // one is almost always the state the preset failed to leave, and a reviewer reading the pair as
+  // evidence would be reading the same frame twice (issue: the wrap-up pair that agreed by being one
+  // file). This fails the run rather than printing a note, because a shot that cannot differ from
+  // another is a capture step that cannot fail.
+  const firstByHash = new Map()
+  for (const row of rows) {
+    if (!row.hash) continue
+    const seen = firstByHash.get(row.hash)
+    if (seen && seen !== row.label) {
+      problems += 1
+      row.failures.push(`identical to ${seen}: both frames are ${row.hash.slice(0, 12)}`)
+      console.log(`  FAIL  ${row.label} is the same picture as ${seen} (${row.hash.slice(0, 12)})`)
+    } else if (!seen) {
+      firstByHash.set(row.hash, row.label)
+    }
   }
   if (job.resultsFile) {
     fs.writeFileSync(job.resultsFile, JSON.stringify(rows, null, 2))
@@ -627,10 +681,27 @@ export async function main(argv) {
   if (!names.length) usage()
 
   let problems = 0
+  // A preset that cannot run is not a pass. The refusal used to escape `main` as a throw, so a
+  // sweep stopped at the first preset it hit: every preset after it was never shot and never named,
+  // and the output could not be told apart from a shorter sweep that finished. Name it, count it,
+  // keep going with the rest, and let the count decide the exit code (#6801).
+  const couldNotRun = []
   for (const name of names) {
     console.log(`\n== ${name}`)
-    const result = await runPreset(name, overrides)
-    problems += result.problems
+    try {
+      const result = await runPreset(name, overrides)
+      problems += result.problems
+    } catch (error) {
+      console.log(`could not run: ${error instanceof Error ? error.message : String(error)}`)
+      couldNotRun.push(name)
+      problems += 1
+    }
+  }
+  if (couldNotRun.length) {
+    console.log(
+      `\n${couldNotRun.length} preset${couldNotRun.length === 1 ? '' : 's'} could not run: ` +
+        couldNotRun.join(', '),
+    )
   }
   return problems === 0 ? 0 : 1
 }

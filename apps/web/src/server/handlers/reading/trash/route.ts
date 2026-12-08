@@ -17,6 +17,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const restoreSchema = z.object({
   restoreTrashId: z.number().int().positive('restoreTrashId required'),
 })
@@ -50,7 +56,8 @@ export const DELETE = withRoute(async (req: Request) => {
     return Response.json({ ok: true, purged: purgeSourceTrash() })
   }
   const id = Number(params.get('id'))
-  if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id required', undefined, 'invalid_source_id')
+  if (!Number.isInteger(id) || id <= 0)
+    throw new ApiError(400, 'id required', undefined, 'invalid_source_id')
   if (!purgeSource(id, { workspaceId }))
     return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ ok: true })

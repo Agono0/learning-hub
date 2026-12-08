@@ -1,6 +1,14 @@
 /** Split from schema.ts — // ─── Site block list and scene catalog (lane A6, spec 08 and 37) ──────────── */
 
-import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  sqliteTable as table,
+  index,
+  integer,
+  primaryKey,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
 
 // ─── Site block list and scene catalog (lane A6, spec 08 and 37) ────────────
 // The block list is what the user maintains by hand outside a lock; the lock's
@@ -13,6 +21,8 @@ export const focusBlocklist = table(
   'focus_blocklist',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
+    actorId: text('actor_id'),
     /** Normalized hostname, never a URL (parseBlockEntry). */
     pattern: text('pattern').notNull(),
     /** `suffix` covers subdomains, `host` is the exact hostname. */
@@ -26,7 +36,14 @@ export const focusBlocklist = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('focus_blocklist_pattern_uq').on(t.pattern, t.scope)],
+  (t) => [
+    uniqueIndex('focus_blocklist_pattern_install_uq')
+      .on(t.pattern, t.scope)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('focus_blocklist_pattern_scope_uq')
+      .on(t.workspaceId, t.pattern, t.scope)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 export type FocusBlocklistRow = typeof focusBlocklist.$inferSelect
 
@@ -82,7 +99,12 @@ export type FocusNavigationDecisionRow = typeof focusNavigationDecisions.$inferS
 export const sceneSlots = table(
   'scene_slots',
   {
-    slot: text('slot').primaryKey(),
+    slot: text('slot').notNull(),
+    /**
+     * The workspace this slot belongs to. Required since 771 (#7052): a slot is one workspace's, so
+     * the key is `(workspace_id, slot)` and binding a slot in one workspace cannot move another's.
+     */
+    workspaceId: text('workspace_id').notNull(),
     sceneId: text('scene_id'),
     /** Minutes from local midnight where the slot starts (AMB-1203 rule 1). */
     startMinute: integer('start_minute').notNull().default(360),
@@ -90,7 +112,10 @@ export const sceneSlots = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('scene_slots_scene_idx').on(t.sceneId)],
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.slot] }),
+    index('scene_slots_scene_idx').on(t.sceneId),
+  ],
 )
 export type SceneSlotRow = typeof sceneSlots.$inferSelect
 
@@ -103,13 +128,21 @@ export type SceneSlotRow = typeof sceneSlots.$inferSelect
 export const scenePrefs = table(
   'scene_prefs',
   {
-    sceneId: text('scene_id').primaryKey(),
+    sceneId: text('scene_id').notNull(),
+    /**
+     * The workspace this hidden flag belongs to. Required since 771 (#7052): hiding a built-in in one
+     * workspace must not hide it in another, so the key is `(workspace_id, scene_id)`.
+     */
+    workspaceId: text('workspace_id').notNull(),
     hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
     updatedAt: text('updated_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('scene_prefs_hidden_idx').on(t.hidden)],
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.sceneId] }),
+    index('scene_prefs_hidden_idx').on(t.hidden),
+  ],
 )
 export type ScenePrefRow = typeof scenePrefs.$inferSelect
 

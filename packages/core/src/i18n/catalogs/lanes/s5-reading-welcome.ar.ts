@@ -35,8 +35,7 @@ export const ar: Record<string, string> = {
   'wlc.open.linkLabel': 'عنوان الويب',
   'wlc.open.linkAdd': 'ضيف الرابط',
   'wlc.open.help': 'القارئ بيشتغل إزاي',
-  'wlc.open.error.type':
-    'نوع الملف ده مش مدعوم هنا. استخدم PDF أو EPUB أو Markdown أو ملف نصي.',
+  'wlc.open.error.type': 'نوع الملف ده مش مدعوم هنا. استخدم PDF أو EPUB أو Markdown أو ملف نصي.',
   'wlc.open.error.empty': 'الملف فاضي. اختار ملف تاني.',
   'wlc.open.error.url': 'ده مش عنوان ويب. لازم يبدأ بـ https://.',
   'wlc.open.error.save': 'تعذّر الحفظ. تحقّق من اتصالك ثم حاول مرة أخرى.',

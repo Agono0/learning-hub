@@ -10,6 +10,7 @@ import { validPassMark } from '@learning-hub/core/courses'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import { getDb, type LearningHubDB } from '../client'
 import { certificates, coursePassMarkAudit, coursePassMarks, courses } from '../schema'
+import { appendAuditEvent } from './workspace-audit-trail'
 
 type Actor = { id: string; role: string }
 
@@ -121,28 +122,47 @@ export function setPassMark(
           const s = (c.snapshot as { examScore?: number | null }).examScore
           return typeof s === 'number' && s < next
         }).length
-  db.$client.transaction(() => {
-    if (mark === null) {
-      db.delete(coursePassMarks).where(eq(coursePassMarks.courseId, courseId)).run()
-    } else {
-      db.insert(coursePassMarks)
-        .values({ courseId, passMark: mark, updatedAt: now, updatedBy: actor.id })
-        .onConflictDoUpdate({
-          target: coursePassMarks.courseId,
-          set: { passMark: mark, updatedAt: now, updatedBy: actor.id },
+  const title =
+    db.select({ title: courses.title }).from(courses).where(eq(courses.id, courseId)).all()[0]
+      ?.title ?? null
+  db.$client
+    .transaction(() => {
+      if (mark === null) {
+        db.delete(coursePassMarks).where(eq(coursePassMarks.courseId, courseId)).run()
+      } else {
+        db.insert(coursePassMarks)
+          .values({ courseId, passMark: mark, updatedAt: now, updatedBy: actor.id })
+          .onConflictDoUpdate({
+            target: coursePassMarks.courseId,
+            set: { passMark: mark, updatedAt: now, updatedBy: actor.id },
+          })
+          .run()
+      }
+      db.insert(coursePassMarkAudit)
+        .values({
+          courseId,
+          beforeMark: view.effective,
+          afterMark: next,
+          at: now,
+          actorId: actor.id,
+          certificatesBelow: below,
         })
         .run()
-    }
-    db.insert(coursePassMarkAudit)
-      .values({
-        courseId,
-        beforeMark: view.effective,
-        afterMark: next,
-        at: now,
-        actorId: actor.id,
-        certificatesBelow: below,
+      // The mark decides who passed, and it belongs to the course rather than to a workspace, so the
+      // chain row is keyed to the course. Both marks are on it: the question a dispute asks is what
+      // the mark was before, not only what it is now.
+      appendAuditEvent(db, {
+        scope: 'content',
+        scopeKey: String(courseId),
+        workspaceId: null,
+        actor: actor.id,
+        action: 'course.pass_mark.changed',
+        target: String(courseId),
+        targetTitle: title,
+        oldValue: { passMark: view.effective },
+        newValue: { passMark: next, certificatesBelow: below, certificatesIssued: certs.length },
       })
-      .run()
-  }).immediate()
+    })
+    .immediate()
   return { ok: true, value: { effective: next, certificatesBelow: below, issued: certs.length } }
 }

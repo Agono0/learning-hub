@@ -16,11 +16,18 @@ import {
 } from '@learning-hub/core/fsrs-optimizer'
 import { getDb, type LearningHubDB } from '../client'
 import { CardNotFoundError, ValidationError } from '../review-service'
-import { cards, decks, revlog, revlogUndos, userSettings } from '../schema'
+import { cardLearnerState, cards, decks, revlog, revlogUndos, userSettings } from '../schema'
 import { pausedDeckIds } from './deck-pause'
+import {
+  installHoldsOneSeat,
+  overlaySeatSchedule,
+  seatDueAtMost,
+} from './card-learner-state'
 import { latestActiveRevlogByCard } from './review-recent'
 import { withTransaction } from '../transaction'
 import { FSRS_DEFAULT_RETENTION } from './fsrs-config'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 /** Snapshot of card FSRS fields restored by an Undo operation. */
 export interface PreReviewSnapshot {
@@ -343,6 +350,17 @@ function assertValidSnapshot(cardId: number, snap: PreReviewSnapshot): void {
 }
 
 /**
+ * Who is undoing a review, in the shape the row layer needs (#6794).
+ *
+ * `workspace` is the owner's seat: the workspace's whole history is theirs to put back, including
+ * the rows written before a review carried an actor at all. `actor` is a member's seat: only a
+ * review that seat wrote may be undone, and only while it is still the card's newest - the card
+ * holds one schedule for the whole workspace, so undoing an older review of one's own would wipe a
+ * newer grade another seat made.
+ */
+export type UndoSeat = { kind: 'workspace' | 'actor'; actorId: string }
+
+/**
  * Atomically undo a card review: restores `cards` to `preReview` AND records an
  * append-only tombstone in `revlog_undos` (never runs `DELETE FROM revlog`,
  * strictly upholding Hard Rule #8).
@@ -361,7 +379,13 @@ function assertValidSnapshot(cardId: number, snap: PreReviewSnapshot): void {
  * the card row can never diverge from its active revlog.
  */
 export function undoCardReview(
-  payload: { cardId: number; revlogId?: number; preReview: PreReviewSnapshot },
+  payload: {
+    cardId: number
+    revlogId?: number
+    preReview: PreReviewSnapshot
+    /** Who is undoing. Omitted means the workspace's own seat, which is what every caller was. */
+    seat?: UndoSeat
+  },
   opts: { db?: LearningHubDB } = {},
 ): { card: typeof cards.$inferSelect; revlogUndone: boolean; revlogId: number | null } {
   const database = opts.db ?? getDb()
@@ -371,10 +395,37 @@ export function undoCardReview(
   return withTransaction((tx) => {
     const existing = tx.select().from(cards).where(eq(cards.id, payload.cardId)).limit(1).get()
     if (!existing) throw new CardNotFoundError(payload.cardId)
+    // A member's undo restores the member's own schedule (#6794). The card's columns are the
+    // install's, so writing the snapshot there would move the owner's queue back to a state one
+    // member happened to hold before their review - the same false claim as a shared queue, in
+    // reverse. The seat's row is the baseline the snapshot is checked against, and the row the
+    // restore lands in; a seat with no row has nothing to undo, because grading creates one.
+    const seatRow =
+      payload.seat?.kind === 'actor'
+        ? tx
+            .select()
+            .from(cardLearnerState)
+            .where(
+              and(
+                eq(cardLearnerState.cardId, payload.cardId),
+                eq(cardLearnerState.learnerId, payload.seat.actorId),
+              ),
+            )
+            .get()
+        : undefined
+    if (payload.seat?.kind === 'actor' && !seatRow) {
+      throw new UndoConflictError('No active review to undo for this card')
+    }
+    const baseline = seatRow ?? existing
 
     const notUndone = notUndoneReview(revlog.id)
     const latestActive = tx
-      .select({ id: revlog.id, state: revlog.state, reviewedAt: revlog.reviewedAt })
+      .select({
+        id: revlog.id,
+        state: revlog.state,
+        reviewedAt: revlog.reviewedAt,
+        actorId: revlog.actorId,
+      })
       .from(revlog)
       .where(and(eq(revlog.cardId, payload.cardId), notUndone))
       .orderBy(desc(revlog.id))
@@ -382,6 +433,14 @@ export function undoCardReview(
       .get()
 
     if (!latestActive) throw new UndoConflictError('No active review to undo for this card')
+    // A member's undo reaches only their own review (#6794). The owner holds the workspace, so no
+    // check applies there - including to rows written before the column existed, which are the
+    // workspace's own. A row with no actor is nobody's but the workspace's, so a member is refused.
+    if (payload.seat?.kind === 'actor' && latestActive.actorId !== payload.seat.actorId) {
+      throw new UndoConflictError(
+        "that review was not yours to undo: this card's newest review was written by another seat",
+      )
+    }
     if (payload.revlogId !== undefined) {
       if (latestActive.id !== payload.revlogId) {
         throw new UndoConflictError(
@@ -393,8 +452,8 @@ export function undoCardReview(
     }
     if (
       snap.state !== latestActive.state ||
-      snap.reps > existing.reps ||
-      snap.lapses > existing.lapses ||
+      snap.reps > baseline.reps ||
+      snap.lapses > baseline.lapses ||
       (snap.lastReview !== null &&
         Date.parse(snap.lastReview) > Date.parse(latestActive.reviewedAt))
     ) {
@@ -402,21 +461,23 @@ export function undoCardReview(
     }
     const targetRevlogId = latestActive.id
 
-    tx.update(cards)
-      .set({
-        due: snap.due,
-        stability: snap.stability,
-        difficulty: snap.difficulty,
-        elapsedDays: snap.elapsedDays,
-        scheduledDays: snap.scheduledDays,
-        reps: snap.reps,
-        lapses: snap.lapses,
-        state: snap.state,
-        lastReview: snap.lastReview,
-        learningStep: snap.learningStep,
-      })
-      .where(eq(cards.id, payload.cardId))
-      .run()
+    const restore = {
+      due: snap.due,
+      stability: snap.stability,
+      difficulty: snap.difficulty,
+      elapsedDays: snap.elapsedDays,
+      scheduledDays: snap.scheduledDays,
+      reps: snap.reps,
+      lapses: snap.lapses,
+      state: snap.state,
+      lastReview: snap.lastReview,
+      learningStep: snap.learningStep,
+    }
+    if (seatRow) {
+      tx.update(cardLearnerState).set(restore).where(eq(cardLearnerState.id, seatRow.id)).run()
+    } else {
+      tx.update(cards).set(restore).where(eq(cards.id, payload.cardId)).run()
+    }
 
     const undoneCard = tx
       .select({ deckId: cards.deckId })
@@ -436,6 +497,9 @@ export function undoCardReview(
         revlogId: targetRevlogId,
         cardId: payload.cardId,
         workspaceId: undoneDeck?.workspaceId ?? null,
+        // Null for the owner's undo: the workspace undid its own review, which is what a row with
+        // no actor has always meant here. A member's undo names them.
+        actorId: payload.seat?.kind === 'actor' ? payload.seat.actorId : null,
         undoneAt: new Date().toISOString(),
       })
       .onConflictDoNothing()
@@ -443,7 +507,13 @@ export function undoCardReview(
     const revlogUndone = res.changes > 0
 
     const restored = tx.select().from(cards).where(eq(cards.id, payload.cardId)).limit(1).get()
-    return { card: restored!, revlogUndone, revlogId: targetRevlogId }
+    // The caller sees the schedule it just restored: the seat's, for a member, and the card's for the
+    // install's own seat - which is what the card row already holds there.
+    return {
+      card: seatRow ? { ...restored!, ...restore } : restored!,
+      revlogUndone,
+      revlogId: targetRevlogId,
+    }
   }, database)
 }
 
@@ -469,6 +539,17 @@ export interface DueQueueOptions {
   now?: Date
   /** Override the database handle (tests). */
   db?: LearningHubDB
+  /**
+   * Whose queue (#7089). Omitted means every workspace, which is what the CLI and MCP ask for because
+   * they have no request to take one from; a route passes the caller's scope.
+   */
+  scope?: ContentScope
+  /**
+   * Whose queue, by seat (#6794). Omitted means the install's own schedule, which is the card's
+   * columns; a route passes the caller's seat and gets the due dates and memory state that seat's
+   * rows hold.
+   */
+  seat?: string | null
 }
 
 /**
@@ -489,14 +570,21 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
   const database = opts.db ?? getDb()
   const now = opts.now ?? new Date()
   const limit = Math.max(1, opts.limit ?? 20)
+  const seat = opts.seat ?? null
+  const upperIso = new Date(now.getTime() + 7 * DAY_MS).toISOString()
+  const singleSeat = seat === null ? true : installHoldsOneSeat(database)
 
   // Candidates: everything due or newer — buildSession filters precisely per
   // mode ('normal' keeps only cards due at `now`).
   const filters = [
     eq(cards.suspended, false),
-    lte(cards.due, new Date(now.getTime() + 7 * DAY_MS).toISOString()),
+    // A seat's due date is its own row's, and a card it has never graded is due now: the filter has
+    // to be the overlay's expression, not `cards.due`, or the cards this seat has never seen are
+    // filtered out before the overlay can call them new (#6794).
+    seat === null ? lte(cards.due, upperIso) : seatDueAtMost({ seat, upperIso, singleSeat }),
   ]
   if (opts.deckId !== undefined) filters.push(eq(cards.deckId, opts.deckId))
+  if (opts.scope) filters.push(inCurriculumWorkspace(cards.workspaceId, opts.scope.workspaceId))
   // A paused deck is out of the queue for its span (spec 10.35 CFD-002): a filter, so no card row and
   // no due date is touched, and the deck rejoins by itself the day it comes back.
   const pausedIds = pausedDeckIds(todayKey(now), database)
@@ -507,17 +595,22 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
     .where(and(...filters))
     .limit(1000)
     .all()
+  const rows =
+    seat === null
+      ? candidateRows
+      : overlaySeatSchedule(candidateRows, { seat, singleSeat, now, handle: database })
 
   // Most recent ACTIVE revlog entry per card — hypercorrection signal that
   // excludes undone reviews (append-only tombstones, ADR 0004), scoped to the
-  // candidates so the cost follows the queue, not the whole review history.
+  // candidates so the cost follows the queue, not the whole review history. A
+  // seat's own reviews only: another seat's last grade is not this person's lapse.
   const recentByCard = latestActiveRevlogByCard(
-    candidateRows.map((row) => row.id),
-    { db: database },
+    rows.map((row) => row.id),
+    { db: database, actorId: seat ?? undefined },
   )
 
   const session = buildSession({
-    rows: candidateRows.map((row) => ({
+    rows: rows.map((row) => ({
       id: row.id,
       deckId: row.deckId,
       due: row.due,
@@ -539,7 +632,7 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
     asOf: now,
   })
 
-  const byId = new Map(candidateRows.map((c) => [c.id, c]))
+  const byId = new Map(rows.map((c) => [c.id, c]))
   return session
     .map((r) => byId.get(r.id))
     .filter((c): c is typeof cards.$inferSelect => c !== undefined)

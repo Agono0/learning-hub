@@ -74,7 +74,7 @@ export function HumanIdView({
           {config.next && (
             <p className="mt-1 opacity-70">{t('s6aj.humanId.next', { id: config.next })}</p>
           )}
-          {mixed && <p className="mt-1 text-amber-700">{t('s6aj.humanId.mixed')}</p>}
+          {mixed && <p className="mt-1 text-status-warning-text">{t('s6aj.humanId.mixed')}</p>}
           {canEdit && onSave && (
             <form
               className="mt-2 flex flex-wrap items-center gap-2"

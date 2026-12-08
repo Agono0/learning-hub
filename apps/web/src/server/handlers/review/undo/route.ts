@@ -12,6 +12,14 @@ import { z } from 'zod'
 import { undoCardReview, UndoConflictError } from '@learning-hub/db/repos/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
+import { undoSeat } from '@/server/seat-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'study.state',
+} as const
 
 /** ISO-8601 timestamp as produced by Date.toISOString() (any parseable ISO is accepted). */
 const isoTimestamp = z
@@ -42,13 +50,20 @@ export const POST = withRoute(async (req: Request) => {
   // An undo moves the schedule back, so it is a grade write in reverse and asks for the same
   // capability `POST /api/review` asks for. `SCOPE_CAPABILITIES` maps no scope to `study.state`,
   // so no key can hold it: grading and un-grading are a person's actions, not a standing
-  // credential's (#3901). The caller set is unchanged - this is still `requirePrincipal`, not
-  // `requireLearner` - so nothing that could not undo before can undo now.
-  requirePrincipal(req, { capability: 'study.state' })
+  // credential's (#3901).
+  //
+  // A member seat now reaches it (#6794), and the two checks that make that safe are both below and
+  // in the repo: `undoCardReview` refuses a member's undo unless the card's newest active review is
+  // one that seat wrote, and it restores the snapshot into the seat's own row rather than the
+  // install's `cards` columns. Without the second, a member's undo would have moved the owner's
+  // schedule back to the member's pre-review state.
+  const principal = requirePrincipal(req, { capability: 'study.state', allowMember: true })
   const body = await readJson(req, undoBodySchema)
   if (body.preReview.id !== body.cardId) {
     throw new ApiError(400, 'preReview.id must match cardId')
   }
+  // The review being undone belongs to a card the caller can reach (#2421).
+  requireCardInWorkspace(body.cardId, principal.workspaceId)
 
   let undone: ReturnType<typeof undoCardReview>
   try {
@@ -56,6 +71,7 @@ export const POST = withRoute(async (req: Request) => {
       cardId: body.cardId,
       revlogId: body.revlogId,
       preReview: body.preReview,
+      seat: undoSeat(principal),
     })
   } catch (err) {
     // Stale / replayed / cross-card undo: the card row was not touched.

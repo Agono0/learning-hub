@@ -15,6 +15,7 @@ import { layoutForceGraph } from '@learning-hub/core/pages/index'
 import { formatDate } from '@learning-hub/core/i18n/index'
 import { EmptyState } from '@/ui/Feedback'
 import { readDeviceStorage } from '@/lib/device-storage'
+import { useResolvedLocale } from '@/lib/use-resolved-locale'
 import { pagesRequest } from '@/lib/pages-api'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { TimeSlider, dayFloor } from './TimeSlider'
@@ -85,6 +86,7 @@ export interface GraphHistoryProps {
 }
 
 export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: GraphHistoryProps) {
+  const resolvedLocale = useResolvedLocale(locale)
   const t =
     tProp ??
     ((key: string, vars?: Record<string, string | number>) => {
@@ -185,7 +187,7 @@ export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: Grap
     <section aria-label={t('graph.history.title')} className="p-4" data-testid="graph-history">
       <h2 className="text-lg font-semibold">{t('graph.history.title')}</h2>
       {failed && (
-        <p role="alert" className="mt-2 text-sm text-rose-600">
+        <p role="alert" className="mt-2 text-sm text-danger-text">
           {t('graph.history.load-failed')}
         </p>
       )}
@@ -204,14 +206,14 @@ export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: Grap
         <Play t={t} onStep={step} onReset={() => setValue(range.to)} />
       </div>
       {at && (
-        <p className="mt-2 text-xs text-gray-500" aria-live="polite">
+        <p className="mt-2 text-xs text-neutral-500" aria-live="polite">
           {t('graph.history.counts.plural', { pages: at.nodes.length, links: at.links.length })}
         </p>
       )}
       {at && at.nodes.length > 0 && (
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
-          className="mt-2 w-full max-w-xl rounded border border-gray-200 dark:border-gray-800"
+          className="mt-2 w-full max-w-xl rounded border border-neutral-200 dark:border-neutral-800"
           role="group"
           aria-label={t('graph.history.title')}
         >
@@ -252,7 +254,7 @@ export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: Grap
             }
           >
             {t('graph.history.empty.body', {
-              date: formatDate(new Date(value), locale ?? 'en'),
+              date: formatDate(new Date(value), resolvedLocale),
             })}
           </EmptyState>
         </div>

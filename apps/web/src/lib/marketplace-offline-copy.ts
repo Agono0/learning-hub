@@ -1,7 +1,11 @@
 /**
  * Words for the marketplace offline page and install queue (MKT-900, MKT-901), English and Arabic.
- * They sit beside the component, not in the lane catalog, because the lane index file is changed by two
- * open PRs (#1463, #1465); moving them there is a mechanical follow-up once those land.
+ * They sit beside the component, not in the lane catalog: their keys are families and
+ * `allOfflineStrings` walks the whole map to collect every string, so the map is read as a group
+ * rather than by key. Reviewed 2026-12-08 and kept under the keep-nested branch.
+ *
+ * An earlier version of this note said the move waited on two open PRs, #1463 and #1465. Both are
+ * long closed, so the reference is removed rather than left pointing at work that no longer exists.
  */
 import type { AgeParts, QueuedFailureReason } from '@learning-hub/core/marketplace'
 
@@ -10,6 +14,7 @@ export type OfflineLang = 'en' | 'ar'
 const EN = {
   offlineLine: 'You are offline. Showing the page you saved {age}.',
   noPageSaved: 'You are offline and this page was never saved. It will load when you reconnect.',
+  justNow: 'just now',
   pending: 'Waiting for a connection',
   queueInstall: 'Install when online',
   queued: 'Install queued. It runs when you reconnect.',
@@ -56,9 +61,17 @@ const EN = {
   },
 }
 
+/** Arabic counted nouns: one, two (dual), 3 to 10 (plural), 11 and over (singular accusative). */
+const AR_AGE = {
+  minute: ['قبل دقيقة', 'قبل دقيقتين', 'قبل {n} دقائق', 'قبل {n} دقيقة'],
+  hour: ['قبل ساعة', 'قبل ساعتين', 'قبل {n} ساعات', 'قبل {n} ساعة'],
+  day: ['قبل يوم', 'قبل يومين', 'قبل {n} أيام', 'قبل {n} يومًا'],
+} as const
+
 const AR = {
   offlineLine: 'أنت غير متصل. تظهر الصفحة التي حفظتها {age}.',
   noPageSaved: 'أنت غير متصل ولم تُحفظ هذه الصفحة من قبل. ستُحمَّل عند عودة الاتصال.',
+  justNow: 'الآن',
   pending: 'بانتظار الاتصال',
   queueInstall: 'ثبّت عند عودة الاتصال',
   queued: 'أُضيف التثبيت إلى الانتظار. سيعمل عند عودة الاتصال.',
@@ -68,7 +81,7 @@ const AR = {
   limit: 'قائمة الانتظار تتسع لعشرة تثبيتات. انتظر اكتمال واحد أو ألغِ واحدًا.',
   duplicate: 'هذا الإصدار في الانتظار بالفعل.',
   noStorage: 'هذا المتصفح لا يستطيع حفظ قائمة الانتظار، لذلك لم يُضف التثبيت.',
-  flushed: 'انتهت التثبيتات المنتظرة: ثُبّت {done} وفشل {failed}.',
+  flushed: 'انتهت التثبيتات المنتظرة: نجح {done} وفشل {failed}.',
   dismiss: 'إخفاء',
   resultsTitle: 'التثبيتات المنتظرة',
   installed: 'تم التثبيت',
@@ -87,7 +100,7 @@ const AR = {
   storageAllNote: 'يزيل كل الصفحات المحفوظة ويلغي التثبيتات المنتظرة. تبقى التصاميم المثبَّتة مثبَّتة.',
   storageClear: 'امسح',
   storageClearAll: 'امسح الكل',
-  storageConfirmQueued: 'سيُلغى {n} تثبيتات منتظرة. هل تتابع؟',
+  storageConfirmQueued: 'سيُلغى {n} من التثبيتات المنتظرة. هل تتابع؟',
   storageConfirmQueuedOne: 'سيُلغى تثبيت واحد منتظر. هل تتابع؟',
   storageConfirm: 'نعم، امسح',
   storageBack: 'أبقِ',
@@ -96,18 +109,11 @@ const AR = {
   storageInstalledSafe: 'التصاميم المثبَّتة وصفحاتك لا تُحسب ولا تُزال هنا.',
   count: '{n}',
   unit: {
-    minute: ['قبل دقيقة', 'قبل {n} دقائق'],
-    hour: ['قبل ساعة', 'قبل {n} ساعات'],
-    day: ['قبل يوم', 'قبل {n} أيام'],
+    minute: [AR_AGE.minute[0], AR_AGE.minute[2]],
+    hour: [AR_AGE.hour[0], AR_AGE.hour[2]],
+    day: [AR_AGE.day[0], AR_AGE.day[2]],
   },
 }
-
-/** Arabic counted nouns: one, two (dual), 3 to 10 (plural), 11 and over (singular accusative). */
-const AR_AGE = {
-  minute: ['قبل دقيقة', 'قبل دقيقتين', 'قبل {n} دقائق', 'قبل {n} دقيقة'],
-  hour: ['قبل ساعة', 'قبل ساعتين', 'قبل {n} ساعات', 'قبل {n} ساعة'],
-  day: ['قبل يوم', 'قبل يومين', 'قبل {n} أيام', 'قبل {n} يومًا'],
-} as const
 
 type Copy = typeof EN
 type Key = Exclude<keyof Copy, 'unit'>
@@ -115,6 +121,9 @@ type Key = Exclude<keyof Copy, 'unit'>
 function fill(text: string, params?: Record<string, string | number>): string {
   return params ? text.replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? '')) : text
 }
+
+/** Both locales, in the shape `scripts/check-arabic-quality.mjs` reads a copy module in. */
+export const MARKETPLACE_OFFLINE_COPY: Record<OfflineLang, typeof EN> = { en: EN, ar: AR }
 
 /** Every string, for the guard that offline copy never says "not found" (MKT-905 rule 7). */
 export function allOfflineStrings(lang: OfflineLang): string[] {
@@ -131,6 +140,8 @@ export function offlineCopy(lang: OfflineLang) {
     text,
     /** "3 hours ago" / "قبل 3 ساعات", with Arabic's own singular form for one. */
     age(parts: AgeParts): string {
+      // A page saved in this same minute is not a minute old.
+      if (parts.count === 0) return text('justNow')
       if (lang === 'ar') {
         const f = AR_AGE[parts.unit]
         const n = parts.count

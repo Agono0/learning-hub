@@ -6,6 +6,8 @@ import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
 import { requirePrincipal } from '@/lib/auth'
 import { feedSeriesReport } from '@/server/calendar-series'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 /** Feed size cap: iCal and CalDAV multistatus bodies are text; 10 MB is generous for a calendar. */
 const MAX_FEED_BYTES = 10 * 1024 * 1024
 

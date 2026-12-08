@@ -34,10 +34,10 @@ import {
   Panel,
   SelectField,
   Skeleton,
-  Tabs,
   TextArea,
   TextField,
 } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -465,8 +465,8 @@ export default function DebateArenaPage() {
                         role="status"
                         className={`flex items-start gap-2 rounded-xl p-3 text-sm ${
                           flagResult.correct
-                            ? 'bg-emerald-600/10 text-status-success-text dark:text-status-success-text'
-                            : 'bg-amber-500/10 text-status-warning-text dark:text-status-warning-text'
+                            ? 'bg-emerald-600/10 text-status-success-text'
+                            : 'bg-amber-500/10 text-status-warning-text'
                         }`}
                       >
                         {flagResult.correct ? (

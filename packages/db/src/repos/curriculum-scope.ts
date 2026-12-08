@@ -1,0 +1,53 @@
+/**
+ * The workspace a curriculum read belongs to (#7074).
+ *
+ * The scope itself is the content family's (MIG-002, #2421): `ContentScope` and
+ * `requireContentScope` from `./content-scope`, because a scope is a scope whichever family is being
+ * read and a second copy of the type would be a second thing to keep in step. What the family needs
+ * of its own is the predicate, which names the column it is filtering.
+ */
+import { and, eq, isNotNull, isNull, or } from 'drizzle-orm'
+import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
+import { courses } from '../schema/04-curriculum'
+
+/**
+ * The rows of one curriculum table that belong to a scope.
+ *
+ * A null workspace is the install's own curriculum: a single-device install holds no workspace row and
+ * its rows carry null, so null matches null rather than matching nothing - `eq(column, null)` compiles
+ * and never matches, which is the quiet way to lose every row.
+ */
+export function inCurriculumWorkspace(column: SQLiteColumn, workspaceId: string | null) {
+  return workspaceId === null ? isNull(column) : eq(column, workspaceId)
+}
+
+/** Who is asking, for a course read: the workspace they read in and their actor id. */
+export interface CourseReadScope {
+  workspaceId: string | null
+  actorId: string
+}
+
+/**
+ * The catalogue rule (#7089): which courses a caller may read.
+ *
+ * - their own, published or draft. `ownerActorId` is the ownership the row already carries, so this
+ *   is not a second answer to whose course it is;
+ * - anyone's published course that is in the caller's workspace, which includes the install's own
+ *   content because a null workspace matches null;
+ * - never another named workspace's course, which is the refusal `requireCourseStanding` already
+ *   makes for a course a caller names.
+ *
+ * A draft is therefore visible to its owner alone: `publishedAt` null is a draft, and the second
+ * branch requires a published row.
+ */
+export function courseReadable(scope: CourseReadScope) {
+  return or(
+    eq(courses.ownerActorId, scope.actorId),
+    and(
+      // Install content carries a null workspace and belongs to every workspace on the install, the
+      // rule #6433 settled for the course slug; the caller's own workspace is the other half.
+      or(isNull(courses.workspaceId), eq(courses.workspaceId, scope.workspaceId)),
+      isNotNull(courses.publishedAt),
+    ),
+  )
+}

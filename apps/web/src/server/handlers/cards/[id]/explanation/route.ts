@@ -2,20 +2,38 @@
  * /api/cards/[id]/explanation — why this card is due, from its own rows (spec 10.36 DBG-001).
  * The chain is built in core; this handler only reads what it needs and never recomputes an interval.
  */
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { cards, decks, revlog } from '@learning-hub/db/schema/01-content'
 import { explainCard } from '@learning-hub/core/cards/explain'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const cardId = Number(id)
   if (!Number.isInteger(cardId) || cardId <= 0) throw new ApiError(400, 'invalid id')
 
-  const card = db.select().from(cards).where(eq(cards.id, cardId)).get()
+  // The id comes from the address, so the capability says nothing about this row (#7089). A card
+  // takes its workspace from its deck; `null` is the install's own content, so it matches `isNull`
+  // rather than matching nothing (`eq(column, null)` compiles and never matches).
+  const scope = writeScope(principal)
+  const card = db
+    .select()
+    .from(cards)
+    .where(
+      and(
+        eq(cards.id, cardId),
+        scope.workspaceId === null
+          ? isNull(cards.workspaceId)
+          : eq(cards.workspaceId, scope.workspaceId),
+      ),
+    )
+    .get()
   if (!card) throw new ApiError(404, 'card not found')
 
   const lastReview =

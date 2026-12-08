@@ -39,7 +39,7 @@ describe('POST /api/scenes', () => {
     // holds whether or not the id was seeded before the save, and a save that had
     // been accepted would leave the posted document in that row, which the seeding
     // pass then skips.
-    db.ensureBuiltinScenes()
+    db.ensureBuiltinScenes('local')
     expect(db.getScene(builtin.id)?.document.name).toBe(builtin.name)
   })
 })

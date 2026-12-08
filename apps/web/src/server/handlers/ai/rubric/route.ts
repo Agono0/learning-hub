@@ -17,6 +17,12 @@ import { AIUnavailableError, requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['ai:invoke', 'content.edit'],
+} as const
+
 const rubricRequestSchema = z.object({
   prompt: z.string().min(1).max(8000),
   rubric: z.array(z.string().min(1).max(1000)).min(1).max(20),

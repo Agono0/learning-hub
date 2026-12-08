@@ -18,6 +18,7 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
 import {
   acceptLearningPath,
@@ -36,6 +37,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 export interface PageGraphInput {
   concepts: ConceptRecord[]
   edges: PrereqEdge[]
@@ -44,11 +51,12 @@ export interface PageGraphInput {
 }
 
 /** Skill mastery by normalised skill name, the lookup a page title is matched against. */
-function skillMasteryByName(): Map<string, number> {
+function skillMasteryByName(workspaceId: string): Map<string, number> {
   const rows = db
     .select({ name: skills.name, pKnown: mastery.pKnown })
     .from(skills)
     .innerJoin(mastery, eq(mastery.skillId, skills.id))
+    .where(inCurriculumWorkspace(skills.workspaceId, workspaceId))
     .all()
   const byName = new Map<string, number>()
   for (const row of rows) {
@@ -65,7 +73,7 @@ function skillMasteryByName(): Map<string, number> {
 export function pageConcepts(workspaceId: string): PageGraphInput {
   const pages = listStoredPages(workspaceId)
   const ids = new Set(pages.map((p) => p.id))
-  const byName = skillMasteryByName()
+  const byName = skillMasteryByName(workspaceId)
   let mastered = 0
   const concepts: ConceptRecord[] = pages.map((page) => {
     const pKnown = byName.get(page.title.trim().toLocaleLowerCase())

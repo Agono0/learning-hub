@@ -42,9 +42,9 @@ describe('late joins and early ends', () => {
     expect(lengthAfterPairing(45)).toBe(45)
   })
 
-  it('expires an unconfirmed invite after five minutes', () => {
-    expect(INVITE_EXPIRY_MINUTES).toBe(5)
-    expect(inviteExpired(0, 4 * 60_000)).toBe(false)
-    expect(inviteExpired(0, 5 * 60_000)).toBe(true)
+  it('expires an unconfirmed invite after ten minutes', () => {
+    expect(INVITE_EXPIRY_MINUTES).toBe(10)
+    expect(inviteExpired(0, 9 * 60_000)).toBe(false)
+    expect(inviteExpired(0, 10 * 60_000)).toBe(true)
   })
 })

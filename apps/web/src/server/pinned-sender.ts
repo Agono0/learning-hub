@@ -14,7 +14,14 @@
  * It fails closed. With nothing registered, `getPinnedSender()` returns null and the caller
  * refuses the delivery; there is no fallback to the global fetch, because the host policy's string
  * check cannot see what a hostname resolves to.
+ *
+ * `pinnedWebhookSender` is the delivery `Sender` built on that registry, and it is the one copy: the
+ * site events, the webhook management events, the access-changed event, the inbound webhook route,
+ * its test button and the automation runtime all deliver through it. It fails closed the same way,
+ * answering `blocked` when boot registered no transport.
  */
+import type { Sender } from '@learning-hub/db/webhook-delivery'
+
 export type PinnedSender = (url: string, init?: RequestInit) => Promise<Response>
 
 const KEY = Symbol.for('learning-hub.pinned-sender')
@@ -29,4 +36,37 @@ export function setPinnedSender(fn: PinnedSender | null): void {
 /** The registered transport, or null when boot never registered one. */
 export function getPinnedSender(): PinnedSender | null {
   return ((globalThis as Record<symbol, unknown>)[KEY] as PinnedSender | undefined) ?? null
+}
+
+/**
+ * Deliver one stored webhook or automation payload through the registered pinned transport.
+ *
+ * The delivery layer re-checks the endpoint URL with the host policy before every send, which is a
+ * cheap string refusal; this send is what makes the socket open only to an address that was
+ * resolved and checked, which the string check cannot see. The delivery timeout is the abort.
+ */
+export const pinnedWebhookSender: Sender = async (req) => {
+  const started = Date.now()
+  const send = getPinnedSender()
+  if (!send) return { error: 'blocked', durationMs: Date.now() - started }
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), req.timeoutMs)
+  try {
+    const res = await send(req.url, {
+      method: 'POST',
+      headers: req.headers,
+      body: req.body,
+      redirect: 'manual',
+      signal: controller.signal,
+    })
+    return { status: res.status, durationMs: Date.now() - started }
+  } catch (error) {
+    const name = error instanceof Error ? error.name : 'network'
+    return {
+      error: name === 'AddressRefusedError' ? 'blocked' : name,
+      durationMs: Date.now() - started,
+    }
+  } finally {
+    clearTimeout(timer)
+  }
 }

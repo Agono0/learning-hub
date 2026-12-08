@@ -29,6 +29,12 @@ import { digestStatus, runDigest } from '@/server/digest-run'
 import { pageScope } from '../../pages/_collab'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** Every reason code with its words, in one language. `delivery-error` has no row yet and is included. */
 function reasonMap(language: 'en' | 'ar'): Record<DeliveryReason, string> {
   const map = {} as Record<DeliveryReason, string>
@@ -42,7 +48,7 @@ const hasScope = (req: Request) => new URL(req.url).searchParams.has('workspaceI
 export const GET = withRoute(async (req: Request) => {
   // LH-AUTH: the digest status is the caller's own. `LOCAL_ACTOR_ID` no longer exists, so the
   // reader is the principal instead of a constant that made every caller the same person.
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const prefs = getNotificationPrefs()
   // The daily-cap counter uses the CLIENT's calendar day (its tz offset), so
@@ -82,7 +88,7 @@ const digestActionSchema = z.object({ action: z.enum(['run-if-due', 'send-now'])
 export const POST = withRoute(async (req: Request) => {
   // LH-AUTH: the digest runs for the caller, so one member's send-now cannot deliver another
   // member's waiting comments.
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, digestActionSchema)
   const result = runDigest(pageScope(req, 'content.read'), principal.actorId, {

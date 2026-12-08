@@ -52,7 +52,7 @@ export const BLUEPRINT_STORAGE_KEY_V2 = 'learning-hub.blueprints.v2'
 
 function IssueList({ issues }: { issues: BlueprintIssue[] }) {
   return (
-    <Callout tone="danger" title="This blueprint has problems">
+    <Callout tone="danger" title={t('fbStudio.issues.title')}>
       <ul className="list-disc ps-5" data-testid="blueprint-issues">
         {issues.map((i, n) => (
           <li key={n}>{explainIssue(i)}</li>
@@ -120,7 +120,10 @@ function ParamForm({
             </SelectField>
           )
         return (
-          <label key={key} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
+          <label
+            key={key}
+            className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11"
+          >
             <input
               type="checkbox"
               checked={Boolean(value)}
@@ -156,18 +159,16 @@ function SessionRunner({
   if (session.status !== 'running') {
     const sum = summarizeSession(session)
     return (
-      <Panel title="Session finished" data-testid="session-finished">
+      <Panel title={t('fbStudio.session.finished')} data-testid="session-finished">
         <p className="text-sm">
-          {session.endReason === 'aborted' ? 'Stopped early.' : 'All phases done.'} {sum.steps}{' '}
-          {sum.steps === 1 ? 'step' : 'steps'} completed
-          {sum.skipped > 0 ? `, ${sum.skipped} skipped` : ''}. A phase with rounds counts once per
-          round, so it can appear more than once below.
+          {t('fbStudio.session.summary', { steps: sum.steps, skipped: sum.skipped })}
         </p>
         {sum.scoreAverage !== null && (
           <p className="text-sm" data-testid="session-average">
-            Average score: {sum.scoreAverage}%. This is the mean of the {sum.scoreCount} score
-            {sum.scoreCount === 1 ? '' : 's'} you entered (one per scored step); skipped steps are
-            not counted.
+            {t('fbStudio.session.average', {
+              average: sum.scoreAverage,
+              count: sum.scoreCount,
+            })}
           </p>
         )}
         <ol className="list-decimal space-y-1 ps-5 text-sm">
@@ -191,7 +192,7 @@ function SessionRunner({
             if (r.ok) setLibrary(r.library)
           }}
         >
-          Run again
+          {t('fbStudio.session.runAgain')}
         </Button>
       </Panel>
     )
@@ -231,7 +232,7 @@ function SessionRunner({
       <p className="text-sm">{phase?.instructions}</p>
       {phase?.scored && (
         <TextField
-          label="Score (0-100)"
+          label={t('fbStudio.score.label')}
           type="number"
           min={0}
           max={100}
@@ -241,12 +242,12 @@ function SessionRunner({
       )}
       {error && <Callout tone="danger">{error}</Callout>}
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => finish(false)}>Phase done</Button>
+        <Button onClick={() => finish(false)}>{t('fbStudio.session.phaseDone')}</Button>
         <Button variant="ghost" onClick={() => finish(true)}>
-          Skip
+          {t('fbStudio.session.skip')}
         </Button>
         <Button variant="ghost" onClick={() => update(abortSession(session))}>
-          Stop
+          {t('fbStudio.session.stop')}
         </Button>
       </div>
       {Object.keys(session.counters).length > 0 && (
@@ -272,7 +273,7 @@ export function StorageNotice({
   return (
     <>
       {storage.unreadable && (
-        <Callout tone="warning" title="Saved study methods could not be read">
+        <Callout tone="warning" title={t('fbStudio.saved.readFailed')}>
           <p>
             {storage.status === 'unsupported-version'
               ? 'They were saved by a newer version of the app.'
@@ -283,14 +284,12 @@ export function StorageNotice({
             data in this browser.
           </p>
           <Button variant="secondary" onClick={onReset}>
-            Reset saved data
+            {t('fbStudio.saved.reset')}
           </Button>
         </Callout>
       )}
       {storage.status === 'migrated-v1' && (
-        <Callout tone="success">
-          Your earlier study methods were moved to the new storage format.
-        </Callout>
+        <Callout tone="success">{t('fbStudio.saved.migrated')}</Callout>
       )}
       {storage.dropped > 0 && !storage.unreadable && (
         <Callout tone="warning">
@@ -299,10 +298,8 @@ export function StorageNotice({
         </Callout>
       )}
       {saveFailed && (
-        <Callout tone="danger" title="Could not save">
-          {saveFailed === 'quota'
-            ? 'This browser has no storage space left. Your changes work for now but will be lost when you leave the page. Clear the history below or free browser storage.'
-            : 'This browser blocked saving. Your changes work for now but will be lost when you leave the page.'}
+        <Callout tone="danger" title={t('fbStudio.save.failed')}>
+          {t(saveFailed === 'quota' ? 'fbStudio.save.quota' : 'fbStudio.save.blocked')}
         </Callout>
       )}
     </>
@@ -319,15 +316,13 @@ export function HistoryPanel({
   const [confirm, setConfirm] = useState(false)
   if (history.length === 0)
     return (
-      <Panel title="History" data-testid="history-empty">
-        <p className="text-sm opacity-80">
-          Finished or stopped sessions show up here. Scores are the ones you typed in.
-        </p>
+      <Panel title={t('fbStudio.history.title')} data-testid="history-empty">
+        <p className="text-sm opacity-80">{t('fbStudio.history.empty')}</p>
       </Panel>
     )
   return (
     <Panel
-      title="History"
+      title={t('fbStudio.history.title')}
       data-testid="history"
       actions={
         confirm ? (
@@ -339,23 +334,20 @@ export function HistoryPanel({
                 setConfirm(false)
               }}
             >
-              Yes, clear history
+              {t('fbStudio.history.clearConfirm')}
             </Button>
             <Button variant="ghost" onClick={() => setConfirm(false)}>
-              Keep
+              {t('fbStudio.history.keep')}
             </Button>
           </>
         ) : (
           <Button variant="ghost" onClick={() => setConfirm(true)}>
-            Clear history
+            {t('fbStudio.history.clear')}
           </Button>
         )
       }
     >
-      <p className="text-xs opacity-70">
-        Every score is self-reported: you typed it in. Newest first, last {history.length} kept (up
-        to 200).
-      </p>
+      <p className="text-xs opacity-70">{t('fbStudio.history.note', { count: history.length })}</p>
       <ul className="space-y-2">
         {history.slice(0, 20).map((h) => (
           <li key={h.id} className="rounded-lg border p-2 text-sm" data-testid="history-entry">
@@ -392,7 +384,7 @@ export function HistoryPanel({
           </li>
         ))}
       </ul>
-      {history.length > 20 && <p className="text-xs opacity-70">Showing the newest 20.</p>}
+      {history.length > 20 && <p className="text-xs opacity-70">{t('fbStudio.history.newest')}</p>}
     </Panel>
   )
 }
@@ -535,14 +527,14 @@ export function BlueprintStudio() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Study blueprints"
-        subtitle="Define a study method as a small JSON file, install it, and run it step by step."
+        title={t('fbStudio.library.title')}
+        subtitle={t('fbStudio.library.subtitle')}
         icon={<BookOpenCheck className="h-5 w-5" aria-hidden />}
       />
 
       <StorageNotice storage={storage} saveFailed={saveFailed} onReset={resetStored} />
 
-      <Panel title="Starter methods">
+      <Panel title={t('fbStudio.library.starters')}>
         <div className="grid gap-3 md:grid-cols-3">
           {SAMPLE_BLUEPRINTS.map((bp) => (
             <div
@@ -568,29 +560,33 @@ export function BlueprintStudio() {
         </div>
       </Panel>
 
-      <Panel title="Install your own">
+      <Panel title={t('fbStudio.library.install')}>
         <TextArea
-          label="Blueprint JSON"
-          hint="Validated before install. See docs/study-blueprints.md for the format."
+          label={t('fbStudio.library.jsonLabel')}
+          hint={t('fbStudio.library.jsonHint')}
           rows={6}
           value={paste}
           onChange={(e) => setPaste(e.target.value)}
           placeholder='{ "schemaVersion": 1, "id": "my-method", ... }'
         />
         <Button onClick={installPasted} disabled={paste.trim() === ''}>
-          Validate and install
+          {t('fbStudio.library.validate')}
         </Button>
         {issues && <IssueList issues={issues} />}
         {notice && <Callout tone="success">{notice}</Callout>}
       </Panel>
 
       {!loaded ? null : library.installed.length === 0 ? (
-        <EmptyState title="No methods installed yet">
-          Install a starter method above to run it.
+        <EmptyState title={t('fbStudio.library.emptyTitle')}>
+          {t('fbStudio.library.emptyBody')}
         </EmptyState>
       ) : (
-        <Panel title="Installed methods">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('fbStudio.methods.installed')}>
+        <Panel title={t('fbStudio.library.installed')}>
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label={t('fbStudio.methods.installed')}
+          >
             {library.installed.map((b) => (
               <Button
                 key={b.id}
@@ -646,10 +642,10 @@ export function BlueprintStudio() {
                         setUndoRemoved({ blueprint: removed, session: removedSession })
                       }}
                     >
-                      Confirm uninstall
+                      {t('fbStudio.library.uninstallConfirm')}
                     </Button>
                     <Button variant="ghost" onClick={() => setConfirmingUninstall(false)}>
-                      Keep it
+                      {t('fbStudio.library.keepIt')}
                     </Button>
                   </>
                 ) : (
@@ -661,7 +657,7 @@ export function BlueprintStudio() {
                       setConfirmingUninstall(true)
                     }}
                   >
-                    Uninstall
+                    {t('fbStudio.library.uninstall')}
                   </Button>
                 )}
               </div>
@@ -690,7 +686,7 @@ export function BlueprintStudio() {
                         setUndoRemoved(null)
                       }}
                     >
-                      Undo
+                      {t('fbStudio.library.undo')}
                     </Button>
                   </span>
                 </Callout>

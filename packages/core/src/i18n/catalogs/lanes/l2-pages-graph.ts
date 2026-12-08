@@ -5,8 +5,10 @@
  */
 export const en: Record<string, string> = {
   'comments.body.empty': 'This comment is empty.',
-  'comments.body.limit': 'A comment is at most {limit} characters.',
-  'comments.thread.limit': 'A thread holds at most {limit} comments.',
+  'comments.body.limit':
+    'A comment is at most {limit, plural, one {# character} other {# characters}}.',
+  'comments.thread.limit':
+    'A thread holds at most {limit, plural, one {# comment} other {# comments}}.',
   'comments.anchor.empty': 'Select text to comment on.',
   'comments.deleted-stub': 'This comment was deleted.',
   'comments.reply.missing': 'The comment you are replying to is gone.',
@@ -42,16 +44,19 @@ export const en: Record<string, string> = {
     'Restore inheritance and change {count, plural, zero {no rows} one {# row} two {# rows} few {# rows} many {# rows} other {# rows}}?',
   'share.inheritance.broken-line': 'This page no longer follows its parent page.',
   'share.link.vault-blocks-anyone':
-    'This page holds a private vault item, so it cannot be opened by link.',
+    'This page holds a Secrets item, so it cannot be opened by link.',
   'share.link.anyone-warning':
     'Anyone with this link can open the page. The link can be forwarded.',
   'share.link.state-unavailable': 'That link state is not available for this page.',
   'share.link.role-not-allowed': 'A link can grant view or comment, never edit.',
-  'access.request.note-too-long': 'Keep the note to {max} characters.',
+  'access.request.note-too-long':
+    'Keep the note to {max, plural, one {# character} other {# characters}}.',
   'access.request.already-open': 'You already have a request waiting on this page.',
-  'access.request.cooldown': 'You can ask again {hours} hours after a refusal.',
+  'access.request.cooldown':
+    'You can ask again {hours, plural, one {# hour} other {# hours}} after a refusal.',
   'access.request.closed': 'Someone already decided this request.',
-  'access.request.expired': 'This request expired after {days} days.',
+  'access.request.expired':
+    'This request expired after {days, plural, one {# day} other {# days}}.',
   'guest.badge':
     'Guest, {count, plural, zero {no pages} one {# page} two {# pages} few {# pages} many {# pages} other {# pages}}',
   'guest.level-not-allowed':
@@ -222,7 +227,7 @@ export const en: Record<string, string> = {
   'canvas.node.label': 'Canvas item: {text}',
   'canvas.node.untitled': 'untitled',
   'canvas.node.hint': 'Move this item with the arrow keys; hold Shift for a bigger step.',
-  'canvas.views.cap': 'You can save up to {cap} views per canvas.',
+  'canvas.views.cap': 'You can save up to {cap, plural, one {# view} other {# views}} per canvas.',
   'tags.title': 'Tags',
   'tags.empty': 'No tags yet. Create the first one.',
   'tags.create.name': 'Tag name',
@@ -263,6 +268,27 @@ export const en: Record<string, string> = {
   'graph.history.load-failed': 'The history could not be read.',
   'graph.history.counts': '{nodes} pages · {links} links',
   'search.scope.label': 'Search in',
+
+  // /search kind chips: one label per hit kind, the same map on the palette, /search and the
+  // scope selector's fallback (SEARCH_KIND_LABELS in core stays the English fallback).
+  'search.kind.task': 'Tasks',
+  'search.kind.note': 'Notes',
+  'search.kind.card': 'Cards',
+  'search.kind.lesson': 'Lessons',
+  'search.kind.highlight': 'Highlights',
+  'search.kind.idea': 'Ideas',
+  'search.kind.journal': 'Journal',
+  'search.kind.quote': 'Quotes',
+  'search.kind.source': 'Reading',
+  'search.kind.project': 'Projects',
+  'search.kind.mindmap': 'Mind Maps',
+  'search.kind.canvas': 'Canvases',
+  'search.kind.palace': 'Palaces',
+  'search.kind.goal': 'Goals',
+  'search.kind.habit': 'Habits',
+  'search.kind.capture': 'Captures',
+  'search.kind.sq3r': 'SQ3R',
+  'search.kind.chat': 'Tutor chats',
   // /search scope names (#2573)
   'search.scope.all': 'All',
   'search.scope.all-kinds': 'All kinds overview',
@@ -431,7 +457,8 @@ export const en: Record<string, string> = {
   'duplicate.item.viewers': 'Viewers',
   'duplicate.error.not-found': 'That page is gone.',
   'duplicate.error.target-not-found': 'The chosen place is gone.',
-  'duplicate.error.too-large': 'More than {limit} pages cannot be duplicated at once.',
+  'duplicate.error.too-large':
+    'More than {limit, plural, one {# page} other {# pages}} cannot be duplicated at once.',
   'duplicate.error.too-deep': 'The copy would sit too deep in the page tree.',
   'duplicate.error.generic': 'The page could not be duplicated. Nothing was changed.',
   'insights.title': 'Page insights',
@@ -467,7 +494,8 @@ export const en: Record<string, string> = {
   'collections.count.one': '1 note',
   'collections.delete': 'Delete collection',
   'collections.delete.confirm': 'Delete',
-  'collections.description.too-long': 'A description is at most {limit} characters.',
+  'collections.description.too-long':
+    'A description is at most {limit, plural, one {# character} other {# characters}}.',
   'collections.drag.hint': 'Drag to reorder the list',
   'collections.empty': 'No collections yet',
   'collections.empty.hint': 'Create a list, then add notes from any note.',
@@ -478,7 +506,8 @@ export const en: Record<string, string> = {
     '{count, plural, zero {no notes you cannot read} one {# note you cannot read} two {# notes you cannot read} few {# notes you cannot read} many {# notes you cannot read} other {# notes you cannot read}}',
   'collections.loading': 'Loading collections…',
   'collections.name.empty': 'Give the collection a name.',
-  'collections.name.too-long': 'A name is at most {limit} characters.',
+  'collections.name.too-long':
+    'A name is at most {limit, plural, one {# character} other {# characters}}.',
   'collections.new.button': 'New collection',
   'collections.new.description': 'Description (optional)',
   'collections.new.placeholder': 'Name a new collection…',

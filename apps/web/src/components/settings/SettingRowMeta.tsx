@@ -11,7 +11,12 @@
  * The view is presentational so the rendered sentences can be tested without a store.
  */
 import React from 'react'
-import { SETTINGS_REGISTRY, settingDescription, type SettingDef, type SettingValue } from '@learning-hub/core/settings/registry'
+import {
+  SETTINGS_REGISTRY,
+  settingDescription,
+  type SettingDef,
+  type SettingValue,
+} from '@learning-hub/core/settings/registry'
 import { explainSetting, type PreviewKind } from '@learning-hub/core/discover/explain'
 import {
   resolveFollowChoice,
@@ -30,7 +35,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 type T = (key: string, params?: Record<string, string | number>) => string
 
 /** What the operating system asks for, read from media queries. Empty until mounted. */
-export function useSystemPreferences(): Partial<Record<SystemSource, boolean>> {
+function useSystemPreferences(): Partial<Record<SystemSource, boolean>> {
   const [values, setValues] = React.useState<Partial<Record<SystemSource, boolean>>>({})
   React.useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
@@ -61,7 +66,7 @@ export interface RowMetaInput {
 }
 
 /** The follow/override sentence for a row, or null when it has no system counterpart. */
-export function followSentence(
+function followSentence(
   def: SettingDef,
   value: SettingValue,
   system: Partial<Record<SystemSource, boolean>>,
@@ -72,11 +77,7 @@ export function followSentence(
   return { state, text: t(state.labelKey) }
 }
 
-export function ParentReason({
-  def,
-  t,
-  parentValue,
-}: Pick<RowMetaInput, 'def' | 't' | 'parentValue'>) {
+function ParentReason({ def, t, parentValue }: Pick<RowMetaInput, 'def' | 't' | 'parentValue'>) {
   if (!def.dependsOn) return null
   const dependency = { child: def.id, parent: def.dependsOn, childValue: '' }
   const state = childState(dependency, parentValue === false ? 'off' : 'on')
@@ -93,7 +94,7 @@ export function ParentReason({
   )
 }
 
-export function SettingPreview({
+function SettingPreview({
   kind,
   def,
   value,
@@ -140,7 +141,7 @@ export function SettingPreview({
 }
 
 /** The explanation block under a row's control. */
-export function SettingRowMetaView({ def, value, t, parentValue, system = {} }: RowMetaInput) {
+function SettingRowMetaView({ def, value, t, parentValue, system = {} }: RowMetaInput) {
   const explanation = explainSetting(def, value)
   const words = { on: t('a16.state.on'), off: t('a16.state.off') }
   const follow = followSentence(def, value, system, t)

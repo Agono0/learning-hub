@@ -23,14 +23,23 @@ const post = (body: unknown, headers: Record<string, string> = ownerHeaders()) =
     }),
   )
 
+/**
+ * The shape the browser's queue stores and posts (#7569): `apps/web/src/lib/offline-queue.ts` keeps
+ * what a replay needs, not what this view reads, and the route translates between the two.
+ *
+ * This fixture used to post the view's own shape - `kind`, `itemId`, `createdAtMs` - which the app
+ * never sends. The suite stayed green while the boundary dropped every real entry and the panel read
+ * "Nothing is waiting". Posting the browser's shape is what makes these assertions fail against that
+ * code.
+ */
 const entry = {
   id: 'w-1',
-  kind: 'review.submit',
-  itemId: 'card-9',
-  payload: { grade: 'good' },
-  createdAtMs: 1_700_000_000_000,
+  path: '/api/cards/card-9/review',
+  method: 'POST',
+  body: { grade: 'good' },
+  createdAt: 1_700_000_000_000,
   attempts: 0,
-  state: 'pending' as const,
+  label: 'card.grade',
 }
 
 describe('/api/platform/runtime', () => {
@@ -111,6 +120,26 @@ describe('/api/platform/runtime', () => {
     expect(body.ok).toBe(true)
     expect(body.view.counts.pending).toBe(1)
     expect(body.view.rows.map((r) => r.id)).toEqual(['w-1'])
+  })
+
+  // The check stays strict: an entry with no path, and one whose method the queue never stores,
+  // are not queued writes and must not be shown as any.
+  it('drops an entry that is not a queued write', async () => {
+    const res = await post({
+      action: 'outbox',
+      queue: [
+        { id: 'w-2', method: 'POST', createdAt: 1_700_000_000_000 },
+        { id: 'w-3', path: '/api/pages/1', method: 'GET', createdAt: 1_700_000_000_000 },
+      ],
+      connection: 'offline',
+      nowMs: 1_700_000_100_000,
+    })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      view: { counts: { pending: number; failed: number }; rows: unknown[] }
+    }
+    expect(body.view.counts).toEqual({ pending: 0, failed: 0 })
+    expect(body.view.rows).toEqual([])
   })
 
   it('plans a drain and then applies its results', async () => {

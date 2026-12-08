@@ -108,11 +108,12 @@ export interface NavItem {
   label: string
   icon: LucideIcon
   /**
-   * Offered only when the screen behind it can resolve what it needs for this viewer. Two entries
-   * set it, `/settings/admin` and `/settings/operator`, and both act on a workspace that comes from
-   * `GET /api/workspaces`, which is owner-only (`src/lib/auth.ts`); `/api/operator/actions` refuses
-   * a member session outright (`actor_not_owner`). For anyone else the entry opens a screen whose
-   * every read refuses. See {@link navForViewer}.
+   * Offered only when the screen behind it can resolve what it needs for this viewer. Every
+   * destination whose routes refuse a member session is marked: `GET /api/workspaces` is owner-only
+   * (`src/lib/auth.ts`), `/api/operator/actions` refuses a member outright (`actor_not_owner`), and
+   * the rest were found by driving all 359 endpoints these destinations call with a real editor
+   * session (#6794). For anyone else the entry opens a screen whose every read refuses. See
+   * {@link navForViewer}.
    */
   ownerOnly?: boolean
   /**
@@ -167,6 +168,10 @@ export const NAV: NavGroup[] = [
         icon: Route,
         shortLabel: 'Path',
       },
+      // A member reads the changelog and files wrong-answer reports: `POST /api/course-authoring`
+      // admits a member for `feedback.send`, `feedback.withdraw`, `itemReport.send` and
+      // `itemReport.seen`, and the read behind both screens passes `allowMember` (#7600). Authoring
+      // the course stays the owner's, which is the route's owner-only default.
       {
         href: '/course-authoring/changelog',
         label: 'Course changelog',
@@ -180,11 +185,16 @@ export const NAV: NavGroup[] = [
         shortLabel: 'Report',
       },
       // Audit #3100: hand-marking had no entry point, so the screen was reachable only by path.
+      // Gated by the capability the work needs rather than by `ownerOnly` (#7600): this screen reads
+      // the course the author saved in this browser and calls no route, so there is nothing for a
+      // request to refuse and `ownerOnly` would claim otherwise. The row says whose work hand-marking
+      // is - a course's staff - which is the question the nav can actually answer.
       {
         href: '/course-authoring/hand-marks',
         label: 'Hand marks',
         icon: PenTool,
         shortLabel: 'Marks',
+        capability: 'courses.staff',
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       { href: '/bookmarks', label: 'Bookmarks', icon: BookOpen },
@@ -510,7 +520,7 @@ export const NAV: NavGroup[] = [
       { href: '/search', label: 'Search', icon: SearchIcon },
       { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
-      { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
+      { href: '/notes/paths', label: 'Note paths', icon: ListOrdered, ownerOnly: true },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       // Audit #3099: the comment inbox was a page with no entry anywhere in the app.
       { href: '/comments', label: 'Comments', icon: MessageSquare },
@@ -529,7 +539,13 @@ export const NAV: NavGroup[] = [
       { href: '/triage', label: 'Highlight triage', icon: ListFilter, shortLabel: 'Triage' },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
-      { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
+      {
+        href: '/share/plan',
+        label: 'Share a plan',
+        icon: Share2,
+        shortLabel: 'Share',
+        ownerOnly: true,
+      },
       { href: '/share/bulk', label: 'Share several pages', icon: Share2, shortLabel: 'Bulk share' },
       { href: '/graph', label: 'Graph', icon: Network },
       // Audit #2547: the skill graph editor had a route title and no way in.
@@ -665,7 +681,13 @@ export const NAV: NavGroup[] = [
       { href: '/ideas', label: 'Ideas', icon: Lightbulb },
       { href: '/quotes', label: 'Quotes', icon: Quote },
       { href: '/analytics', label: 'Analytics', icon: Route },
-      { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
+      {
+        href: '/automations',
+        label: 'Automations',
+        icon: Zap,
+        shortLabel: 'Automate',
+        ownerOnly: true,
+      },
       { href: '/sites', label: 'Sites', icon: Globe, shortLabel: 'Sites' },
       { href: '/exports', label: 'Exports', icon: FileDown },
       {
@@ -692,7 +714,7 @@ export const NAV: NavGroup[] = [
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
       { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
-      { href: '/private-vault', label: 'Private vault', icon: KeyRound },
+      { href: '/secrets', label: 'Secrets', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText, capability: 'audit.read' },
       // MXP-001 and 15.09: the members screen and the settings admin console were reachable only
       // by typing the path. Both are entries now, and AppShell expands the group that holds the
@@ -708,14 +730,26 @@ export const NAV: NavGroup[] = [
         capability: 'audit.read',
       },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
-      { href: '/access/grants', label: 'Access grants', icon: ShieldCheck, shortLabel: 'Grants' },
+      {
+        href: '/access/grants',
+        label: 'Access grants',
+        icon: ShieldCheck,
+        shortLabel: 'Grants',
+        ownerOnly: true,
+      },
       { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck, ownerOnly: true },
-      { href: '/settings/security', label: 'Security', icon: ShieldCheck },
-      { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
+      { href: '/settings/security', label: 'Security', icon: ShieldCheck, ownerOnly: true },
+      { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone, ownerOnly: true },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
-      { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
+      { href: '/file-quarantine', label: 'Held files', icon: FileWarning, ownerOnly: true },
       { href: '/settings', label: 'Settings', icon: Settings },
-      { href: '/settings/developer', label: 'Developer', icon: KeyRound },
+      // Owner-only, like the operator console above it: the panels behind these six screens ask
+      // routes that admit no member session at all (`handlers/workspaces`, `sync`,
+      // `telemetry/policy`, `vault/log-policy`, `vault/metadata-policy`), so an editor, a commenter
+      // and an admin seat all reach a refusal. A capability row in `NAV_DESTINATION_CAPABILITIES`
+      // is right once one of those routes grows `allowMember` and a workspace predicate; today the
+      // gate is ownership, and saying so is the only honest entry.
+      { href: '/settings/developer', label: 'Developer', icon: KeyRound, ownerOnly: true },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
       { href: '/settings/operator', label: 'Operator console', icon: ServerCog, ownerOnly: true },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
@@ -729,7 +763,12 @@ export const NAV: NavGroup[] = [
       // beside Account, the screen that would send someone here.
       { href: '/settings/account-deletion', label: 'Delete account', icon: ShieldOff },
       { href: '/settings/browser', label: 'Browser support', icon: Globe },
-      { href: '/settings/compliance', label: 'Compliance checklist', icon: ShieldCheck },
+      {
+        href: '/settings/compliance',
+        label: 'Compliance checklist',
+        icon: ShieldCheck,
+        ownerOnly: true,
+      },
       // Audit #2751: the paired-devices screen had no nav entry.
       { href: '/settings/devices', label: 'Paired devices', icon: Smartphone },
       { href: '/settings/direction', label: 'Text direction', icon: Compass },
@@ -742,8 +781,8 @@ export const NAV: NavGroup[] = [
       // The sub-processor list is public to every member, and until this entry existed nothing
       // in the app linked to it, so the page was unreachable however finished it was.
       { href: '/settings/sub-processors', label: 'Sub-processors', icon: ServerCog },
-      { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
-      { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
+      { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText, ownerOnly: true },
+      { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye, ownerOnly: true },
       { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
       // The widget creator: where a home-screen widget's rows, accent, theme and cadence are chosen.
       {
@@ -752,9 +791,9 @@ export const NAV: NavGroup[] = [
         icon: LayoutGrid,
         shortLabel: 'Widgets',
       },
-      { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
+      { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff, ownerOnly: true },
       { href: '/settings/deletions', label: 'Deletions', icon: ScrollText },
-      { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
+      { href: '/settings/telemetry', label: 'Telemetry', icon: Radio, ownerOnly: true },
       { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },
       // Audit #3121: the glossary was reachable only by URL; it is the reference that answers
       // the vocabulary the rest of these screens use.
@@ -804,8 +843,11 @@ export function navForViewer(
       (item) =>
         (adminConsoleReachable || item.ownerOnly !== true) &&
         // A gated destination is offered only to a viewer whose powers include its capability; the
-        // table lives in core and is the same one the screen's route asks.
-        (!item.capability || destinationVisible(held, item.href)),
+        // table lives in core and is the same one the screen's route asks. Asked for every entry,
+        // not only the ones that spell a capability out: the table carries area prefixes too
+        // (#6794), and `item.capability` is set on four entries while the areas it names are whole
+        // sections of the nav.
+        destinationVisible(held, item.href),
     ),
   })).filter((group) => group.items.length > 0)
 }

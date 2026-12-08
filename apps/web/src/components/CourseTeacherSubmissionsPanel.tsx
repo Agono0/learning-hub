@@ -13,6 +13,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export interface TeacherSubmissionRow {
   id: number
@@ -261,7 +262,7 @@ export function CourseTeacherSubmissionsPanel({
             </label>
             <label className="field-grow space-y-1 text-xs text-faint">
               {t.t('l9.tch.extension')} · {t.t('l9.tch.newDue')}
-              <input
+              <TemporalInput
                 type="datetime-local"
                 value={newDue}
                 onChange={(e) => setNewDue(e.target.value)}

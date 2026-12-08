@@ -21,6 +21,12 @@ import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
 const entrySchema = z.object({
   pattern: z.string().trim().min(1).max(BLOCKLIST_LIMITS.entryMaxLength),
   scope: z.enum(['host', 'suffix']).optional(),
@@ -45,8 +51,8 @@ function conflicts(entries: BlockRow[]) {
 
 /** GET /api/focus/blocklist — the list, the busiest blocked hosts and any allowlist conflicts. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const entries = listBlockEntries()
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const entries = listBlockEntries({ actorId: principal.actorId })
   return Response.json({
     ok: true,
     entries,
@@ -57,14 +63,14 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/focus/blocklist — add one entry. 409 when it is already on the list. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, entrySchema)
-  const result = addBlockEntry(body)
+  const result = addBlockEntry(body, { actorId: principal.actorId })
   if (!result.ok) {
     const status = result.error === 'duplicate' ? 409 : 400
     return Response.json({ ok: false, error: result.error }, { status })
   }
-  const entries = listBlockEntries()
+  const entries = listBlockEntries({ actorId: principal.actorId })
   return Response.json(
     { ok: true, entry: result.entry, conflicts: conflicts(entries) },
     { status: 201 },
@@ -73,9 +79,9 @@ export const POST = withRoute(async (req: Request) => {
 
 /** PUT /api/focus/blocklist — replace the whole list in one transaction. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, replaceSchema)
-  const result = replaceBlockEntries(body.entries)
+  const result = replaceBlockEntries(body.entries, { actorId: principal.actorId })
   if (!result.ok) return Response.json({ ok: false, errors: result.errors }, { status: 422 })
   return Response.json({ ok: true, entries: result.entries, conflicts: conflicts(result.entries) })
 })

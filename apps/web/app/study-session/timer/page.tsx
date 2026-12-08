@@ -34,6 +34,7 @@ import {
 import { formatDate, formatTime } from '@learning-hub/core/i18n'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatAppElapsed } from '@/lib/format'
 import { MotionSurface } from '@/motion'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
@@ -70,12 +71,9 @@ function todayRange(): { from: string; to: string } {
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, Math.round(Number.isFinite(n) ? n : min)))
 
-/** mm:ss for the countdown. */
+/** mm:ss for the countdown, in the reader's own digits. */
 function clock(ms: number): string {
-  const total = Math.ceil(ms / 1000)
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+  return formatAppElapsed(Math.ceil(ms / 1000))
 }
 
 export default function StudyTimerPage() {

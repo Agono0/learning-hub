@@ -14,6 +14,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../../tasks/_shared'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** GET /api/tasks/[id]/attachments. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req, { capability: 'content.read' })

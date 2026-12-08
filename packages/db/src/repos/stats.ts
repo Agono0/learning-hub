@@ -10,11 +10,13 @@
  * `NOT EXISTS revlog_undos` exclusion inside the tallies is THE undo
  * semantics (ADR 0004) — never hand-write that clause again.
  */
-import { and, asc, eq, lte, sql } from 'drizzle-orm'
+import { and, asc, eq, isNull, lte, sql } from 'drizzle-orm'
 import { notUndoneReview } from './cards'
 import { dayKey } from '@learning-hub/core/streaks'
 import { forecastNext30Days } from '@learning-hub/core/fsrs'
 import { getDb, type LearningHubDB } from '../client'
+import type { ContentScope } from './content-scope'
+import { installHoldsOneSeat, seatDueAtMost } from './card-learner-state'
 import { cards, decks, streaks, xpEvents } from '../schema'
 
 /** Options every function here accepts (tests may inject a database handle). */
@@ -25,16 +27,58 @@ export interface StatsQueryOptions {
   offsetMinutes?: number
   /** Override the database handle (tests). */
   database?: LearningHubDB
+  /**
+   * Whose rows to count (#7089). Omitted means every workspace, which is what the CLI, the headless
+   * server and MCP ask for because they have no request to take a workspace from; a route passes the
+   * caller's scope and gets that workspace's rows, with null meaning the install's own content.
+   */
+  scope?: ContentScope
+  /**
+   * Whose due dates to count, by seat (#6794). Omitted counts the install's own schedule, which is
+   * what the CLI, the headless server and MCP ask for. A route that shows a member their own number
+   * passes their seat, because a card they have never graded is due for them even when the install
+   * scheduled it months out.
+   */
+  seat?: string | null
 }
+
+/**
+ * The cards that belong to a scope.
+ *
+ * A null workspace is the install's own content: a single-device install holds no workspace row and
+ * its cards carry null, so null matches null rather than matching nothing - `eq(column, null)`
+ * compiles and never matches, which is the quiet way to lose every row.
+ */
+const sameCardWorkspace = (workspaceId: string | null) =>
+  workspaceId === null ? isNull(cards.workspaceId) : eq(cards.workspaceId, workspaceId)
+
+/**
+ * The decks that belong to a scope, by the same null rule: a deck written before decks carried a
+ * workspace belongs to the install, so null matches null rather than matching nothing.
+ *
+ * `getDeckSummaries` declared `scope` and never applied it, so a member's deck list was every
+ * workspace's decks while the option that would have separated them sat unread (#7089, #6794).
+ */
+const sameDeckWorkspace = (workspaceId: string | null) =>
+  workspaceId === null ? isNull(decks.workspaceId) : eq(decks.workspaceId, workspaceId)
 
 /** Count of unsuspended cards due at `now` (the due-queue size). */
 export function getDueCardCount(options: StatsQueryOptions = {}): number {
   const db = options.database ?? getDb()
   const now = (options.now ?? new Date()).toISOString()
+  const seat = options.seat ?? null
   const [row] = db
     .select({ count: sql<number>`count(*)` })
     .from(cards)
-    .where(and(lte(cards.due, now), eq(cards.suspended, false)))
+    .where(
+      and(
+        seat === null
+          ? lte(cards.due, now)
+          : seatDueAtMost({ seat, upperIso: now, singleSeat: installHoldsOneSeat(db) }),
+        eq(cards.suspended, false),
+        options.scope ? sameCardWorkspace(options.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
   return Number(row?.count ?? 0)
 }
@@ -45,7 +89,13 @@ export function getNewCardCount(options: StatsQueryOptions = {}): number {
   const [row] = db
     .select({ count: sql<number>`count(*)` })
     .from(cards)
-    .where(and(eq(cards.state, 0), eq(cards.suspended, false)))
+    .where(
+      and(
+        eq(cards.state, 0),
+        eq(cards.suspended, false),
+        options.scope ? sameCardWorkspace(options.scope.workspaceId) : undefined,
+      ),
+    )
     .all()
   return Number(row?.count ?? 0)
 }
@@ -75,6 +125,13 @@ export function getTodayReviewTallies(options: StatsQueryOptions = {}): TodayRev
     FROM revlog
     WHERE substr(reviewed_at, 1, 10) = ${day}
       AND ${notUndoneReview(sql`revlog.id`)}
+      AND ${
+        options.scope
+          ? options.scope.workspaceId === null
+            ? sql`revlog.workspace_id IS NULL`
+            : sql`revlog.workspace_id = ${options.scope.workspaceId}`
+          : sql`1 = 1`
+      }
   `)
   return {
     day,
@@ -91,13 +148,46 @@ export interface TrueRetention {
   retention_pct: number | null
 }
 
-/** True retention (never an editable number — computed by SQL over revlog). */
+/**
+ * True retention (never an editable number — computed by SQL over revlog).
+ *
+ * Without a scope this reads `v_true_retention` itself, which is what the CLI, the headless server,
+ * MCP and the digest ask for. With a scope it runs the same aggregate inline, because the view has no
+ * workspace column to filter on: the three expressions below are the view's own definition
+ * (`packages/db/src/client.ts`, the `CREATE VIEW v_true_retention` statement) plus the scope
+ * predicate, so a scoped number and the install-wide one are the same rule over different rows.
+ *
+ * The scope became answerable once migration 786 backfilled `revlog.workspace_id` from the card each
+ * row graded (#7771). Before it, scoping here would have dropped every pre-expand row and made a
+ * member's retention quietly smaller than the truth.
+ */
 export function getTrueRetention(options: StatsQueryOptions = {}): TrueRetention {
   const db = options.database ?? getDb()
-  const rows = db.all<{ total: number; retained: number; retention_pct: number }>(
-    sql`SELECT total, retained, retention_pct FROM v_true_retention`,
-  )
-  return rows[0] ?? { total: 0, retained: 0, retention_pct: null }
+  const scope = options.scope
+  if (!scope) {
+    const rows = db.all<{ total: number; retained: number; retention_pct: number }>(
+      sql`SELECT total, retained, retention_pct FROM v_true_retention`,
+    )
+    return rows[0] ?? { total: 0, retained: 0, retention_pct: null }
+  }
+  const [row] = db.all<{ total: number | null; retained: number | null; retention_pct: number | null }>(sql`
+    SELECT count(*) AS total,
+           sum(CASE WHEN rating > 1 THEN 1 ELSE 0 END) AS retained,
+           round(100.0 * sum(CASE WHEN rating > 1 THEN 1 ELSE 0 END) / count(*), 1) AS retention_pct
+    FROM revlog
+    WHERE state >= 2
+      AND ${notUndoneReview(sql`revlog.id`)}
+      AND ${
+        scope.workspaceId === null
+          ? sql`revlog.workspace_id IS NULL`
+          : sql`revlog.workspace_id = ${scope.workspaceId}`
+      }
+  `)
+  return {
+    total: Number(row?.total ?? 0),
+    retained: Number(row?.retained ?? 0),
+    retention_pct: row?.retention_pct ?? null,
+  }
 }
 
 /** The 30-day due forecast (`forecastNext30Days` over unsuspended card due dates). */
@@ -108,6 +198,7 @@ export function getDueForecast(
   const dueRows = db
     .select({ due: cards.due, suspended: cards.suspended })
     .from(cards)
+    .where(options.scope ? sameCardWorkspace(options.scope.workspaceId) : undefined)
     .limit(5000)
     .all()
   return forecastNext30Days(dueRows.filter((r) => !r.suspended).map((r) => ({ due: r.due })))
@@ -282,6 +373,7 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
     })
     .from(decks)
     .leftJoin(cards, eq(cards.deckId, decks.id))
+    .where(options.scope ? sameDeckWorkspace(options.scope.workspaceId) : undefined)
     .groupBy(decks.id)
     .orderBy(asc(decks.name))
     .all()

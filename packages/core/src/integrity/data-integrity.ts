@@ -20,6 +20,8 @@
  * deleting their block to make a report go green is the wrong fix, so that one is reported only.
  */
 
+import type { RepairKind } from './repair'
+
 /** The most rows one repair run acts on, so a repair is a step and not a sweep (REL-1004 rule 2). */
 export const DATA_INTEGRITY_LIMIT = 200
 
@@ -31,6 +33,7 @@ export type IntegrityCheckId =
   | 'orphan-bullets'
   | 'dangling-note-links'
   | 'broken-relation-cell'
+  | 'stale-link-index'
 
 /** A repair deletes or rewrites rows; a report says what is wrong and leaves it alone. */
 export type IntegrityCheckMode = 'repair' | 'report'
@@ -40,27 +43,55 @@ export interface IntegrityCheckDefinition {
   readonly mode: IntegrityCheckMode
   /** The table a repair writes, for the reader of a log line. Absent on a report-only check. */
   readonly repairs?: string
+  /**
+   * The repair kind a finding takes (#4859). One action per kind, in code and not in a payload
+   * (REL-1004 rule 1), so this is the only place a caller can learn which action a check runs:
+   * `planRepair` refuses a kind it does not know, and a report-only check has none.
+   */
+  readonly repairKind?: RepairKind
 }
 
 /** The checks this screen runs, in the order it shows them: what costs disk first. */
 export const INTEGRITY_CHECKS: readonly IntegrityCheckDefinition[] = [
-  { id: 'orphan-bytes', mode: 'repair', repairs: 'workspace_file_blobs' },
+  { id: 'orphan-bytes', mode: 'repair', repairs: 'workspace_file_blobs', repairKind: 'orphan' },
   { id: 'broken-embed', mode: 'report' },
-  { id: 'stale-search-rows', mode: 'repair', repairs: 'page_search_index' },
-  { id: 'orphan-embeddings', mode: 'repair', repairs: 'embeddings' },
-  { id: 'orphan-bullets', mode: 'repair', repairs: 'note_bullets' },
-  { id: 'dangling-note-links', mode: 'repair', repairs: 'note_links' },
+  {
+    id: 'stale-search-rows',
+    mode: 'repair',
+    repairs: 'page_search_index',
+    repairKind: 'count-mismatch',
+  },
+  { id: 'orphan-embeddings', mode: 'repair', repairs: 'embeddings', repairKind: 'orphan' },
+  { id: 'orphan-bullets', mode: 'repair', repairs: 'note_bullets', repairKind: 'orphan' },
+  { id: 'dangling-note-links', mode: 'repair', repairs: 'note_links', repairKind: 'orphan' },
   // Reported only, and not because it cannot be fixed: the repair is `repairStoredRelation` from the
   // database relation lane, which points a broken target at a live row or drops it while keeping the
   // other targets in order, and writes through the same cell path the grid uses. This screen counts
   // them and names the ids that call takes; it writes no relation cell.
   { id: 'broken-relation-cell', mode: 'report' },
+  // Reported only. A stale index row is not deleted from here: the repair is `rebuildLinkIndex` in the
+  // link-index lane, which re-parses a page and replaces that page's rows together, so a row this
+  // check calls stale and a row a rebuild would drop cannot disagree. This screen counts them (#4859).
+  { id: 'stale-link-index', mode: 'report' },
 ]
 
 export function integrityCheckDefinition(id: IntegrityCheckId): IntegrityCheckDefinition {
   const found = INTEGRITY_CHECKS.find((check) => check.id === id)
   if (!found) throw new Error(`unknown integrity check: ${id}`)
   return found
+}
+
+/**
+ * The repair kind a check's finding takes, or a throw when the check is report-only.
+ *
+ * Throwing rather than returning undefined is deliberate: a caller that reaches here with a
+ * report-only id is about to write rows the screen promised not to write, and the route refuses
+ * that id before this runs. A silent `undefined` would let the next caller invent a kind.
+ */
+export function integrityRepairKind(id: IntegrityCheckId): RepairKind {
+  const found = integrityCheckDefinition(id)
+  if (!found.repairKind) throw new Error(`check ${id} is report-only and has no repair kind`)
+  return found.repairKind
 }
 
 /** Why rows fell into a check, counted. A check can have more than one reason. */

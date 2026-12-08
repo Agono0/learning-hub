@@ -14,25 +14,31 @@ import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
 import { getReadinessExam } from '@learning-hub/db/repos/readiness'
 import { getSavedExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+import { examInWorkspace, examScope } from '../../_shared'
 import { withRoute } from '@/lib/api'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 function fail(status: number, body: Record<string, unknown>) {
   return Response.json({ ok: false, ...body }, { status })
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const examId = Number(new URL(req.url).searchParams.get('examId'))
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
+  // The drift of a plan is only the caller's business when the exam is theirs (#7089).
+  if (!examInWorkspace(examId, principal)) return fail(404, { error: 'exam not found' })
 
-  const saved = getSavedExamPlan(examId)
+  const saved = getSavedExamPlan(examId, { scope: examScope(principal) })
   if (!saved) return fail(404, { error: 'no saved plan for this exam' })
   const stored = JSON.parse(saved.assumptionsJson) as {
     inputs?: { seenCards: number; meanExamRecall: number; daysLeft: number; perDay: number }
   }
   if (!stored.inputs) return fail(409, { error: 'the saved plan predates drift tracking' })
 
-  const exam = getReadinessExam(examId)
+  const exam = getReadinessExam(examId, undefined, examScope(principal))
   if (!exam) {
     return Response.json({
       ok: true,
@@ -48,6 +54,7 @@ export const GET = withRoute(async (req: Request) => {
     perDay: stored.inputs.perDay,
     minGain: 0.01,
     maxReviewsPerCard: 3,
+    workspaceId: writeScope(principal).workspaceId,
   })
   if (!run.ok) return fail(run.status, { error: run.error })
 

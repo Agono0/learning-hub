@@ -322,8 +322,8 @@ describe('daily study goal (ECO-302)', () => {
     // A refund reuses the purchase reason with an opposite amount, so the
     // closed reason list needed no new member and no schema change.
     expect(COIN_REASONS).toHaveLength(7)
-    expect(() => recordCoinTransaction({ amount: 1, reason: 'made_up_reason' })).toThrow(
-      /Unknown coin reason/,
-    )
+    expect(() =>
+      recordCoinTransaction({ userId: USER, amount: 1, reason: 'made_up_reason' }),
+    ).toThrow(/Unknown coin reason/)
   })
 })

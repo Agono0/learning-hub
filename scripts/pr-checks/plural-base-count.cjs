@@ -8,5 +8,5 @@
  * broke (#3780). As a file it never passes through bash quoting, and the step's log
  * names this path when it fails.
  */
-            const b = require("/tmp/base/scripts/plural-baseline.json")
-            console.log(`base plural findings: ${Object.keys(b).length}`)
+const b = require('/tmp/base/scripts/plural-baseline.json')
+console.log(`base plural findings: ${Object.keys(b).length}`)

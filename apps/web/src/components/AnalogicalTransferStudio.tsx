@@ -309,7 +309,7 @@ export function AnalogicalTransferStudio({
             }`}
           >
             <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
-            <span>FSRS Schema Deck ({fsrsCards.length})</span>
+            <span>{t('s4m.analogy.deck.tab', { count: fsrsCards.length })}</span>
           </button>
         </div>
       </div>
@@ -355,7 +355,7 @@ export function AnalogicalTransferStudio({
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-slate-800 pb-3">
                 <div>
                   <Badge tone="cyan" className="text-10">
-                    Source Base: {currentBase.domainName}
+                    {t('s4m.analogy.base.badge', { domain: currentBase.domainName })}
                   </Badge>
                   <h3 className="mt-1 text-base font-bold text-strong">
                     {currentBase.scenarioTitle}
@@ -370,7 +370,7 @@ export function AnalogicalTransferStudio({
               {/* Base Entities & Interactive Mapping Target Picker */}
               <div className="mt-5">
                 <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                  Base Entities &rarr; Map to Target:
+                  {t('s4m.analogy.base.entities')}
                 </span>
                 <div className="mt-3 space-y-3">
                   {currentBase.entities.map((baseEnt) => {
@@ -453,7 +453,9 @@ export function AnalogicalTransferStudio({
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-slate-800 pb-3">
                 <div>
                   <Badge tone="violet" className="text-10">
-                    Target Goal: {currentSuite.targetProblem.domainName}
+                    {t('s4m.analogy.target.badge', {
+                      domain: currentSuite.targetProblem.domainName,
+                    })}
                   </Badge>
                   <h3 className="mt-1 text-base font-bold text-strong">
                     {currentSuite.targetProblem.scenarioTitle}
@@ -468,7 +470,7 @@ export function AnalogicalTransferStudio({
               {/* Target Entities Display */}
               <div className="mt-5">
                 <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                  Target Domain Entities:
+                  {t('s4m.analogy.target.entities')}
                 </span>
                 <div className="mt-3 space-y-3">
                   {currentSuite.targetProblem.entities.map((targetEnt) => (
@@ -504,8 +506,7 @@ export function AnalogicalTransferStudio({
               <span>{t('s4m.chrome.gentnerPreservation')}</span>
             </h4>
             <p dir="auto" className="mt-1 text-xs text-faint">
-              True analogies preserve systems of relational predicates (causal results, threshold
-              boundaries) rather than isolated objects.
+              {t('s4m.analogy.predicates.body')}
             </p>
 
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -571,7 +572,7 @@ export function AnalogicalTransferStudio({
                 value={schemaText}
                 onChange={(e) => setSchemaText(e.target.value)}
                 disabled={!!currentTelemetry}
-                placeholder="State the underlying principle in abstract terms (e.g., 'Subdivide a large force into multiple sub-threshold fractions so they do not destroy the intervening medium, and synchronize them to converge on the target')..."
+                placeholder={t('s4m.analogy.predicates.placeholder')}
                 rows={3}
                 className="mt-2 w-full rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-950/70 p-3 text-xs text-strong placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
               />
@@ -580,7 +581,7 @@ export function AnalogicalTransferStudio({
             {/* Pre-evaluation confidence: asked before the score is revealed (APT-304). */}
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-secondary">
-                How confident are you in this mapping?
+                {t('s4m.analogy.confidence.prompt')}
               </span>
               {[1, 2, 3, 4, 5].map((level) => (
                 <button
@@ -625,21 +626,29 @@ export function AnalogicalTransferStudio({
             {currentTelemetry && (
               <div className="mt-5 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-950/80 p-4 animate-fade-in">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-strong">Gentner Evaluation:</span>
+                  <span className="text-xs font-bold text-strong">
+                    {t('s4m.analogy.evaluation.title')}
+                  </span>
                   <Badge tone={currentTelemetry.passed ? 'success' : 'warning'}>
-                    Systematicity: {currentTelemetry.systematicityScore}/100
+                    {t('s4m.analogy.evaluation.systematicity', {
+                      score: currentTelemetry.systematicityScore,
+                    })}
                   </Badge>
                 </div>
                 <p className="mt-2 text-xs text-secondary leading-relaxed">
                   {currentTelemetry.feedbackMessage}
                 </p>
                 <p className="mt-2 text-xs text-faint">
-                  Confidence {currentTelemetry.confidenceScore}/5 · calibration gap{' '}
-                  {currentTelemetry.calibrationGap.toFixed(2)} ·{' '}
-                  {Math.round(currentTelemetry.timeSpentMs / 1000)}s spent
+                  {t('s4m.analogy.evaluation.meta', {
+                    confidence: currentTelemetry.confidenceScore,
+                    gap: currentTelemetry.calibrationGap.toFixed(2),
+                    seconds: Math.round(currentTelemetry.timeSpentMs / 1000),
+                  })}
                 </p>
                 <div className="mt-3 pt-2.5 border-t border-neutral-200 dark:border-slate-800 text-xs text-faint">
-                  <strong className="text-status-info-text">Canonical Solution:</strong>{' '}
+                  <strong className="text-status-info-text">
+                    {t('s4m.analogy.evaluation.canonical')}
+                  </strong>{' '}
                   {currentSuite.targetProblem.solutionProcedure}
                 </div>
               </div>
@@ -654,12 +663,10 @@ export function AnalogicalTransferStudio({
           <div className="border-b border-neutral-200 dark:border-slate-800 pb-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
               <Layers className="h-4 w-4 text-indigo-400" />
-              <span>Multi-Analog Convergence Schema Synthesis (Gick & Holyoak 1983)</span>
+              <span>{t('s4m.analogy.convergence.title')}</span>
             </h3>
             <p dir="auto" className="mt-1 text-xs text-faint leading-relaxed">
-              When learners examine only ONE analog, spontaneous transfer occurs in only 30% of
-              cases. When comparing TWO diverse analogs, spontaneous transfer surges to over 80% as
-              superficial narratives drop away and the abstract relational schema crystallizes.
+              {t('s4m.analogy.convergence.body')}
             </p>
           </div>
 
@@ -668,7 +675,9 @@ export function AnalogicalTransferStudio({
             {/* Base 1 */}
             <div className="flex flex-col rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-950/50 p-4">
               <Badge tone="cyan" className="self-start text-10">
-                Base 1: {currentSuite.baseAnalogs[0]?.domainName}
+                {t('s4m.analogy.convergence.base1', {
+                  domain: currentSuite.baseAnalogs[0]?.domainName,
+                })}
               </Badge>
               <h4 className="mt-2 text-sm font-bold text-strong">
                 {currentSuite.baseAnalogs[0]?.scenarioTitle}
@@ -677,14 +686,18 @@ export function AnalogicalTransferStudio({
                 {currentSuite.baseAnalogs[0]?.narrativeDescription}
               </p>
               <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-slate-800/80 text-11 font-semibold text-status-info-text">
-                Procedure: {currentSuite.baseAnalogs[0]?.solutionProcedure}
+                {t('s4m.analogy.convergence.procedure', {
+                  procedure: currentSuite.baseAnalogs[0]?.solutionProcedure,
+                })}
               </div>
             </div>
 
             {/* Base 2 */}
             <div className="flex flex-col rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-950/50 p-4">
               <Badge tone="violet" className="self-start text-10">
-                Base 2: {currentSuite.baseAnalogs[1]?.domainName ?? 'Disaster Control'}
+                {t('s4m.analogy.convergence.base2', {
+                  domain: currentSuite.baseAnalogs[1]?.domainName ?? 'Disaster Control',
+                })}
               </Badge>
               <h4 className="mt-2 text-sm font-bold text-strong">
                 {currentSuite.baseAnalogs[1]?.scenarioTitle ?? 'Radial Water Streams'}
@@ -694,15 +707,19 @@ export function AnalogicalTransferStudio({
                   'Small water hoses deployed in a radial circle prevent soil collapse while delivering adequate extinguishing water.'}
               </p>
               <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-slate-800/80 text-11 font-semibold text-ac-text dark:text-indigo-300">
-                Procedure:{' '}
-                {currentSuite.baseAnalogs[1]?.solutionProcedure ?? 'Converge radial streams.'}
+                {t('s4m.analogy.convergence.procedure', {
+                  procedure:
+                    currentSuite.baseAnalogs[1]?.solutionProcedure ?? 'Converge radial streams.',
+                })}
               </div>
             </div>
 
             {/* Target */}
             <div className="flex flex-col rounded-xl border border-emerald-500/30 bg-emerald-950/10 p-4">
               <Badge tone="success" className="self-start text-10">
-                Target: {currentSuite.targetProblem.domainName}
+                {t('s4m.analogy.convergence.target', {
+                  domain: currentSuite.targetProblem.domainName,
+                })}
               </Badge>
               <h4 className="mt-2 text-sm font-bold text-strong">
                 {currentSuite.targetProblem.scenarioTitle}
@@ -711,7 +728,9 @@ export function AnalogicalTransferStudio({
                 {currentSuite.targetProblem.narrativeDescription}
               </p>
               <div className="mt-3 pt-2 border-t border-emerald-900/40 text-11 font-semibold text-status-success-text">
-                Procedure: {currentSuite.targetProblem.solutionProcedure}
+                {t('s4m.analogy.convergence.procedure', {
+                  procedure: currentSuite.targetProblem.solutionProcedure,
+                })}
               </div>
             </div>
           </div>
@@ -727,19 +746,19 @@ export function AnalogicalTransferStudio({
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
               <div className="rounded-lg bg-neutral-50 dark:bg-slate-950/60 p-3 border border-neutral-200 dark:border-slate-800">
-                <span className="font-bold text-faint">Abstract Goal:</span>
+                <span className="font-bold text-faint">{t('s4m.analogy.schema.goal')}</span>
                 <p className="mt-1 text-secondary">{currentSuite.convergenceSchema.abstractGoal}</p>
               </div>
 
               <div className="rounded-lg bg-neutral-50 dark:bg-slate-950/60 p-3 border border-neutral-200 dark:border-slate-800">
-                <span className="font-bold text-faint">Abstract Obstacle:</span>
+                <span className="font-bold text-faint">{t('s4m.analogy.schema.obstacle')}</span>
                 <p className="mt-1 text-secondary">
                   {currentSuite.convergenceSchema.abstractObstacle}
                 </p>
               </div>
 
               <div className="rounded-lg bg-neutral-50 dark:bg-slate-950/60 p-3 border border-neutral-200 dark:border-slate-800">
-                <span className="font-bold text-faint">Abstract Solution:</span>
+                <span className="font-bold text-faint">{t('s4m.analogy.schema.solution')}</span>
                 <p className="mt-1 text-secondary">
                   {currentSuite.convergenceSchema.abstractSolution}
                 </p>
@@ -747,7 +766,7 @@ export function AnalogicalTransferStudio({
             </div>
 
             <div className="mt-4 rounded-lg bg-neutral-50 dark:bg-slate-950/70 p-3 border border-neutral-200 dark:border-slate-800 font-mono text-xs text-status-success-text">
-              <strong>Mathematical Invariant:</strong>{' '}
+              <strong>{t('s4m.analogy.schema.invariant')}</strong>{' '}
               {currentSuite.convergenceSchema.mathematicalOrAlgorithmicInvariant}
             </div>
           </div>
@@ -760,12 +779,10 @@ export function AnalogicalTransferStudio({
           <div className="border-b border-neutral-200 dark:border-slate-800 pb-4">
             <h3 className="text-base font-bold text-strong flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-danger-text" />
-              <span>False Analogy Decoy Inspector (Novick 1988 Negative Transfer)</span>
+              <span>{t('s4m.analogy.decoy.title')}</span>
             </h3>
             <p dir="auto" className="mt-1 text-xs text-faint leading-relaxed">
-              Novices frequently fall for surface traps (e.g. matching words like
-              &apos;stomach&apos;, &apos;doctor&apos;, &apos;tissue&apos;) even when the relational
-              causal structure is completely broken. Inspect the negative transfer trap below:
+              {t('s4m.analogy.decoy.body')}
             </p>
           </div>
 
@@ -773,7 +790,9 @@ export function AnalogicalTransferStudio({
             <div className="flex items-center justify-between border-b border-rose-900/30 pb-3">
               <div>
                 <Badge tone="danger" className="text-10">
-                  Negative Transfer Trap: {currentSuite.falseAnalogyDecoy.decoyDomain}
+                  {t('s4m.analogy.decoy.badge', {
+                    domain: currentSuite.falseAnalogyDecoy.decoyDomain,
+                  })}
                 </Badge>
                 <h4 className="mt-1 text-base font-bold text-strong">
                   {currentSuite.falseAnalogyDecoy.decoyTitle}
@@ -788,7 +807,7 @@ export function AnalogicalTransferStudio({
             {/* Surface matching keywords that fool novices */}
             <div className="mt-4">
               <span className="text-xs font-semibold text-faint">
-                Surface Vocabulary That Triggers False Matching:
+                {t('s4m.analogy.decoy.surface')}
               </span>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {currentSuite.falseAnalogyDecoy.surfaceMatchingEntities.map((kw) => (
@@ -804,12 +823,12 @@ export function AnalogicalTransferStudio({
 
             {/* Why the relational predicate fails */}
             <div className="mt-4 rounded-xl bg-neutral-100 dark:bg-slate-900/80 p-4 border border-neutral-200 dark:border-slate-800 text-xs text-secondary">
-              <strong className="text-danger-text">Why Relational Mapping Breaks Down:</strong>
+              <strong className="text-danger-text">{t('s4m.analogy.decoy.breaks')}</strong>
               <p className="mt-1 leading-relaxed">
                 {currentSuite.falseAnalogyDecoy.brokenPredicateReason}
               </p>
               <div className="mt-2.5 pt-2 border-t border-neutral-200 dark:border-slate-800 text-faint">
-                <strong>Novice Cognitive Trap:</strong>{' '}
+                <strong>{t('s4m.analogy.decoy.trap')}</strong>{' '}
                 {currentSuite.falseAnalogyDecoy.noviceTrapExplanation}
               </div>
             </div>
@@ -827,8 +846,7 @@ export function AnalogicalTransferStudio({
                 <span>{t('s4m.chrome.fsrsReviewDeck')}</span>
               </h3>
               <p dir="auto" className="mt-1 text-xs text-faint">
-                Cross-domain flashcards created from structure-mapping sessions. Memory stability is
-                multiplied by your Gentner Systematicity score.
+                {t('s4m.analogy.deck.body')}
               </p>
             </div>
 
@@ -861,10 +879,9 @@ export function AnalogicalTransferStudio({
           {fsrsCards.length === 0 ? (
             <div className="mt-8 flex flex-col items-center justify-center p-8 text-center text-faint">
               <BookOpen className="h-10 w-10 text-slate-600 mb-3" />
-              <p className="text-sm font-semibold text-secondary">No Evaluated Suites Yet</p>
+              <p className="text-sm font-semibold text-secondary">{t('s4m.analogy.deck.empty')}</p>
               <p dir="auto" className="mt-1 text-xs text-tertiary max-w-sm">
-                Perform structure mapping in the Isomorphic Mapping stage to synthesize cross-domain
-                transfer flashcards with elevated initial memory stability.
+                {t('s4m.analogy.deck.emptyBody')}
               </p>
             </div>
           ) : (
@@ -876,18 +893,22 @@ export function AnalogicalTransferStudio({
                 >
                   <div className="flex items-center justify-between border-b border-neutral-200 dark:border-slate-800/60 pb-2.5">
                     <Badge tone="cyan" className="text-10">
-                      Stability: {card.suggestedStabilityDays} days
+                      {t('s4m.analogy.deck.stability', { days: card.suggestedStabilityDays })}
                     </Badge>
                     <span className="text-10 text-tertiary font-mono">{card.schemaCategory}</span>
                   </div>
 
                   <div className="mt-3 flex-1 text-xs">
-                    <div className="font-semibold text-secondary mb-1">Front Prompt:</div>
+                    <div className="font-semibold text-secondary mb-1">
+                      {t('s4m.analogy.deck.front')}
+                    </div>
                     <div className="rounded-lg bg-neutral-100 dark:bg-slate-900/60 p-2.5 text-secondary border border-neutral-200 dark:border-slate-800/60">
                       <Markdown>{card.front}</Markdown>
                     </div>
 
-                    <div className="font-semibold text-secondary mt-3 mb-1">Back Solution:</div>
+                    <div className="font-semibold text-secondary mt-3 mb-1">
+                      {t('s4m.analogy.deck.back')}
+                    </div>
                     <div className="rounded-lg bg-neutral-100 dark:bg-slate-900/60 p-2.5 text-secondary border border-neutral-200 dark:border-slate-800/60">
                       <Markdown>{card.back}</Markdown>
                     </div>

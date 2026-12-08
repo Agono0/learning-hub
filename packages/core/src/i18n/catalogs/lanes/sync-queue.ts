@@ -9,7 +9,8 @@
 export const en: Record<string, string> = {
   'syncQueue.title': 'Waiting to sync',
   'syncQueue.subtitle': 'Changes on this device that have not reached the server yet.',
-  'syncQueue.deviceNote': 'This list lives on your device, so it reads the same with no connection.',
+  'syncQueue.deviceNote':
+    'This list lives on your device, so it reads the same with no connection.',
   'syncQueue.empty': 'Nothing is waiting. Every change has been saved.',
   'syncQueue.emptyFiltered': 'No change is in this state.',
   'syncQueue.count': '{count, plural, =0 {No changes} one {# change} other {# changes}}',
@@ -42,8 +43,10 @@ export const en: Record<string, string> = {
   'syncQueue.reason.permissionLost': 'You no longer have permission in {workspace}. Ask its owner.',
   'syncQueue.reason.permissionLostNoWorkspace':
     'You no longer have permission to change this. Ask the owner of the workspace.',
-  'syncQueue.reason.objectDeleted': 'The item was deleted elsewhere. There is nothing left to send.',
-  'syncQueue.reason.payloadTooLarge': 'This change is {size} and the limit is {limit}. Make it smaller.',
+  'syncQueue.reason.objectDeleted':
+    'The item was deleted elsewhere. There is nothing left to send.',
+  'syncQueue.reason.payloadTooLarge':
+    'This change is {size} and the limit is {limit}. Make it smaller.',
   'syncQueue.reason.serverRefused': 'The server refused this change. You can send it again.',
   'syncQueue.reason.unknown': 'Something refused this change. The code is {code}.',
   'syncQueue.reason.unknownNoCode': 'Something refused this change and left no code.',

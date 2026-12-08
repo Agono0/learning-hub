@@ -18,6 +18,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { digestStatus, recentDigestNotifications, runDigest } from '@/server/platform/digest-run'
 
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+
 const runSchema = z
   .object({
     /** When true, only the retries the ledger says are due are attempted. */

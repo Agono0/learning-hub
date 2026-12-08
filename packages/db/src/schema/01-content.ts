@@ -186,25 +186,29 @@ export const deckSettingsUndos = table(
   (t) => [index('deck_settings_undos_deck_idx').on(t.deckId, t.createdAt)],
 )
 
-export const deckPresets = table('deck_presets', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
-  workspaceId: text('workspace_id'),
-  /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
-  presetKey: text('preset_key'),
-  name: text('name').notNull(),
-  isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
-  maxReviewsPerDay: integer('max_reviews_per_day'),
-  newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
-    .notNull()
-    .default(false),
-  maxIntervalDays: integer('max_interval_days'),
-  newCardOrder: text('new_card_order').notNull().default('added'),
-  siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
-  easyWeekdays: integer('easy_weekdays').notNull().default(0),
-  createdAt: text('created_at').notNull(),
-  updatedAt: text('updated_at').notNull(),
-})
+export const deckPresets = table(
+  'deck_presets',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
+    /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
+    presetKey: text('preset_key'),
+    name: text('name').notNull(),
+    isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+    maxReviewsPerDay: integer('max_reviews_per_day'),
+    newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    maxIntervalDays: integer('max_interval_days'),
+    newCardOrder: text('new_card_order').notNull().default('added'),
+    siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
+    easyWeekdays: integer('easy_weekdays').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('deck_presets_preset_key_idx').on(t.presetKey)],
+)
 
 /**
  * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
@@ -278,6 +282,58 @@ export const cards = table(
   ],
 )
 
+/**
+ * One seat's schedule for one card (#6794).
+ *
+ * `cards` holds ten scheduling columns, and they are the install's own schedule: on a single-seat
+ * install they are that person's history, and on a multi-seat one they are a blend of everyone's
+ * reviews. This table is the row that makes a queue per seat - the seat that graded a card has a row
+ * here, and a read for that seat uses it instead of the card's columns.
+ *
+ * Keyed `(card_id, learner_id)` and with no workspace column: a card belongs to one deck in one
+ * workspace, so the pair is already unambiguous, and a workspace column would let one card hold two
+ * rows for one person. A person's memory of a card does not reset when they switch workspace.
+ *
+ * Expand only, and no backfill. A card's own columns stay the install's own schedule and keep their
+ * present meaning, and a seat with no row here reads them. The exception is decided by the writer and
+ * not here: on an install with exactly one seat that seat's first row is seeded from the card,
+ * because there the card's state *is* their own history, while on an install with more than one seat
+ * the row starts new, because the blend is nobody's memory.
+ */
+export const cardLearnerState = table(
+  'card_learner_state',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    cardId: integer('card_id')
+      .notNull()
+      .references(() => cards.id, { onDelete: 'cascade' }),
+    /** The seat this schedule belongs to: `principal.actorId`, the id `revlog.actor_id` records. */
+    learnerId: text('learner_id').notNull(),
+    // ── FSRS-6 memory state: the same ten columns `cards` carries ──
+    due: text('due').notNull(),
+    stability: real('stability').notNull().default(0),
+    difficulty: real('difficulty').notNull().default(0),
+    elapsedDays: integer('elapsed_days').notNull().default(0),
+    scheduledDays: integer('scheduled_days').notNull().default(0),
+    reps: integer('reps').notNull().default(0),
+    lapses: integer('lapses').notNull().default(0),
+    state: integer('state').notNull().default(0), // 0 New 1 Learning 2 Review 3 Relearning
+    lastReview: text('last_review'),
+    learningStep: integer('learning_step').notNull().default(0),
+    /**
+     * Sibling bury, per learner (#6794). Burying is about what one person saw in one sitting, so a
+     * member's bury must not hide the card from another seat - the same false claim as handing them
+     * someone else's memory state. `cards.bury_until` keeps its present meaning for every reader
+     * that has not been converted.
+     */
+    buryUntil: text('bury_until'),
+  },
+  (t) => [
+    uniqueIndex('card_learner_state_uq').on(t.cardId, t.learnerId),
+    index('card_learner_due_idx').on(t.learnerId, t.due),
+  ],
+)
+
 /** Anki-compatible append-only review log. id = epoch ms of the review. */
 /**
  * The undo journal for find and replace across cards (spec 10.99 FNR-001.4): one row per replacement,
@@ -302,6 +358,12 @@ export const revlog = table(
     id: integer('id').primaryKey(), // epoch ms — like Anki
     /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
     workspaceId: text('workspace_id'),
+    /**
+     * The seat that graded (#6794): the actor whose review this was, owner or member. Null on rows
+     * written before the column existed (migration 774), which are not attributable to anyone. The
+     * card still holds the schedule, so this says who reviewed, not whose queue moved.
+     */
+    actorId: text('actor_id'),
     cardId: integer('card_id').notNull(),
     rating: integer('rating').notNull(), // 1 Again / 2 Hard / 3 Good / 4 Easy
     state: integer('state').notNull(), // state BEFORE review
@@ -314,7 +376,12 @@ export const revlog = table(
     /** The zone offset active at review time, so a day audit reads as recorded (TZX-001.6). */
     zoneOffsetMinutes: integer('zone_offset_minutes'),
   },
-  (t) => [index('revlog_card_idx').on(t.cardId), index('revlog_time_idx').on(t.reviewedAt)],
+  (t) => [
+    index('revlog_card_idx').on(t.cardId),
+    index('revlog_time_idx').on(t.reviewedAt),
+    // One seat's own history, newest first.
+    index('revlog_actor_idx').on(t.actorId, t.reviewedAt),
+  ],
 )
 
 /**
@@ -328,6 +395,8 @@ export const revlogUndos = table(
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** MIG-002 expand (#2421): the workspace that owns this row; null until the contract step. */
     workspaceId: text('workspace_id'),
+    /** The seat that undid the review (#6794); null when the workspace's owner undid it. */
+    actorId: text('actor_id'),
     revlogId: integer('revlog_id').notNull(),
     cardId: integer('card_id').notNull(),
     undoneAt: text('undone_at')

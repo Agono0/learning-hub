@@ -35,7 +35,7 @@
  * the wrong type is a typecheck's job, not this one's. A hit here is a candidate until a typecheck
  * or a reading of the call site confirms it - which is what the allow list below records.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, dirname, resolve as resolvePath } from 'node:path'
 
 import { loadTypeScript } from './lib/typescript-tool.mjs'
@@ -183,39 +183,64 @@ function lookupType(name, fromFile) {
   return null
 }
 
-function resolveMembers(name, seen = new Set(), fromFile = '') {
-  if (!name || seen.has(name))
+/**
+ * Resolved chains, keyed by the file they were resolved from and the name: a name is file-first, so
+ * one tree can hold two types of the same name. Without this a diamond in a base chain resolves
+ * twice, and the second visit would answer "unknown" because the first one put it on the path.
+ */
+const resolvedTypes = new Map()
+
+/**
+ * The members of `name`'s whole chain.
+ *
+ * `complete` is the flag the caller's guard reads: it means every base in the chain resolved to a
+ * type this script can read, so the member set is the declared surface and a prop missing from it is
+ * a prop the type does not declare. A chain that hits a name it cannot resolve - a Radix primitive
+ * behind `ComponentProps`, a name declared in several files - is `complete: false`, and the caller
+ * skips the call site rather than judging it against part of its type. A cycle is incomplete for the
+ * same reason: it is a chain this reader cannot finish.
+ */
+function resolveMembers(name, path = new Set(), fromFile = '') {
+  const key = `${fromFile}::${name}`
+  const memo = resolvedTypes.get(key)
+  if (memo) return memo
+  if (!name || path.has(name))
     return { members: new Set(), dom: false, known: false, complete: false }
-  seen.add(name)
+  const nextPath = new Set(path).add(name)
   const bare = name.replace(/<.*$/s, '').split('.').pop()
   const t = lookupType(name, fromFile)
   // A name that merely looks like a DOM attributes type (`ComponentProps`, which is a type alias
   // over a Radix primitive) proves nothing: only an interface @types/react actually declares does.
   const genericDom = DOM_RE.test(name) && REACT_TYPES.has(bare)
-  if (!t) {
-    const r = REACT_TYPES.get(bare)
-    if (!r) return { members: new Set(), dom: genericDom, known: false, complete: false }
-    const members = new Set(r.members)
-    let dom = genericDom || /Attributes$|^DOMAttributes$|^AriaAttributes$/.test(bare)
-    for (const base of r.bases) {
-      const target = baseTarget(base)
-      const rr = resolveMembers(target, seen, t?.file ?? fromFile)
-      for (const m of rr.members) members.add(m)
-      dom = dom || rr.dom
-    }
-    return { members, dom, known: true }
-  }
-  const members = new Set(t.members)
-  let dom = t.dom || genericDom
+  const react = t ? null : REACT_TYPES.get(bare)
+  if (!t && !react) return { members: new Set(), dom: genericDom, known: false, complete: false }
+
+  const members = new Set()
+  let dom = genericDom
   let complete = true
-  for (const base of t.bases) {
-    // `Omit<X, 'k'>` / `Pick<...>` / `Partial<X>`: the permissiveness of X survives the wrapper.
-    const target = baseTarget(base)
-    const r = resolveMembers(target, seen, fromFile)
-    for (const m of r.members) members.add(m)
-    dom = dom || r.dom || DOM_RE.test(base)
+  if (react) {
+    for (const m of react.members) members.add(m)
+    dom = dom || /Attributes$|^DOMAttributes$|^AriaAttributes$/.test(bare)
+    for (const base of react.bases) {
+      const r = resolveMembers(baseTarget(base), nextPath, fromFile)
+      for (const m of r.members) members.add(m)
+      dom = dom || r.dom
+      if (!r.known || !r.complete) complete = false
+    }
+  } else {
+    for (const m of t.members) members.add(m)
+    dom = dom || t.dom
+    for (const base of t.bases) {
+      // `Omit<X, 'k'>` / `Pick<...>` / `Partial<X>`: the permissiveness of X survives the wrapper.
+      const r = resolveMembers(baseTarget(base), nextPath, fromFile)
+      for (const m of r.members) members.add(m)
+      dom = dom || r.dom || DOM_RE.test(base)
+      if (!r.known || !r.complete) complete = false
+    }
   }
-  return { members, dom, known: true }
+  const result = { members, dom, known: true, complete }
+  resolvedTypes.set(key, result)
+  return result
 }
 
 /** A component that destructures `...rest` and spreads it on a node accepts anything. */
@@ -307,6 +332,21 @@ const ALWAYS_VALID = /^(data-|aria-)/
 const ICON_LIBS =
   /^(lucide-react|react-icons|@heroicons|@radix-ui\/react-icons|react-feather|@tabler\/icons-react)/
 const findings = []
+
+/**
+ * What the verdict could not judge, counted where the skip happens rather than derived afterwards:
+ * a count computed by subtraction drifts the first time a path is added. The summary prints it so
+ * "0 hit(s)" carries the number of call sites behind it - without a denominator a resolution
+ * regression moves sites from judged to skipped and the output is byte-identical.
+ */
+const coverage = {
+  judged: 0,
+  skippedIncompleteChain: 0,
+  skippedNoDeclaration: 0,
+  skippedLocalVariable: 0,
+  skippedIconImport: 0,
+  skippedNotPlainTag: 0,
+}
 for (const file of files) {
   if (!file.endsWith('.tsx')) continue
   const source = sf(file)
@@ -342,7 +382,10 @@ for (const file of files) {
       if (ts.isIdentifier(tag)) {
         const name = tag.getText()
         const from = importedFrom.get(name)
-        if (from && ICON_LIBS.test(from)) return
+        if (from && ICON_LIBS.test(from)) {
+          coverage.skippedIconImport += 1
+          return
+        }
         let defs = components.get(name)
         // A component defined in this file wins over any namesake: the call site cannot mean another
         // module's component unless it imports it, and a local one shadows that import anyway.
@@ -367,10 +410,15 @@ for (const file of files) {
         }
         // `const Widget = w.component` then <Widget />: a variable holding a component, whose props
         // live in the registry rather than in a declaration here.
-        if (localVars.has(name) && !(defs ?? []).some((d) => d.file === file)) return
+        if (localVars.has(name) && !(defs ?? []).some((d) => d.file === file)) {
+          coverage.skippedLocalVariable += 1
+          return
+        }
         if (defs) {
           const members = new Set()
           let known = false
+          let sawIncomplete = false
+          let sawUnknown = false
           for (const d of defs) {
             if (d.literal) {
               for (const m of d.literal) members.add(m)
@@ -381,12 +429,14 @@ for (const file of files) {
             if (r.known && r.complete) {
               for (const m of r.members) members.add(m)
               known = true
-            }
+            } else if (r.known) sawIncomplete = true
+            else sawUnknown = true
           }
           const attrs = node.attributes.properties
             .filter((a) => ts.isJsxAttribute(a))
             .map((a) => a.name.getText())
           if (known) {
+            coverage.judged += 1
             for (const a of attrs) {
               if (IGNORE.has(a) || ALWAYS_VALID.test(a) || members.has(a)) continue
               const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1
@@ -405,8 +455,16 @@ for (const file of files) {
                 severity,
               })
             }
-          }
+          } else if (sawIncomplete) coverage.skippedIncompleteChain += 1
+          else if (sawUnknown) coverage.skippedNoDeclaration += 1
+          else coverage.skippedNoDeclaration += 1
+        } else {
+          // Nothing declares this tag locally: there is no props type to judge the site against.
+          coverage.skippedNoDeclaration += 1
         }
+      } else {
+        // <Foo.Bar /> - a member expression, not a name this check can resolve to a declaration.
+        coverage.skippedNotPlainTag += 1
       }
     }
     ts.forEachChild(node, visit)
@@ -498,7 +556,11 @@ const bySeverity = findings.reduce((acc, f) => {
 }, {})
 
 console.log(
-  `prop names: ${files.length} files, ${components.size} components, ${findings.length} hit(s) ` +
+  `prop names: ${files.length} files, ${components.size} components, ${coverage.judged} call site(s) judged, ` +
+    `${coverage.skippedIncompleteChain + coverage.skippedNoDeclaration + coverage.skippedLocalVariable + coverage.skippedIconImport + coverage.skippedNotPlainTag} skipped ` +
+    `(${coverage.skippedIncompleteChain} incomplete chain, ${coverage.skippedNoDeclaration} no declaration, ` +
+    `${coverage.skippedLocalVariable} local variable, ${coverage.skippedIconImport} icon import, ` +
+    `${coverage.skippedNotPlainTag} not a plain tag), ${findings.length} hit(s) ` +
     `(${
       Object.entries(bySeverity)
         .map(([k, v]) => `${k} ${v}`)

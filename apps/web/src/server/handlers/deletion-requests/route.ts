@@ -14,6 +14,7 @@ import {
   currentDeletionRequest,
   deletionPlanFor,
   fileDeletionRequest,
+  toDomain,
   type DeletionRequestRow,
 } from '@learning-hub/db/repos/account-deletion'
 import {
@@ -30,6 +31,12 @@ import {
 } from '@learning-hub/core/deletion/request'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 /** The window this build states. A deployment that changes it changes this one line. */
 export const BACKUP_WINDOW_DAYS = DEFAULT_BACKUP_WINDOW_DAYS
@@ -76,7 +83,8 @@ export const GET = withRoute(async (req: Request) => {
   const payload: DeletionStatePayload = {
     request,
     plan: planPayload(plan),
-    scheduledLine: request && request.state === 'scheduled' ? scheduledLine(request) : null,
+    scheduledLine:
+      request && request.state === 'scheduled' ? scheduledLine(toDomain(request)) : null,
     pauseStatement: pauseStatement(),
     pause: pause
       ? { reason: pause.reason, raisedAt: pause.raisedAt, resolveAfter: pause.resolveAfter }
@@ -123,6 +131,6 @@ export const POST = withRoute(async (req: Request) => {
     ok: true,
     request: result.request,
     plan: planPayload(result.plan),
-    scheduledLine: scheduledLine(result.request),
+    scheduledLine: scheduledLine(toDomain(result.request)),
   })
 })

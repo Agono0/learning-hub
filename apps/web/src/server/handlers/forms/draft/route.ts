@@ -17,6 +17,16 @@ import { getFormDraft } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound } from '../guard'
 
+/**
+ * Public since the respondent's save exists (#7700). It was taken off the public list under #3518
+ * item 1 because the only writer was owner-only, so the token could only ever have been issued to
+ * the owner: a public read no respondent could reach. `POST /api/f/:publicId/draft` issues a token
+ * to a respondent now, and this is the read that token is for. The token is the whole credential -
+ * random, stored only as a hash, bound to the form it saved for, and expired by the same retention
+ * the write applies - so a request that holds it reads those answers and nothing else.
+ */
+export const access = { public: true, scope: 'possession' } as const
+
 /** The same bounds the save route accepts, so a token that saved can resume. */
 const bodySchema = z.object({
   token: z.string().trim().min(16).max(300),

@@ -12,15 +12,25 @@ import { parseWeeklyPattern, previewPatternChange } from '@learning-hub/core/dec
 import { readDeckWeeklyPattern } from '@learning-hub/db/repos/deck-weekly-pattern'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
 import { dayKeyFrom, deckIdOf } from '../route'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.create',
+} as const
 
 const previewSchema = z.object({ pattern: z.array(z.unknown()).max(14) }).strict()
 
 type Context = { params: Promise<{ id: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const deckId = deckIdOf((await ctx.params).id)
+  // The preview reads the deck's stored pattern, so an unchecked id answers with another
+  // workspace's pattern (#6433).
+  requireDeckInCallerScope(deckId, principal)
   const body = await readJson(req, previewSchema)
   const proposed = parseWeeklyPattern(body.pattern)
   if (!proposed.ok) throw new ApiError(422, proposed.error, undefined, 'weekly_pattern_invalid')

@@ -52,9 +52,10 @@ import {
   Panel,
   ProgressBar,
   Skeleton,
-  Tabs,
   TextField,
 } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { GenerationMatrixHUD } from '@/ui/GenerationMatrixHUD'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
@@ -175,6 +176,7 @@ const MatchingBoard = dynamic(() => import('@/components/games/MatchingBoard'), 
 })
 
 function MatchingGameSection() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [deckId, setDeckId] = useState<number | null>(null)
 
@@ -191,11 +193,15 @@ function MatchingGameSection() {
   return (
     <div className="space-y-4">
       <Panel>
-        <div className="label mb-2">Choose a deck to play its cards</div>
+        <div className="label mb-2">{t('games.deckPickerHeading')}</div>
         {decks.isError ? (
-          <Callout tone="danger" title="Couldn't load decks">
-            Deck list unavailable — check that the backend is running.
-          </Callout>
+          /* The decks read failed: say so in the reader's language, with a retry, instead of an
+             English callout that tells them to check whether a backend is running. */
+          <LoadFailure
+            error={decks.error}
+            what="failure.what.decks"
+            onRetry={() => void decks.refetch()}
+          />
         ) : decks.isPending ? (
           <div className="flex flex-wrap gap-2" aria-hidden="true">
             <Skeleton className="h-11 w-32" />
@@ -226,6 +232,15 @@ function MatchingGameSection() {
           <Skeleton className="h-12 w-4/5" />
         </div>
       )}
+      {/* The board is drawn from the game read. When that read failed the area below stayed empty,
+          and the only thing on screen was a deck picker that looked like it had worked. */}
+      {deckId !== null && game.isError && (
+        <LoadFailure
+          error={game.error}
+          what="failure.what.cards"
+          onRetry={() => void game.refetch()}
+        />
+      )}
       {deckId !== null && game.data?.pairs && (
         <MatchingBoard
           key={game.data.pairs.map((p) => p.cardId).join('-')}
@@ -247,7 +262,7 @@ function MatchingGameSection() {
 /* Generation Matrix Ladder Section (Slamecka & Graf 1978)                   */
 /* ========================================================================= */
 
-function GenerationLadderSection() {
+export function GenerationLadderSection() {
   const [tier, setTier] = useState<GenerationTier>('stem_completion')
   const [concept, setConcept] = useState('Active Recall')
   const [explanation, setExplanation] = useState(
@@ -256,8 +271,17 @@ function GenerationLadderSection() {
   const [evaluationResult, setEvaluationResult] = useState<GenerationEvaluationResult | null>(null)
   const [startTime, setStartTime] = useState(Date.now())
 
-  const { data } = useQuery<{ ok?: boolean; ladder: GenerationLadder }>({
+  // The ladder is a pure function of (concept, explanation, tier): the route parses the body and
+  // calls createGenerationLadder, which writes nothing and charges nothing. So it is cached for the
+  // life of the mount instead of being asked for again on a remount past the default staleTime or
+  // on every reconnect - each of those is another POST for a value that cannot have changed.
+  const { data, isError: ladderFailed, error: ladderError, refetch: refetchLadder } = useQuery<{
+    ok?: boolean
+    ladder: GenerationLadder
+  }>({
     queryKey: ['generation-ladder', concept, explanation, tier],
+    staleTime: Infinity,
+    refetchOnReconnect: false,
     queryFn: () =>
       apiSend<{ ok?: boolean; ladder: GenerationLadder }>('/api/cognitive/generation', 'POST', {
         concept,
@@ -345,6 +369,15 @@ function GenerationLadderSection() {
         </div>
       </Panel>
 
+      {/* The matrix is the answer to the ladder request. A failed request drew nothing at all,
+          so the panel below the concept picker was simply blank. */}
+      {ladderFailed ? (
+        <LoadFailure
+          error={ladderError}
+          what="failure.what.drillSource"
+          onRetry={() => void refetchLadder()}
+        />
+      ) : null}
       {data?.ladder && (
         <GenerationMatrixHUD
           ladder={data.ladder}
@@ -398,10 +431,11 @@ function BossBattleSection() {
   return (
     <div className="space-y-6">
       {bossQuery.isError && (
-        <Callout tone="danger" title="Boss battle service unreachable">
-          Active-battle state could not be loaded — the roster below still shows the built-in
-          bosses.
-        </Callout>
+        <LoadFailure
+          error={bossQuery.error}
+          what="failure.what.bossBattle"
+          onRetry={() => void bossQuery.refetch()}
+        />
       )}
       {active && (
         <Panel className="space-y-4 border-indigo-500/30">
@@ -701,7 +735,11 @@ function SocialLeaderboardSection() {
               ) : (
                 <Copy className="h-4 w-4" />
               )}
-              {copied ? 'Copied Stats JSON!' : copyFailed ? t('clipboard.copyFailed') : 'Copy Gist Payload'}
+              {copied
+                ? 'Copied Stats JSON!'
+                : copyFailed
+                  ? t('clipboard.copyFailed')
+                  : 'Copy Gist Payload'}
             </Button>
             <Button
               variant="ghost"
@@ -722,9 +760,11 @@ function SocialLeaderboardSection() {
             <Skeleton className="h-20 w-full" />
           </div>
         ) : socialQuery.isError ? (
-          <Callout tone="danger" title="Couldn't load your stats">
-            The leaderboard endpoint did not respond — add-friend still works once it is back.
-          </Callout>
+          <LoadFailure
+            error={socialQuery.error}
+            what="failure.what.userStats"
+            onRetry={() => void socialQuery.refetch()}
+          />
         ) : userStats ? (
           <KeyMetricRow
             columns={4}
@@ -966,7 +1006,6 @@ function DuelsArenaSection() {
             ? 'Ada Lovelace (Bot)'
             : 'Tie'
       setWinner(matchWinner)
-
     } else {
       setRound((r) => r + 1)
     }
@@ -1014,7 +1053,7 @@ function DuelsArenaSection() {
                   <button
                     key={opt}
                     onClick={() => handlePickOption(opt)}
-                    className="rounded-lg border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-3 text-start text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
+                    className="rounded-lg border border-(--glass-border) bg-(--glass-bg) p-3 text-start text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
                   >
                     {opt}
                   </button>
@@ -1035,9 +1074,7 @@ function DuelsArenaSection() {
               Final score: <strong className="text-status-success-text">{playerScore}</strong> vs{' '}
               <strong className="text-danger-text">{botScore}</strong>
             </p>
-            <p className="text-xs text-secondary">
-              {t('duels.local.only')}
-            </p>
+            <p className="text-xs text-secondary">{t('duels.local.only')}</p>
             <div className="pt-2">
               <Button onClick={startNewDuel}>Rematch</Button>
             </div>
@@ -1056,9 +1093,11 @@ function DuelsArenaSection() {
               <Skeleton className="h-9 w-2/3" />
             </div>
           ) : duelsQuery.isError ? (
-            <Callout tone="danger" title="Match history unavailable">
-              Recent duels could not be loaded.
-            </Callout>
+            <LoadFailure
+              error={duelsQuery.error}
+              what="failure.what.matchHistory"
+              onRetry={() => void duelsQuery.refetch()}
+            />
           ) : recentDuels.length === 0 ? (
             <EmptyState title={t('duels.history.emptyTitle')}>
               {t('duels.history.emptyBody')}

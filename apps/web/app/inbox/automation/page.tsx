@@ -205,7 +205,7 @@ export default function InboxAutomationPage() {
               />
             </div>
             {error && (
-              <p dir="auto" role="alert" className="text-xs text-rose-600">
+              <p dir="auto" role="alert" className="text-xs text-danger-text">
                 {error}
               </p>
             )}

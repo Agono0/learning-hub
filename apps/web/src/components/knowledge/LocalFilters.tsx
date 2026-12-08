@@ -59,7 +59,7 @@ export function LocalFilters(props: LocalFilterRowProps) {
           value={props.search}
           onChange={(e) => props.onSearch(e.target.value)}
           placeholder={t('graph.local.search')}
-          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700"
         />
       </label>
       {props.savedFilters.length > 0 && (
@@ -67,7 +67,7 @@ export function LocalFilters(props: LocalFilterRowProps) {
           aria-label={t('graph.local.saved-filters')}
           value={props.activeFilterId ?? ''}
           onChange={(e) => props.onPickFilter(e.target.value || null)}
-          className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700"
         >
           <option value="">{t('graph.local.no-filter')}</option>
           {props.savedFilters.map((f) => (
@@ -81,7 +81,7 @@ export function LocalFilters(props: LocalFilterRowProps) {
         type="button"
         onClick={props.onToggleGroups}
         aria-pressed={props.groupsOn}
-        className="rounded border border-gray-300 px-2 py-1 text-sm dark:border-gray-700"
+        className="rounded border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700"
       >
         {t('graph.local.groups')}
       </button>
@@ -90,7 +90,7 @@ export function LocalFilters(props: LocalFilterRowProps) {
           {props.legend.map((g) => (
             <span
               key={g.name}
-              className="inline-flex items-center gap-1 rounded-full border border-gray-300 px-2 py-0.5 text-xs dark:border-gray-700"
+              className="inline-flex items-center gap-1 rounded-full border border-neutral-300 px-2 py-0.5 text-xs dark:border-neutral-700"
               title={t('graph.local.group-count', { name: g.name, count: g.count })}
             >
               <span
@@ -107,8 +107,11 @@ export function LocalFilters(props: LocalFilterRowProps) {
         </>
       )}
       {props.filteredCount > 0 && (
-        <span className="text-xs text-gray-500" role="status">
-          {t('graph.local.filtered-count', { count: props.filteredCount, total: props.totalCount })}
+        <span className="text-xs text-neutral-500" role="status">
+          {t('graph.local.filtered-count', {
+            count: props.filteredCount ?? 0,
+            total: props.totalCount ?? 0,
+          })}
         </span>
       )}
     </div>

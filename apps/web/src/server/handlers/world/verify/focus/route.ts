@@ -39,6 +39,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { worldUserId } from '@/server/handlers/world/owner'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const verifyFocusSchema = z.object({
   /** The only input: which recorded block to pay for. Its numbers are read from the row, not the body. */
   sessionId: z.string().min(1).max(200),
@@ -56,7 +58,14 @@ export const POST = withRoute(async (req: Request) => {
       reason,
     })
     return Response.json(
-      { ok: false, valid: false, coinsAwarded: 0, alreadyCredited: false, balance: getCoinBalance(userId), reason },
+      {
+        ok: false,
+        valid: false,
+        coinsAwarded: 0,
+        alreadyCredited: false,
+        balance: getCoinBalance(userId),
+        reason,
+      },
       { status },
     )
   }

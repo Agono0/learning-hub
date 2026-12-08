@@ -42,12 +42,19 @@ import {
 import { DIVISION_ORDER } from '@learning-hub/core/leagues/engine'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { safeMessage } from '../errors'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const tierEnum = z.enum(['bronze', 'silver', 'gold', 'platinum', 'diamond'])
 
 /** GET /api/leagues?view=…&slug=… — read surface for the leagues UI. */
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read' })
   // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
   if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const url = new URL(req.url)
@@ -374,7 +381,7 @@ export const POST = withRoute(async (req: Request) => {
     }
   } catch (err) {
     return Response.json(
-      { error: err instanceof Error ? err.message : 'league action failed' },
+      { error: err instanceof Error ? safeMessage(err) : 'league action failed' },
       { status: 400 },
     )
   }

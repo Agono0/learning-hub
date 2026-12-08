@@ -3,6 +3,9 @@ import { CheckCircle2, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+// The lane this box paints, registered where the box is imported (see ./lane-catalogs/l7-review-flow).
+import './lane-catalogs/l7-review-flow'
 
 export interface LeitnerBoxData {
   /** Box level (typically 1 to 5) */
@@ -33,13 +36,13 @@ export interface LeitnerProgressionProps {
 const TIER_ACCENTS: Record<number, { bg: string; text: string; ring: string; border: string }> = {
   1: {
     bg: 'bg-rose-500/10 dark:bg-rose-500/15',
-    text: 'text-danger-text dark:text-danger-text',
+    text: 'text-danger-text',
     ring: 'focus-visible:ring-rose-500',
     border: 'border-rose-500/20 hover:border-rose-500/40',
   },
   2: {
     bg: 'bg-amber-500/10 dark:bg-amber-500/15',
-    text: 'text-status-warning-text dark:text-status-warning-text',
+    text: 'text-status-warning-text',
     ring: 'focus-visible:ring-amber-500',
     border: 'border-amber-500/20 hover:border-amber-500/40',
   },
@@ -51,13 +54,13 @@ const TIER_ACCENTS: Record<number, { bg: string; text: string; ring: string; bor
   },
   4: {
     bg: 'bg-sky-500/10 dark:bg-sky-500/15',
-    text: 'text-status-info-text dark:text-status-info-text',
+    text: 'text-status-info-text',
     ring: 'focus-visible:ring-sky-500',
     border: 'border-sky-500/20 hover:border-sky-500/40',
   },
   5: {
     bg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
-    text: 'text-status-success-text dark:text-status-success-text',
+    text: 'text-status-success-text',
     ring: 'focus-visible:ring-emerald-500',
     border: 'border-emerald-500/20 hover:border-emerald-500/40',
   },
@@ -73,6 +76,7 @@ export function LeitnerProgression({
   onSelectBox,
   className,
 }: LeitnerProgressionProps): ReactNode {
+  const t = useAppTranslator().t
   const totalCards = boxes.reduce((acc, b) => acc + b.count, 0)
   const totalDue = boxes.reduce((acc, b) => acc + (b.dueCount ?? 0), 0)
   const masteredCount = boxes.find((b) => b.level === 5)?.count ?? 0
@@ -114,7 +118,11 @@ export function LeitnerProgression({
 
       {/* Compact strip (below sm): the same five boxes as one row of chips, each with its count and a
           due marker, so the card list stays near the top. Same selection as the full tiles. */}
-      <div className="grid grid-cols-5 gap-1.5 sm:hidden" role="group" aria-label="Leitner boxes">
+      <div
+        className="grid grid-cols-5 gap-1.5 sm:hidden"
+        role="group"
+        aria-label={t('l7.leitner.boxes.aria')}
+      >
         {boxes.map((box) => {
           const isSelected = selectedLevel === box.level
           const accent = TIER_ACCENTS[box.level] ?? TIER_ACCENTS[1]
@@ -193,7 +201,7 @@ export function LeitnerProgression({
               {/* Footer details */}
               <div className="mt-3 pt-2.5 border-t border-neutral-200/40 dark:border-neutral-800/60 flex items-center justify-between text-11">
                 {box.dueCount && box.dueCount > 0 ? (
-                  <span className="text-danger-text dark:text-danger-text font-medium">
+                  <span className="text-danger-text font-medium">
                     {box.dueCount} due
                   </span>
                 ) : (

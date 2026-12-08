@@ -20,19 +20,11 @@ import {
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
-import {
-  Badge,
-  Button,
-  Callout,
-  IconButton,
-  Panel,
-  SelectField,
-  Tabs,
-  TextArea,
-  TextField,
-} from '@/ui'
+import { Badge, Button, Callout, IconButton, Panel, SelectField, TextArea, TextField } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { trackEvent } from '@/lib/analytics'
 import { bucketCount } from '@learning-hub/core/telemetry'
 import '@/ui/lane-catalogs/subsets/src-components--c1-capture-intake'
@@ -164,7 +156,7 @@ export function UniversalIngestStudio() {
   }, [decks.data, deckId])
 
   const ingestMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your import'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.import'),
     mutationFn: () =>
       apiSend<IngestResponse>('/api/ingest/multimodal', 'POST', {
         kind: KIND_MAP[media],
@@ -187,7 +179,7 @@ export function UniversalIngestStudio() {
   })
 
   const saveMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your import'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.import'),
     mutationFn: (cardsToSave: EditableIngestedCard[]) => {
       const tagList = customTags
         .split(',')
@@ -301,10 +293,26 @@ export function UniversalIngestStudio() {
         value={media}
         onChange={handleMediaChange}
         items={[
-          { key: 'youtube', label: t('studios.ingest.format.youtube'), icon: <Video className="h-4 w-4" /> },
-          { key: 'pdf', label: t('studios.ingest.format.pdf'), icon: <FileText className="h-4 w-4" /> },
-          { key: 'code', label: t('studios.ingest.format.code'), icon: <Code2 className="h-4 w-4" /> },
-          { key: 'notes', label: t('studios.ingest.format.notes'), icon: <BookOpen className="h-4 w-4" /> },
+          {
+            key: 'youtube',
+            label: t('studios.ingest.format.youtube'),
+            icon: <Video className="h-4 w-4" />,
+          },
+          {
+            key: 'pdf',
+            label: t('studios.ingest.format.pdf'),
+            icon: <FileText className="h-4 w-4" />,
+          },
+          {
+            key: 'code',
+            label: t('studios.ingest.format.code'),
+            icon: <Code2 className="h-4 w-4" />,
+          },
+          {
+            key: 'notes',
+            label: t('studios.ingest.format.notes'),
+            icon: <BookOpen className="h-4 w-4" />,
+          },
         ]}
       />
 
@@ -434,7 +442,7 @@ export function UniversalIngestStudio() {
                   onClick={() => selectAll(true)}
                   className="text-xs text-ac-text hover:underline"
                 >
-                  Select All
+                  {t('studios.ingest.selectAll')}
                 </button>
                 <span className="text-faint">·</span>
                 <button
@@ -442,13 +450,22 @@ export function UniversalIngestStudio() {
                   onClick={() => selectAll(false)}
                   className="text-xs text-tertiary hover:underline"
                 >
-                  Deselect All
+                  {t('studios.ingest.deselectAll')}
                 </button>
               </div>
             </div>
           }
         >
           <div className="space-y-4">
+            {/* The deck select's options are this read. A failed read drew "no decks" inside the
+                select and left Save disabled, with nothing saying the read had failed. */}
+            {decks.isError ? (
+              <LocalizedLoadFailure
+                error={decks.error}
+                what={t('failure.what.decks')}
+                onRetry={() => void decks.refetch()}
+              />
+            ) : null}
             <div className="panel-inset flex flex-col gap-3 sm:flex-row sm:items-end p-4">
               <SelectField
                 label={t('studios.ingest.deckLabel')}
@@ -459,7 +476,7 @@ export function UniversalIngestStudio() {
                   setDeckId(e.target.value ? Number(e.target.value) : '')
                 }}
               >
-                {(decks.data?.decks ?? []).length === 0 ? (
+                {decks.data !== undefined && decks.data.decks.length === 0 ? (
                   <option value="">{t('studios.ingest.noDecks')}</option>
                 ) : null}
                 {(decks.data?.decks ?? []).map((d) => (
@@ -493,7 +510,7 @@ export function UniversalIngestStudio() {
                   <CheckCircle2 className="h-4 w-4 text-status-success-text" />
                   <span>
                     {t('studios.ingest.savedTo', {
-                      count: saveMutation.data.created,
+                      count: saveMutation.data.created ?? 0,
                       deck: savedDeckName || t('studios.ingest.selectedDeck'),
                     })}
                   </span>
@@ -515,7 +532,7 @@ export function UniversalIngestStudio() {
                     key={card.id}
                     className={`rounded-xl border p-4 transition text-xs space-y-2.5 ${
                       card.selected
-                        ? 'border-indigo-300 dark:border-indigo-800/80 bg-white dark:bg-neutral-900 shadow-xs'
+                        ? 'border-indigo-300 dark:border-indigo-800/80 bg-(--glass-bg) dark:bg-neutral-900 shadow-xs'
                         : 'border-neutral-200 dark:border-neutral-800 opacity-60 bg-neutral-50 dark:bg-neutral-900/40'
                     }`}
                   >
@@ -530,7 +547,7 @@ export function UniversalIngestStudio() {
                           />
                         </label>
                         <span className="font-semibold text-neutral-600 dark:text-faint">
-                          Card #{idx + 1}
+                          {t('studios.ingest.cardLabel')} #{idx + 1}
                         </span>
                         <Badge tone={card.format === 'cloze' ? 'accent' : 'neutral'}>
                           {card.format.toUpperCase()}
@@ -568,7 +585,7 @@ export function UniversalIngestStudio() {
                       <div className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-800">
                         <div>
                           <label className="text-10 font-semibold text-tertiary uppercase">
-                            Question / Front
+                            {t('studios.ingest.cardFront')}
                           </label>
                           <textarea
                             value={card.front}
@@ -579,7 +596,7 @@ export function UniversalIngestStudio() {
                         </div>
                         <div>
                           <label className="text-10 font-semibold text-tertiary uppercase">
-                            Answer / Back
+                            {t('studios.ingest.cardBack')}
                           </label>
                           <textarea
                             value={card.back}
@@ -594,7 +611,7 @@ export function UniversalIngestStudio() {
                         <div className="whitespace-pre-wrap break-words font-medium text-neutral-900 dark:text-neutral-100">
                           <MathText text={card.front} />
                         </div>
-                        <div className="whitespace-pre-wrap break-words rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 p-2 font-mono text-emerald-800 dark:text-status-success-text">
+                        <div className="whitespace-pre-wrap break-words rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 p-2 font-mono text-status-success-text">
                           <MathText text={card.back} />
                         </div>
                       </>

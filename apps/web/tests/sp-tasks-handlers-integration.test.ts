@@ -105,7 +105,7 @@ describe('GET /api/tasks — list scopes', () => {
     expect(tasks.length).toBeGreaterThan(0)
     for (const t of tasks) {
       expect(t.isDone).toBe(false)
-      expect(t.wonthado).toBe(false)
+      expect(t.wontDo).toBe(false)
     }
   })
 
@@ -230,7 +230,7 @@ describe('POST /api/tasks/bulk — batch ops', () => {
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.applied).toHaveLength(2)
-    expect(body.skipped).toEqual([{ id: 987, reason: 'not found' }])
+    expect(body.skipped).toEqual([{ id: 987, reason: { code: 'notFound' } }])
   })
 
   it('skips completing a won\u2019t-do task instead of failing the batch', async () => {
@@ -241,7 +241,10 @@ describe('POST /api/tasks/bulk — batch ops', () => {
     )
     const body = await res.json()
     expect(body.applied).toHaveLength(0)
-    expect(body.skipped[0]!.reason).toMatch(/won.t do/)
+    expect(body.skipped[0]!.reason).toEqual({
+      code: 'domain',
+      domainCode: 'wontdo-cannot-complete',
+    })
   })
 })
 

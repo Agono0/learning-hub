@@ -11,6 +11,7 @@ import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award } from 'lucide-react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
@@ -23,6 +24,7 @@ import { CertificateSheet, SheetControls } from '@/components/CertificateSheet'
 import { CertificatePrintControls } from '@/components/CertificatePrintControls'
 import { planCertificateExport, printSetFromDesignsRoute } from '@/lib/certificate-export'
 import { apiGet } from '@/lib/transport'
+import { appOrigin } from '@/lib/share-links'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
@@ -32,11 +34,13 @@ function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
   return expiresAt !== null && Date.parse(expiresAt) <= Date.now() ? 'expired' : 'issued'
 }
 
-function Certificate() {
+export function Certificate() {
   const id = useIdParam()
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
   const t = useAppTranslator(locale)
+  // #2753: the printed sheet carried a code and no address to check it at.
+  const origin = appOrigin()
   const [includeScore, setIncludeScore] = useState(false)
   // Rule 7 of the print check: the acknowledgement belongs to this copy, so it is
   // component state and never a stored setting.
@@ -63,10 +67,10 @@ function Certificate() {
   if (id === null)
     return (
       <EmptyState
-        title="No course selected"
+        title={t.t('cls.exam.noCourse')}
         action={
           <Link className="btn" href="/courses">
-            All courses
+            {t.t('cls.exam.allCourses')}
           </Link>
         }
       />
@@ -82,7 +86,7 @@ function Certificate() {
     return (
       <LoadFailure error={error} what="failure.what.currentCourse" onRetry={() => void refetch()} />
     )
-  if (!data) return <Callout tone="danger">Course not found</Callout>
+  if (!data) return <Callout tone="danger">{t.t('cls.course.notFound')}</Callout>
 
   const issued = data.issued ?? claim.data?.issued ?? null
   const snap = (issued?.snapshot ?? {}) as SheetSnapshot
@@ -165,7 +169,16 @@ function Certificate() {
       {issued && (
         <>
           <MotionSurface id="courses.certificate.page" delayS={staggerDelay(1)} y={10}>
-            {facts ? <CertificateSheet facts={facts} t={t} locale={locale} /> : null}
+            {facts ? (
+              <CertificateSheet
+                facts={facts}
+                t={t}
+                locale={locale}
+                verifyUrl={
+                  origin ? `${origin}/verify?code=${encodeURIComponent(facts.code)}` : null
+                }
+              />
+            ) : null}
           </MotionSurface>
           <SheetControls
             includeScore={includeScore}
@@ -179,7 +192,13 @@ function Certificate() {
           >
             {t.t('l9.sheet.listTitle')}
           </Link>
-          {plan ? (
+          {appliedPrint.isError ? (
+            <LocalizedLoadFailure
+              error={appliedPrint.error}
+              what={t.t('failure.what.printSet')}
+              onRetry={() => void appliedPrint.refetch()}
+            />
+          ) : plan ? (
             <CertificatePrintControls
               plan={plan}
               acknowledged={acknowledged}

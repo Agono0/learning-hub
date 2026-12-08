@@ -64,8 +64,8 @@ function auditResponseSchema(): Promise<ZodType<Record<string, unknown>>> {
 }
 
 const BAND_STYLE: Record<string, string> = {
-  high: 'bg-rose-100 text-rose-800',
-  watch: 'bg-amber-100 text-amber-800',
+  high: 'bg-rose-100 text-danger-text',
+  watch: 'bg-amber-100 text-status-warning-text',
   low: 'bg-neutral-100 text-neutral-700',
 }
 
@@ -83,6 +83,8 @@ export default function RetrievalForgettingPage() {
   const [saved, setSaved] = useState(false)
   // A flag, not a sentence: the copy is the catalog's, so the line speaks the reader's language.
   const [error, setError] = useState(false)
+  // What the last rescue moved, or null before one has run (#2245).
+  const [rescued, setRescued] = useState<{ moved: number; kept: number } | null>(null)
   // The load failure keeps the error itself, not its message: a non-JSON 5xx makes the transport
   // build that message from the response body, so rendering it printed a fragment of the server's
   // error page as body text. LoadFailure classifies the error and never echoes it.
@@ -144,11 +146,19 @@ export default function RetrievalForgettingPage() {
     setBusy(true)
     setError(false)
     try {
-      await apiSend(API, 'POST', body)
+      const result = await apiSend<{
+        moved?: { cardId: number; due: string }[]
+        unchanged?: number
+      }>(API, 'POST', body)
       // Every write reloads, so the saved-audits panel shows the row that was just written. A
       // dismiss or restore changes the report, so the "saved" note stops describing it.
       if (body['action'] === 'save') setSaved(true)
       else setSaved(false)
+      // A rescue answers with the spread it wrote, so the panel says what moved instead of asking
+      // the reader to trust it (#2245).
+      if (body['action'] === 'rescue')
+        setRescued({ moved: result.moved?.length ?? 0, kept: result.unchanged ?? 0 })
+      else setRescued(null)
       await load()
     } catch (e) {
       // Fixed copy, never e.message: the transport builds that from the response body, which can
@@ -192,7 +202,7 @@ export default function RetrievalForgettingPage() {
             </select>
           </label>
           {decksFailed ? (
-            <p role="alert" className="flex items-center gap-2 text-xs text-rose-600">
+            <p role="alert" className="flex items-center gap-2 text-xs text-danger-text">
               {t('rfg.decks.error')}
               <button type="button" className={btn} onClick={loadDecks}>
                 {t('rfg.decks.retry')}
@@ -235,7 +245,7 @@ export default function RetrievalForgettingPage() {
         />
       ) : null}
       {error ? (
-        <p dir="auto" role="alert" className="text-sm text-rose-600">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {t('rfg.actionError')}
         </p>
       ) : null}
@@ -269,7 +279,26 @@ export default function RetrievalForgettingPage() {
           </Panel>
 
           <Panel>
-            <h2 className="text-sm font-semibold">{t('rfg.rescue.title')}</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">{t('rfg.rescue.title')}</h2>
+              {data.rescue.length > 0 ? (
+                <button
+                  type="button"
+                  className={btn}
+                  disabled={busy}
+                  onClick={() =>
+                    void act({ action: 'rescue', cardIds: data.rescue.map((r) => r.cardId) })
+                  }
+                >
+                  {t('rfg.rescue.schedule')}
+                </button>
+              ) : null}
+            </div>
+            {rescued ? (
+              <p className="mt-2 text-xs text-neutral-500">
+                {t('rfg.rescue.moved', { count: rescued.moved, kept: rescued.kept })}
+              </p>
+            ) : null}
             {data.rescue.length === 0 ? (
               <EmptyState icon={<ShieldAlert aria-hidden />} title={t('rfg.rescue.empty.title')}>
                 {t('rfg.rescue.empty.body')}

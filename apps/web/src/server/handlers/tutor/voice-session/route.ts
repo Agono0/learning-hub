@@ -10,7 +10,7 @@
  * reads; nothing here grades a card, writes a revlog row or moves FSRS state. Both methods call
  * requirePrincipal first, and the owner is the verified session's actor id, never a body or query field.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import { cards } from '@learning-hub/db/schema/01-content'
@@ -22,6 +22,13 @@ import { type TutorSessionTurn } from '@learning-hub/core/tutor-practice/session
 import { requireAI } from '@/lib/ai'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace, requireCardInWorkspace } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['ai:invoke', 'tutor.practice'],
+} as const
 
 const voiceTurnSchema = z.object({
   action: z.enum(['start', 'turn']).default('turn'),
@@ -82,8 +89,11 @@ const HINT_REGEX = /\b(hint|clue|stuck|don'?t know|no idea|just tell|give up|ans
 
 async function resolveGroundedContext(
   body: z.infer<typeof voiceTurnSchema>,
+  workspaceId: string | null,
 ): Promise<SocraticCardContext> {
   if (body.cardId) {
+    // The card's own text grounds the tutor's turn, so it is the caller's card or nothing (#2421).
+    requireCardInWorkspace(body.cardId, workspaceId)
     const [card] = await db.select().from(cards).where(eq(cards.id, body.cardId)).limit(1)
     if (card) {
       const cardContent =
@@ -111,7 +121,15 @@ async function resolveGroundedContext(
   }
 
   if (body.lessonId) {
-    const [lesson] = await db.select().from(lessons).where(eq(lessons.id, body.lessonId)).limit(1)
+    // The lesson's title and objective become the tutor's target answer, so it is the caller's
+    // lesson or nothing (#7745) - the same rule the card above follows.
+    const [lesson] = await db
+      .select()
+      .from(lessons)
+      .where(
+        and(eq(lessons.id, body.lessonId), inCallerWorkspace(lessons.workspaceId, workspaceId)),
+      )
+      .limit(1)
     if (lesson) {
       return {
         topic: lesson.title,
@@ -129,8 +147,8 @@ async function resolveGroundedContext(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY })
-  requirePrincipal(req, { capability: 'ai:invoke' })
+  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY, allowMember: true })
+  requirePrincipal(req, { capability: 'ai:invoke', allowMember: true })
   const query = readQuery(req, sessionsQuerySchema)
   // The read the review path makes: one card's practice history, owner-scoped, newest first.
   const sessions = tutorPracticeSessionsRepo.listTutorPracticeSessions(principal.actorId, {
@@ -167,11 +185,11 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY })
-  requirePrincipal(req, { capability: 'ai:invoke' })
+  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY, allowMember: true })
+  requirePrincipal(req, { capability: 'ai:invoke', allowMember: true })
   const body = await readJson(req, voiceTurnSchema)
   const isHintRequest = HINT_REGEX.test(body.userTranscript)
-  const context = await resolveGroundedContext(body)
+  const context = await resolveGroundedContext(body, principal.workspaceId)
 
   const offlineTurn = evaluateSocraticTurn({
     context,

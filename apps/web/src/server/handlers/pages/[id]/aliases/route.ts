@@ -16,6 +16,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const body = z.object({ alias: z.string().min(1).max(400) }).strict()
 type Context = { params: Promise<{ id: string }> }
 

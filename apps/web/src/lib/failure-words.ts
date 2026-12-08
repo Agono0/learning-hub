@@ -105,3 +105,19 @@ export function englishWhat(what: string): string {
   if (!isCatalogKey(what)) return what
   return (enFailureWhat as Record<string, string>)[what] ?? what
 }
+
+/**
+ * The reader's own words for one catalog key, or null.
+ *
+ * The same rule the failure words follow, for a sentence the core names by key instead of writing
+ * out (`DatabaseError.messageKey`): only a key that resolves in THIS reader's language counts.
+ * English, a catalog that has not landed yet and a key no catalog defines all answer null, so the
+ * caller keeps the sentence it already has instead of showing a dotted key or a frame in one
+ * language around a reason in another.
+ */
+export function localizedCatalogText(key: string, locale: string): string | null {
+  const base = locale.split('-')[0]!.toLowerCase()
+  if (base === 'en') return null
+  const words = loadedCatalogs()?.[base]?.[key]
+  return words === undefined || words === '' ? null : words
+}

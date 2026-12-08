@@ -193,6 +193,26 @@ test('a bare line of JSX text is read, a line of code is not', () => {
   assert.deepEqual(literalsOnLine('  const value = compute(input)'), [])
 })
 
+test('a JSX text line whose next child is an expression is still copy', () => {
+  // The shape three studio lines had before they were keyed: a sentence with a `Label: words` head,
+  // followed by an interpolated value rather than a closing tag. Reading only the tag shape below
+  // left this line silent while the same sentence before `</span>` was read.
+  const src = [
+    'export function Micro({ value }: { value: number }) {',
+    '  return (',
+    '    <span>',
+    '      Micro: Stochastic independent components \u00b7 Macro: Statistical steady-state pattern',
+    '      {value}',
+    '    </span>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/components/Micro.tsx', src, null).map((f) => f.text),
+    ['Micro: Stochastic independent components \u00b7 Macro: Statistical steady-state pattern'],
+  )
+})
+
 test('a call expression and a dependency array are code, not copy', () => {
   // The four lines scripts/source-literals-allow.json carried until these two shapes were read as
   // constructs. Each was allowed with a written reason; none of them needs one now.
@@ -258,7 +278,10 @@ test('the gate reads packages and scripts, and not their catalogs or tests', () 
   assert.equal(isSourcePath('scripts/check-source-literals.mjs'), true)
   // The catalog tree is English copy in the place copy belongs, like the generated subsets.
   assert.equal(isSourcePath('packages/core/src/i18n/catalogs/lanes/a16-announce.ts'), false)
-  assert.equal(isSourcePath('apps/web/src/ui/lane-catalogs/subsets/app-decks--l7-review-flow.ts'), false)
+  assert.equal(
+    isSourcePath('apps/web/src/ui/lane-catalogs/subsets/app-decks--l7-review-flow.ts'),
+    false,
+  )
   // Tests and declaration files stay out.
   assert.equal(isSourcePath('scripts/check-source-literals.test.mjs'), false)
   assert.equal(isSourcePath('packages/core/src/types.d.ts'), false)
@@ -276,19 +299,28 @@ test('a diff that holds only filtered source is could-not-run, not a pass', () =
   mkdirSync(join(root, 'apps/web/src'), { recursive: true })
   writeFileSync(
     join(root, 'apps/web/src/Ok.tsx'),
-    "export function Ok() {\n  return <p>Save your changes before you leave.</p>\n}\n",
+    'export function Ok() {\n  return <p>Save your changes before you leave.</p>\n}\n',
   )
   git(['add', '-A'])
   git(['commit', '-qm', 'base'])
 
   // A test file is source-shaped and under a source root, and the gate does not read it.
-  writeFileSync(join(root, 'apps/web/src/Ok.test.tsx'), "it('says', () => {\n  expect('x').toBe('x')\n})\n")
+  writeFileSync(
+    join(root, 'apps/web/src/Ok.test.tsx'),
+    "it('says', () => {\n  expect('x').toBe('x')\n})\n",
+  )
   // Staged, not untracked: `git diff HEAD` is what the gate reads, and an untracked file is in no
   // diff at all.
   git(['add', 'apps/web/src/Ok.test.tsx'])
   const filtered = run(root, {}, ['--base', 'HEAD'])
-  assert.equal(filtered.status, 2, filtered.out)
-  assert.match(filtered.out, /could not run - the diff touches 1 source file/u)
+  // #5853 made this exit 2. It is the second case of the empty-range rule, not the first: the gate
+  // read the diff, applied its own rules, and they excluded every file. Exit 2 is for a range that
+  // cannot be determined, and this one was.
+  assert.equal(filtered.status, 0, filtered.out)
+  assert.match(filtered.out, /excluded every one: 1 a test file/u)
+  assert.match(filtered.out, /Ok\.test\.tsx - a test file/u)
+  assert.match(filtered.out, /one rule accounted for every exclusion in this diff/u)
+  assert.match(filtered.out, /not a verdict on the tree, and not a failure/u)
 
   // A docs-only diff has nothing to compare, and that is a clean exit rather than a could-not-run.
   git(['reset', '-q'])
@@ -296,7 +328,7 @@ test('a diff that holds only filtered source is could-not-run, not a pass', () =
   writeFileSync(join(root, 'README.md'), '# notes\n')
   const docs = run(root, {}, ['--base', 'HEAD'])
   assert.equal(docs.status, 0, docs.out)
-  assert.match(docs.out, /nothing was checked/u)
+  assert.match(docs.out, /because the diff touched no file under/u)
 
   rmSync(root, { recursive: true })
 })
@@ -535,16 +567,7 @@ const SILENT_COPY = [
   ['apps/web/app/habits/page.tsx', 'Delete habit'],
   ['apps/web/app/leagues/page.tsx', 'Advanced: raw deck id or prompt lines'],
   ['apps/web/app/leagues/page.tsx', 'Advanced: paste raw answer lines'],
-  [
-    'apps/web/src/components/AdaptiveExamStudio.tsx',
-    'Tip: Click the cross icon to strike through distractors you have ruled out.',
-  ],
-  ['apps/web/src/components/AdaptiveExamStudio.tsx', 'Criterion: 2 Consecutive Correct Recalls'],
   ['apps/web/src/components/ElementInteractivityStudio.tsx', 'Overload: NO'],
-  [
-    'apps/web/src/components/OntologicalShiftStudio.tsx',
-    'Micro: Stochastic independent components · Macro: Statistical steady-state pattern',
-  ],
   ['apps/web/src/components/pages/LinksPanel.tsx', 'Links could not be loaded.'],
   ['apps/web/src/components/pages/LinksPanel.tsx', 'Create page'],
   ['apps/web/src/components/tasks/SimpleCounters.tsx', 'Counters could not be loaded — try again.'],
@@ -759,6 +782,9 @@ test('an entry for a file outside the diff is not stale, because this run could 
   git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '-m', 'c')
   const { status, out } = run(root, { CI_BASE: 'main' })
   rmSync(root, { recursive: true })
+  // The substance is the allowlist entry, not the exit code: a diff-scoped run cannot read a file
+  // outside its diff, so the entry is out of scope rather than stale.
+  assert.doesNotMatch(out, /stale/)
   assert.equal(status, 0, `a diff-scoped run treated an out-of-scope entry as stale:\n${out}`)
 })
 

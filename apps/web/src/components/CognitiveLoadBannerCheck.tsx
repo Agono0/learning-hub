@@ -81,12 +81,12 @@ export function CognitiveLoadBannerCheck({ input }: { input: BannerCheckInput })
       </button>
       <div aria-live="polite">
         {state.kind === 'error' && (
-          <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+          <p role="alert" className="text-xs text-danger-text">
             {t('studios.load.banner.error')}
           </p>
         )}
         {state.kind === 'done' && state.text && (
-          <p className="rounded-xl border border-sky-300/50 bg-sky-50/60 px-3 py-2 text-xs text-sky-900 dark:border-sky-400/30 dark:bg-sky-950/30 dark:text-sky-100">
+ <p className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-status-info-text">
             {state.text}
           </p>
         )}

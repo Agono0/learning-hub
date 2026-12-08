@@ -39,7 +39,7 @@ export interface AnnouncementRow {
 }
 
 /** The teacher's delivery line. The word is delivery, and it says it does not count readers. */
-export function DeliveryLine({ counts, t }: { counts: DeliveryCounts; t: Translator }) {
+function DeliveryLine({ counts, t }: { counts: DeliveryCounts; t: Translator }) {
   return (
     <p className="text-xs text-faint" data-testid="announcement-delivery">
       {t.t('l9.ann.delivery.counts', {
@@ -67,7 +67,10 @@ export function LevelControl({
       <legend className="text-xs text-faint">{t.t('l9.ann.level.label')}</legend>
       <div className="flex flex-wrap gap-3 text-sm">
         {ANNOUNCEMENT_LEVELS.map((l) => (
-          <label key={l} className="flex items-center gap-1 [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
+          <label
+            key={l}
+            className="flex items-center gap-1 [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11"
+          >
             <input
               type="radio"
               name="announcement-level"
@@ -133,7 +136,10 @@ export function AnnouncementList({
         const withdrawn = a.withdrawnAt !== null && a.withdrawnAt !== undefined
         const counts = delivery?.[String(a.id)]
         return (
-          <li key={a.id} className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 p-3">
+          <li
+            key={a.id}
+            className="space-y-1 rounded-2xl border border-neutral-200 dark:border-white/10 p-3"
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-semibold" dir="auto">
                 {a.title}

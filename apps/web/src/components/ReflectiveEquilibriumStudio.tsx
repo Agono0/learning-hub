@@ -198,7 +198,7 @@ export function ReflectiveEquilibriumStudio({
                 }}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
-                    ? 'border border-sky-600/50 bg-sky-500/10 text-sky-800'
+ ? 'border border-sky-600/50 bg-sky-500/10 text-status-info-text'
                     : 'border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 text-tertiary hover:text-neutral-900 dark:hover:text-slate-200'
                 }`}
               >
@@ -321,7 +321,8 @@ export function ReflectiveEquilibriumStudio({
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-neutral-900 dark:text-slate-100">
-                      Dissonant Triad: {triad.conflictDescription.split('.')[0]}
+                      {t('s4m.reflectiveequilibrium.dissonantTriad')}{' '}
+                      {triad.conflictDescription.split('.')[0]}
                     </span>
                     <Badge tone={currentStrategy ? 'success' : 'warning'}>
                       {currentStrategy ? t('s4q.refle.001') : t('s4q.refle.002')}
@@ -331,7 +332,7 @@ export function ReflectiveEquilibriumStudio({
                   {/* 3 Poles Visual Representation */}
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {/* Pole 1: Principle (P) */}
-                    <div className="flex flex-col gap-1.5 rounded-lg border border-sky-500/20 bg-sky-50 dark:bg-sky-950/20 p-3">
+                    <div className="flex flex-col gap-1.5 rounded-lg border border-sky-500/20 bg-sky-500/10 p-3">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-status-info-text uppercase tracking-wider">
                         <GitBranch className="h-3.5 w-3.5" />
                         <span>{t('s4m.reflectiveequilibrium.07')}</span>
@@ -340,7 +341,8 @@ export function ReflectiveEquilibriumStudio({
                         &quot;{pNode?.statement}&quot;
                       </p>
                       <span className="text-10 text-faint">
-                        Citation: {pNode?.formalCitation || 'Domain Axiom'}
+                        {t('s4m.reflectiveequilibrium.citation')}{' '}
+                        {pNode?.formalCitation || t('s4m.reflectiveequilibrium.domainAxiom')}
                       </span>
                     </div>
 
@@ -353,7 +355,9 @@ export function ReflectiveEquilibriumStudio({
                       <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{jNode?.statement}&quot;
                       </p>
-                      <span className="text-10 text-faint">Intuition: {jNode?.rationale}</span>
+                      <span className="text-10 text-faint">
+                        {t('s4m.reflectiveequilibrium.intuition')} {jNode?.rationale}
+                      </span>
                     </div>
 
                     {/* Pole 3: Background Theory (B) */}
@@ -365,12 +369,14 @@ export function ReflectiveEquilibriumStudio({
                       <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{tNode?.statement}&quot;
                       </p>
-                      <span className="text-10 text-faint">Proof: {tNode?.formalCitation}</span>
+                      <span className="text-10 text-faint">
+                        {t('s4m.reflectiveequilibrium.proof')} {tNode?.formalCitation}
+                      </span>
                     </div>
                   </div>
 
                   {/* Conflict Diagnostic */}
-                  <div className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+                  <div className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 text-xs text-danger-text leading-relaxed">
                     <strong>{t('s4m.reflectiveequilibrium.10')}</strong> {triad.conflictDescription}
                   </div>
 
@@ -436,7 +442,7 @@ export function ReflectiveEquilibriumStudio({
           <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                Epistemic Coherence Graph ({activeTier.replace('_', ' ')})
+                {t('s4m.reflectiveequilibrium.coherenceGraph')} ({activeTier.replace('_', ' ')})
               </span>
               <p className="text-xs leading-relaxed text-secondary">
                 {t('s4m.reflectiveequilibrium.12')}
@@ -515,7 +521,8 @@ export function ReflectiveEquilibriumStudio({
                   {t('s4m.reflectiveequilibrium.15')}
                 </span>
                 <Badge tone="accent">
-                  Brier Score: {evaluation.brierMetrics.brierScore.toFixed(3)}
+                  {t('s4m.reflectiveequilibrium.brierScore')}{' '}
+                  {evaluation.brierMetrics.brierScore.toFixed(3)}
                 </Badge>
               </div>
               <p className="text-xs leading-relaxed text-secondary">
@@ -552,7 +559,7 @@ export function ReflectiveEquilibriumStudio({
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-faint font-mono">
-                      Context: {pred.domainContext}
+                      {t('s4m.reflectiveequilibrium.context')} {pred.domainContext}
                     </span>
                     {recorded && (
                       <Badge
@@ -652,7 +659,7 @@ export function ReflectiveEquilibriumStudio({
                       <Markdown>{card.conflictPrompt}</Markdown>
                     </div>
 
-                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
+                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
                       <Markdown>{card.equilibriumResolution}</Markdown>
                     </div>
 

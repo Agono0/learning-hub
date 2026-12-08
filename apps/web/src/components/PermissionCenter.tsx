@@ -49,7 +49,11 @@ import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 /** Status → badge tone, icon and text (icon+text so color is never the only signal). Exported for the wiring-contract test. */
 export const STATUS_PRESENTATION: Record<
   PermissionStatus,
-  { tone: 'success' | 'danger' | 'accent' | 'neutral' | 'warning'; icon: LucideIcon; labelKey: string }
+  {
+    tone: 'success' | 'danger' | 'accent' | 'neutral' | 'warning'
+    icon: LucideIcon
+    labelKey: string
+  }
 > = {
   granted: { tone: 'success', icon: CheckCircle2, labelKey: 'permission.status.granted' },
   denied: { tone: 'danger', icon: XCircle, labelKey: 'permission.status.denied' },
@@ -181,7 +185,7 @@ export function PermissionCenter() {
                 </p>
               </div>
               <ShieldCheck
-                className={`h-6 w-6 shrink-0 ${readiness.grantedCount === readiness.applicableCount ? 'text-emerald-600' : 'text-tertiary'}`}
+                className={`h-6 w-6 shrink-0 ${readiness.grantedCount === readiness.applicableCount ? 'text-status-success-text' : 'text-tertiary'}`}
                 aria-hidden
               />
             </div>
@@ -249,7 +253,7 @@ export function PermissionCenter() {
               </div>
             </div>
 
-            <div className="panel-inset mt-3 px-3 py-2 text-xs text-secondary dark:text-secondary">
+            <div className="panel-inset mt-3 px-3 py-2 text-xs text-secondary">
               <span className="font-medium">{t('permission.center.without')}</span>{' '}
               {pc.denied(id).join(' · ')}
             </div>

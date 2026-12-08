@@ -85,6 +85,48 @@ export function countAssignmentSubmissions(assignmentId: number, database?: Lear
 }
 
 /** The course's late policy, which every assignment page states before any deadline. */
+/**
+ * The course and the assignment a submission belongs to, or null when there is no such submission.
+ *
+ * A route that names a submission still has to know which course's teaching roster to ask, and the
+ * request carries only the submission id. A submission that does not exist answers null rather than
+ * throwing, so the caller turns it into the same refusal a missing row already gets.
+ */
+export function courseOfSubmission(
+  submissionId: number,
+  database?: LearningHubDB,
+): { courseId: number; assignmentId: number } | null {
+  const db = database ?? getDb()
+  const row = db
+    .select({ courseId: assignments.courseId, assignmentId: assignments.id })
+    .from(submissions)
+    .innerJoin(assignments, eq(assignments.id, submissions.assignmentId))
+    .where(eq(submissions.id, submissionId))
+    .all()[0]
+  return row ?? null
+}
+
+/**
+ * The learner a submission belongs to, or null when there is no such submission.
+ *
+ * `courseOfSubmission` answers which course's roster a route has to ask; this answers whose work it
+ * is, which is the question a route asks when the caller is the learner rather than a teacher
+ * (#7803). A missing submission answers null for the same reason the sibling read does: the caller
+ * turns it into the refusal a missing row already gets.
+ */
+export function learnerOfSubmission(
+  submissionId: number,
+  database?: LearningHubDB,
+): string | null {
+  const db = database ?? getDb()
+  const row = db
+    .select({ userId: submissions.userId })
+    .from(submissions)
+    .where(eq(submissions.id, submissionId))
+    .all()[0]
+  return row?.userId ?? null
+}
+
 export function latePolicyOf(courseId: number, database?: LearningHubDB): LatePolicy {
   const db = database ?? getDb()
   const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]

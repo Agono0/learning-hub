@@ -35,6 +35,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 import { sourceFor } from '../guard'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** Cap analysed text so a pasted book can't stall the request. */
 const MAX_ANALYZE_CHARS = 200_000
 
@@ -71,7 +77,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 /** The deck promoted words go into: the requested one, else the first, else a new "Vocabulary" deck. */
-async function resolveDeckId(requested: number | undefined, workspaceId: string | null): Promise<number | null> {
+async function resolveDeckId(
+  requested: number | undefined,
+  workspaceId: string | null,
+): Promise<number | null> {
   if (requested) {
     const [deck] = await db
       .select({ id: decks.id })
@@ -100,10 +109,7 @@ async function resolveDeckId(requested: number | undefined, workspaceId: string 
  * so the id is only a label on the counter row: it is checked against the read need, while the write
  * itself stays gated by this route's `content.edit`.
  */
-function resolveSourceId(
-  principal: Principal,
-  sourceId: number | undefined,
-): number | undefined {
+function resolveSourceId(principal: Principal, sourceId: number | undefined): number | undefined {
   if (sourceId === undefined) return undefined
   return sourceFor(principal, sourceId, 'content.read').id
 }
@@ -155,10 +161,17 @@ export const POST = withRoute(async (req: Request) => {
       if (!deckId)
         return Response.json({ error: 'deck not found', code: 'deck_not_found' }, { status: 404 })
 
+      // The card's workspace is its deck's, read before the write (#2421).
+      const deck = db
+        .select({ workspaceId: decks.workspaceId })
+        .from(decks)
+        .where(eq(decks.id, deckId))
+        .get()
       const [card] = await db
         .insert(cards)
         .values({
           deckId,
+          workspaceId: deck?.workspaceId ?? null,
           type: 'basic',
           content: {
             basic: {

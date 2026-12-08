@@ -3,6 +3,13 @@ import { getStoredDatabase, mutateStoredDatabase } from '@learning-hub/db/repos/
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, name, type DatabaseContext } from '../route'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['row.read', 'row.write'],
+} as const
+
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   const { id } = await ctx.params
   return databaseAction(() => {
@@ -15,7 +22,7 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   })
 })
 export const PATCH = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const input = await readJson(req, z.object({ title: name }).strict())
   return databaseAction(() =>

@@ -473,7 +473,16 @@ function Lesson() {
                   value={reflections[i] ?? data.progress?.reflections?.[i] ?? ''}
                   onChange={(e) =>
                     setReflections((r) => {
-                      const next = [...r]
+                      // A hole is not a value. Answering the second prompt before the first left
+                      // index 0 empty, JSON.stringify wrote it as null, and the completion payload
+                      // was refused with a 400 by the handler's schema before completeLesson ran -
+                      // so the lesson never completed for anyone who skipped a prompt. The array is
+                      // sized to the prompts and every gap is a string, which fixes it for every
+                      // caller of the payload rather than only for the one that sends it.
+                      const next = Array.from(
+                        { length: prompts.length },
+                        (_, j) => r[j] ?? data.progress?.reflections?.[j] ?? '',
+                      )
                       next[i] = e.target.value
                       return next
                     })
@@ -578,7 +587,10 @@ function Lesson() {
           <p className="text-xs text-faint">
             {t.t('cls.exam.subtitle', {
               count: data.exam.questions,
-              pass: Math.round(data.exam.passScore * 100),
+              pass:
+                data.exam.passScore === null
+                  ? 'none'
+                  : String(Math.round(data.exam.passScore * 100)),
             })}
             {data.exam.minutes
               ? ` · ${t.t('cls.exam.aboutMinutes', { n: data.exam.minutes })}`

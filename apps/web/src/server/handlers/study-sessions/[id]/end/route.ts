@@ -9,6 +9,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '../../../errors'
 
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+
 type Ctx = { params: Promise<{ id: string }> }
 
 const endSchema = z.object({
@@ -21,7 +23,11 @@ const endSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  // Ending a session writes the learner's own study state - work minutes, cards done, intervals
+  // completed - so it asks `study.state`, which no scope grants (`packages/core/src/publicapi/
+  // scopes.ts`): no API key reaches a session at all. `study_sessions` has no owner column, so this
+  // capability is the whole gate, and it is correct while there is one learner.
+  requirePrincipal(req, { capability: 'study.state' })
   const { id } = await ctx.params
   const body = await readJson(req, endSchema)
   const session = studySessionsRepo.endSession(id, body)

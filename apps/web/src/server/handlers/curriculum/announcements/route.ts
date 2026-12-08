@@ -16,8 +16,12 @@ import {
   withdrawAnnouncement,
 } from '@learning-hub/db/repos/announcements'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 import { requirePrincipal } from '@/lib/auth'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -55,14 +59,15 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const actor = await courseActor(req, 'content.read')
   const raw = new URL(req.url).searchParams.get('courseId')
   const courseId = Number(raw)
   if (raw === null || !Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
-  const staff = actor.role === 'publisher'
+  requireCourseStanding(actor, courseId)
+  const staff = isCourseStaff(actor, courseId)
   const announcements = listAnnouncements(courseId)
   return Response.json({
     ok: true,
@@ -79,9 +84,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const body = await readJson(req, bodySchema)
   const actor = await courseActor(req, 'content.read')
+  if ('courseId' in body) requireCourseStanding(actor, body.courseId)
   const fail = (error: { code: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: error },
@@ -95,7 +101,7 @@ export const POST = withRoute(async (req: Request) => {
     })
     return res.ok ? Response.json({ ok: true, level: res.level }) : fail(res.error)
   }
-  if (actor.role !== 'publisher') {
+  if (!isCourseStaff(actor, body.courseId)) {
     throw new ApiError(403, 'Only course staff may post', undefined, 'staff_only')
   }
   if (body.action === 'post') {

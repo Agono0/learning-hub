@@ -31,8 +31,11 @@ import {
   type ExamQuestionTextFormat,
 } from '@learning-hub/core/exam-profiles'
 import { ApiError, readBoundedBodyText, readJson, withRoute } from '@/lib/api'
-import { examRequest } from '../_shared'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace } from '../_shared'
 import { writeImportedProfile, writeImportedQuestions } from './_write'
+
+export const access = { public: false, scope: 'actor', capability: 'exam.sit' } as const
 
 /** A profile document with questions is larger than a bare paper; 1 MiB is a few thousand questions. */
 const MAX_IMPORT_BYTES = 1024 * 1024
@@ -43,7 +46,7 @@ const TEXT_FORMATS = new Set<string>(['anki-txt', 'hub-deck'])
 
 /** POST /api/exam-profiles/import. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const params = new URL(req.url).searchParams
   const format = params.get('format') ?? 'profile'
   const preview = params.get('preview') === '1'

@@ -13,11 +13,13 @@
 import { z } from 'zod'
 import { buildHistory, historyHasMore, summarizeHistory } from '@learning-hub/core/stats/history'
 import { db } from '@learning-hub/db/client'
+import { installHoldsOneSeat } from '@learning-hub/db/repos/card-learner-state'
 import { listCardReviews } from '@learning-hub/db/repos/card-history'
-import { cards } from '@learning-hub/db/schema/01-content'
-import { eq } from 'drizzle-orm'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardReachable } from '@/server/deck-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const idSchema = z.coerce.number().int().positive()
 
@@ -29,18 +31,23 @@ const queryNumber = (raw: string | null): number | undefined => {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = idSchema.safeParse(url.pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!parsed.success) throw new ApiError(400, 'bad card id')
   const cardId = parsed.data
 
-  const [card] = db.select({ id: cards.id }).from(cards).where(eq(cards.id, cardId)).limit(1).all()
-  if (!card) throw new ApiError(404, 'card not found')
+  // The id comes from the address, so the capability says nothing about this row (#7089, #6433): a
+  // card in another workspace answers the same 404 as a missing one, and its reviews are never read.
+  requireCardReachable(principal, cardId)
 
+  // Whose history (#6794). On an install with one seat every review of the card is that person's,
+  // and the rows written before a review carried an actor are theirs too, so the list stays whole.
+  // On an install with more, another seat's grades of the card are not this reader's study history.
   const page = listCardReviews(cardId, {
     limit: queryNumber(url.searchParams.get('limit')),
     offset: queryNumber(url.searchParams.get('offset')),
+    actorId: installHoldsOneSeat(db) ? undefined : principal.actorId,
   })
   const rows = buildHistory(page.rows, new Set(page.undoneIds), { limit: page.limit, offset: 0 })
 

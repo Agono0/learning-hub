@@ -32,6 +32,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
 
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+
 const schema = z.object({
   url: z
     .string()
@@ -58,6 +60,9 @@ export const POST = withRoute(async (req: Request) => {
   let fetched
   try {
     fetched = await boundedFetchText(body.url, {
+      // An arbitrary host from the request: never through a transport that cannot check the
+      // address it connects to.
+      requirePinned: true,
       maxBytes: MAX_ARTICLE_BYTES,
       timeoutMs: URL_FETCH_TIMEOUT_MS,
       headers: { accept: 'text/html,application/xhtml+xml', 'user-agent': 'LearningHub/1.0' },

@@ -11,7 +11,7 @@
     "programs": 330
   },
   "programs": 330,
-  "sourceModules": 9916,
+  "sourceModules": 9915,
   "sourceModulesCovered": 6634,
   "uncovered": [
     "apps/server/src/automation-runtime.ts",
@@ -2310,7 +2310,6 @@
     "apps/web/src/ui/lane-catalogs/subsets/src-components-pages--s6d-page-shell.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-perf--l8e-perf.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-permissions--l11-access-notice.ts",
-    "apps/web/src/ui/lane-catalogs/subsets/src-components-planner--foc-block-start.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-planner--foc-week.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-planner--foc-writeback.ts",
     "apps/web/src/ui/lane-catalogs/subsets/src-components-planner--l11b-planner-day.ts",
@@ -2507,7 +2506,6 @@
     "packages/core/src/blocks/recent-kinds.ts",
     "packages/core/src/blocks/selection.ts",
     "packages/core/src/blocks/steps.ts",
-    "packages/core/src/blocks/text-schema.ts",
     "packages/core/src/blueprint.ts",
     "packages/core/src/blueprint/directory.ts",
     "packages/core/src/blueprint/history.ts",

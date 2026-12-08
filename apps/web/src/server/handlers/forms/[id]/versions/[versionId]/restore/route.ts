@@ -5,28 +5,30 @@
  * moves to `broken`; the response lists them.
  */
 import { z } from 'zod'
-import { restoreFormVersion } from '@learning-hub/db/repos/forms'
+import { getFormInWorkspace, restoreFormVersion } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
-import { formParams, getOwnedForm, notFound, segmentAfter } from '../../../../guard'
+import { formScopeFor, notFound, segmentAfter } from '../../../../guard'
+
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const bodySchema = z.object({ actorId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'content.edit')
-  const { id } = formParams(req)
-  const form = getOwnedForm(principal, id)
+  const form = formScopeFor(principal, req)?.form ?? null
   if (!form) return notFound()
+  const id = form.id
   const { actorId } = await readJson(req, bodySchema)
-  assertClaim(principal, actorId)
+  assertClaim(principal, actorId, { required: true })
   const result = restoreFormVersion(id, segmentAfter(req, 'versions'), actorId)
   if (!result) return notFound()
   return Response.json(
     {
       versionId: result.version.id,
       brokenFieldIds: result.brokenFieldIds,
-      state: form.state,
+      state: getFormInWorkspace(id, form.workspaceId)!.state,
     },
     { status: 201 },
   )

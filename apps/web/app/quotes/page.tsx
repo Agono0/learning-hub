@@ -3,7 +3,13 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-react'
-import { QUOTE_TAGS, filterQuotes, quoteLanguageOf, quoteTagVocabulary, type QuoteLanguage } from '@learning-hub/core/quotes'
+import {
+  QUOTE_TAGS,
+  filterQuotes,
+  quoteLanguageOf,
+  quoteTagVocabulary,
+  type QuoteLanguage,
+} from '@learning-hub/core/quotes'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { readerDayKey } from '@/lib/reader-day'
@@ -18,6 +24,7 @@ import { ExcerptsPanel } from '@/components/ExcerptsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
 import './quotes-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface QuoteRow {
   id: number
@@ -32,7 +39,6 @@ interface QuoteRow {
 }
 
 type LanguageFilter = 'all' | QuoteLanguage
-
 
 /** Arabic quotes get the Arabic language tag, so screen readers and fonts treat them as Arabic. */
 const langTagOf = (q: { language?: string | null }) =>
@@ -193,7 +199,7 @@ export default function QuotesPage() {
         />
 
         {/* daily quote hero */}
-        <div ref={heroRef} className="panel border-indigo-500/30 text-center">
+        <GlassPanel ref={heroRef} radius={18} className="border-indigo-500/30 p-4 text-center">
           {daily.isLoading ? (
             <Skeleton className="mx-auto h-24 w-full max-w-md" />
           ) : daily.isError ? (
@@ -228,7 +234,7 @@ export default function QuotesPage() {
           ) : (
             <p className="text-sm text-tertiary">{t('quotes.daily.empty')}</p>
           )}
-        </div>
+        </GlassPanel>
 
         {/* add quote */}
         <div className="panel space-y-2">

@@ -6,14 +6,14 @@
  * frozen Arabic form for every number (scripts/check-plural-forms.mjs).
  */
 export const en: Record<string, string> = {
-  'vaultArchive.heading': 'Export and import the vault',
+  'vaultArchive.heading': 'Export and import Secrets',
   'vaultArchive.intro':
     'The file leaves this device sealed with a passphrase you choose. Without that passphrase nobody can read it, including us.',
-  'vaultArchive.locked': 'Unlock the vault to export or import it.',
+  'vaultArchive.locked': 'Unlock Secrets to export or import them.',
 
   'vaultArchive.export.heading': 'Export',
   'vaultArchive.export.count':
-    '{count, plural, =0 {This vault is empty} one {# item in this vault} other {# items in this vault}}',
+    '{count, plural, =0 {Secrets are empty} one {# item in Secrets} other {# items in Secrets}}',
   'vaultArchive.export.passphrase': 'Passphrase for the file',
   'vaultArchive.export.confirm': 'Type it again',
   'vaultArchive.export.short':
@@ -24,13 +24,13 @@ export const en: Record<string, string> = {
   'vaultArchive.export.busy': 'Sealing the file…',
   'vaultArchive.export.ready': 'The file is ready. Save it somewhere you control.',
   'vaultArchive.export.download': 'Download the file',
-  'vaultArchive.export.fileName': 'vault-archive-{date}.json',
+  'vaultArchive.export.fileName': 'secrets-archive-{date}.json',
   'vaultArchive.export.warning':
     'Anyone who has this file and its passphrase can read every item in it. There is no way to take it back.',
 
   'vaultArchive.import.heading': 'Import',
   'vaultArchive.import.intro':
-    'Open a file this vault made, on this device or another. Nothing is written until you confirm.',
+    'Open a file Secrets made, on this device or another. Nothing is written until you confirm.',
   'vaultArchive.import.pick': 'Choose a file',
   'vaultArchive.import.paste': 'Or paste the text of the file',
   'vaultArchive.import.passphrase': 'Passphrase of the file',
@@ -38,7 +38,7 @@ export const en: Record<string, string> = {
   'vaultArchive.import.busy': 'Opening…',
   'vaultArchive.refused':
     'That passphrase does not open this file, or the file changed after it was made.',
-  'vaultArchive.import.notArchive': 'This file is not a vault archive.',
+  'vaultArchive.import.notArchive': 'This file is not a Secrets archive.',
   'vaultArchive.import.unsupported': 'This file was made by a newer version of the app.',
   'vaultArchive.import.tooLarge': 'This file is too large to open.',
   'vaultArchive.import.short':
@@ -48,7 +48,7 @@ export const en: Record<string, string> = {
   'vaultArchive.import.replace':
     '{count, plural, one {# item has the same id as one already here} other {# items have the same id as ones already here}}',
   'vaultArchive.import.conflict.question':
-    'Some items already exist in this vault. What should happen to them?',
+    'Some items already exist in Secrets. What should happen to them?',
   'vaultArchive.import.conflict.replaceAll': 'Replace the existing items',
   'vaultArchive.import.conflict.keepBoth': 'Keep both',
   'vaultArchive.import.conflict.cancel': 'Cancel',
@@ -68,7 +68,7 @@ export const en: Record<string, string> = {
   'vaultArchive.import.reason.updated_at_bad': 'the time is not a number',
   'vaultArchive.import.reason.expiry_bad': 'the expiry is not readable',
   'vaultArchive.import.cap':
-    '{n, plural, one {This would pass the vault limit of # item.} other {This would pass the vault limit of # items.}}',
+    '{n, plural, one {This would pass the Secrets limit of # item.} other {This would pass the Secrets limit of # items.}}',
   'vaultArchive.import.sourceNote':
     'The file you imported is still on this device. Delete it when you are done.',
 }

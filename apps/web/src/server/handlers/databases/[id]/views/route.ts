@@ -11,6 +11,9 @@ import {
   viewConfigInput,
   type DatabaseContext,
 } from '../../route'
+
+export const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
+
 const layout = z.enum([
   'table',
   'board',
@@ -42,7 +45,7 @@ const schema = z.discriminatedUnion('action', [
     .strict(),
 ])
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const input = await readJson(req, schema)
   // Recursive filter grammar is bounded and checked by core before persistence.

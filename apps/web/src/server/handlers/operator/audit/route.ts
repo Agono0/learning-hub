@@ -13,6 +13,12 @@ import { listOperatorActions, operatorActionCounts } from '@learning-hub/db/repo
 import { readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 // The workspace is required, not optional. It was optional while this route listed every workspace
 // at once, which meant the seat check below could only run when the caller happened to pass one - a
 // guard with a hole in front of it. A request that names no workspace is refused here, before the

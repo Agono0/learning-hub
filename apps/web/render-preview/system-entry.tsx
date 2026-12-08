@@ -5,6 +5,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ensureCatalog } from '../../../packages/core/src/i18n/catalogs/registry'
 import P0 from '../app/analytics/page'
@@ -34,7 +35,7 @@ import P23 from '../app/notifications/page'
 import P24 from '../app/pages/canvas/page'
 import P25 from '../app/pages/designer/page'
 import P26 from '../app/pages/print/page'
-import P27 from '../app/private-vault/page'
+import P27 from '../app/secrets/page'
 import P28 from '../app/shared/page'
 import P29 from '../app/shared/detail/page'
 import P30 from '../app/shared/join/page'
@@ -76,7 +77,7 @@ const PAGES: Record<string, React.ComponentType<any>> = {
   '/pages/canvas': P24,
   '/pages/designer': P25,
   '/pages/print': P26,
-  '/private-vault': P27,
+  '/secrets': P27,
   '/shared': P28,
   '/shared/detail': P29,
   '/shared/join': P30,
@@ -166,15 +167,19 @@ const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 // The Arabic catalog loads on demand in the app; load it before the first paint here.
 void (async () => {
   if (q.get('lang') === 'ar') await ensureCatalog('ar')
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/analytics')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider client={qc}>
-      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
-        {Page ? (
-          <Page params={Promise.resolve({ id: 'raid-fixture' })} />
-        ) : (
-          <p>no page for {route}</p>
-        )}
-      </div>
-    </QueryClientProvider>,
+    <LayoutTree>
+      <QueryClientProvider client={qc}>
+        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+          {Page ? (
+            <Page params={Promise.resolve({ id: 'raid-fixture' })} />
+          ) : (
+            <p>no page for {route}</p>
+          )}
+        </div>
+      </QueryClientProvider>
+    </LayoutTree>,
   )
 })()

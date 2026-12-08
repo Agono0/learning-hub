@@ -21,13 +21,15 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Download, History, Trash2 } from 'lucide-react'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/ui'
+import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { addDaysToDayKey, dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { readerZone } from '@/lib/reader-day'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import { TaskSummaryTable, type SummaryTask } from '@/components/tasks/TaskSummaryTable'
 import { useWorklogTranslator } from './worklog-locale'
 import './worklog-lane-catalogs'
 
@@ -37,7 +39,13 @@ export interface WorklogRollup {
   to: string
   totalMs: number
   perDay: Array<{ day: string; totalMs: number }>
-  perTask: Array<{ taskId: number; title: string | null; totalMs: number }>
+  perTask: Array<{
+    taskId: number
+    title: string | null
+    projectId: number | null
+    parentId: number | null
+    totalMs: number
+  }>
   logCount: number
 }
 
@@ -62,10 +70,7 @@ type RangeKey = 'day' | 'week'
  * that - six of them reach an hour earlier in local time once the clock has moved, which lands before
  * midnight and makes the week tab start seven calendar days back instead of six.
  */
-export function localDayKey(
-  offsetDays = 0,
-  zone: string = readerZone(),
-): string {
+export function localDayKey(offsetDays = 0, zone: string = readerZone()): string {
   return addDaysToDayKey(dayKeyInZone(new Date(), zone), offsetDays)
 }
 
@@ -126,6 +131,14 @@ export default function WorklogPage() {
     enabled: from !== '' && to !== '',
   })
 
+  /** Project names for the summary's per-project rollup (the rollup rows carry ids only). */
+  const projects = useQuery<{ projects: Array<{ id: number; title: string }> }>({
+    queryKey: ['tasks-projects'],
+    queryFn: () =>
+      apiGet<{ projects: Array<{ id: number; title: string }> }>('/api/tasks-projects'),
+    enabled: from !== '' && to !== '',
+  })
+
   /** Task titles for the session rows (the /api/tasks-time rows carry ids). */
   const titleByTask = useMemo(() => {
     const map = new Map<number, string>()
@@ -134,6 +147,24 @@ export default function WorklogPage() {
     }
     return map
   }, [rollup.data])
+
+  /** The summary's task rows: each rollup row carries its project and parent (#6495). */
+  const summaryTasks = useMemo<SummaryTask[]>(
+    () =>
+      (rollup.data?.perTask ?? []).map((row) => ({
+        id: row.taskId,
+        title: row.title ?? t('worklog.taskFallback', { id: row.taskId }),
+        projectId: row.projectId,
+        parentId: row.parentId,
+      })),
+    [rollup.data, t],
+  )
+
+  const projectNames = useMemo(() => {
+    const names = new Map<number, string>()
+    for (const project of projects.data?.projects ?? []) names.set(project.id, project.title)
+    return names
+  }, [projects.data])
 
   const deleteSession = useMutation({
     onError: (err, id) => {
@@ -179,7 +210,7 @@ export default function WorklogPage() {
     if (Number.isNaN(at.getTime())) return ''
     return format.time(at, { hour: '2-digit', minute: '2-digit' })
   }
-  const maxDayMs = Math.max(1, ...((data?.perDay ?? []).map((d) => d.totalMs)))
+  const maxDayMs = Math.max(1, ...(data?.perDay ?? []).map((d) => d.totalMs))
   const hasActivity = (data?.totalMs ?? 0) > 0 || (sessions.data?.logs?.length ?? 0) > 0
 
   return (
@@ -269,21 +300,13 @@ export default function WorklogPage() {
             {(data?.perTask.length ?? 0) > 0 ? (
               <div className="space-y-2">
                 <h3 className="text-xs font-semibold text-secondary">{t('worklog.perTask')}</h3>
-                <ul className="space-y-1">
-                  {(data?.perTask ?? []).map((row) => (
-                    <li
-                      key={row.taskId}
-                      className="flex items-center justify-between gap-2 text-sm"
-                    >
-                      <span className="min-w-0 truncate text-secondary">
-                        {row.title ?? t('worklog.taskFallback', { id: row.taskId })}
-                      </span>
-                      <span className="shrink-0 text-xs text-tertiary">
-                        {durationText(row.totalMs, t)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                {/* S3-46: the per-task table and the per-project rollup over the same window. The
+                    compact list it replaces could show neither a session count nor a project. */}
+                <TaskSummaryTable
+                  tasks={summaryTasks}
+                  logs={sessions.data?.logs ?? []}
+                  projectNames={projectNames}
+                />
               </div>
             ) : null}
           </Panel>

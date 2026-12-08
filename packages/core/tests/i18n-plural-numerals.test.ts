@@ -69,6 +69,39 @@ describe('a counted number renders through the app formatter (FMT-004, FMT-007, 
   })
 })
 
+describe('a flat template writes its numbers the way a block does (#7395)', () => {
+  it('writes a numeric argument in the digits the reader asked for', () => {
+    expect(formatMessage('{count} حرفًا', { count: 11 }, 'ar', 'arab')).toBe('١١ حرفًا')
+    expect(formatMessage('{count} حرفًا', { count: 11 }, 'ar', 'latn')).toBe('11 حرفًا')
+    expect(formatMessage('{count} letters', { count: 11 }, 'en', 'auto')).toBe('11 letters')
+  })
+
+  it('leaves a string argument exactly as the call site wrote it', () => {
+    // A size, a version or a date the caller already formatted carries its own digits, and the
+    // flat path must not touch them (#7395, requirement 3).
+    expect(formatMessage('{size} من {count}', { size: '1MB', count: 3 }, 'ar', 'arab')).toBe(
+      '1MB من ٣',
+    )
+  })
+
+  it("uses the caller's own writer on the flat path, as it already did inside a block", () => {
+    const brackets = (value: string | number) => (typeof value === 'number' ? `<${value}>` : value)
+    expect(
+      formatMessage('{n} of {total}', { n: 3, total: 12 }, 'en', null, undefined, brackets),
+    ).toBe('<3> of <12>')
+    expect(
+      formatMessage(
+        '{n} of {total, plural, one {# lesson} other {# lessons}}',
+        { n: 3, total: 12 },
+        'en',
+        null,
+        undefined,
+        brackets,
+      ),
+    ).toBe('<3> of <12> lessons')
+  })
+})
+
 describe('the plural path is indistinguishable from the flat path', () => {
   // The target state: the same number, the same numerals setting, the same string
   // whether the template holds a plural block or not.

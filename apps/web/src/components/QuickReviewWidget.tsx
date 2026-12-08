@@ -89,7 +89,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
   queueSize.current = cards.length
 
   const gradeMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your review'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.review'),
     mutationFn: (input: { cardId: number; grade: Grade; timeMs: number }) =>
       apiSend('/api/review', 'POST', {
         cardId: input.cardId,
@@ -146,7 +146,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
           })}
         </h3>
         {done > 0 && (
-          <span className="text-xs font-bold text-status-success-text dark:text-status-success-text">
+          <span className="text-xs font-bold text-status-success-text">
             {c('dash.quick.graded', `${done} graded`, { count: done })}
           </span>
         )}
@@ -155,7 +155,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       {q.isLoading ? (
         <div className="h-20 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
       ) : q.isError ? (
-        <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
+        <p role="alert" className="text-xs text-danger-text">
           {c('dash.quick.error', 'Could not load due cards.')}
         </p>
       ) : cards.length === 0 || !card ? (

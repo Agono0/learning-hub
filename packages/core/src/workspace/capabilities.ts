@@ -109,6 +109,11 @@ export const CAPABILITIES = [
   { id: 'content.export', area: 'content', label: 'Take content out of the app as a file' },
   { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
   { id: 'sharing.publish', area: 'sharing', label: 'Publish pages to the web' },
+  // Closing a report is moderation of the channel the reported card was shared into: it decides
+  // someone else's report about someone else's card, which is not the authority `content.edit`
+  // names. No scope in `SCOPE_CAPABILITIES` grants it, so a key is refused however it was minted,
+  // while the editor, admin and owner roles hold it - the same set `content.edit` admitted before.
+  { id: 'channel.moderate', area: 'sharing', label: 'Close reports on a share channel' },
   { id: 'members.read', area: 'members', label: 'See the member list' },
   { id: 'members.invite', area: 'members', label: 'Invite new members' },
   { id: 'members.role', area: 'members', label: "Change a member's role" },
@@ -200,12 +205,19 @@ export const CAPABILITIES = [
   { id: 'cognitive.metacognition', area: 'content' },
   { id: 'devices.pair', area: 'settings' },
   { id: 'platform.intake', area: 'settings' },
-  { id: 'tutor.practice', area: 'content' },
-  // None of those six carries a label, and that is the point: no person is asked to grant
+  // None of those five carries a label, and that is the point: no person is asked to grant
   // `anki.sync` or `devices.pair`, so no row for them belongs on a screen that exists to let an
   // admin subtract powers from a role. They stay held by owner and admin through `ALL`, which is
   // computed from the catalog rather than from labels, and they stay off the checklist because it
   // filters on the label being present. The rule is in {@link CapabilityDef.label}.
+  //
+  // `tutor.practice` was the sixth id on that list and it now carries a label, because `editor`
+  // holds it (#6794): the voice tutor route reads and writes only the caller's own practice rows
+  // (`principal.actorId` in handlers/tutor/voice-session/route.ts), so the seat that writes content
+  // is the narrowest role that can use it, and a role holding a power the roles screen cannot show
+  // or subtract is what rule 3 forbids. The other five are asked for by owner-only routes and stay
+  // off the screen.
+  { id: 'tutor.practice', area: 'content', label: 'Practise with the voice tutor' },
   // The habits routes asked for no capability at all, so an API key reached them whatever its
   // scopes said (#2579, #3130). These two are the names they ask for now. No scope in
   // `SCOPE_CAPABILITIES` translates to either, so no key holds them today: the owner's session
@@ -279,6 +291,39 @@ export const ROUTE_CAPABILITIES = {
   sessionManage: 'session.manage',
   securityStaff: 'security.staff',
   aiInvoke: 'ai:invoke',
+  ankiSync: 'anki.sync',
+  auditRead: 'audit.read',
+  backupRead: 'backup.read',
+  backupRestore: 'backup.restore',
+  calendarFeeds: 'calendar.feeds',
+  captureOrganize: 'capture.organize',
+  captureRead: 'capture.read',
+  captureRules: 'capture.rules',
+  channelModerate: 'channel.moderate',
+  contentComment: 'content.comment',
+  contentCreate: 'content.create',
+  contentDelete: 'content.delete',
+  contentEdit: 'content.edit',
+  contentRead: 'content.read',
+  dangerDeleteWorkspace: 'danger.delete-workspace',
+  embeddingsManage: 'embeddings.manage',
+  insightsRead: 'insights.read',
+  leaguesRemote: 'leagues.remote',
+  membersInvite: 'members.invite',
+  membersRead: 'members.read',
+  membersRemove: 'members.remove',
+  membersRole: 'members.role',
+  pushManage: 'push.manage',
+  settingsDomains: 'settings.domains',
+  settingsRead: 'settings.read',
+  settingsRoles: 'settings.roles',
+  settingsWorkspace: 'settings.workspace',
+  settingsWrite: 'settings.write',
+  socialLeaderboard: 'social.leaderboard',
+  webhooksDeliver: 'webhooks.deliver',
+  webhooksRead: 'webhooks.read',
+  webhooksSecrets: 'webhooks.secrets',
+  webhooksWrite: 'webhooks.write',
 } as const satisfies Record<string, CapabilityId>
 
 /**
@@ -301,6 +346,49 @@ export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>
   '/workspace-roles': 'settings.roles',
   '/workspace-audit': 'audit.read',
   '/workspace-admin': 'audit.read',
+  // The admin-shaped settings screens (#6794), each on the one capability that says "change this
+  // workspace's settings". A `/settings` prefix row would be wrong: `/settings` also holds the
+  // personal screens a member uses, and `/settings/account` answers an editor seat 200 in the sweep
+  // this issue reports. These four are the ones the issue names as admin-shaped and the nav already
+  // marks owner-only.
+  '/settings/admin': 'settings.workspace',
+  '/settings/security': 'settings.workspace',
+  '/settings/operator': 'settings.workspace',
+  '/settings/vault-erasure': 'settings.workspace',
+  // The areas that are admin-shaped end to end, as prefixes: a row here covers the next screen in
+  // the area without another row, which is what keeps this a table rather than a page list. An exact
+  // row above wins over a prefix, because the longest match is the one that counts.
+  '/workspace-': 'members.read',
+  '/admin': 'audit.read',
+  '/operator': 'audit.read',
+  '/audit': 'audit.read',
+  '/billing': 'billing.view',
+  // Hand-marking overrules a course's automatic alignment and Bloom readings, so it is course
+  // staff's work (#7600). The screen itself reads the author's saved draft out of this browser and
+  // calls no route, so this row is the only gate there is: it says who the work belongs to, and it
+  // is deliberately not an `ownerOnly` claim that a route refuses someone.
+  '/course-authoring/hand-marks': 'courses.staff',
+}
+
+/**
+ * The capability a destination requires, exact href first and then the longest matching prefix.
+ *
+ * A row is either a whole href or a prefix of one. `/admin/members/7` has no row and still resolves,
+ * through the `/admin` prefix, to the capability that area's routes ask; `/settings/account` has no
+ * row and no prefix above it, so it resolves to nothing and every seat may be offered it. `null`
+ * means the destination asks for nothing.
+ */
+export function capabilityForDestination(path: string): CapabilityId | null {
+  const href = path.split(/[?#]/)[0] ?? path
+  const exact = NAV_DESTINATION_CAPABILITIES[href]
+  if (exact !== undefined) return exact
+  let matched: { prefix: string; capability: CapabilityId } | null = null
+  for (const [key, capability] of Object.entries(NAV_DESTINATION_CAPABILITIES)) {
+    if (!href.startsWith(key)) continue
+    if (matched === null || key.length > matched.prefix.length)
+      matched = { prefix: key, capability }
+  }
+  return matched === null ? null : matched.capability
 }
 
 /**
@@ -310,8 +398,8 @@ export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>
  * an unknown answer is not a yes, so a gated destination stays out until the powers arrive.
  */
 export function destinationVisible(held: readonly string[] | null, href: string): boolean {
-  const needed = NAV_DESTINATION_CAPABILITIES[href]
-  if (!needed) return true
+  const needed = capabilityForDestination(href)
+  if (needed === null) return true
   return held !== null && held.includes(needed)
 }
 
@@ -426,7 +514,6 @@ export const UNDECIDED_ROLE_CAPABILITIES = [
   'link-index.manage',
   'online.manage',
   'push.manage',
-  'reading.write',
   'settings.read',
   'settings.write',
   'social.leaderboard',
@@ -459,11 +546,17 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'content.edit',
     'content.delete',
     'sharing.invite',
+    'channel.moderate',
     'reading.read',
     'capture.read',
     'capture.rules',
     'capture.organize',
     'vault.read',
+    // A reader who may open a book may write its text layer, its outline and its annotations. The
+    // id was declared and assigned to no role, which is a broken catalog rather than a boundary: a
+    // capability nobody holds is a capability that does not exist. It sits with the role that
+    // writes content, and not with `commenter` or `viewer`, which read.
+    'reading.write',
     // `ai:invoke` is here because the AI routes always asked for `content.edit` first, and
     // `POST /api/ai/ask` admits a member session (`allowMember: true`): an editor asking about
     // pages they can open is the behaviour `tests/ai-ask-deny.test.ts` pins. Declaring the
@@ -472,8 +565,45 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     // and nothing else. The grant keeps member sessions where they were; a key still needs
     // `ai:invoke` in its own scopes, because key scopes are intersected with the seat.
     'ai:invoke',
+    // `row.read` is granted to the same three roles that hold `content.read`, for the reason
+    // `reading.read` is: it mirrors the family's read capability rather than deciding who should be
+    // able to read a table. The databases routes admit a member session and decide by the member's
+    // seat in the named workspace (`databaseScope` in handlers/databases/route.ts, #7567), so this
+    // grant is the reach itself: without it a member who may open a shared database is refused at
+    // the capability check the seat check was meant to reach. `row.write` is deliberately NOT here:
+    // writing a table stays with the roles that may change the workspace's content, and a member
+    // who may only read is refused at the same check.
+    'row.read',
+    // `tutor.practice` is here for the same reason, and it is the one grant of the study-surface
+    // slice that changes a role (#6794). `handlers/tutor/voice-session/route.ts` asks for it on both
+    // GET and POST, and both touch only the caller's own rows: the GET lists
+    // `listTutorPracticeSessions(principal.actorId, ...)` and the POST writes a practice turn keyed
+    // on the same actor. A capability that guards only the caller's own records is a capability
+    // about a surface, not about the install, so the seat that writes content is the narrowest one
+    // that makes the route real. `commenter` and `viewer` stay off it because the POST writes.
+    //
+    // Without this grant the route's `allowMember: true` would have been a no-op: a member would
+    // pass the member arm and be refused 403 `capability_missing` on the next line, which reads as
+    // done and is not. That is the databases lesson (#7567), and it is why the option and the grant
+    // ship together.
+    'tutor.practice',
+    // `study.state` is here because the study spine serves a member seat (#6794): a workspace where a
+    // member opens Review and is refused by the API is not a workspace. Until this grant, `POST
+    // /api/review` and its undo were owner-only for two reasons at once - `requirePrincipal` refuses
+    // a member session without `allowMember`, and the capability that gate names is held by admin and
+    // the owner only. Adding the option alone would have been a no-op: the member passes the member
+    // arm and is refused `capability_missing` on the very next line, which reads as done and is not.
+    // The option and this grant ship together, the way `tutor.practice` did.
+    //
+    // What the grant admits on its own is nothing, which is why it is not wider than the change that
+    // carries it. The member arm is the door, and the routes that name `study.state` and already set
+    // `allowMember` - `/api/chunks`, `/api/resurface`, its notes list - ask for it through
+    // `requireKeyHolds`, which bounds a key rather than a seat, so a member is admitted there by the
+    // arm and not by this id. Every other route in the family refuses a member at `requirePrincipal`
+    // before the capability is read. The reach is the routes that ship with this grant.
+    'study.state',
   ),
-  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read'),
+  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read', 'row.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
   // it mirrors the family's read capability rather than deciding who should be able to read a
   // book. The reader family admits a member session and decides by the member's seat in the
@@ -493,7 +623,7 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
   //     capability can only be held safely by a role allowed to touch everyone's records. It sits
   //     with admin and the owner until those routes can say whose record they are; the follow-up is
   //     the missing column, not a wider grant.
-  viewer: caps('content.read', 'reading.read', 'vault.read'),
+  viewer: caps('content.read', 'reading.read', 'vault.read', 'row.read'),
 }
 
 /** Role names ordered widest to narrowest; the narrowing walk for rule 4. */

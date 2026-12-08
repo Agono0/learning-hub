@@ -42,6 +42,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The rows as the corruption check reads them: the occurrence key is what a duplicate breaks. */
 function indexRows(workspaceId: string) {
   return listWorkspaceLinkRows(workspaceId, { limit: 100000 }).map((row) => ({

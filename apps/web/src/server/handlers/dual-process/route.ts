@@ -27,7 +27,17 @@
  */
 
 import { z } from 'zod'
-import { CALIBRATED_DIAGNOSTIC_SCENARIOS, CANONICAL_COGNITIVE_BIAS_CATALOG, calculateBiasVulnerabilityScore, calculateCognitiveDecouplingScore, calculateReflectiveMindIndex, evaluateReflectiveMindTier, type DiagnosticScenario, type DualProcessSessionMetrics, type ReflectiveMindTier } from '@learning-hub/core/dualprocess'
+import {
+  CALIBRATED_DIAGNOSTIC_SCENARIOS,
+  CANONICAL_COGNITIVE_BIAS_CATALOG,
+  calculateBiasVulnerabilityScore,
+  calculateCognitiveDecouplingScore,
+  calculateReflectiveMindIndex,
+  evaluateReflectiveMindTier,
+  type DiagnosticScenario,
+  type DualProcessSessionMetrics,
+  type ReflectiveMindTier,
+} from '@learning-hub/core/dualprocess'
 
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -37,6 +47,12 @@ import { generateFSRSDebiasingDeck } from '@learning-hub/core/dualprocess/cognit
 // Boundary schemas (zod at every boundary; shapes mirror the studio's session
 // state and the engine scoring functions' parameters)
 // -----------------------------------------------------------------------------
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const countSchema = z.number().int().min(0)
 const unitScoreSchema = z.number().min(0).max(1)

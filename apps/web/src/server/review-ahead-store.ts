@@ -13,6 +13,9 @@
 import { and, asc, eq, gt, isNull, lt, lte, or, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { cards } from '@learning-hub/db/schema/01-content'
+import type { ContentScope } from '@learning-hub/db/repos/content-scope'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+import { cardFormatLabel, cardFrontText } from '@learning-hub/core/cards-text'
 import {
   isAheadWindowValid,
   planAheadSession,
@@ -25,7 +28,8 @@ export const AHEAD_MAX_ROWS = 200
 
 export interface AheadCardView extends AheadCandidate {
   deckId: number
-  /** Whatever the card's front holds, for the list. Empty when the content has no `front`. */
+  /** Whatever the card's front holds, for the list; a card whose front is a picture gets the
+   * format's name instead of an empty string (#7694). */
   front: string
 }
 
@@ -42,10 +46,8 @@ export interface AheadView {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-function frontOf(content: unknown): string {
-  if (!content || typeof content !== 'object') return ''
-  const front = (content as Record<string, unknown>).front
-  return typeof front === 'string' ? front : ''
+function frontOf(content: unknown, type: string): string {
+  return cardFrontText(content) ?? cardFormatLabel(type)
 }
 
 /**
@@ -60,7 +62,16 @@ function windowEnd(now: Date, windowDays: number): string {
 /** Nothing is read for the window, so the view carries no cards and no window total. */
 const NO_WINDOW = { deckIds: {} as Record<number, number>, windowTotal: 0, shown: 0 }
 
-export function readAhead(now: Date, windowDays: number): AheadView {
+/**
+ * The scope is required, and `{ workspaceId: null }` is the install-wide read (#7745).
+ *
+ * It used to be optional, and a missing scope dropped the workspace predicate entirely rather than
+ * meaning "the install": an optional parameter that is a security boundary fails open. A caller that
+ * wants every workspace on the install now says so with `INSTALL_WIDE_SCOPE`.
+ */
+export const INSTALL_WIDE_SCOPE: ContentScope = { workspaceId: null }
+
+export function readAhead(now: Date, windowDays: number, scope: ContentScope): AheadView {
   const nowIso = now.toISOString()
 
   // Due today by the queue's own rule: active, not buried, due at or before now. One row, one number.
@@ -73,6 +84,7 @@ export function readAhead(now: Date, windowDays: number): AheadView {
           eq(cards.suspended, false),
           lte(cards.due, nowIso),
           or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
+          inCurriculumWorkspace(cards.workspaceId, scope.workspaceId),
         ),
       )
       .get()?.n ?? 0
@@ -93,6 +105,7 @@ export function readAhead(now: Date, windowDays: number): AheadView {
     lt(cards.due, windowEnd(now, windowDays)),
     eq(cards.suspended, false),
     or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
+    inCurriculumWorkspace(cards.workspaceId, scope.workspaceId),
     eq(cards.learningStep, 0),
   )
 
@@ -111,6 +124,7 @@ export function readAhead(now: Date, windowDays: number): AheadView {
       suspended: cards.suspended,
       buryUntil: cards.buryUntil,
       learningStep: cards.learningStep,
+      type: cards.type,
       content: cards.content,
     })
     .from(cards)
@@ -126,7 +140,7 @@ export function readAhead(now: Date, windowDays: number): AheadView {
     suspended: r.suspended,
     buryUntil: r.buryUntil,
     learningStep: r.learningStep,
-    front: frontOf(r.content),
+    front: frontOf(r.content, r.type),
   }))
 
   const deckIds: Record<number, number> = {}

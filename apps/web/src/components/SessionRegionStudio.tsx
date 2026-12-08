@@ -110,7 +110,12 @@ export function SessionRegionStudio() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 sm:p-6">
       <PageHeader title={t('region.title')} subtitle={t('region.subtitle')} />
 
-      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('region.pick.session')}>
+      <GlassPanel
+        as="section"
+        radius={24}
+        className="p-4 sm:p-5"
+        aria-label={t('region.pick.session')}
+      >
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-medium">{t('region.pick.session')}</span>
           <input
@@ -174,13 +179,15 @@ export function SessionRegionStudio() {
           </GlassPanel>
 
           {open && openLine ? (
-            <GlassPanel as="section"
-              radius={16} className="border-amber-500/30 p-3 sm:p-4"
+            <GlassPanel
+              as="section"
+              radius={16}
+              className="border-amber-500/30 p-3 sm:p-4"
               aria-live="polite"
             >
               <div className="flex items-start gap-2">
                 <ShieldAlert
-                  className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                  className="mt-0.5 size-4 shrink-0 text-status-warning-text"
                   aria-hidden
                 />
                 <div className="min-w-0 flex-1">
@@ -209,7 +216,7 @@ export function SessionRegionStudio() {
                     )}
                   </div>
                   {error ? (
-                    <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+                    <p role="alert" className="mt-2 text-xs text-danger-text">
                       {t(error)}
                     </p>
                   ) : null}

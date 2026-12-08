@@ -15,6 +15,7 @@ import { z } from 'zod'
 import { BUNDLE_MAX_BYTES, parseCourseBundle } from '@learning-hub/core/curriculum'
 import { importCourseBundle, listCourseImports } from '@learning-hub/db/repos/course-imports'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { readJson, withRoute } from '@/lib/api'
 
 /** Four bytes per UTF-8 character is the worst case, plus room for names and the flag. */
@@ -35,8 +36,14 @@ const bodySchema = z.object({
 
 /** GET /api/curriculum/import/bundle — the recent import runs, newest first. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  return Response.json({ ok: true, imports: listCourseImports({ limit: 20 }) })
+  // The log is one workspace's imports. A member reads their own workspace; the runs written
+  // before the column was populated carry null, which is the install's own content, so they
+  // are the install owner's to read and nobody else's.
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  return Response.json({
+    ok: true,
+    imports: listCourseImports({ ...writeScope(principal), install: principal.isOwner }),
+  })
 })
 
 /** POST /api/curriculum/import/bundle — preview, then commit on a second call. */
@@ -57,7 +64,7 @@ export const POST = withRoute(async (req: Request) => {
   }
   if (body.dryRun) return Response.json(common)
 
-  const { report, importId } = importCourseBundle(read.course, {
+  const { report, importId } = importCourseBundle(writeScope(principal), read.course, {
     manifestName: read.preview.manifestName,
     unitCount: read.preview.unitCount,
     lessonCount: read.preview.lessonCount,
@@ -69,4 +76,8 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.read'],
+} as const

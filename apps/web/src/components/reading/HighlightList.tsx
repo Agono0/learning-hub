@@ -2,14 +2,26 @@
 import { sharedRead } from '@/lib/shared-read'
 import { readDeviceStorage } from '@/lib/device-storage'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { MAX_BULK_CARD_DRAFTS, invertSelection, selectAllIds, type AnnotationCardDraft, type AnnotationCounts } from '@learning-hub/core/annotations/filter'
-import { annotationState, type AnnotationRecord, type AnnotationState } from '@learning-hub/core/annotations/types'
+import {
+  MAX_BULK_CARD_DRAFTS,
+  invertSelection,
+  selectAllIds,
+  type AnnotationCardDraft,
+  type AnnotationCounts,
+} from '@learning-hub/core/annotations/filter'
+import {
+  annotationState,
+  type AnnotationRecord,
+  type AnnotationState,
+} from '@learning-hub/core/annotations/types'
 import { type AnnotationHit } from '@learning-hub/core/annotations/search'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatNoteDate, isMonthEnd, type CalendarChoice } from '@learning-hub/core/reading/hijri'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { readingErrorMessage } from '@/components/reading/reading-errors'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** Rows above this count are windowed: only the visible slice is in the DOM (ANN-005 rule 5). */
 export const VIRTUALIZE_ABOVE = 200
@@ -254,10 +266,10 @@ export function HighlightList() {
   const counts = data?.counts
 
   return (
-    <section aria-label={t('l6.hlist.title')} className="panel">
+    <GlassPanel as="section" radius={18} aria-label={t('l6.hlist.title')} className="p-4">
       <div className="label mb-2">{t('s5rv5y.hl.all')}</div>
       {error && (
-        <p dir="auto" role="alert" className="mb-2 text-sm text-rose-600">
+        <p dir="auto" role="alert" className="mb-2 text-sm text-danger-text">
           {error}
         </p>
       )}
@@ -331,7 +343,7 @@ export function HighlightList() {
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
             <label>
               {t('s5rv5y.hl.from')}{' '}
-              <input
+              <TemporalInput
                 type="date"
                 className={field}
                 value={from}
@@ -340,7 +352,7 @@ export function HighlightList() {
             </label>
             <label>
               {t('s5rv5y.hl.to')}{' '}
-              <input
+              <TemporalInput
                 type="date"
                 className={field}
                 value={to}
@@ -531,7 +543,7 @@ export function HighlightList() {
           )}
         </>
       )}
-    </section>
+    </GlassPanel>
   )
 }
 

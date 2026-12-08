@@ -17,8 +17,7 @@ export const ar: Record<string, string> = {
   's5ink.layers.hiddenAnnounce': 'مخفي في الصفحة دي: {kinds}',
   's5ink.layers.pin': 'سيبها مخفية لما أخرج من الصفحة',
   's5ink.layers.pinned': 'محفوظة على الجهاز ده',
-  's5ink.scan.line':
-    'المستند ده ممسوح ضوئيًا: صفحاته صور، فالبحث والنسخ ملهمش نص يستخدموه لسه.',
+  's5ink.scan.line': 'المستند ده ممسوح ضوئيًا: صفحاته صور، فالبحث والنسخ ملهمش نص يستخدموه لسه.',
   's5ink.scan.mixed': 'فيه صفحات من غير نص: {pages}',
   's5ink.scan.noTextYet': 'المستند ده لسه من غير نص، فمفيش حاجة ندوّر عليها.',
   's5ink.scan.pageMark': 'من غير نص',

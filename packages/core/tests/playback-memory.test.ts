@@ -49,7 +49,11 @@ describe('the stored map', () => {
     const once = rememberPosition({}, SRC, 42, 100, NOW)
     const twice = rememberPosition(once, SRC, 61, 100, NOW + 1000)
     expect(Object.keys(twice)).toEqual([SRC])
-    expect(twice[SRC]).toEqual({ at: 61, duration: 100, savedAt: new Date(NOW + 1000).toISOString() })
+    expect(twice[SRC]).toEqual({
+      at: 61,
+      duration: 100,
+      savedAt: new Date(NOW + 1000).toISOString(),
+    })
   })
 
   it('removes the entry when the reader reaches the end', () => {
@@ -97,7 +101,9 @@ describe('reading what a device stored', () => {
     expect(parsePlaybackMemory('{"assets/talk.mp4":', NOW)).toEqual({})
     expect(parsePlaybackMemory('[1,2,3]', NOW)).toEqual({})
     expect(parsePlaybackMemory('"a string"', NOW)).toEqual({})
-    expect(parsePlaybackMemory('{"assets/talk.mp4":{"at":"42","duration":100,"savedAt":"x"}}', NOW)).toEqual({})
+    expect(
+      parsePlaybackMemory('{"assets/talk.mp4":{"at":"42","duration":100,"savedAt":"x"}}', NOW),
+    ).toEqual({})
   })
 
   it('drops an entry that names a position past its own duration, and keeps the sound ones', () => {

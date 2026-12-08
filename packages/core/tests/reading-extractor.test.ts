@@ -98,3 +98,37 @@ describe('highlight extractor observed behaviour (18.77 HLQ-001)', () => {
     expect(performance.now() - started).toBeLessThan(500)
   })
 })
+
+describe('Arabic cues find ordinary textbook sentences (#5758)', () => {
+  // The sentences #5758 reported: each one is an explanatory sentence of the kind a school text
+  // writes, and each one scored nothing against the twelve phrases the list started with.
+  it('a sentence that names a term and defines it is a candidate', () => {
+    expect(
+      extractHighlightCandidates(
+        'التمثيل الضوئي هو عبارة عن عملية تحول ضوء الشمس إلى طاقة كيميائية داخل الورقة.',
+      ),
+    ).toHaveLength(1)
+  })
+
+  it('a sentence that reports a finding is a candidate', () => {
+    expect(
+      extractHighlightCandidates('أظهرت الدراسات أن النوم العميق يثبت ما تعلمه الطالب في النهار.'),
+    ).toHaveLength(1)
+  })
+
+  it('a sentence that gives a consequence is a candidate', () => {
+    expect(
+      extractHighlightCandidates('نتيجة لذلك، يرتفع منسوب الماء في النهر خلال فصل الصيف.'),
+    ).toHaveLength(1)
+  })
+
+  it('the cell sentence #5758 quoted now scores on its emphasis', () => {
+    expect(
+      extractHighlightCandidates('الخلية هي الوحدة الأساسية للحياة في جميع الكائنات الحية.'),
+    ).toHaveLength(1)
+  })
+
+  it('a plain sentence with no cue is still not a candidate', () => {
+    expect(extractHighlightCandidates('جلس الطالب في المقعد الأخير وانتظر بدء الحصة.')).toEqual([])
+  })
+})

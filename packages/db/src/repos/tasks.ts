@@ -77,6 +77,7 @@ import { type CreateProjectInput } from '@learning-hub/core/tasks/projects'
 import { type TrashEntry } from '@learning-hub/core/tasks/trash'
 import { pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../client'
+import { repoError } from '../repo-error'
 import {
   metricDays,
   simpleCounterLogs,
@@ -179,7 +180,7 @@ function taskFromRow(conn: DbOrTx, row: TaskItemRow): TaskItem {
     deadline: row.deadline,
     isDone: row.isDone,
     doneAt: row.doneAt,
-    wonthado: row.wonthado,
+    wontDo: row.wontDo,
     repeatCfgId: row.repeatCfgId,
     order: row.order,
     importBatchId: row.importBatchId ?? null,
@@ -265,7 +266,7 @@ function requireRow(
   id: number,
   found: unknown,
 ): void {
-  if (!found) throw new Error(`${kind} #${id} not found`)
+  if (!found) repoError('task_row_not_found', `${kind} #${id} not found`)
 }
 
 // ── Task item reads ─────────────────────────────────────────────────────────
@@ -310,7 +311,7 @@ export function listTaskItems(opts: ListTaskItemsOpts = {}): TaskItem[] {
     )
   }
   if (!opts.includeDone) where.push(eq(taskItems.isDone, false))
-  if (!opts.includeWontdo) where.push(eq(taskItems.wonthado, false))
+  if (!opts.includeWontdo) where.push(eq(taskItems.wontDo, false))
 
   const query = conn
     .select()
@@ -410,7 +411,7 @@ export function createTaskItem(input: CreateTaskInput, database?: DbOrTx): TaskI
         deadline: draft.deadline,
         isDone: draft.isDone,
         doneAt: draft.doneAt,
-        wonthado: draft.wonthado,
+        wontDo: draft.wontDo,
         repeatCfgId: draft.repeatCfgId,
         order: draft.order,
         createdAt: draft.createdAt,
@@ -440,7 +441,7 @@ function ensureTagsExist(conn: DbOrTx, tagIds: number[]): void {
   const knownIds = new Set(known.map((r) => r.id))
   const missing = tagIds.filter((id) => !knownIds.has(id))
   if (missing.length > 0) {
-    throw new Error(`Unknown tag ids: ${missing.join(', ')}`)
+    repoError('task_tag_unknown', `Unknown tag ids: ${missing.join(', ')}`)
   }
 }
 
@@ -519,7 +520,7 @@ export function updateTaskItem(
         deadline: next.deadline,
         isDone: next.isDone,
         doneAt: next.doneAt,
-        wonthado: next.wonthado,
+        wontDo: next.wontDo,
         repeatCfgId: next.repeatCfgId,
         order: next.order,
         updatedAt: next.updatedAt,
@@ -595,7 +596,7 @@ function persistTaskCore(conn: DbOrTx, task: TaskItem): void {
       deadline: task.deadline,
       isDone: task.isDone,
       doneAt: task.doneAt,
-      wonthado: task.wonthado,
+      wontDo: task.wontDo,
       repeatCfgId: task.repeatCfgId,
       order: task.order,
       updatedAt: task.updatedAt,
@@ -630,7 +631,7 @@ export function duplicateTaskItem(id: number, database?: DbOrTx): TaskItem | nul
         deadline: copy.deadline,
         isDone: copy.isDone,
         doneAt: copy.doneAt,
-        wonthado: copy.wonthado,
+        wontDo: copy.wontDo,
         repeatCfgId: copy.repeatCfgId,
         order: copy.order,
         createdAt: copy.createdAt,
@@ -665,7 +666,7 @@ export function duplicateTaskItem(id: number, database?: DbOrTx): TaskItem | nul
           deadline: subCopy.deadline,
           isDone: subCopy.isDone,
           doneAt: subCopy.doneAt,
-          wonthado: subCopy.wonthado,
+          wontDo: subCopy.wontDo,
           repeatCfgId: subCopy.repeatCfgId,
           order: subCopy.order,
           createdAt: subCopy.createdAt,
@@ -730,6 +731,18 @@ export function deleteTaskItem(id: number, database?: DbOrTx): boolean {
       .all()
       .map((r) => r.id)
     const doomed = [id, ...subIds]
+    // #6517: the repeat configs these tasks own. `task_items.repeat_cfg_id` is the only column that
+    // references `task_repeat_cfgs`, so a config is orphaned exactly when no surviving task points
+    // at it - and that is the whole condition, not a proxy for one.
+    const cfgIds = new Set<number>()
+    for (const taskId of doomed) {
+      const row = conn
+        .select({ repeatCfgId: taskItems.repeatCfgId })
+        .from(taskItems)
+        .where(eq(taskItems.id, taskId))
+        .get()
+      if (row?.repeatCfgId != null) cfgIds.add(row.repeatCfgId)
+    }
     const commits = doomed.map((taskId) =>
       pendingTombstone('task_items', taskId, tombstoneDb(database)),
     )
@@ -741,6 +754,16 @@ export function deleteTaskItem(id: number, database?: DbOrTx): boolean {
       conn.delete(taskArchiveTiers).where(eq(taskArchiveTiers.taskId, taskId)).run()
     }
     conn.delete(taskItems).where(inArray(taskItems.id, doomed)).run()
+    // A config another task still points at survives untouched, and no surviving task needs its
+    // repeatCfgId nulled, because by construction none points at a config deleted here.
+    for (const cfgId of cfgIds) {
+      const stillUsed = conn
+        .select({ id: taskItems.id })
+        .from(taskItems)
+        .where(eq(taskItems.repeatCfgId, cfgId))
+        .get()
+      if (!stillUsed) conn.delete(taskRepeatCfgs).where(eq(taskRepeatCfgs.id, cfgId)).run()
+    }
     for (const commit of commits) commit()
     return true
   }, database)
@@ -777,7 +800,7 @@ export function bulkApplyTaskItems(ids: number[], op: BulkOp, database?: DbOrTx)
     const missing = ids.filter((id) => !byId.get(id))
     return {
       applied: result.applied,
-      skipped: [...skipped, ...missing.map((id) => ({ id, reason: 'not found' }))],
+      skipped: [...skipped, ...missing.map((id) => ({ id, reason: { code: 'notFound' as const } }))],
     }
   }, database)
 }
@@ -821,9 +844,9 @@ export function listTaskTags(database?: DbOrTx): TaskTagRow[] {
 export function createTaskTag(input: CreateTagInput, database?: DbOrTx): TaskTagRow {
   return txRun((conn) => {
     const name = normalizeTagName(input.name)
-    if (name.length === 0) throw new Error('A tag needs a name.')
+    if (name.length === 0) repoError('task_tag_invalid', 'A tag needs a name.')
     const existing = conn.select().from(taskTags).where(eq(taskTags.name, name)).get()
-    if (existing) throw new Error(`Tag "${name}" already exists`)
+    if (existing) repoError('task_tag_exists', `Tag "${name}" already exists`)
     return conn
       .insert(taskTags)
       .values({ name, color: input.color ?? null, createdAt: new Date().toISOString() })
@@ -844,9 +867,9 @@ export function updateTaskTag(
     const v = narrowUpdateTagInput(patch)
     if (v.name !== undefined) {
       const name = normalizeTagName(v.name)
-      if (name.length === 0) throw new Error('A tag needs a name.')
+      if (name.length === 0) repoError('task_tag_invalid', 'A tag needs a name.')
       const clash = conn.select().from(taskTags).where(eq(taskTags.name, name)).get()
-      if (clash && clash.id !== id) throw new Error(`Tag "${name}" already exists`)
+      if (clash && clash.id !== id) repoError('task_tag_exists', `Tag "${name}" already exists`)
       existing.name = name
     }
     if (v.color !== undefined) existing.color = v.color
@@ -876,7 +899,7 @@ export function deleteTaskTag(id: number, database?: DbOrTx): boolean {
 export function setTaskItemTags(itemId: number, tagIds: number[], database?: DbOrTx): void {
   txRun((conn) => {
     if (!conn.select({ id: taskItems.id }).from(taskItems).where(eq(taskItems.id, itemId)).get()) {
-      throw new Error(`task #${itemId} not found`)
+      repoError('task_not_found', `task #${itemId} not found`)
     }
     // A repeated id would hit the (item, tag) primary key and roll the whole replace back.
     const unique = [...new Set(tagIds)]
@@ -914,7 +937,7 @@ export function createTaskProjectRow(input: CreateProjectInput, database?: DbOrT
   return txRun((conn) => {
     const now = new Date().toISOString()
     const title = input.title.trim()
-    if (title.length === 0) throw new Error('A project needs a title.')
+    if (title.length === 0) repoError('task_project_invalid', 'A project needs a title.')
     return conn
       .insert(taskProjects)
       .values({
@@ -1036,7 +1059,7 @@ export function duplicateTaskProjectRow(id: number, database?: DbOrTx): TaskProj
       .all()[0]!
 
     for (const task of listTaskItems({ projectId: id, parentId: null, database: conn })) {
-      if (task.isDone || task.wonthado) continue
+      if (task.isDone || task.wontDo) continue
       const taskCopy = duplicateTask(task, now, { projectId: copy.id })
       const [row] = conn
         .insert(taskItems)
@@ -1053,7 +1076,7 @@ export function duplicateTaskProjectRow(id: number, database?: DbOrTx): TaskProj
           deadline: taskCopy.deadline,
           isDone: taskCopy.isDone,
           doneAt: taskCopy.doneAt,
-          wonthado: taskCopy.wonthado,
+          wontDo: taskCopy.wontDo,
           repeatCfgId: taskCopy.repeatCfgId,
           order: taskCopy.order,
           createdAt: taskCopy.createdAt,
@@ -1084,7 +1107,7 @@ export function duplicateTaskProjectRow(id: number, database?: DbOrTx): TaskProj
             deadline: subCopy.deadline,
             isDone: subCopy.isDone,
             doneAt: subCopy.doneAt,
-            wonthado: subCopy.wonthado,
+            wontDo: subCopy.wontDo,
             repeatCfgId: subCopy.repeatCfgId,
             order: subCopy.order,
             createdAt: subCopy.createdAt,
@@ -1218,7 +1241,7 @@ export function createTaskReminderRow(
 ): TaskReminder {
   return txRun((conn) => {
     const task = conn.select().from(taskItems).where(eq(taskItems.id, input.taskId)).get()
-    if (!task) throw new Error(`task #${input.taskId} not found`)
+    if (!task) repoError('task_not_found', `task #${input.taskId} not found`)
     const draft = createTaskReminderInputSchema.parse(input)
     return reminderFromRow(
       conn
@@ -1345,6 +1368,8 @@ export function insertTimeLog(
     sessionMs: number
     startedAt?: string | null
     source?: TimeLogSource
+    /** The workspace the session was tracked in (#7771). Null on a single-device install. */
+    workspaceId?: string | null
   },
   database?: DbOrTx,
 ): TimeLog | null {
@@ -1357,7 +1382,11 @@ export function insertTimeLog(
       source: input.source ?? 'manual',
     })
     if (!normalized) return null
-    const [row] = conn.insert(taskTimeLogs).values(timeLogToInsert(normalized)).returning().all()
+    const [row] = conn
+      .insert(taskTimeLogs)
+      .values({ ...timeLogToInsert(normalized), workspaceId: input.workspaceId ?? null })
+      .returning()
+      .all()
     recomputeTaskMap(conn, input.taskId)
     return timeLogFromRow(row!)
   }, database)
@@ -1386,8 +1415,46 @@ export function trackTaskTime(
 }
 
 /** List session rows (worklog/history queries), newest first. */
+/**
+ * The workspace predicate for tracked time (#7771).
+ *
+ * A bare `workspace_id = ?` would hide every row written before the column existed, and those rows
+ * are somebody's own history. So the rule follows the `'local'` bucket precedent: an install holding
+ * one workspace has no ambiguity, and its NULL rows are that workspace's; an install holding several
+ * has rows nothing on them attributes, so they are excluded and `countUnattributedTimeLogs` says how
+ * many, which is the size of the attribution pass that comes later.
+ */
+function timeLogScope(workspaceId: string | null): SQL {
+  if (workspaceId === null) return sql`${taskTimeLogs.workspaceId} IS NULL`
+  return sql`(${taskTimeLogs.workspaceId} = ${workspaceId} OR ((SELECT count(*) FROM "workspaces") <= 1 AND ${taskTimeLogs.workspaceId} IS NULL))`
+}
+
+/** How many sessions in the range carry no workspace, on an install where that means unattributable. */
+export function countUnattributedTimeLogs(
+  opts: { from?: string; to?: string; database?: DbOrTx } = {},
+): number {
+  const conn = opts.database ?? getDb()
+  const where: SQL[] = [sql`${taskTimeLogs.workspaceId} IS NULL`]
+  if (opts.from !== undefined) where.push(gte(taskTimeLogs.day, opts.from))
+  if (opts.to !== undefined) where.push(lte(taskTimeLogs.day, opts.to))
+  const [row] = conn
+    .select({ n: sql<number>`count(*)` })
+    .from(taskTimeLogs)
+    .where(and(...where))
+    .all()
+  return Number(row?.n ?? 0)
+}
+
 export function listTimeLogs(
-  opts: { taskId?: number; day?: string; from?: string; to?: string; database?: DbOrTx } = {},
+  opts: {
+    taskId?: number
+    day?: string
+    from?: string
+    to?: string
+    /** The caller's workspace (#7771). Omitted means every row, which is what a host with no request asks for. */
+    workspaceId?: string | null
+    database?: DbOrTx
+  } = {},
 ): TimeLog[] {
   const conn = opts.database ?? getDb()
   const where: SQL[] = []
@@ -1395,6 +1462,7 @@ export function listTimeLogs(
   if (opts.day !== undefined) where.push(eq(taskTimeLogs.day, opts.day))
   if (opts.from !== undefined) where.push(gte(taskTimeLogs.day, opts.from))
   if (opts.to !== undefined) where.push(lte(taskTimeLogs.day, opts.to))
+  if (opts.workspaceId !== undefined) where.push(timeLogScope(opts.workspaceId))
   return conn
     .select()
     .from(taskTimeLogs)
@@ -1421,7 +1489,15 @@ export function deleteTimeLog(id: number, database?: DbOrTx): boolean {
 
 /** Total tracked ms over the filter (worklog totals, S3-28). */
 export function sumTimeLogs(
-  opts: { taskId?: number; day?: string; from?: string; to?: string; database?: DbOrTx } = {},
+  opts: {
+    taskId?: number
+    day?: string
+    from?: string
+    to?: string
+    /** The caller's workspace (#7771), on the same null rule as `listTimeLogs`. */
+    workspaceId?: string | null
+    database?: DbOrTx
+  } = {},
 ): number {
   const conn = opts.database ?? getDb()
   const where: SQL[] = []
@@ -1429,6 +1505,7 @@ export function sumTimeLogs(
   if (opts.day !== undefined) where.push(eq(taskTimeLogs.day, opts.day))
   if (opts.from !== undefined) where.push(gte(taskTimeLogs.day, opts.from))
   if (opts.to !== undefined) where.push(lte(taskTimeLogs.day, opts.to))
+  if (opts.workspaceId !== undefined) where.push(timeLogScope(opts.workspaceId))
   const [row] = conn
     .select({ total: sql<number>`coalesce(sum(${taskTimeLogs.sessionMs}), 0)` })
     .from(taskTimeLogs)
@@ -1456,7 +1533,7 @@ export function listSections(database?: DbOrTx): TaskSectionRow[] {
 export function createSection(name: string, sortOrder?: number, database?: DbOrTx): TaskSectionRow {
   return txRun((conn) => {
     const trimmed = name.trim()
-    if (trimmed.length === 0) throw new Error('A section needs a name.')
+    if (trimmed.length === 0) repoError('task_section_invalid', 'A section needs a name.')
     const order =
       sortOrder ??
       Number(
@@ -1522,7 +1599,7 @@ export function setTaskItemSection(
 ): void {
   txRun((conn) => {
     const task = conn.select().from(taskItems).where(eq(taskItems.id, taskId)).get()
-    if (!task) throw new Error(`task #${taskId} not found`)
+    if (!task) repoError('task_not_found', `task #${taskId} not found`)
     if (sectionId !== null) {
       const section = conn.select().from(taskSections).where(eq(taskSections.id, sectionId)).get()
       requireRow('section', sectionId, section)
@@ -1578,12 +1655,12 @@ export function createTaskAttachment(
 ): TaskAttachmentRow {
   return txRun((conn) => {
     const task = conn.select().from(taskItems).where(eq(taskItems.id, input.taskId)).get()
-    if (!task) throw new Error(`task #${input.taskId} not found`)
+    if (!task) repoError('task_not_found', `task #${input.taskId} not found`)
     if (!attachmentTypeSchema.includes(input.type)) {
-      throw new Error(`Attachment type must be one of ${attachmentTypeSchema.join(' | ')}`)
+      repoError('task_attachment_invalid', `Attachment type must be one of ${attachmentTypeSchema.join(' | ')}`)
     }
     const value = input.value.trim()
-    if (value.length === 0) throw new Error('An attachment needs a value.')
+    if (value.length === 0) repoError('task_attachment_invalid', 'An attachment needs a value.')
     return conn
       .insert(taskAttachments)
       .values({
@@ -1672,7 +1749,7 @@ export function archiveTaskItem(
 ): ArchiveTierRow {
   return txRun((conn) => {
     const task = conn.select().from(taskItems).where(eq(taskItems.id, taskId)).get()
-    if (!task) throw new Error(`task #${taskId} not found`)
+    if (!task) repoError('task_not_found', `task #${taskId} not found`)
     conn
       .insert(taskArchiveTiers)
       .values({ taskId, tier, archivedAt: now, createdAt: now })
@@ -1780,10 +1857,10 @@ export function createTaskViewRow(
 ): TaskViewRow {
   return txRun((conn) => {
     const name = input.name.trim()
-    if (name.length === 0) throw new Error('A view needs a name.')
+    if (name.length === 0) repoError('task_view_invalid', 'A view needs a name.')
     const kind = input.kind ?? 'custom'
     if (!taskViewKindSchema.includes(kind)) {
-      throw new Error(`View kind must be one of ${taskViewKindSchema.join(' | ')}`)
+      repoError('task_view_invalid', `View kind must be one of ${taskViewKindSchema.join(' | ')}`)
     }
     const now = new Date().toISOString()
     return conn
@@ -1864,7 +1941,7 @@ export function createCounterRow(
 ): SimpleCounterRow {
   return txRun((conn) => {
     const label = input.label.trim()
-    if (label.length === 0) throw new Error('A counter needs a label.')
+    if (label.length === 0) repoError('task_counter_invalid', 'A counter needs a label.')
     const now = new Date().toISOString()
     return conn
       .insert(simpleCounters)
@@ -1924,10 +2001,10 @@ export function incrementCounter(
 ): SimpleCounterLogRow {
   return txRun((conn) => {
     const counter = conn.select().from(simpleCounters).where(eq(simpleCounters.id, counterId)).get()
-    if (!counter) throw new Error(`counter #${counterId} not found`)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`Not a YYYY-MM-DD day: ${day}`)
+    if (!counter) repoError('task_counter_not_found', `counter #${counterId} not found`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) repoError('task_day_invalid', `Not a YYYY-MM-DD day: ${day}`)
     if (!Number.isInteger(by) || by === 0)
-      throw new Error('A tap changes the count by a whole number, not 0')
+      repoError('task_counter_invalid', 'A tap changes the count by a whole number, not 0')
     if (by < 0) {
       // Undo a tap: never below zero, and a missing day has nothing to undo.
       const existing = conn
@@ -1935,7 +2012,7 @@ export function incrementCounter(
         .from(simpleCounterLogs)
         .where(and(eq(simpleCounterLogs.counterId, counterId), eq(simpleCounterLogs.day, day)))
         .get()
-      if (!existing || existing.count + by < 0) throw new Error('Cannot go below zero')
+      if (!existing || existing.count + by < 0) repoError('task_counter_underflow', 'Cannot go below zero')
     }
     conn
       .insert(simpleCounterLogs)
@@ -1996,20 +2073,20 @@ export function upsertMetricDay(
   database?: DbOrTx,
 ): MetricDayRow {
   return txRun((conn) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`Not a YYYY-MM-DD day: ${day}`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) repoError('task_day_invalid', `Not a YYYY-MM-DD day: ${day}`)
     if (
       patch.impact !== undefined &&
       patch.impact !== null &&
       (patch.impact < 1 || patch.impact > 4)
     ) {
-      throw new Error('Impact is 1-4.')
+      repoError('task_rating_invalid', 'Impact is 1-4.')
     }
     if (
       patch.energy !== undefined &&
       patch.energy !== null &&
       (patch.energy < 1 || patch.energy > 3)
     ) {
-      throw new Error('Energy is 1-3.')
+      repoError('task_rating_invalid', 'Energy is 1-3.')
     }
     const now = new Date().toISOString()
     const existing = conn.select().from(metricDays).where(eq(metricDays.day, day)).get()

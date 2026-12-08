@@ -10,6 +10,7 @@
 import { and, asc, eq, gte, isNull, or, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { quickCaptures } from '../schema'
+import { captureViewerWhere, type CaptureViewer } from './capture-viewer'
 
 type Opts = { db?: LearningHubDB }
 
@@ -36,6 +37,7 @@ export function captureUsage(
 /** New captures with no course, oldest first. A null triage state reads as new. */
 export function unfiledCaptures(
   limit: number,
+  viewer: CaptureViewer,
   opts: Opts = {},
 ): { id: number; text: string; createdAt: string }[] {
   const db = opts.db ?? getDb()
@@ -46,6 +48,7 @@ export function unfiledCaptures(
       and(
         or(isNull(quickCaptures.triageState), eq(quickCaptures.triageState, 0)),
         or(isNull(quickCaptures.course), eq(quickCaptures.course, '')),
+        captureViewerWhere(viewer),
       ),
     )
     .orderBy(asc(quickCaptures.createdAt), asc(quickCaptures.id))

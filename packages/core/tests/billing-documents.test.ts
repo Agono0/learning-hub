@@ -65,7 +65,7 @@ describe('a written quote (QTE-001 to QTE-003)', () => {
       acceptancePath: 'billing-screen',
     })
     expect(QUOTE_EXPIRY_DAYS).toBe(30)
-    expect(d.document.statement).toMatch(/not an invoice/)
+    expect(d.document.statement.key).toBe('billing.quote.statement')
     expect(d.mail.to).toBe('billing-contact')
     expect(d.mail.states).toContain('bounced')
     expect(d.downloadFromBillingScreen).toBe(true)
@@ -93,7 +93,7 @@ describe('a written quote (QTE-001 to QTE-003)', () => {
       'expired',
     )
     const expired = decideQuoteAcceptance({ state: 'expired', plan: 'Pro', seats: 10 })
-    expect(expired.ok === false && expired.reason).toMatch(/expired/)
+    expect(expired.ok === false && expired.reason.key).toBe('billing.quote.refusal.expired')
     expect(decideQuoteAcceptance({ state: 'open', plan: 'Pro', seats: 10 })).toEqual({
       ok: true,
       startsSubscription: true,

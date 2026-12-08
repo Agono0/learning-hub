@@ -20,7 +20,7 @@ import { describe, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-repo-error-')), 'db.sqlite')
 
-import { getRawDb } from '@learning-hub/db'
+import { getRawDb, RepoError } from '@learning-hub/db'
 import { ApiError } from '../src/http'
 import { repoFailure, type KnownCause } from '../src/routes/repo-error'
 import { leaguesRoutes } from '../src/routes/leagues'
@@ -100,5 +100,48 @@ describe('a route does not answer 4xx for a failure it cannot explain', () => {
     expect(result.status).not.toBe(404)
     expect(result.status).not.toBe(400)
     expect(result.body).not.toContain('league not found')
+  })
+})
+
+/**
+ * A cause a repo names with a code answers the same whatever its message says (#6601).
+ *
+ * The substring matching this replaces could not promise that: reword `league not found` and a route
+ * silently answered 500 for a row that was genuinely absent, while rewording an unexpected failure
+ * into something containing `not found` made a bug look like the caller's mistake. Both directions
+ * were silent. The code is the contract; the sentence is prose.
+ */
+describe('a cause named by a code', () => {
+  const thrown = (fn: () => void): unknown => {
+    try {
+      fn()
+    } catch (err) {
+      return err
+    }
+    throw new Error('expected a throw')
+  }
+
+  it('answers the status its code names, and carries the code', () => {
+    const caught = thrown(() => repoFailure(new RepoError('league_not_found', 'league not found: spring'), []))
+    expect(caught).toBeInstanceOf(ApiError)
+    expect((caught as ApiError).status).toBe(404)
+    expect((caught as ApiError).code).toBe('league_not_found')
+  })
+
+  it('answers the same for the same code in different words', () => {
+    const caught = thrown(() => repoFailure(new RepoError('league_not_found', 'nothing here by that name'), []))
+    expect((caught as ApiError).status).toBe(404)
+    expect((caught as ApiError).code).toBe('league_not_found')
+  })
+
+  it('rethrows a code the table does not name, so it lands on the 500 path', () => {
+    const err = new RepoError('nobody_defined_this', 'a repo bug')
+    expect(thrown(() => repoFailure(err, []))).toBe(err)
+  })
+
+  it('no longer maps a plain Error whose message says "not found" once the list is empty', () => {
+    // The leagues route passes an empty list now, so this is the failure that used to read as 404.
+    const err = new Error('league not found: spring')
+    expect(thrown(() => repoFailure(err, []))).toBe(err)
   })
 })

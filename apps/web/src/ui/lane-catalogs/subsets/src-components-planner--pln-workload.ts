@@ -10,10 +10,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "pln-workload": {
-    "pln.blocks.empty": "No study blocks are planned for today.",
     "pln.blocks.error": "Could not load today’s blocks.",
     "pln.blocks.finishedEarly": "Finished early",
-    "pln.blocks.finishedEarlyFor": "Finished {label} early",
     "pln.blocks.loading": "Loading today’s blocks",
     "pln.blocks.moveFailed": "Could not move the block. The day is unchanged.",
     "pln.blocks.moved": "{n, plural, one {# block moved} other {# blocks moved}}.",

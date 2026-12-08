@@ -19,6 +19,8 @@ import { readSharedPlan } from '@learning-hub/db/repos/plan-shares'
 import { SHARE_HEADERS, shareNotFound } from '@/server/share-headers'
 import { viewerHandle } from '@/server/share-viewer-handle'
 
+export const access = { public: true, scope: 'possession' } as const
+
 const querySchema = z.object({
   token: z.string().min(1).max(200),
   /** The reader's own calendar day, so "days remaining" counts from their date, not the server's. */

@@ -14,13 +14,23 @@ import {
 } from '@learning-hub/db/repos/stats'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** GET /api/review/stats — retention, today's tallies, 30-day forecast. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const retention = getTrueRetention()
-  const today = getTodayReviewTallies()
-  const forecast = getDueForecast()
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The caller's workspace, not the install's totals (#7089): every number below is a count of rows
+  // somebody owns, and a route that answers for the whole install tells one workspace about another's
+  // reviews. Retention was the last one still answering install-wide, because `v_true_retention` has
+  // no workspace column to filter on; it is scoped now that migration 786 has backfilled
+  // `revlog.workspace_id`, and `getTrueRetention` applies the view's own aggregate to the caller's
+  // rows (#7771).
+  const scope = writeScope(principal)
+  const retention = getTrueRetention({ scope })
+  const today = getTodayReviewTallies({ scope })
+  const forecast = getDueForecast({ scope })
 
   return Response.json({
     trueRetention: retention,

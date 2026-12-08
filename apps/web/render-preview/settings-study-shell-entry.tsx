@@ -15,6 +15,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import SettingsPage from '../app/settings/page'
 import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
@@ -76,17 +77,19 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 }
 
 void ensureCatalog(lang).then(() => {
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/settings')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <Providers>
+    <LayoutTree>
       <GlobalTimerProvider>
         <AmbientAura />
-        <AppShell>
+        <>
           <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
             <SettingsPage />
           </div>
-        </AppShell>
+        </>
       </GlobalTimerProvider>
-    </Providers>,
+    </LayoutTree>,
   )
 
   const started = performance.now()

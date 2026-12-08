@@ -10,6 +10,8 @@ import { claimOneTimeReadById } from '@learning-hub/db/repos/one-time-secrets'
 import { ApiError, withRoute } from '@/lib/api'
 import { oneTimeId } from '../../_shared'
 
+export const access = { public: true, scope: 'possession' } as const
+
 const REFUSAL_STATUS: Record<string, number> = { not_found: 404, used: 409, expired: 410 }
 
 export const POST = withRoute(async (req: Request) => {

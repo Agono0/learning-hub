@@ -7,6 +7,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'
 import { historyAction } from '../route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 type Context = { params: Promise<{ id: string }> }
 
 /** Both verbs act on the page's stored history, so both need the caller's identity. */

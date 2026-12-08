@@ -32,12 +32,12 @@ export const ar: Record<string, string> = {
   'chunks.empty.title': 'لا أجزاء بعد',
   'chunks.empty.body': 'حدّد عدد الصفحات ثم قسّم المستند. سيتتبع كل جزء تقدّمه وملخصه وتظليلاته.',
   'chunks.progress.heading': 'التقدّم',
-    'chunks.progress.line':
+  'chunks.progress.line':
     'اكتمل {done} من {total, plural, zero {لا أجزاء} one {جزء واحد} two {جزأين} few {# أجزاء} many {# جزءًا} other {# جزء}}، وقُرئ {percent}% من الصفحات',
   'chunks.progress.next': 'الجزء التالي للقراءة هو {name} (الصفحات {start} إلى {end}).',
   'chunks.progress.first': 'الجزء الأول',
   'chunks.progress.planText': 'الخطة كنص',
-    'chunks.progress.files':
+  'chunks.progress.files':
     '{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}: {names}',
   'chunks.part.pages': 'الصفحات {start} إلى {end}',
   'chunks.part.due': 'موعده {day}',
@@ -48,7 +48,7 @@ export const ar: Record<string, string> = {
   'chunks.part.noSummary': 'لا ملخص بعد.',
   'chunks.part.highlights':
     '{count, plural, zero {لا تظليلات} one {تظليل واحد} two {تظليلان} few {# تظليلات} many {# تظليلًا} other {# تظليل}}، اسم التصدير {file}',
-    'chunks.highlights.heading':
+  'chunks.highlights.heading':
     'التظليلات ({count, plural, zero {لا شيء} one {تظليل واحد} two {تظليلان} few {# تظليلات} many {# تظليلًا} other {# تظليل}})',
   'chunks.highlights.page': 'الصفحة',
   'chunks.highlights.passage': 'المقطع',
@@ -86,7 +86,7 @@ export const ar: Record<string, string> = {
   'resurface.discard': 'استبعد',
   'resurface.suggest.label': '{label}: {count}',
   'resurface.suggest.keep': 'احتفظ: {text}',
-    'resurface.suggest.ticked':
+  'resurface.suggest.ticked':
     '{count, plural, zero {لم يحدد شيء} one {عنصر واحد محدد} two {عنصران محددان} few {# عناصر محددة} many {# عنصرًا محددًا} other {# عنصر محدد}}',
   'resurface.suggest.none': 'حدّد واحدا لحفظه',
   'resurface.suggest.save': 'احفظ المحدّد',

@@ -8,17 +8,19 @@
  * 4. Free Spaced Repetition Scheduler (FSRS-6) integration
  */
 
-import React, { useId, useMemo, useState } from 'react'
+import React, { useEffect, useId, useMemo, useState } from 'react'
 import {
   calculatePFMetrics,
   evaluateStudentRepresentation,
   generatePFFSRSCards,
   getCanonicalPFScenarios,
+  resolvePFRequest,
   type ImpasseAnalysis,
   type PFMetrics,
   type PFScenario,
   type StudentGeneratedRepresentation,
 } from '@learning-hub/core/productive-failure'
+import { apiSend } from '@/lib/transport'
 import {
   allRatingsSet,
   consolidationGainText,
@@ -29,7 +31,8 @@ import {
   pfiText,
   RATINGS_PENDING_TEXT,
 } from '@/lib/pf-studio'
-import { Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Callout, Panel } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { ProductiveFailureHUD } from '@/ui/ProductiveFailureHUD'
 import {
   AlertTriangle,
@@ -49,6 +52,82 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+
+/**
+ * What `POST /api/productive-failure` answers with (`apps/web/src/server/handlers/productive-failure`).
+ *
+ * `substituted` names every input the route filled in itself and `scenarioFallback` says the id it
+ * was given matched no scenario. Those two are the whole reason this studio talks to the route:
+ * a score computed from stand-ins is not the learner's, and only the route says which parts are
+ * stand-ins (#3851).
+ */
+interface PFMetricsResponse {
+  success: boolean
+  action: string
+  scenarioId: string
+  scenarioFallback: boolean
+  substituted: string[]
+  metrics: PFMetrics
+}
+
+/** The body this studio posts: only what the learner supplied, with the rest left out. */
+interface PFRequestInputs {
+  action: 'calculate_metrics'
+  scenarioId: string
+  representations?: StudentGeneratedRepresentation[]
+  impasse?: ImpasseAnalysis
+  consolidationRatings?: {
+    featureAlignment: number
+    parameterMapping: number
+    invariantGrasp: number
+  }
+  transferResults?: { probeId: string; isCorrect: boolean; confidence: number }[]
+}
+
+/** Catalog segment per boundary condition, so the list reads in the reader's language while the
+ * payload keeps the canonical English label the route's analysis is keyed on. */
+const BOUNDARY_KEY: Record<string, string> = {
+  'Extreme Outliers (Flukes / Spikes)': 'extremeOutliers',
+  'Zero / Identical Value Balance': 'zeroBalance',
+  'Cancellation of Negative Numbers': 'cancellation',
+  'Single Point of Server / Process Failure': 'singlePoint',
+  'Cyclic Compression / Thermal State Reset': 'cyclicReset',
+  'Hardware Block Memory / Storage Mismatch': 'memoryMismatch',
+  'Presymptomatic Viral Shedding Waves': 'viralShedding',
+  'Non-Differentiable Absolute Value Cusps': 'cusps',
+}
+
+/** Catalog segment per stand-in the route reports, so the note names it in the reader's language. */
+const STANDIN_KEY: Record<string, string> = {
+  representations: 'representations',
+  impasse: 'impasse',
+  consolidationRatings: 'consolidationRatings',
+  transferResults: 'transferResults',
+  representationInput: 'representationInput',
+}
+
+/**
+ * The answer the route would give for these inputs, computed in the page.
+ *
+ * This is not a second implementation of the scoring: it is `resolvePFRequest` and
+ * `calculatePFMetrics`, the two functions the route calls, run on the same inputs. It exists so the
+ * server render has numbers to paint before a request can be made; the request's own answer is
+ * what the screen reports from once it lands (see the effect below).
+ */
+function resolvedFor(inputs: PFRequestInputs): PFMetricsResponse {
+  const { scenario, scenarioFallback, params, substituted } = resolvePFRequest(
+    inputs.scenarioId,
+    inputs,
+  )
+  return {
+    success: true,
+    action: inputs.action,
+    scenarioId: scenario.id,
+    scenarioFallback,
+    substituted,
+    metrics: calculatePFMetrics(params),
+  }
+}
 
 export function ProductiveFailureStudio() {
   const { t } = useAppTranslator()
@@ -188,45 +267,67 @@ export function ProductiveFailureStudio() {
     setDeckExported(false)
   }
 
-  // --- Dynamic Cognitive Metrics ---
-  const metrics: PFMetrics = useMemo(() => {
-    const impasseData: ImpasseAnalysis = {
-      impasseEncountered: impasseReported === true,
-      failureModeIdentified:
-        failureMode || 'Recognized heuristic breakdown under non-standard distributions',
-      boundaryConditionsTested:
-        testedBoundaries.length > 0 ? testedBoundaries : ['Outlier distortion', 'Zero deviation'],
-      knowledgeGapArticulated:
-        knowledgeGap || 'Identified need for smooth quadratic invariance without sign cancellation',
-      affectiveImpasseRating: affectiveRating,
-      impasseDepthScore: impasseDepth,
-    }
+  // --- What this studio asks, and nothing it invents ---
+  //
+  // Every field below is something the learner supplied. A field left out is filled by the route's
+  // own resolution and named back in `substituted`, so the note above the tabs can say which parts
+  // of the score describe the scenario rather than the learner. The studio used to fill these in
+  // itself with its own stand-in text and constants, which is how a screen nobody had touched
+  // showed a score nobody had earned (#3851).
+  const requestInputs: PFRequestInputs = useMemo(() => {
+    const impasse: ImpasseAnalysis | undefined =
+      impasseReported === null
+        ? undefined
+        : {
+            impasseEncountered: impasseReported === true,
+            failureModeIdentified:
+              failureMode || 'Recognized heuristic breakdown under non-standard distributions',
+            boundaryConditionsTested:
+              testedBoundaries.length > 0
+                ? testedBoundaries
+                : ['Outlier distortion', 'Zero deviation'],
+            knowledgeGapArticulated:
+              knowledgeGap ||
+              'Identified need for smooth quadratic invariance without sign cancellation',
+            affectiveImpasseRating: affectiveRating,
+            impasseDepthScore: impasseDepth,
+          }
 
-    const transferResults = scenario.transferProbes.map((probe) => {
-      const selectedId = transferAnswers[probe.probeId]
-      const submitted = transferSubmitted[probe.probeId]
-      const isCorrect =
-        submitted && probe.options.find((o) => o.id === selectedId)?.isCorrect === true
-      const confidence = transferConfidences[probe.probeId] || 3
-      return {
-        probeId: probe.probeId,
-        isCorrect: Boolean(isCorrect),
-        confidence,
-      }
-    })
+    // A probe nobody answered is not an answer, so the whole set goes only once one is submitted.
+    const answered = scenario.transferProbes.some((probe) => transferSubmitted[probe.probeId])
+    const transferResults = answered
+      ? scenario.transferProbes.map((probe) => {
+          const selectedId = transferAnswers[probe.probeId]
+          const submitted = transferSubmitted[probe.probeId]
+          const isCorrect =
+            submitted && probe.options.find((o) => o.id === selectedId)?.isCorrect === true
+          const confidence = transferConfidences[probe.probeId] || 3
+          return {
+            probeId: probe.probeId,
+            isCorrect: Boolean(isCorrect),
+            confidence,
+          }
+        })
+      : undefined
 
-    return calculatePFMetrics({
-      representations: activeRepresentations,
-      impasse: impasseData,
-      consolidationRatings: {
-        featureAlignment: featureAlignment ?? 0,
-        parameterMapping: parameterMapping ?? 0,
-        invariantGrasp: invariantGrasp ?? 0,
-      },
+    return {
+      action: 'calculate_metrics' as const,
+      scenarioId: scenario.id,
+      representations: userRepresentations.length > 0 ? userRepresentations : undefined,
+      impasse,
+      consolidationRatings: allRatingsSet([featureAlignment, parameterMapping, invariantGrasp])
+        ? {
+            featureAlignment: featureAlignment ?? 0,
+            parameterMapping: parameterMapping ?? 0,
+            invariantGrasp: invariantGrasp ?? 0,
+          }
+        : undefined,
       transferResults,
-    })
+    }
   }, [
-    activeRepresentations,
+    scenario.id,
+    scenario.transferProbes,
+    userRepresentations,
     impasseReported,
     failureMode,
     testedBoundaries,
@@ -236,11 +337,48 @@ export function ProductiveFailureStudio() {
     featureAlignment,
     parameterMapping,
     invariantGrasp,
-    scenario.transferProbes,
     transferAnswers,
     transferSubmitted,
     transferConfidences,
   ])
+
+  // The first paint's answer, from the same two functions the route runs, so the server render has
+  // numbers and cannot disagree with the request that follows it.
+  const firstPaint = useMemo(() => resolvedFor(requestInputs), [requestInputs])
+
+  // The request's own answer. Keyed by the body that asked it, so a reply to an earlier shape of
+  // the inputs is dropped rather than shown as the current one.
+  const requestKey = useMemo(() => JSON.stringify(requestInputs), [requestInputs])
+  const [answer, setAnswer] = useState<{ key: string; response: PFMetricsResponse } | null>(null)
+  const [unreachable, setUnreachable] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    // A keystroke in the impasse fields changes the body, and one request per keystroke is noise;
+    // the delay is short enough that the numbers still follow the learner.
+    const timer = setTimeout(() => {
+      apiSend<PFMetricsResponse>('/api/productive-failure', 'POST', requestInputs).then(
+        (result) => {
+          if (cancelled) return
+          setAnswer({ key: requestKey, response: result })
+          setUnreachable(false)
+        },
+        () => {
+          if (cancelled) return
+          // The page-computed answer stays on screen, and the callout says where it came from.
+          setAnswer(null)
+          setUnreachable(true)
+        },
+      )
+    }, 350)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [requestKey, requestInputs])
+
+  const response = answer && answer.key === requestKey ? answer.response : firstPaint
+  const metrics: PFMetrics = response.metrics
 
   // --- Calibrated Spaced Repetition Cards ---
   const fsrsCards = useMemo(() => {
@@ -280,6 +418,36 @@ export function ProductiveFailureStudio() {
         }
       />
       <p className="text-11 text-tertiary">{PF_SUMMARY_NOTE}</p>
+
+      {/* #3851: the route names every input it filled in itself, and this is where the learner
+          reads that. Without it the numbers above read as their own work. */}
+      {(response.substituted.length > 0 || response.scenarioFallback) && (
+        <div data-testid="pf-standins">
+          <Callout tone="warning" title={t('s4.pf.standins.title')}>
+            <p>{t('s4.pf.standins.body', { count: response.substituted.length })}</p>
+            {response.substituted.length > 0 && (
+              <ul className="mt-1 list-disc ps-4">
+                {response.substituted.map((field) => (
+                  <li key={field} data-testid={`pf-standin-${field}`}>
+                    {t(`s4.pf.standins.field.${STANDIN_KEY[field] ?? 'unknown'}`)}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {response.scenarioFallback && <p className="mt-1">{t('s4.pf.standins.fallback')}</p>}
+          </Callout>
+        </div>
+      )}
+
+      {/* The request did not answer, so what is on screen is this page's own run of the same two
+          rules. The note above still says which parts of it are stand-ins. */}
+      {unreachable && (
+        <div data-testid="pf-unreachable">
+          <Callout tone="warning" title={t('s4.pf.unreachable.title')}>
+            {t('s4.pf.unreachable.body')}
+          </Callout>
+        </div>
+      )}
       {transferNextStep && <p className="text-11 text-secondary">{transferNextStep}</p>}
 
       {/* Main Studio Controls */}
@@ -290,7 +458,7 @@ export function ProductiveFailureStudio() {
             htmlFor="scenario-select"
             className="text-xs font-semibold text-secondary whitespace-nowrap"
           >
-            Domain Challenge:
+            {t('s4.pf.scenario.label')}
           </label>
           <select
             id="scenario-select"
@@ -316,14 +484,14 @@ export function ProductiveFailureStudio() {
             className="text-xs px-2.5 py-1 text-secondary flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Reset Trajectory
+            {t('s4.pf.scenario.reset')}
           </Button>
         </div>
       </div>
 
       {/* Tabs Interface */}
       <Tabs
-        label="Productive Failure Phases"
+        label={t('s4.pf.tabs.label')}
         value={activeTab}
         onChange={(k) =>
           setActiveTab(k as 'exploration' | 'impasse' | 'consolidation' | 'transfer')
@@ -331,19 +499,19 @@ export function ProductiveFailureStudio() {
         items={[
           {
             key: 'exploration',
-            label: '1. Exploration & Generation',
+            label: t('s4.pf.tab.exploration'),
           },
           {
             key: 'impasse',
-            label: '2. Impasse Crucible',
+            label: t('s4.pf.tab.impasse'),
           },
           {
             key: 'consolidation',
-            label: '3. Canonical Consolidation',
+            label: t('s4.pf.tab.consolidation'),
           },
           {
             key: 'transfer',
-            label: '4. Adaptive Transfer & Cards',
+            label: t('s4.pf.tab.transfer'),
           },
         ]}
       />
@@ -355,8 +523,8 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
-                  Phase 1: Unguided Problem Solving
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text">
+                  {t('s4.pf.phase1.kicker')}
                 </span>
                 <h2 className="text-base font-bold text-strong">{scenario.title}</h2>
                 <p className="text-xs text-secondary">{scenario.subtitle}</p>
@@ -369,7 +537,7 @@ export function ProductiveFailureStudio() {
             <div className="panel-inset p-3.5 space-y-2">
               <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                 <HelpCircle className="w-3.5 h-3.5 text-status-warning-text" />
-                The First-Principles Challenge
+                {t('s4.pf.phase1.challenge')}
               </span>
               <p className="text-xs text-secondary leading-relaxed whitespace-pre-line font-sans">
                 {scenario.challengePrompt}
@@ -378,7 +546,7 @@ export function ProductiveFailureStudio() {
 
             <div className="space-y-2">
               <span className="text-xs font-semibold text-secondary">
-                Intuitive Heuristic Starters (Prior Knowledge Activation):
+                {t('s4.pf.phase1.starters')}
               </span>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 {scenario.intuitiveStarterPrompts.map((prompt, i) => (
@@ -401,9 +569,9 @@ export function ProductiveFailureStudio() {
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Layers className="w-4 h-4 text-ac-text" />
-                  Canonical Student Hypotheses (Kapur 2012)
+                  {t('s4.pf.phase1.exemplars')}
                 </h3>
-                <span className="text-xs text-tertiary">Click to adopt & inspect</span>
+                <span className="text-xs text-tertiary">{t('s4.pf.phase1.exemplarsHint')}</span>
               </div>
 
               <div className="space-y-3">
@@ -427,20 +595,22 @@ export function ProductiveFailureStudio() {
                             <h4 className="text-xs font-bold text-strong">{rep.title}</h4>
                             {isAdopted && (
                               <span className="text-10 px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-ac-text dark:text-indigo-300 font-semibold">
-                                Active in Model
+                                {t('s4.pf.phase1.activeInModel')}
                               </span>
                             )}
                           </div>
                           <p className="text-xs text-secondary mt-1">{rep.description}</p>
                         </div>
                         <span className="text-xs font-mono font-bold text-strong shrink-0">
-                          {rep.intuitivePlausibilityScore}% plausibility
+                          {t('s4.pf.phase1.plausibility', {
+                            score: rep.intuitivePlausibilityScore,
+                          })}
                         </span>
                       </div>
 
                       <div className="mt-2.5 pt-2 border-t border-neutral-100 dark:border-(--hub-border)/60 space-y-1.5">
                         <div className="text-11 text-tertiary">
-                          <strong className="text-secondary">Mechanism: </strong>
+                          <strong className="text-secondary">{t('s4.pf.phase1.mechanism')} </strong>
                           <code className="px-1 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) font-mono text-10">
                             {rep.mechanism}
                           </code>
@@ -467,11 +637,9 @@ export function ProductiveFailureStudio() {
               <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-status-warning-text" />
-                  Generate Your Own Solution Model
+                  {t('s4.pf.builder.title')}
                 </h3>
-                <p className="text-xs text-secondary">
-                  Invent a mathematical heuristic or architectural algorithm from scratch.
-                </p>
+                <p className="text-xs text-secondary">{t('s4.pf.builder.intro')}</p>
               </div>
 
               <form onSubmit={handleAddCustomRepresentation} className="space-y-3">
@@ -480,14 +648,14 @@ export function ProductiveFailureStudio() {
                     htmlFor={titleInputId}
                     className="block text-xs font-medium text-secondary mb-1"
                   >
-                    Model / Metric Name:
+                    {t('s4.pf.builder.name')}
                   </label>
                   <input
                     id={titleInputId}
                     type="text"
                     value={customTitle}
                     onChange={(e) => setCustomTitle(e.target.value)}
-                    placeholder="e.g. Mean Deviation with Absolute Values"
+                    placeholder={t('s4.pf.builder.namePlaceholder')}
                     className="w-full text-xs rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) text-strong px-3 py-2 focus:outline-none focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
@@ -497,14 +665,14 @@ export function ProductiveFailureStudio() {
                     htmlFor={descInputId}
                     className="block text-xs font-medium text-secondary mb-1"
                   >
-                    Conceptual Hypothesis:
+                    {t('s4.pf.builder.hypothesis')}
                   </label>
                   <textarea
                     id={descInputId}
                     rows={2}
                     value={customDescription}
                     onChange={(e) => setCustomDescription(e.target.value)}
-                    placeholder="Describe the intuition behind your approach..."
+                    placeholder={t('s4.pf.builder.hypothesisPlaceholder')}
                     className="w-full text-xs rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) text-strong px-3 py-2 focus:outline-none focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
@@ -514,7 +682,7 @@ export function ProductiveFailureStudio() {
                     htmlFor={mechInputId}
                     className="block text-xs font-medium text-secondary mb-1"
                   >
-                    Formal Mechanism / Formula:
+                    {t('s4.pf.builder.mechanism')}
                   </label>
                   <input
                     id={mechInputId}
@@ -531,14 +699,14 @@ export function ProductiveFailureStudio() {
                     htmlFor={featInputId}
                     className="block text-xs font-medium text-secondary mb-1"
                   >
-                    Structural Features (comma-separated):
+                    {t('s4.pf.builder.features')}
                   </label>
                   <input
                     id={featInputId}
                     type="text"
                     value={customFeatures}
                     onChange={(e) => setCustomFeatures(e.target.value)}
-                    placeholder="e.g. symmetry, outlier penalty, differentiability"
+                    placeholder={t('s4.pf.builder.featuresPlaceholder')}
                     className="w-full text-xs rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) text-strong px-3 py-2 focus:outline-none focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
@@ -551,7 +719,7 @@ export function ProductiveFailureStudio() {
                     className="w-full text-xs py-2 flex items-center justify-center gap-1.5"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    Add Hypothesis to Trajectory
+                    {t('s4.pf.builder.add')}
                   </Button>
                 </div>
               </form>
@@ -559,7 +727,7 @@ export function ProductiveFailureStudio() {
               {userRepresentations.length > 0 && (
                 <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                   <span className="text-xs font-semibold text-secondary">
-                    Your Registered Hypotheses ({userRepresentations.length}):
+                    {t('s4.pf.builder.registered', { count: userRepresentations.length })}
                   </span>
                   <div className="mt-2 space-y-1.5">
                     {userRepresentations.map((r) => (
@@ -586,7 +754,7 @@ export function ProductiveFailureStudio() {
               onClick={() => setActiveTab('impasse')}
               className="text-xs px-4 py-2 flex items-center gap-1.5"
             >
-              Proceed to Impasse Crucible
+              {t('s4.pf.phase1.next')}
               <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
@@ -599,25 +767,20 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-danger-text dark:text-danger-text">
-                  Phase 1 Crucible: Epistemic Impasse
+                <span className="text-10 font-semibold tracking-wider uppercase text-danger-text">
+                  {t('s4.pf.impasse.kicker')}
                 </span>
-                <h2 className="text-base font-bold text-strong">
-                  Stress-Testing Heuristic Breakdown Points
-                </h2>
-                <p className="text-xs text-secondary">
-                  Examine where intuitive approaches fail, experience the boundary impasse, and
-                  articulate the knowledge gap.
-                </p>
+                <h2 className="text-base font-bold text-strong">{t('s4.pf.impasse.title')}</h2>
+                <p className="text-xs text-secondary">{t('s4.pf.impasse.body')}</p>
               </div>
               <Badge tone="warning" className="text-xs">
-                Affective Impasse: {affectiveRating}/5
+                {t('s4.pf.impasse.badge', { count: affectiveRating })}
               </Badge>
             </div>
 
             {/* Did you get stuck? (PFS-003 rule 5) */}
             <div className="panel-inset p-3.5 space-y-2">
-              <span className="text-xs font-semibold text-strong">Did you get stuck?</span>
+              <span className="text-xs font-semibold text-strong">{t('s4.pf.impasse.stuck')}</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -629,7 +792,7 @@ export function ProductiveFailureStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) text-secondary'
                   }`}
                 >
-                  Yes
+                  {t('s4.pf.impasse.yes')}
                 </button>
                 <button
                   type="button"
@@ -641,11 +804,11 @@ export function ProductiveFailureStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) text-secondary'
                   }`}
                 >
-                  No
+                  {t('s4.pf.impasse.no')}
                 </button>
               </div>
               <p className="text-11 text-secondary">
-                Impasse depth (ISS):{' '}
+                {t('s4.pf.impasse.depth')}{' '}
                 <span className="font-mono font-bold text-strong">{impasse.value}</span>
                 {impasse.text ? ` — ${impasse.text}` : ''}
               </p>
@@ -655,7 +818,7 @@ export function ProductiveFailureStudio() {
             <div className="space-y-3">
               <span className="text-xs font-semibold text-strong flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 text-status-warning-text" />
-                Select Boundary Conditions Tested:
+                {t('s4.pf.impasse.boundaries')}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                 {[
@@ -689,7 +852,11 @@ export function ProductiveFailureStudio() {
                       >
                         {isChecked && <CheckCircle2 className="w-3 h-3" />}
                       </div>
-                      <span className="truncate">{boundary}</span>
+                      <span className="truncate">
+                        {BOUNDARY_KEY[boundary]
+                          ? t(`s4.pf.impasse.boundary.${BOUNDARY_KEY[boundary]}`)
+                          : boundary}
+                      </span>
                     </button>
                   )
                 })}
@@ -703,14 +870,14 @@ export function ProductiveFailureStudio() {
                   htmlFor={failureInputId}
                   className="block text-xs font-semibold text-secondary mb-1"
                 >
-                  Identified Failure Mode / Edge Case:
+                  {t('s4.pf.impasse.failureMode')}
                 </label>
                 <textarea
                   id={failureInputId}
                   rows={3}
                   value={failureMode}
                   onChange={(e) => setFailureMode(e.target.value)}
-                  placeholder="e.g. Summing differences from the mean produces exactly 0 due to center-of-gravity balance..."
+                  placeholder={t('s4.pf.impasse.failureModePlaceholder')}
                   className="w-full text-xs rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) text-strong p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
@@ -720,14 +887,14 @@ export function ProductiveFailureStudio() {
                   htmlFor={gapInputId}
                   className="block text-xs font-semibold text-secondary mb-1"
                 >
-                  Articulated Knowledge Gap (Need to Know):
+                  {t('s4.pf.impasse.gap')}
                 </label>
                 <textarea
                   id={gapInputId}
                   rows={3}
                   value={knowledgeGap}
                   onChange={(e) => setKnowledgeGap(e.target.value)}
-                  placeholder="e.g. We need a mathematical operation that eliminates negative signs without creating non-differentiable absolute value corners..."
+                  placeholder={t('s4.pf.impasse.gapPlaceholder')}
                   className="w-full text-xs rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) text-strong p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
@@ -738,19 +905,19 @@ export function ProductiveFailureStudio() {
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-strong flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5 text-danger-text" />
-                  Affective Cognitive Friction Rating:
+                  {t('s4.pf.impasse.friction')}
                 </span>
-                <span className="font-mono font-bold text-danger-text dark:text-danger-text">
-                  Tier {affectiveRating}:{' '}
+                <span className="font-mono font-bold text-danger-text">
+                  {t('s4.pf.impasse.tier', { count: affectiveRating })}{' '}
                   {affectiveRating === 1
-                    ? 'Mild Surprise'
+                    ? t('s4.pf.impasse.tier.mild')
                     : affectiveRating === 2
-                      ? 'Noticeable Friction'
+                      ? t('s4.pf.impasse.tier.friction')
                       : affectiveRating === 3
-                        ? 'Productive Struggle'
+                        ? t('s4.pf.impasse.tier.struggle')
                         : affectiveRating === 4
-                          ? 'Deep Cognitive Impasse'
-                          : 'Severe Epistemic Dissonance'}
+                          ? t('s4.pf.impasse.tier.deep')
+                          : t('s4.pf.impasse.tier.dissonance')}
                 </span>
               </div>
               <input
@@ -762,10 +929,7 @@ export function ProductiveFailureStudio() {
                 onChange={(e) => setAffectiveRating(Number(e.target.value))}
                 className="w-full accent-(--ac-strong) cursor-pointer"
               />
-              <p className="text-11 text-tertiary">
-                Kapur (2016) demonstrated that learners who experience authentic epistemic impasse
-                prior to direct instruction achieve 2.4x greater conceptual integration.
-              </p>
+              <p className="text-11 text-tertiary">{t('s4.pf.impasse.kapur')}</p>
             </div>
           </Panel>
 
@@ -775,14 +939,14 @@ export function ProductiveFailureStudio() {
               onClick={() => setActiveTab('exploration')}
               className="text-xs px-3 py-1.5 text-secondary"
             >
-              Back to Exploration
+              {t('s4.pf.impasse.back')}
             </Button>
             <Button
               variant="primary"
               onClick={() => setActiveTab('consolidation')}
               className="text-xs px-4 py-2 flex items-center gap-1.5"
             >
-              Reveal Canonical Consolidation
+              {t('s4.pf.impasse.reveal')}
               <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
@@ -794,28 +958,22 @@ export function ProductiveFailureStudio() {
         <div className="space-y-6">
           {locked ? (
             <Panel className="p-5 space-y-3">
-              <h2 className="text-base font-bold text-strong">
-                Write one representation of your own first
-              </h2>
-              <p className="text-xs text-secondary leading-relaxed">
-                Productive failure works in one order: try it yourself, then see the canonical
-                solution. The consolidation tab opens after your first representation, or you can
-                skip generation and say so.
-              </p>
+              <h2 className="text-base font-bold text-strong">{t('s4.pf.locked.title')}</h2>
+              <p className="text-xs text-secondary leading-relaxed">{t('s4.pf.locked.body')}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="primary"
                   onClick={() => setActiveTab('exploration')}
                   className="text-xs px-3 py-1.5"
                 >
-                  Back to exploration
+                  {t('s4.pf.locked.back')}
                 </Button>
                 <Button
                   variant="ghost"
                   onClick={() => setSkippedGeneration(true)}
                   className="text-xs px-3 py-1.5"
                 >
-                  Skip, show me
+                  {t('s4.pf.locked.skip')}
                 </Button>
               </div>
             </Panel>
@@ -826,24 +984,22 @@ export function ProductiveFailureStudio() {
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div>
                     <span className="text-10 font-semibold tracking-wider uppercase text-ac-text dark:text-indigo-400">
-                      Phase 2: Canonical Assembly
+                      {t('s4.pf.consolidation.kicker')}
                     </span>
                     <h2 className="text-base font-bold text-strong">
                       {scenario.canonicalConsolidation.expertPrincipleTitle}
                     </h2>
-                    <p className="text-xs text-secondary">
-                      Expert formalization resolving structural invariants
-                    </p>
+                    <p className="text-xs text-secondary">{t('s4.pf.consolidation.subtitle')}</p>
                   </div>
                   <Badge tone="success" className="text-xs">
-                    Canonical Model
+                    {t('s4.pf.consolidation.badge')}
                   </Badge>
                 </div>
 
                 {/* Formal Formula Box */}
                 <div className="p-4 rounded-xl bg-neutral-900 text-neutral-100 dark:bg-black border border-neutral-800 space-y-2">
                   <span className="text-10 uppercase font-mono tracking-wider text-tertiary">
-                    Formal Mathematical & Architectural Model:
+                    {t('s4.pf.consolidation.formal')}
                   </span>
                   <div className="font-mono text-sm sm:text-base font-bold text-status-warning-text overflow-x-auto py-1">
                     {scenario.canonicalConsolidation.formalFormulaOrModel}
@@ -853,7 +1009,7 @@ export function ProductiveFailureStudio() {
                 {/* Formal Parameters Decomposition */}
                 <div className="space-y-2">
                   <span className="text-xs font-semibold text-strong">
-                    Formal Parameter Decomposition:
+                    {t('s4.pf.consolidation.params')}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     {scenario.canonicalConsolidation.formalParameters.map((param, idx) => (
@@ -879,12 +1035,9 @@ export function ProductiveFailureStudio() {
                 <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                   <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                     <Compass className="w-4 h-4 text-ac-text" />
-                    SGR vs CER Juxtaposition Matrix (Loibl et al. 2017)
+                    {t('s4.pf.juxt.title')}
                   </h3>
-                  <p className="text-xs text-secondary">
-                    Direct side-by-side contrast between intuitive constructs and expert
-                    formulations.
-                  </p>
+                  <p className="text-xs text-secondary">{t('s4.pf.juxt.subtitle')}</p>
                 </div>
 
                 <div className="space-y-3">
@@ -902,31 +1055,31 @@ export function ProductiveFailureStudio() {
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 dark:border-(--hub-border)/60 pb-2">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-strong">
-                              Intuitive: &quot;{mapping.studentConcept}&quot;
+                              {t('s4.pf.juxt.intuitive', { concept: mapping.studentConcept })}
                             </span>
-                            <span className="text-xs text-secondary">vs</span>
+                            <span className="text-xs text-secondary">{t('s4.pf.juxt.vs')}</span>
                             <span className="text-xs font-bold text-ac-text dark:text-indigo-400">
-                              Canonical: &quot;{mapping.canonicalConcept}&quot;
+                              {t('s4.pf.juxt.canonical', { concept: mapping.canonicalConcept })}
                             </span>
                           </div>
                           <Badge
                             tone={alignmentTones[mapping.alignmentStatus]}
                             className="text-10 uppercase font-mono"
                           >
-                            {mapping.alignmentStatus}
+                            {t(`s4.pf.align.${mapping.alignmentStatus}`)}
                           </Badge>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                           <div className="space-y-1">
                             <span className="text-11 font-semibold text-secondary">
-                              Pedagogical Mapping:
+                              {t('s4.pf.juxt.mapping')}
                             </span>
                             <p className="text-secondary leading-relaxed">{mapping.explanation}</p>
                           </div>
                           <div className="space-y-1">
                             <span className="text-11 font-semibold text-strong">
-                              Contrastive Insight:
+                              {t('s4.pf.juxt.insight')}
                             </span>
                             <p className="text-strong leading-relaxed bg-amber-500/10 p-2 rounded border border-amber-500/20">
                               {mapping.contrastiveInsight}
@@ -941,9 +1094,9 @@ export function ProductiveFailureStudio() {
                 {/* Why Intuition Failed vs How Expert Model Solves It */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                   <div className="p-3.5 rounded-xl border border-rose-200 dark:border-rose-900/40 bg-rose-50/20 dark:bg-rose-950/20 space-y-1.5">
-                    <span className="text-xs font-bold text-danger-text dark:text-danger-text flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-danger-text flex items-center gap-1.5">
                       <XCircle className="w-3.5 h-3.5" />
-                      Why Intuition Failed:
+                      {t('s4.pf.juxt.whyFailed')}
                     </span>
                     <p className="text-xs text-secondary leading-relaxed">
                       {scenario.canonicalConsolidation.whyIntuitionFailed}
@@ -951,9 +1104,9 @@ export function ProductiveFailureStudio() {
                   </div>
 
                   <div className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/20 dark:bg-emerald-950/20 space-y-1.5">
-                    <span className="text-xs font-bold text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-status-success-text flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      How Expert Model Solves It:
+                      {t('s4.pf.juxt.howExpert')}
                     </span>
                     <p className="text-xs text-secondary leading-relaxed">
                       {scenario.canonicalConsolidation.howExpertModelSolvesIt}
@@ -964,16 +1117,14 @@ export function ProductiveFailureStudio() {
 
               {/* Consolidation Self-Evaluation Sliders */}
               <Panel className="p-5 space-y-4">
-                <h3 className="text-sm font-bold text-strong">
-                  Consolidation Integration Self-Rating (CIG):
-                </h3>
+                <h3 className="text-sm font-bold text-strong">{t('s4.pf.cig.title')}</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                   <div className="space-y-1.5">
                     <div className="flex justify-between">
-                      <span className="text-secondary">Feature Alignment:</span>
+                      <span className="text-secondary">{t('s4.pf.cig.alignment')}</span>
                       <span className="font-mono font-bold text-strong">
-                        {featureAlignment === null ? 'Not set' : `${featureAlignment}%`}
+                        {featureAlignment === null ? t('s4.pf.cig.notSet') : `${featureAlignment}%`}
                       </span>
                     </div>
                     <input
@@ -988,9 +1139,9 @@ export function ProductiveFailureStudio() {
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between">
-                      <span className="text-secondary">Parameter Mapping:</span>
+                      <span className="text-secondary">{t('s4.pf.cig.mapping')}</span>
                       <span className="font-mono font-bold text-strong">
-                        {parameterMapping === null ? 'Not set' : `${parameterMapping}%`}
+                        {parameterMapping === null ? t('s4.pf.cig.notSet') : `${parameterMapping}%`}
                       </span>
                     </div>
                     <input
@@ -1005,9 +1156,9 @@ export function ProductiveFailureStudio() {
 
                   <div className="space-y-1.5">
                     <div className="flex justify-between">
-                      <span className="text-secondary">Structural Invariant:</span>
+                      <span className="text-secondary">{t('s4.pf.cig.invariant')}</span>
                       <span className="font-mono font-bold text-strong">
-                        {invariantGrasp === null ? 'Not set' : `${invariantGrasp}%`}
+                        {invariantGrasp === null ? t('s4.pf.cig.notSet') : `${invariantGrasp}%`}
                       </span>
                     </div>
                     <input
@@ -1023,7 +1174,7 @@ export function ProductiveFailureStudio() {
 
                 <p className="text-11 text-secondary">
                   {ratingsRated
-                    ? `Consolidation integration gain: ${metrics.consolidationIntegrationGain}%`
+                    ? t('s4.pf.cig.gain', { value: metrics.consolidationIntegrationGain })
                     : RATINGS_PENDING_TEXT}
                 </p>
               </Panel>
@@ -1034,14 +1185,14 @@ export function ProductiveFailureStudio() {
                   onClick={() => setActiveTab('impasse')}
                   className="text-xs px-3 py-1.5 text-secondary"
                 >
-                  Back to Impasse
+                  {t('s4.pf.consolidation.back')}
                 </Button>
                 <Button
                   variant="primary"
                   onClick={() => setActiveTab('transfer')}
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
-                  Test Adaptive Transfer Probes
+                  {t('s4.pf.consolidation.next')}
                   <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
@@ -1059,15 +1210,12 @@ export function ProductiveFailureStudio() {
               <div>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <Target className="w-4 h-4 text-status-success-text" />
-                  Adaptive Transfer Crucible (Near, Medium, Far)
+                  {t('s4.pf.transfer.title')}
                 </h3>
-                <p className="text-xs text-secondary">
-                  Validate that you acquired the deep structural invariant rather than shallow
-                  procedural memorization.
-                </p>
+                <p className="text-xs text-secondary">{t('s4.pf.transfer.body')}</p>
               </div>
               <Badge tone="neutral" className="text-xs">
-                Score: {metrics.adaptiveTransferScore}%
+                {t('s4.pf.transfer.score', { value: metrics.adaptiveTransferScore })}
               </Badge>
             </div>
 
@@ -1089,13 +1237,18 @@ export function ProductiveFailureStudio() {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-strong">
-                          Probe {idx + 1}: {probe.targetDomain}
+                          {t('s4.pf.transfer.probe', {
+                            index: idx + 1,
+                            domain: probe.targetDomain,
+                          })}
                         </span>
                         <Badge
                           tone={distanceColors[probe.transferDistance]}
                           className="text-10 uppercase font-mono"
                         >
-                          {probe.transferDistance} transfer
+                          {t('s4.pf.transfer.distance', {
+                            distance: t(`s4.pf.distance.${probe.transferDistance}`),
+                          })}
                         </Badge>
                       </div>
 
@@ -1104,12 +1257,12 @@ export function ProductiveFailureStudio() {
                           {probe.options.find((o) => o.id === selectedOptionId)?.isCorrect ? (
                             <span className="text-xs font-semibold text-status-success-text flex items-center gap-1">
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              Invariant Validated
+                              {t('s4.pf.transfer.validated')}
                             </span>
                           ) : (
-                            <span className="text-xs font-semibold text-danger-text dark:text-danger-text flex items-center gap-1">
+                            <span className="text-xs font-semibold text-danger-text flex items-center gap-1">
                               <XCircle className="w-3.5 h-3.5" />
-                              Surface Trap Triggered
+                              {t('s4.pf.transfer.trap')}
                             </span>
                           )}
                         </div>
@@ -1127,10 +1280,10 @@ export function ProductiveFailureStudio() {
                         if (isSubmitted) {
                           if (opt.isCorrect) {
                             optionStyle =
-                              'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/20 text-emerald-950 dark:text-emerald-200'
+                              'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-950/20 text-status-success-text'
                           } else if (isSelected && !opt.isCorrect) {
                             optionStyle =
-                              'border-rose-500 bg-rose-50/30 dark:bg-rose-950/20 text-rose-950 dark:text-rose-200'
+                              'border-rose-500 bg-rose-50/30 dark:bg-rose-950/20 text-danger-text'
                           }
                         } else if (isSelected) {
                           optionStyle = 'border-indigo-500 bg-indigo-50/20 dark:bg-indigo-950/20'
@@ -1176,7 +1329,7 @@ export function ProductiveFailureStudio() {
                           onClick={() => handleSubmitTransferProbe(probe.probeId)}
                           className="text-xs px-3 py-1.5"
                         >
-                          Evaluate Transfer Answer
+                          {t('s4.pf.transfer.evaluate')}
                         </Button>
                       </div>
                     )}
@@ -1184,11 +1337,15 @@ export function ProductiveFailureStudio() {
                     {isSubmitted && (
                       <div className="panel-inset p-3 text-11 space-y-1">
                         <div>
-                          <strong className="text-strong">Deep Structural Invariant: </strong>
+                          <strong className="text-strong">
+                            {t('s4.pf.transfer.deepInvariant')}{' '}
+                          </strong>
                           <span className="text-secondary">{probe.deepStructuralInvariant}</span>
                         </div>
                         <div>
-                          <strong className="text-strong">Surface Feature Variation: </strong>
+                          <strong className="text-strong">
+                            {t('s4.pf.transfer.surfaceVariation')}{' '}
+                          </strong>
                           <span className="text-secondary">{probe.surfaceFeaturesDifference}</span>
                         </div>
                       </div>
@@ -1203,16 +1360,18 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
-                  Long-Term Consolidation
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text">
+                  {t('s4.pf.cards.kicker')}
                 </span>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-status-warning-text" />
-                  Calibrated FSRS-6 Flashcards ({fsrsCards.length})
+                  {t('s4.pf.cards.title', { count: fsrsCards.length })}
                 </h3>
                 <p className="text-xs text-secondary">
-                  Initial stability S₀ = {fsrsCards[0]?.initialStabilityDays}d | Difficulty D₀ ={' '}
-                  {fsrsCards[0]?.initialDifficulty}
+                  {t('s4.pf.cards.stability', {
+                    days: fsrsCards[0]?.initialStabilityDays ?? 0,
+                    difficulty: fsrsCards[0]?.initialDifficulty ?? 0,
+                  })}
                 </p>
               </div>
 
@@ -1222,7 +1381,7 @@ export function ProductiveFailureStudio() {
                 className="text-xs px-3 py-1.5 flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
-                {deckExported ? t('s4m.deck.builtNotSaved') : 'Export to Review Deck'}
+                {deckExported ? t('s4m.deck.builtNotSaved') : t('s4.pf.cards.export')}
               </Button>
             </div>
 
@@ -1241,14 +1400,14 @@ export function ProductiveFailureStudio() {
                     }}
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
+                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between text-10 text-tertiary mb-1">
                         <span className="font-mono uppercase font-bold text-secondary">
                           {card.conceptualDepth}
                         </span>
-                        <span>Click to flip</span>
+                        <span>{t('s4.pf.cards.flip')}</span>
                       </div>
                       <p className="text-xs font-semibold text-strong leading-relaxed">
                         {isFlipped ? card.back : card.front}
@@ -1257,7 +1416,9 @@ export function ProductiveFailureStudio() {
 
                     <div className="pt-2 border-t border-neutral-100 dark:border-(--hub-border)/60 flex items-center justify-between text-10 text-tertiary">
                       <span className="truncate">{card.targetFactor}</span>
-                      <span className="font-mono">S₀: {card.initialStabilityDays}d</span>
+                      <span className="font-mono">
+                        {t('s4.pf.cards.stabilityShort', { days: card.initialStabilityDays })}
+                      </span>
                     </div>
                   </div>
                 )

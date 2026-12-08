@@ -20,6 +20,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { RefreshCw, ServerCog } from 'lucide-react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { apiGet } from '@/lib/transport'
 import { LoadFailure } from '@/ui/LoadFailure'
 import type {
@@ -68,6 +69,20 @@ interface PlatformRuntimeEnvelope {
   manifest: FetchResult<ManifestResponse>
 }
 
+/**
+ * The panel's heading, rendered once. Each of the three branches used to carry its own copy of this
+ * markup, so the panel had three headings where the page is supposed to have one, and only the loaded
+ * branch's copy was wired to `aria-labelledby` (#6510).
+ */
+function PanelHeading() {
+  return (
+    <h1 id="platform-runtime-heading" className="flex items-center gap-2 text-xl font-semibold">
+      <ServerCog aria-hidden className="size-5 text-tertiary" />
+      Platform runtime
+    </h1>
+  )
+}
+
 export function PlatformRuntimePanel() {
   const query = useQuery({
     queryKey: ['platform-runtime'],
@@ -79,11 +94,8 @@ export function PlatformRuntimePanel() {
   // headless server..." for good, and a server that was down read as a hang (#5663).
   if (query.isError && !query.data) {
     return (
-      <section className="space-y-4">
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <ServerCog aria-hidden className="size-5 text-tertiary" />
-          Platform runtime
-        </h1>
+      <section className="space-y-4" aria-labelledby="platform-runtime-heading">
+        <PanelHeading />
         <LoadFailure
           error={query.error}
           what="failure.what.this"
@@ -95,11 +107,8 @@ export function PlatformRuntimePanel() {
 
   if (query.isLoading || !query.data) {
     return (
-      <section className="space-y-4" aria-busy>
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <ServerCog aria-hidden className="size-5 text-tertiary" />
-          Platform runtime
-        </h1>
+      <section className="space-y-4" aria-labelledby="platform-runtime-heading" aria-busy>
+        <PanelHeading />
         <p className="text-sm text-tertiary">Reading the headless server…</p>
       </section>
     )
@@ -117,13 +126,7 @@ export function PlatformRuntimePanel() {
     <section className="space-y-4" aria-labelledby="platform-runtime-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1
-            id="platform-runtime-heading"
-            className="flex items-center gap-2 text-xl font-semibold"
-          >
-            <ServerCog aria-hidden className="size-5 text-tertiary" />
-            Platform runtime
-          </h1>
+          <PanelHeading />
           <p className="mt-1 max-w-2xl text-sm text-tertiary">
             What the headless server exposes and how this process is bound. Read from{' '}
             <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5 text-xs">
@@ -143,7 +146,10 @@ export function PlatformRuntimePanel() {
       </div>
 
       {unreachable ? (
-        <div className="panel space-y-2 border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4">
+        <GlassPanel
+          radius={18}
+          className="space-y-2 border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4"
+        >
           <p className="font-semibold">The headless server is not answering</p>
           <p className="text-sm text-tertiary">
             The web app runs without it; this page is the only place that needs it. Start it with{' '}
@@ -168,7 +174,7 @@ export function PlatformRuntimePanel() {
               </div>
             ) : null}
           </dl>
-        </div>
+        </GlassPanel>
       ) : null}
 
       {runtime.kind === 'ok' ? (
@@ -201,14 +207,17 @@ export function PlatformRuntimePanel() {
           </div>
 
           {runtime.data.bind.exposed ? (
-            <div className="panel border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4">
+            <GlassPanel
+              radius={18}
+              className="border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4"
+            >
               <p className="font-semibold">This server listens beyond loopback</p>
               {runtime.data.bind.warnings.map((warning) => (
                 <p key={warning} className="mt-1 text-sm text-tertiary">
                   {warning}
                 </p>
               ))}
-            </div>
+            </GlassPanel>
           ) : null}
 
           <div className="panel p-4">

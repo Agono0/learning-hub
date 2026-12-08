@@ -11,6 +11,8 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { placementHistory } from '@learning-hub/db/repos/placement'
 import { PLACEMENT_RESULT_NOTES } from '@learning-hub/core/courses'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const querySchema = z.object({ courseId: z.coerce.number().int().positive() })
 
 export const GET = withRoute(async (req: Request) => {

@@ -11,6 +11,7 @@
  */
 import React from 'react'
 import { useDocumentDirection } from '@/lib/use-direction'
+import { useResolvedLocale } from '@/lib/use-resolved-locale'
 import { arrowStep } from '@learning-hub/core/i18n/rtl-interaction'
 import { formatDate } from '@learning-hub/core/i18n/index'
 import './graph-lane-catalogs'
@@ -56,6 +57,7 @@ export function stepKey(
 }
 
 export function TimeSlider({ t, locale, from, to, value, onChange, incomplete }: TimeSliderProps) {
+  const resolvedLocale = useResolvedLocale(locale)
   // The track mirrors in Arabic (KNW-371), so the keys have to mirror with it.
   const direction = useDocumentDirection()
   const days = dayCount(from, to)
@@ -81,8 +83,8 @@ export function TimeSlider({ t, locale, from, to, value, onChange, incomplete }:
         <label htmlFor="graph-time-slider-input" className="font-medium">
           {t('graph.history.date-label')}
         </label>
-        <span className="text-gray-600 dark:text-gray-300" aria-live="polite">
-          {formatDate(new Date(dayFloor(from) + index * DAY), locale ?? 'en')}
+        <span className="text-neutral-600 dark:text-neutral-300" aria-live="polite">
+          {formatDate(new Date(dayFloor(from) + index * DAY), resolvedLocale)}
         </span>
       </div>
       <div className="mt-1 flex items-center gap-2">
@@ -96,19 +98,19 @@ export function TimeSlider({ t, locale, from, to, value, onChange, incomplete }:
           onChange={(e) => setIndex(Number(e.target.value))}
           onKeyDown={onKeyDown}
           aria-label={t('graph.history.slider')}
-          aria-valuetext={formatDate(new Date(dayFloor(from) + index * DAY), locale ?? 'en')}
+          aria-valuetext={formatDate(new Date(dayFloor(from) + index * DAY), resolvedLocale)}
           className="w-full"
         />
         <button
           type="button"
           onClick={() => setIndex(days)}
-          className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
         >
           {t('graph.history.today')}
         </button>
       </div>
       {incomplete && (
-        <p className="mt-1 text-xs text-amber-600" role="status">
+        <p className="mt-1 text-xs text-status-warning-text" role="status">
           {t('graph.history.incomplete')}
         </p>
       )}

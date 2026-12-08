@@ -5,6 +5,7 @@
  */
 import { db } from '@learning-hub/db/client'
 import { executeCloudSync } from '@learning-hub/db/cloud-sync'
+import { restoreAccountFromBackup } from '@learning-hub/db/restore-account'
 import { getFsrsStatus, optimizeAndPersistFsrs } from '@learning-hub/db/repos/fsrs'
 import { getRandomQuote } from '@learning-hub/db/repos/quotes'
 import { getStarterCatalogStatus, installStarterPack } from '@learning-hub/db/starter-catalog'
@@ -12,6 +13,7 @@ import { getSyncConfig } from '@learning-hub/db/repos/sync-meta'
 import { searchAll } from '@learning-hub/db/repos/search'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
+import { readFile } from 'node:fs/promises'
 
 async function quote() {
   const q = getRandomQuote()
@@ -125,6 +127,80 @@ async function syncCmd(runArgs: string[]) {
   process.exitCode = 1
 }
 
+/**
+ * The one operator path a deleted account can come back through (#3811, REL-1906).
+ *
+ * It is a command and not a route on purpose: whoever can run it already holds the database file,
+ * and no session or API key can reach it. `--dry-run` is the safe first step and writes nothing.
+ */
+async function recoveryCmd(runArgs: string[]) {
+  const usage =
+    'Usage: learning-hub recovery restore-account --ref <anon-ref> --backup <file> [--dry-run]'
+  const sub = (runArgs[0] ?? '').toLowerCase()
+  if (sub !== 'restore-account') {
+    console.error(usage)
+    process.exitCode = 1
+    return
+  }
+  const flag = (name: string): string | null => {
+    const at = runArgs.findIndex((arg) => arg === `--${name}` || arg.startsWith(`--${name}=`))
+    if (at === -1) return null
+    const arg = runArgs[at]
+    if (arg.includes('=')) return arg.slice(arg.indexOf('=') + 1)
+    return runArgs[at + 1] ?? null
+  }
+  const ref = flag('ref')
+  const backupPath = flag('backup')
+  const dryRun = runArgs.includes('--dry-run')
+  if (!ref || !backupPath) {
+    console.error(usage)
+    process.exitCode = 1
+    return
+  }
+  let bundle: unknown
+  try {
+    bundle = JSON.parse(await readFile(backupPath, 'utf8'))
+  } catch (error) {
+    console.error(
+      `Could not read the backup at ${backupPath}: ${error instanceof Error ? error.message : String(error)}`,
+    )
+    process.exitCode = 1
+    return
+  }
+  const report = restoreAccountFromBackup({ ref, bundle, dryRun })
+  if (report.refused) {
+    console.error(`Refused: ${report.refusal}`)
+    process.exitCode = 1
+    return
+  }
+  const lines = [
+    `Ref:      ${report.ref}`,
+    `Deletion: ${report.deletedAt ?? 'not recorded'}`,
+    `Backup:   ${report.backupExportedAt}`,
+    `Rows:     ${report.rows}${dryRun ? ' would come back' : ' restored'}`,
+  ]
+  for (const line of report.restored) {
+    const extra = [
+      line.skipped > 0 ? `${line.skipped} already there` : '',
+      line.failed > 0 ? `${line.failed} refused by the database` : '',
+    ].filter(Boolean)
+    lines.push(
+      `  ${line.table}: ${line.rows} row(s)${extra.length > 0 ? ` (${extra.join(', ')})` : ''}`,
+    )
+  }
+  for (const line of report.cannotRestore) {
+    lines.push(`  ${line.table}: ${line.rows} row(s), ${line.reason}, not brought back`)
+  }
+  if (report.notInBackup.length > 0) {
+    lines.push(`  not in that backup: ${report.notInBackup.join(', ')}`)
+  }
+  lines.push(
+    `Ledger:   ${report.ledger === 'removed' ? 'the deletion record is removed' : 'the deletion record is kept'}`,
+  )
+  for (const note of report.notes) lines.push(`• ${note}`)
+  console.log(panel(dryRun ? 'RESTORE — DRY RUN' : 'RESTORE', lines))
+}
+
 export const systemCommands: RegisteredCommand[] = [
   { name: 'quote', description: 'random quote', run: () => quote() },
   {
@@ -150,5 +226,11 @@ export const systemCommands: RegisteredCommand[] = [
     description: 'non-destructive cloud sync (Dropbox/GitHub/GDrive/WebDAV)',
     usage: '[status|sync]',
     run: (runArgs) => syncCmd(runArgs),
+  },
+  {
+    name: 'recovery',
+    description: 'bring a deleted account back from a backup that still holds it',
+    usage: 'restore-account --ref <anon-ref> --backup <file> [--dry-run]',
+    run: (runArgs) => recoveryCmd(runArgs),
   },
 ]

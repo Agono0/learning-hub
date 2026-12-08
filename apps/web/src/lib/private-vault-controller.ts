@@ -135,7 +135,7 @@ interface StoredItem {
  * revisions would hold ciphertext it can never open and a wrapped key it could never rewrap. The
  * history is as local as the item is.
  */
-export interface StoredRevision {
+interface StoredRevision {
   sealed: SealedItem
   savedAt: number
   pinned: boolean
@@ -161,7 +161,7 @@ export interface StoredRevision {
  * ciphertext and counts. `fingerprint` is the keyed hash of the plaintext, computed before sealing,
  * which is how the store recognises identical content without ever seeing it (ENC-380 rule 4).
  */
-export interface MirroredVersion {
+interface MirroredVersion {
   version: number
   savedAt: number
   author: string | null

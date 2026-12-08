@@ -194,6 +194,29 @@ interface ApiCardRow {
   due: string
 }
 
+/**
+ * One page of a deck's cards (#2815). The list pages: a deck that holds more cards than this says how
+ * many of how many it is showing and offers the next page, instead of reading the whole deck at once.
+ */
+const CARD_PAGE_SIZE = 50
+
+/** The API's row to what the list draws, so the first page and the next one agree. */
+function toScheduleCard(c: ApiCardRow): ScheduleCard {
+  return {
+    id: c.id,
+    preview: schedulePreview(c.content),
+    state: c.state,
+    reps: c.reps,
+    due: c.due,
+  }
+}
+
+interface CardPage {
+  cards: ApiCardRow[]
+  total?: number
+  nextCursor?: string | null
+}
+
 export function CardScheduleStudio({ locale }: { locale?: string }): React.ReactElement {
   const stored = useStoredSetting<string>('language.locale')
   const { t, dir, locale: resolved } = useAppTranslator(locale ?? stored)
@@ -204,6 +227,12 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
   const [cards, setCards] = useState<ScheduleCard[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [reload, setReload] = useState(0)
+  // The list's paging (#2815): how many cards the deck holds, where the next page starts, and whether
+  // that page is on its way or failed.
+  const [total, setTotal] = useState<number | null>(null)
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [moreBusy, setMoreBusy] = useState(false)
+  const [moreError, setMoreError] = useState(false)
   // The deck read has its own counter: it runs once, and a failure used to leave a callout with no
   // way out, because the only thing that cleared `loadError` was a card read that could never start
   // while the deck list was empty (#2815).
@@ -239,25 +268,44 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
     if (deckId === null) return
     let live = true
     setCards(null)
-    apiGet<{ cards: ApiCardRow[] }>('/api/cards', { deckId })
+    setTotal(null)
+    setNextCursor(null)
+    setMoreError(false)
+    apiGet<CardPage>('/api/cards', { deckId, limit: CARD_PAGE_SIZE })
       .then((res) => {
         if (!live) return
         setLoadError(false)
-        setCards(
-          res.cards.map((c) => ({
-            id: c.id,
-            preview: schedulePreview(c.content),
-            state: c.state,
-            reps: c.reps,
-            due: c.due,
-          })),
-        )
+        setCards(res.cards.map(toScheduleCard))
+        setTotal(typeof res.total === 'number' ? res.total : null)
+        setNextCursor(res.nextCursor ?? null)
       })
       .catch(() => live && setLoadError(true))
     return () => {
       live = false
     }
   }, [deckId, reload])
+
+  // The next page continues from the cursor the last one returned, so a card written while the reader
+  // is paging does not shift the list under them (#2815).
+  const loadMore = async () => {
+    if (deckId === null || nextCursor === null || moreBusy) return
+    setMoreBusy(true)
+    setMoreError(false)
+    try {
+      const res = await apiGet<CardPage>('/api/cards', {
+        deckId,
+        limit: CARD_PAGE_SIZE,
+        cursor: nextCursor,
+      })
+      setCards((current) => [...(current ?? []), ...res.cards.map(toScheduleCard)])
+      if (typeof res.total === 'number') setTotal(res.total)
+      setNextCursor(res.nextCursor ?? null)
+    } catch {
+      setMoreError(true)
+    } finally {
+      setMoreBusy(false)
+    }
+  }
 
   const closePanel = () => {
     setPanel(null)
@@ -396,6 +444,11 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
       )}
       {cards && cards.length === 0 && <EmptyState title={t('l6c.cs.empty')} />}
       {cards && cards.length > 0 && (
+        <p className="text-sm text-secondary" role="status">
+          {t('l6c.cs.showing', { shown: cards.length, total: total ?? cards.length })}
+        </p>
+      )}
+      {cards && cards.length > 0 && (
         <CardScheduleList
           cards={cards}
           t={t}
@@ -411,6 +464,18 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
             setPanel({ kind: 'forget', card })
           }}
         />
+      )}
+      {cards && nextCursor !== null && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="secondary" onClick={() => void loadMore()} disabled={moreBusy}>
+            {t('l6c.cs.loadMore')}
+          </Button>
+          {moreError && (
+            <span className="text-sm text-secondary" role="alert">
+              {t('l6c.cs.loadError')}
+            </span>
+          )}
+        </div>
       )}
 
       <Modal
@@ -432,7 +497,7 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
             )}
             {panel?.kind === 'forget' && !preview && (
               <Button variant="primary" onClick={() => ask(false)} disabled={busy}>
-                {t('l6c.cs.setDue.preview')}
+                {t('l6c.cs.forget.preview')}
               </Button>
             )}
             {preview && (

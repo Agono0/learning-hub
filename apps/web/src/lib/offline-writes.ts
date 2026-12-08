@@ -43,8 +43,7 @@ function isUnreachable(err: unknown): boolean {
  * is an edit the person made and believed was on its way, and only the caller can say so (#5036).
  */
 export type SendOutcome<T> =
-  | { queued: false; result: T }
-  | { queued: true; entry: QueuedWrite; dropped: QueuedWrite[] }
+  { queued: false; result: T } | { queued: true; entry: QueuedWrite; dropped: QueuedWrite[] }
 
 /** The call this module makes to the server; injectable so a test can fail it on purpose. */
 export type QueueTransport = (
@@ -118,7 +117,10 @@ export async function flushQueuedWrites(
   if (flushInFlight) return flushInFlight
   const run = (async () => {
     const result = await flushQueue(send)
-    announceQueueChange()
+    // The expired entries are part of what this flush did, so they travel with the change
+    // notification instead of dying here: a surface that hears the queue changed is also the one
+    // that can say a week-old edit was dropped (#5036).
+    announceQueueChange({ expired: result.expired })
     return result
   })()
   flushInFlight = run
@@ -132,6 +134,10 @@ export async function flushQueuedWrites(
 export interface PendingWrites {
   entries: QueuedWrite[]
   count: number
+  /** What the last flush dropped because it was too old to replay, until it is acknowledged. */
+  expired: QueuedWrite[]
+  /** Clear the expired report, once a surface has said it. */
+  acknowledgeExpired: () => void
   flush: () => Promise<void>
 }
 
@@ -143,11 +149,19 @@ export interface PendingWrites {
 export function usePendingWrites(): PendingWrites {
   const reachability = useReachability()
   const [entries, setEntries] = useState<QueuedWrite[]>([])
+  // The last flush's expired entries. Not a second queue and not persisted: it is the outcome of a
+  // flush that already happened, held only long enough for a surface to say it out loud.
+  const [expired, setExpired] = useState<QueuedWrite[]>([])
 
   useEffect(() => {
     setEntries(loadQueue())
-    return subscribeQueue(setEntries)
+    return subscribeQueue((next, report) => {
+      setEntries(next)
+      if (report.expired && report.expired.length > 0) setExpired(report.expired)
+    })
   }, [])
+
+  const acknowledgeExpired = useCallback(() => setExpired([]), [])
 
   const flush = useCallback(async () => {
     await flushQueuedWrites()
@@ -166,5 +180,5 @@ export function usePendingWrites(): PendingWrites {
     }
   }, [reachability])
 
-  return { entries, count: entries.length, flush }
+  return { entries, count: entries.length, expired, acknowledgeExpired, flush }
 }

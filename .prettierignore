@@ -26,6 +26,17 @@ apps/web/render-preview/**/*-bundle.js
 *.tsbuildinfo
 next-env.d.ts
 
+# Generated, and regenerated rather than formatted: scripts/gen-surface-catalogs.mjs writes one
+# module per surface and lane holding the keys that surface's files paint, serialized with
+# JSON.stringify at four spaces. Prettier re-quotes every key and re-wraps every value, so a single
+# `prettier --write .` would make all ~570 subsets disagree with their generator and turn
+# check:surface-catalogs red for a reason that has nothing to do with the copy inside them (measured
+# at 45e7c6884: 569 of 569 committed subsets failed `prettier --check`, and not one had ever been
+# formatted). A subset is regenerated from its generator, never formatted in place, and a lane edit
+# that adds keys means running the generator - not editing the subset by hand, whose key order the
+# generator sorts. Same rule as scripts/gate-map.json above.
+apps/web/src/ui/lane-catalogs/subsets/
+
 # Vendored third-party skill library (upstream content, attributed in
 # docs/ui-design-signature.md §7) — never reformatted
 .claude/
@@ -41,3 +52,10 @@ scripts/fixtures/partition-tsc/
 # exactly what check:gate-map tells a person to run whenever a script, a runner entry or a workflow
 # moves. The generated file is the output of its generator, not prose.
 scripts/gate-map.json
+
+# Generated, and regenerated rather than formatted: scripts/gen-surface-catalogs.mjs builds every
+# subset in memory and writes it only when the text differs (`writeFileSync(path, text)` at :497,
+# and the `--check` at :493 compares the same text), so a hand format is undone by the next
+# `node scripts/gen-surface-catalogs.mjs` and reported as stale in between. A generated file is the
+# output of its generator, not prose. Issue #3419.
+apps/web/src/ui/lane-catalogs/subsets/

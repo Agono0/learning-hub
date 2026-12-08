@@ -11,6 +11,12 @@ import { addPause, listPauses, removePause, restorePause } from '@learning-hub/d
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const restoreSchema = z.object({ id: z.number().int().positive() })
 const addSchema = z.object({

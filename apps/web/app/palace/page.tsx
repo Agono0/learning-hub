@@ -192,7 +192,7 @@ export default function MemoryPalacePage() {
   const header = (
     <PageHeader
       icon={<Map className="h-5 w-5" />}
-      title="Memory Palace"
+      title={t('palace.title')}
       actions={
         <Link
           href="/palace-3d"
@@ -229,8 +229,8 @@ export default function MemoryPalacePage() {
         <div className="space-y-3">
           <div className="panel space-y-2">
             <TextField
-              label="New palace name"
-              placeholder="new palace name…"
+              label={t('palace.new.name')}
+              placeholder={t('palace.new.namePlaceholder')}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
             />
@@ -269,8 +269,8 @@ export default function MemoryPalacePage() {
               </div>
             ))}
             {list.data && list.data.palaces.length === 0 && (
-              <EmptyState title="No palaces yet">
-                Method of loci beats re-reading — create your first above.
+              <EmptyState title={t('palace.empty.title')}>
+                {t('palace.empty.body')}
               </EmptyState>
             )}
           </div>
@@ -279,8 +279,8 @@ export default function MemoryPalacePage() {
         {/* builder */}
         <div className="panel space-y-4">
           {!active ? (
-            <EmptyState icon={<Map className="h-8 w-8" />} title="No palace open">
-              Pick or create a palace to edit its loci.
+            <EmptyState icon={<Map className="h-8 w-8" />} title={t('palace.none.title')}>
+              {t('palace.none.body')}
             </EmptyState>
           ) : (
             <>
@@ -304,6 +304,15 @@ export default function MemoryPalacePage() {
                 <span className="ms-auto text-xs text-tertiary">loci are walked in list order</span>
               </div>
 
+              {/* The card list is what each locus's select offers. A failed read left every locus
+                  showing "no attached card", which reads as a palace with no cards to attach. */}
+              {cards.isError ? (
+                <LoadFailure
+                  error={cards.error}
+                  what="failure.what.cards"
+                  onRetry={() => void cards.refetch()}
+                />
+              ) : null}
               <div className="space-y-2">
                 {items.map((item, i) => (
                   <div
@@ -411,14 +420,13 @@ export default function MemoryPalacePage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {palaceToRemove?.name}?</AlertDialogTitle>
+            <AlertDialogTitle>{t('palace.delete.title', { name: palaceToRemove?.name ?? '' })}</AlertDialogTitle>
             <AlertDialogDescription>
-              Permanently removes the palace and all of its loci. Attached cards stay in their
-              decks.
+              {t('palace.delete.body')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{t('palace.delete.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {

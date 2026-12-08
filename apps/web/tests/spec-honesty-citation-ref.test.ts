@@ -33,10 +33,16 @@ describe('spec honesty citation links', () => {
     )
   })
 
-  it('builds every link through the helper, from the measured commit', () => {
-    expect(page.match(/href=\{citationHref\(commit, path, line\)\}/g)?.length).toBe(1)
+  it('shows a citation as text, and builds no anchor into a folder that left main', () => {
+    // The row says what the report said: the id it gave the citation, the path and the line.
+    expect(page).toContain('{path}:{line}')
+    expect(page).toContain('<CitationRow path={row.path} line={row.line} id={row.id} />')
+    // Nothing on the page is a link into the folder, and the page does not build one.
+    expect(page).not.toContain('<a ')
     expect(page).not.toContain(SPEC_TREE)
-    expect(page.match(/commit=\{data\.commit\}/g)?.length).toBe(2)
+    expect(page).not.toContain('spec-honesty-ref')
+    // The measured commit is still on the header, once, so a line number says which tree it is from.
+    expect(page.match(/data\.commit/g)?.length).toBe(1)
   })
 })
 

@@ -28,7 +28,18 @@ import { applySkillResponse } from './mastery-service'
 import { cards, decks, revlog, streaks } from './schema'
 import { awardXp } from './repos/xp'
 import { effectiveDeckOptions } from './repos/deck-presets'
+import {
+  freshSchedule,
+  isInstallOwnerSeat,
+  isSingleSeatInstall,
+  learnerSchedule,
+  scheduleOf,
+  writeLearnerSchedule,
+} from './repos/card-learner-state'
 import { deckFsrsConfigs, globalFsrsConfig, resolveFsrsConfig } from './repos/fsrs-config'
+import { CardNotFoundError, ValidationError } from './review-errors'
+
+export { CardNotFoundError, ValidationError } from './review-errors'
 
 /** One card grade to process (all fields optional except cardId and grade). */
 export interface ReviewPayload {
@@ -51,6 +62,16 @@ export interface ReviewPayload {
    * keeps null and the streak falls back to the UTC bucket, the same fallback `livedDayKey` uses.
    */
   zoneOffsetMinutes?: number
+  /**
+   * The seat this review belongs to (#6794). Recorded on the revlog row, so a review written by a
+   * member is attributable to them and the owner's own history stays readable beside it. Omitted
+   * means the caller has no seat to name - a script, a test - and the row stays unattributable
+   * rather than being credited to whoever happens to be first.
+   *
+   * This does not make the queue per seat: `cards` holds `due`, `state` and `reps`, so the grade
+   * moves the schedule for everyone in the workspace until the per-learner state row lands.
+   */
+  actorId?: string | null
   desiredRetention?: number // Override deck/user setting (0.9)
   fsrsWeights?: readonly number[] | null // Override deck/user FSRS-6 weights
 }
@@ -83,30 +104,6 @@ export interface ReviewOptions {
    * commit or roll back together. A throw here aborts the whole batch.
    */
   afterReviews?: (tx: Transaction, results: ReviewResult[]) => void
-}
-
-/** Thrown when a review references a cardId that does not exist (→ 404). */
-export class CardNotFoundError extends Error {
-  constructor(cardId: number) {
-    super(`Card not found: ${cardId}`)
-    this.name = 'CardNotFoundError'
-  }
-}
-
-/** Thrown when a review payload fails validation (→ 400). */
-export class ValidationError extends Error {
-  /**
-   * An optional machine code for the refusals a screen has to tell apart. It is additive: a caller
-   * that ignores it still gets the same 400 and the same message, so nothing that matched on the
-   * message changes behaviour (#2901 follow-up).
-   */
-  readonly code?: string
-
-  constructor(message: string, code?: string) {
-    super(message)
-    this.name = 'ValidationError'
-    this.code = code
-  }
 }
 
 /**
@@ -261,26 +258,38 @@ function executeReviewInTx(
   if (!card) {
     throw new CardNotFoundError(payload.cardId)
   }
-  const preReview = { ...card }
+  // a2. The seat's own schedule (#6794). The card's ten columns are the install's own schedule: a
+  // seat that has graded this card has a row of its own, and the scheduler runs on that row rather
+  // than on the blended one. A seat with no row yet starts from the card's state on an install that
+  // holds one seat, where that state is their own history, and from a new card otherwise.
+  const seat = payload.actorId ?? null
+  const seatRow = seat === null ? null : learnerSchedule(tx, card.id, seat)
+  const base =
+    seatRow !== null
+      ? { ...card, ...scheduleOf(seatRow) }
+      : seat !== null && !isSingleSeatInstall(tx)
+        ? { ...card, ...freshSchedule(now) }
+        : card
+  const preReview = { ...base }
 
   // b. Compute next FSRS state
-  const input = cardRowToFsrs(card)
+  const input = cardRowToFsrs(base)
   const { card: nextFsrs } = sched.review({
     card: input,
     grade: payload.grade as FsrsGrade,
     now,
   })
 
-  const elapsedDays = card.lastReview
-    ? Math.max(0, Math.round((now.getTime() - Date.parse(card.lastReview)) / DAY_MS))
+  const elapsedDays = base.lastReview
+    ? Math.max(0, Math.round((now.getTime() - Date.parse(base.lastReview)) / DAY_MS))
     : 0
 
   // c. Compute predicted retrievability (Feature 10 / Addon 10)
   const retrievability =
-    card.state !== 0 && card.stability > 0
+    base.state !== 0 && base.stability > 0
       ? Math.round(
           sched.model.forgettingCurve(
-            { stability: card.stability, difficulty: card.difficulty },
+            { stability: base.stability, difficulty: base.difficulty },
             Math.max(0, elapsedDays),
           ) * 10000,
         ) / 10000
@@ -308,13 +317,34 @@ function executeReviewInTx(
     patch.due = adjusted.due
   }
 
-  // d. Update cards row
-  const [updatedCard] = tx
-    .update(cards)
-    .set({ ...patch, elapsedDays })
-    .where(eq(cards.id, card.id))
-    .returning()
-    .all()
+  // d. The seat's own row, and the card's columns only when this seat is the install's own (#6794).
+  // The card's columns are the install's schedule, so a member's grade must not move them - that is
+  // the shared queue this row removes - while the owner's grade still must, because every reader
+  // that has not been converted to the seat's row yet reads them.
+  let updatedCard = { ...card, ...patch, elapsedDays }
+  if (isInstallOwnerSeat(tx, seat)) {
+    const [row] = tx
+      .update(cards)
+      .set({ ...patch, elapsedDays })
+      .where(eq(cards.id, card.id))
+      .returning()
+      .all()
+    updatedCard = row!
+  }
+  if (seat !== null) {
+    writeLearnerSchedule(tx, card.id, seat, {
+      due: patch.due,
+      stability: patch.stability,
+      difficulty: patch.difficulty,
+      scheduledDays: patch.scheduledDays,
+      reps: patch.reps,
+      lapses: patch.lapses,
+      state: patch.state,
+      lastReview: patch.lastReview,
+      learningStep: patch.learningStep,
+      elapsedDays,
+    })
+  }
 
   // e. Insert revlog entry with collision-safe epoch ms
   let revlogId = now.getTime()
@@ -337,6 +367,7 @@ function executeReviewInTx(
     id: revlogId,
     cardId: card.id,
     workspaceId: cardDeck?.workspaceId ?? null,
+    actorId: payload.actorId ?? null,
     rating: payload.grade,
     state: card.state, // Pre-review state (Anki specification)
     elapsedDays,
@@ -379,8 +410,11 @@ function executeReviewInTx(
       skillId: card.skillId,
       outcome,
       correct: isCorrect,
-      learnerAttempts: card.reps,
+      learnerAttempts: base.reps,
       atMs: now.getTime(),
+      // The row this grades belongs to the deck's workspace, the same one the revlog row above
+      // carries: a mastery row written with no workspace is invisible to every scoped read (#7072).
+      workspaceId: cardDeck?.workspaceId ?? null,
     })
 
     eloResult = {

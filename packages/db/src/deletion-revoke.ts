@@ -20,8 +20,34 @@
  * Rows are scrubbed, not hard-deleted, where the owner of the object is entitled to history (a
  * member row keeps its id so audit entries still point somewhere; an invite keeps its id and state).
  * The person's address, handle and name are replaced, so the row no longer names them.
+ *
+ * The workspace the account created is the same class (#6163): `workspaces.created_by` is not one of
+ * the personal key columns the inventory reads, so no registry line reaches it, and what to do with
+ * the row depends on who is still in it. Where other members remain, `created_by` moves to one of
+ * them and the workspace is otherwise untouched; where none remain, the row is kept and marked.
+ *
+ * The two cases are decided on #6163 and they do not share an answer. Where other members remain,
+ * ownership moves to the earliest surviving member, so the workspace can never be left with nobody
+ * able to administer it - the defect that made the creator a tombstone in the first place. Where the
+ * account was the last member, the row is kept for the thirty-day window, because recovering from a
+ * mistaken deletion is worth more than the slug, and the slug is held for the window rather than
+ * forever because the purge takes the workspace with the account. `state = 'read-only-deleting'` is
+ * what marks it in the meantime: it says the workspace has no owner, so owner-only actions refuse,
+ * and that it is due to be purged. Ownerless itself is never stored, because the tree can already
+ * answer it - no member row with `state <> 'deleted'` means no owner. The kept row carries the
+ * anonymised ref rather than the account id, for the same reason every other row does: the id must
+ * not survive the deletion, and `restore-account.ts` matches a row by hashing its own key value with
+ * that ref, so the ref is what lets the workspace be found again when the person comes back. The
+ * restore does not read this table yet, and the purge that takes the row when the window expires does
+ * not exist: both are owed, and the marker is a one-way door until they land.
+ *
+ * The row cannot be reached from the registry, and that is a wider gap than this table: 17 tables in
+ * `packages/db/src/schema` name a creator in `created_by` and carry none of the four personal key
+ * columns, so the inventory test never asks about any of them (#7608). Widening the key list here
+ * would demand a decision on all seventeen at once, so the workspace half lives in this step instead.
  */
 import type { LearningHubDB } from './client'
+import { accountRef } from './deletion-ref'
 import { revokePlanAccessForDeletedAccount } from './repos/plan-shares'
 
 export interface AccountRevocation {
@@ -30,6 +56,27 @@ export interface AccountRevocation {
   /** Plan-share invites voided: ones it accepted on another person's share, and ones it issued. */
   readonly planInvitesRevoked: number
   readonly membershipsRemoved: number
+  /** Workspaces the account created that still hold another member: `created_by` moved to one. */
+  readonly workspacesOwnershipTransferred: number
+  /**
+   * Workspaces the account created whose surviving members all have `actor_id = NULL`, so nobody can
+   * be acted as there: the creator was replaced with the ref an anonymised row carries.
+   */
+  readonly workspacesAnonymised: number
+  /** Workspaces the account was the last member of: kept, marked `read-only-deleting`, purged later. */
+  readonly workspacesLeftOwnerless: number
+  /** Access grants that named the account as their principal: access nobody is left to assume. */
+  readonly grantsRevoked: number
+  /** Access grants the account created for other people: the row stays, the creator is replaced. */
+  readonly grantsAnonymised: number
+  /** Page shares that named the account as their principal: a working grant with nobody to hold it. */
+  readonly shareGrantsRevoked: number
+  /** Collection shares that named the account as their principal, same rule. */
+  readonly collectionSharesRevoked: number
+  /** Grant-change rows whose subject or actor was the account: both columns replaced, row kept. */
+  readonly grantChangesAnonymised: number
+  /** Saved audit filters stored under the account's workspace member rows. */
+  readonly savedFiltersRemoved: number
   readonly buddyPairingsEnded: number
   readonly presenceRowsRemoved: number
 }
@@ -66,6 +113,151 @@ export function revokeAccountAccess(
     ownerAlias = normalizeHandle(alias && alias !== '' ? alias : accountId)
     handles.add(ownerAlias)
   }
+  // 0. Workspaces the account created (#6163). What happens to the row depends on who is still in it,
+  // and the two cases cannot share an answer.
+  //   Other members remain: ownership moves to the earliest surviving member, ordered by `joined_at`
+  //   then id, skipping any row whose `actor_id` is NULL - the schema documents that as "no session
+  //   can act as the row", and handing ownership to a tombstone recreates the defect this fixes. Where
+  //   every survivor is a tombstone the creator is replaced with the ref an anonymised row carries,
+  //   which is the honest half rather than an owner nobody can be.
+  //   The account was the last member: the row is kept for the thirty-day window and marked
+  //   `read-only-deleting`, which is what says it has no owner and that the purge takes it, and its
+  //   creator becomes the anonymised ref so the account id does not survive and a restore can find the
+  //   row. Ownerless is derived, not stored: no member row with `state <> 'deleted'` already means no
+  //   owner, so an undo has one marker to clear rather than a second copy of the fact to keep in step.
+  //   The member rows of this account are counted out explicitly, because the question is who else is
+  //   in the workspace rather than who created it.
+  let workspacesOwnershipTransferred = 0
+  let workspacesAnonymised = 0
+  let workspacesLeftOwnerless = 0
+  const createdWorkspaces = c
+    .prepare('SELECT id FROM workspaces WHERE created_by = ?')
+    .all(accountId) as { id: string }[]
+  if (createdWorkspaces.length > 0) {
+    const notThisAccount =
+      memberIds.size > 0 ? ` AND id NOT IN (${[...memberIds].map(() => '?').join(', ')})` : ''
+    const heirOf = c.prepare(
+      `SELECT actor_id FROM workspace_members
+       WHERE workspace_id = ? AND state <> 'deleted' AND actor_id IS NOT NULL${notThisAccount}
+       ORDER BY COALESCE(joined_at, '') ASC, id ASC
+       LIMIT 1`,
+    )
+    const anyoneLeft = c.prepare(
+      `SELECT COUNT(*) AS n FROM workspace_members
+       WHERE workspace_id = ? AND state <> 'deleted'${notThisAccount}`,
+    )
+    const setCreator = c.prepare('UPDATE workspaces SET created_by = ? WHERE id = ?')
+    const markOwnerless = c.prepare(
+      "UPDATE workspaces SET state = 'read-only-deleting' WHERE id = ?",
+    )
+    const creatorRef = accountRef(accountId)
+    for (const workspace of createdWorkspaces) {
+      const heir = heirOf.get(workspace.id, ...memberIds) as { actor_id: string } | undefined
+      if (heir) {
+        const moved = Number(setCreator.run(heir.actor_id, workspace.id).changes ?? 0)
+        workspacesOwnershipTransferred += moved
+        continue
+      }
+      const others = Number((anyoneLeft.get(workspace.id, ...memberIds) as { n: number }).n ?? 0)
+      if (others > 0) {
+        workspacesAnonymised += Number(setCreator.run(creatorRef, workspace.id).changes ?? 0)
+        continue
+      }
+      // The ref goes in before the marker: the account id must not survive the deletion, and the
+      // ref is what a restore matches the row by, the same way it finds every other restored row.
+      setCreator.run(creatorRef, workspace.id)
+      workspacesLeftOwnerless += Number(markOwnerless.run(workspace.id).changes ?? 0)
+    }
+  }
+
+  // 0b. Access grants (#7608, #8172). Two halves, because the registry can hold only one: a grant
+  // that names this account as its principal is access with nobody left to assume it, so the row
+  // goes; a grant the account created for somebody else stays, with the creator replaced. The
+  // principal column holds an address, not an account id, so it is matched against every identifier
+  // the account is known by - the same set the invite scan below uses.
+  let grantsRevoked = 0
+  let grantsAnonymised = 0
+  const grantNames = [
+    ...new Set([
+      accountId.toLowerCase(),
+      ...emails,
+      ...[...memberIds].map((id) => id.toLowerCase()),
+    ]),
+  ]
+  const grantPlaceholders = grantNames.map(() => '?').join(', ')
+  if (grantNames.length > 0) {
+    grantsRevoked += Number(
+      c
+        .prepare(
+          `DELETE FROM access_grants
+            WHERE principal_kind = 'user' AND lower(principal_id) IN (${grantPlaceholders})`,
+        )
+        .run(...grantNames).changes ?? 0,
+    )
+  }
+  grantsAnonymised += Number(
+    c
+      .prepare('UPDATE access_grants SET created_by = ? WHERE created_by = ?')
+      .run(accountRef(accountId), accountId).changes ?? 0,
+  )
+
+  // 0c. Shares and grant history whose principal is an address rather than an actor id (#8172). Same
+  // rule as the grants above: the value is not the id the run binds, so these are matched against
+  // every identifier the account is known by. A share that names it goes, because a share with nobody
+  // left to administer it is a working grant; the change log keeps its shape with both person columns
+  // replaced, because it is history a page's admins read and removing it would hide that a permission
+  // ever changed.
+  let shareGrantsRevoked = 0
+  let collectionSharesRevoked = 0
+  let grantChangesAnonymised = 0
+  if (grantNames.length > 0) {
+    shareGrantsRevoked += Number(
+      c
+        .prepare(
+          `DELETE FROM page_share_grants
+            WHERE principal_kind = 'user' AND lower(principal_id) IN (${grantPlaceholders})`,
+        )
+        .run(...grantNames).changes ?? 0,
+    )
+    collectionSharesRevoked += Number(
+      c
+        .prepare(
+          `DELETE FROM collection_shares
+            WHERE principal_kind = 'user' AND lower(principal_id) IN (${grantPlaceholders})`,
+        )
+        .run(...grantNames).changes ?? 0,
+    )
+    grantChangesAnonymised += Number(
+      c
+        .prepare(
+          `UPDATE page_grant_changes SET principal_id = ?
+            WHERE lower(principal_id) IN (${grantPlaceholders})`,
+        )
+        .run(accountRef(accountId), ...grantNames).changes ?? 0,
+    )
+  }
+  grantChangesAnonymised += Number(
+    c
+      .prepare('UPDATE page_grant_changes SET actor_id = ? WHERE actor_id = ?')
+      .run(accountRef(accountId), accountId).changes ?? 0,
+  )
+
+  // 0d. Saved audit filters (#8172). Stored under the workspace member row id, which is the same
+  // value `memberIdForActor` returns and the same set this step already holds: the member rows read
+  // at the top are keyed by actor, so their ids are exactly the seats this account holds. The filter
+  // is the person's own saved query, so it goes with the account.
+  let savedFiltersRemoved = 0
+  if (memberIds.size > 0) {
+    savedFiltersRemoved += Number(
+      c
+        .prepare(
+          `DELETE FROM audit_saved_filters
+            WHERE principal_id IN (${[...memberIds].map(() => '?').join(', ')})`,
+        )
+        .run(...memberIds).changes ?? 0,
+    )
+  }
+
   let invitesVoided = 0
 
   // 1. Workspace invites: ones the account accepted or was sent, and ones it issued and nobody used.
@@ -201,6 +393,15 @@ export function revokeAccountAccess(
     invitesVoided,
     planInvitesRevoked,
     membershipsRemoved,
+    workspacesOwnershipTransferred,
+    workspacesAnonymised,
+    workspacesLeftOwnerless,
+    grantsRevoked,
+    grantsAnonymised,
+    shareGrantsRevoked,
+    collectionSharesRevoked,
+    grantChangesAnonymised,
+    savedFiltersRemoved,
     buddyPairingsEnded,
     presenceRowsRemoved,
   }

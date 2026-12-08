@@ -235,19 +235,40 @@ export interface TitledQueryResult extends LinkQueryResult {
   titles: Record<string, string>
 }
 
-/** A graph query from one page: the pages within `depth` links, in a direction, with path counts. */
+/**
+ * A graph query from one page: the pages within `depth` links, in a direction, with path counts.
+ *
+ * A node is a page id and a title, so an answer names pages the caller may not open. When a reader
+ * is named, the nodes that reader cannot open are dropped before the titles are built. The walk
+ * itself still runs over the whole workspace, so a distance that passes through a page the reader
+ * cannot open is still the true distance; what changes is that no title crosses the boundary.
+ */
 export function storedLinkQuery(
   workspaceId: string,
   query: LinkQuery,
-  db: LearningHubDB = getDb(),
+  opts: { db?: LearningHubDB; readerId?: string } = {},
 ): TitledQueryResult {
+  const db = opts.db ?? getDb()
   const inputs = loadInputs(db, workspaceId)
   const { ids, edges } = queryEdges(inputs)
   const result = runLinkQuery(ids, edges, query)
+  const readable = opts.readerId
+    ? readablePageIds(
+        {
+          workspaceId,
+          pageIds: result.nodes.map((n) => n.pageId),
+          principalId: opts.readerId,
+        },
+        { db },
+      )
+    : null
+  const nodes =
+    readable === null ? result.nodes : result.nodes.filter((n) => readable.has(n.pageId))
   const titles = new Map(inputs.pages.map((p) => [p.id, p.title]))
   return {
     ...result,
-    titles: Object.fromEntries(result.nodes.map((n) => [n.pageId, titles.get(n.pageId) ?? ''])),
+    nodes,
+    titles: Object.fromEntries(nodes.map((n) => [n.pageId, titles.get(n.pageId) ?? ''])),
   }
 }
 

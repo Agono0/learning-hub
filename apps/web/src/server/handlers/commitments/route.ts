@@ -9,6 +9,12 @@ import {
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 /** GET /api/commitments?tzOffset=N — contracts + this week's honest report. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
@@ -44,7 +50,7 @@ const createCommitmentSchema = z.object({
 
 /** POST /api/commitments { title, metric, threshold, stakes?, endsAt? } */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createCommitmentSchema)
   const row = createCommitment({
     title: body.title,
@@ -52,7 +58,7 @@ export const POST = withRoute(async (req: Request) => {
     threshold: body.threshold,
     stakes: body.stakes,
     endsAt: body.endsAt,
-  })
+  }, { ownerId: principal.actorId })
   return Response.json({ commitment: row }, { status: 201 })
 })
 
@@ -67,13 +73,17 @@ const patchCommitmentSchema = z.object({
 
 /** PATCH /api/commitments?id=N { title?, metric?, threshold?, stakes?, status?, endsAt? } */
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const id = Number.parseInt(new URL(req.url).searchParams.get('id') ?? '', 10)
   if (!Number.isInteger(id))
     return Response.json({ error: 'id query param required' }, { status: 400 })
 
   const body = await readJson(req, patchCommitmentSchema)
-  const row = updateCommitment(id, body)
+  // The id comes from the query, so the capability says nothing about this commitment (#7839).
+  const row = updateCommitment(id, body, {
+    ownerId: principal.actorId,
+    includeUnowned: principal.workspaceId === null,
+  })
   if (!row) return Response.json({ error: 'Commitment not found' }, { status: 404 })
 
   return Response.json({ commitment: row })
@@ -81,10 +91,15 @@ export const PATCH = withRoute(async (req: Request) => {
 
 /** DELETE /api/commitments?id=N */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const id = Number.parseInt(new URL(req.url).searchParams.get('id') ?? '', 10)
   if (!Number.isInteger(id))
     return Response.json({ error: 'id query param required' }, { status: 400 })
-  deleteCommitment(id)
+  // Same rule as PATCH (#7839): the row has to be the caller's, and a row with no owner is the
+  // install's own, which only a caller with no workspace seat may delete.
+  deleteCommitment(id, {
+    ownerId: principal.actorId,
+    includeUnowned: principal.workspaceId === null,
+  })
   return Response.json({ ok: true })
 })

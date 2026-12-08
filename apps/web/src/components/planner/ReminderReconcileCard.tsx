@@ -17,9 +17,10 @@ import { readDeviceStorage } from '@/lib/device-storage'
 import { formatAppTime } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel } from '@/ui'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
-export const QUEUED_REMINDERS_KEY = 'planner.queued-reminders'
+const QUEUED_REMINDERS_KEY = 'planner.queued-reminders'
 
 type Level = { minutes: number; fireAt: number | null; ok: boolean; refusal: string | null }
 
@@ -139,7 +140,7 @@ export function ReminderReconcileCard() {
 
       <label className="block space-y-1 text-sm">
         <span className="block text-xs text-tertiary">{copy.start}</span>
-        <input
+        <TemporalInput
           type="datetime-local"
           aria-label={copy.start}
           value={start}

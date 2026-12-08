@@ -13,6 +13,8 @@ import { assertClaim } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 import { requireSessionPrincipal } from './_session'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -42,6 +44,8 @@ export const POST = withRoute(async (req: Request) => {
   requireSessionPrincipal(req)
   const b = await readJson(req, postSchema)
   const principal = requireSessionPrincipal(req, { workspaceId: b.workspaceId })
+  // Optional claim: the schema lets `actorId` be absent, and the route acts as the verified
+  // principal when it is, so an absent claim is not a mismatch here.
   assertClaim(principal, b.actorId)
   const actorId = principal.actorId
   const out = l7Guard(() =>

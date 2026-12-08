@@ -11,6 +11,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import PracticePage from '../app/practice/page'
 
@@ -95,14 +96,12 @@ if (state !== 'empty') {
 document.documentElement.lang = 'en'
 document.documentElement.dir = 'ltr'
 
-const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
-})
-
+// The route this entry stands in for, so the shell highlights it (#8002).
+setHarnessPathname('/practice')
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={client}>
+  <LayoutTree>
     <main className="mx-auto w-full max-w-3xl px-4 py-6">
       <PracticePage />
     </main>
-  </QueryClientProvider>,
+  </LayoutTree>,
 )

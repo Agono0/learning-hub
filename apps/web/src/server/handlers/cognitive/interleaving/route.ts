@@ -5,9 +5,19 @@
  * POST → Compute optimal interleaved sequence for candidate items with category entropy and reflection prompts.
  */
 import { z } from 'zod'
-import { computeInterleavingSchedule, interleavingItemSchema, interleavingScheduleOptionsSchema } from '@learning-hub/core/interleaving'
+import {
+  computeInterleavingSchedule,
+  interleavingItemSchema,
+  interleavingScheduleOptionsSchema,
+} from '@learning-hub/core/interleaving'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
 
 const interleavingRequestSchema = z.object({
   items: z.array(interleavingItemSchema),

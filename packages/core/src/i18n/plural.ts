@@ -47,7 +47,10 @@ function parseCases(body: string): Map<string, string> {
   const cases = new Map<string, string>()
   let i = 0
   while (i < body.length) {
-    while (i < body.length && /\s/.test(body[i]!)) i++
+    // A comma between two cases is legal ICU (`one {a}, other {b}`) and this parser used to read it
+    // as the first character of the next case name, then fail with "plural case without a block".
+    // Accept it and never require it: the house style writes the cases space-separated.
+    while (i < body.length && /[\s,]/.test(body[i]!)) i++
     if (i >= body.length) break
     const start = i
     while (i < body.length && !/[\s{]/.test(body[i]!)) i++
@@ -106,7 +109,8 @@ function parse(template: string): Piece[] {
 
 /**
  * Problems with a template for a locale; an empty array means valid.
- * `other` is required everywhere; Arabic templates need all six categories.
+ * `other` is required on every block; a plural's selectors are the six CLDR categories (an Arabic
+ * plural needs all six), while a `select` names its own cases because the caller picks one by value.
  */
 export function validateMessage(locale: string, template: string): string[] {
   let pieces: Piece[]
@@ -122,6 +126,16 @@ export function validateMessage(locale: string, template: string): string[] {
     const { name, cases, block } = piece
     if (!cases.has('other')) problems.push(`${block} ${name} has no other case`)
     for (const selector of cases.keys()) {
+      if (block === 'select') {
+        // A `select` is not a count. ICU's select takes any case name the caller can pass, and
+        // `formatMessage` resolves it by string with `other` as the fallback (see `render`), so the
+        // CLDR categories say nothing about it: `none` is a case, not a missing plural category.
+        // What a catalog may write is a bare word, which is the shape the caller's value has.
+        if (!/^[A-Za-z_][\w-]*$/.test(selector)) {
+          problems.push(`select ${name} has unknown case ${selector}`)
+        }
+        continue
+      }
       if (!ALL_CATEGORIES.includes(selector as PluralCategory) && !/^=\d+$/.test(selector)) {
         problems.push(`${block} ${name} has unknown case ${selector}`)
       }
@@ -200,22 +214,32 @@ function render(
   locale: string,
   counted?: number,
   numerals?: NumeralPreference | string | null,
-  inBlock = false,
+  // The recursive calls still thread this flag: a plural case renders its pieces with it set. Nothing
+  // reads it any more, because a number is written the same way on both paths now (#7395).
+  _inBlock = false,
   key?: string,
   write?: (value: string | number) => string,
   isolateValues = false,
   numberOptions?: Intl.NumberFormatOptions,
 ): string {
   const iso = (text: string): string => (isolateValues ? isolate(text) : text)
-  /** One slot as it is written into the message, so a joined pair writes its halves the same way. */
-  const written = (name: string): string => {
-    const value = params[name]
-    return inBlock && typeof value === 'number'
+  /**
+   * One slot as it is written into the message, so a joined pair writes its halves the same way.
+   *
+   * A number goes through the formatter on both paths. The flat path used to write `String(value)`,
+   * so `{n}` in a template with no block printed Latin digits beside a plural message that printed
+   * Arabic-Indic ones for the same reader and the same numerals preference, and a caller's own
+   * `write` was ignored whenever its template carried no block (#7395). A string is never touched:
+   * a value that carries its own digits (`1MB`, a version, a date the caller already formatted)
+   * stays exactly as written.
+   */
+  const slot = (value: string | number): string =>
+    typeof value === 'number'
       ? write
         ? write(value)
         : formatNumber(value, locale, undefined, numerals)
       : String(value)
-  }
+  const written = (name: string): string => slot(params[name] as string | number)
   /**
    * A text piece as it lands in the message. Inside a plural case `#` is the counted number; a
    * piece the fold only partly consumed keeps the same substitution on what is left of it.
@@ -233,7 +257,7 @@ function render(
           const literal = after === '{' || (after === undefined && next?.kind === 'arg')
           return literal
             ? hash
-            : iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals))
+            : iso(write ? write(counted) : writeCounted(counted, locale, numerals))
         })
   let out = ''
   for (let index = 0; index < pieces.length; index += 1) {
@@ -269,7 +293,8 @@ function render(
       // outside the isolate, where it is a neutral mark beside one and an Arabic line can draw it on
       // the far side of the digits. Only at the message level: inside a plural case the text piece
       // belongs to the counted-number substitution, which owns its own `#`.
-      const unit = unitRun(pieces, index, params, write ?? String)
+      // The slot writer, not `String`: a `{n}%` on the flat path is the same figure a `#%` is.
+      const unit = unitRun(pieces, index, params, slot)
       if (unit) {
         out += iso(unit.body) + textOut(unit.tail, pieces[index + 2])
         index += 1
@@ -315,7 +340,9 @@ function render(
       const numberSign = UNIT_AFTER.exec(afterNumberText)
       if (numberSign) {
         const signText = numberSign[1] ?? ''
-        out += iso(`${formatted}${signText}`) + textOut(afterNumberText.slice(signText.length), pieces[index + 2])
+        out +=
+          iso(`${formatted}${signText}`) +
+          textOut(afterNumberText.slice(signText.length), pieces[index + 2])
         index += 1
       } else {
         out += iso(formatted)
@@ -362,7 +389,8 @@ function render(
           : (piece.cases.get(`=${n}`) ?? piece.cases.get(category) ?? piece.cases.get('other'))
       // Without a count there is no figure for `#` to stand in for, and printing a bare hash would
       // be worse than printing nothing. `#{tag}` keeps its hash: that one is a literal.
-      const chosen = n === undefined && chosenRaw !== undefined ? chosenRaw.replace(/#(?!\{)/g, '') : chosenRaw
+      const chosen =
+        n === undefined && chosenRaw !== undefined ? chosenRaw.replace(/#(?!\{)/g, '') : chosenRaw
       out +=
         chosen === undefined
           ? ''
@@ -381,6 +409,24 @@ function render(
     }
   }
   return out
+}
+
+/**
+ * The digits a message's own numbers are written in.
+ *
+ * One rule for both paths: a number in a message follows the reader's stored numerals preference,
+ * and with no preference it is written the way it always was - plain digits, no grouping - which is
+ * what the translator's `write` does for a flat message. The counted value used to fall back to
+ * `formatNumber(counted, locale, ...)` instead, so a plural message called directly printed the
+ * locale's digits (Arabic-Indic for `ar`) while the same message through the translator printed
+ * Latin ones: which function the caller reached decided the digits, not the preference.
+ */
+function writeCounted(
+  counted: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string {
+  return numerals === undefined ? String(counted) : formatNumber(counted, locale, undefined, numerals)
 }
 
 /** Renders a template. A template that fails to parse is returned unchanged. */

@@ -101,6 +101,7 @@ import {
   clearSessionState,
   loadSessionState,
   saveSessionState,
+  scheduledEndMs,
   type PersistedSession,
 } from '@/lib/focus-session-store'
 import { SessionStartSummary } from './SessionStartSummary'
@@ -108,6 +109,7 @@ import { CountdownOverlay } from './CountdownOverlay'
 import { BreakPanel, WrapUpPanel } from './SessionOverlays'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** An open-ended break: the state the panel renders when no fixed length was set. */
 const OPEN_BREAK = startBreak({ sessionSeconds: 0, lengthMinutes: null, keepSound: true })
@@ -127,9 +129,25 @@ const START_PROBLEM_KEYS: Record<StartProblem, string> = {
   'scene-failed': 'focStart.start.sceneFailed',
 }
 
+/**
+ * F1: the page has one start control, the block card above this panel, so the card presses this
+ * handle instead of a second start button existing in the summary. `starting` rides along because
+ * the card's button is the only place the pending state is shown.
+ */
+export interface FocusLifecycleStartHandle {
+  begin(): void
+  starting: boolean
+}
+
 interface Props {
+  /** The page's start control reaches this lifecycle through here (F1). */
+  startHandle?: { current: FocusLifecycleStartHandle | null }
+  /** The pending flag the page's start button shows, so one control can say it is starting. */
+  onStartingChange?(starting: boolean): void
   /** The page's own task state follows the summary's task field (#2256). */
   onTask?(task: string): void
+  /** Set when the page's block card already holds the task field, so the summary does not repeat it. */
+  hideTaskField?: boolean
   /** Current legacy timer length/task inputs; mirrored into the draft. */
   minutes: number
   task: string
@@ -138,6 +156,12 @@ interface Props {
   locale: string
   /** Legacy /api/focus session running flag. */
   legacyRunning: boolean
+  /**
+   * The global timer's own phase. A block that reaches its deadline auto-breaks in the engine and
+   * `legacyRunning` stays true through that break, so the lifecycle has to know about it: it used to
+   * count the auto-break as focus, and a 25-minute block was recorded as 30.
+   */
+  enginePhase?: string
   /**
    * Fires the legacy session start (POST /api/focus, XP flow) with the draft the person just
    * read, so the record's length and the timer's length are one number (F2).
@@ -259,12 +283,16 @@ async function endNotesFor(facts: {
 }
 
 export function FocusLifecycle({
+  startHandle,
+  onStartingChange,
   minutes,
   task,
   onTask,
+  hideTaskField,
   habitId,
   locale,
   legacyRunning,
+  enginePhase,
   onRequestLegacyStart,
   onRequestLegacyEnd,
   onExtendLegacyTimer,
@@ -603,6 +631,17 @@ export function FocusLifecycle({
     void retryPending(window.localStorage, blockWriteBackSender(apiSend))
   }, [])
 
+  // A block that reaches its deadline auto-breaks in the engine, and the break is not focus: the
+  // focus segment closes here at the moment the engine leaves `focusing`, so the record's minutes are
+  // the block's own minutes. The break stays the engine's - the bar keeps its break and discard - so
+  // there is nothing to resume here, only time to stop counting.
+  useEffect(() => {
+    if (enginePhase !== 'breaking') return
+    const controller = controllerRef.current
+    if (!controller || controller.machine.phase !== 'running') return
+    controller.machine.startBreak()
+  }, [enginePhase])
+
   // The legacy session ending finishes the machine (records + wrap-up).
   const prevRunning = useRef(legacyRunning)
   useEffect(() => {
@@ -742,12 +781,19 @@ export function FocusLifecycle({
     return FocusSession.restore(saved.draft, closed, clock)
   }, [])
 
-  /** Over 12 h: the session closed at the last recorded moment, noted as restored. */
+  // A session that ended while the app was closed is recorded at its own end, not at
+  // the last save (AMB-1604 rule 1). Past the window that follows that end the record
+  // is written and the person is left with the journal, with no wrap up (rules 2-3).
   const closeRestored = useCallback(
-    async (saved: PersistedSession) => {
+    async (saved: PersistedSession, endedAtMs: number, mode: 'wrap-up' | 'journal-only') => {
       restoredRef.current = true
       setInterruptedEnd(true)
-      const machine = rebuild(saved, () => saved.snapshot.savedAtMs)
+      const machine = rebuild(saved, () => endedAtMs)
+      // The clock is what ends the record: finishing closes the open segment at it, so the end
+      // is the session's own end and not the last save. A save taken while paused restores the
+      // paused flag, and a paused finish closes no segment at all, so this call is what clears
+      // it. Its argument is the away time to add, and zero is right: a closed session adds none.
+      machine.recover(0)
       const controller = buildController(saved.draft, 0, machine)
       controllerRef.current = controller
       clearSessionState(window.localStorage)
@@ -763,9 +809,9 @@ export function FocusLifecycle({
             recordSaved: result.recordId !== null,
           }),
         )
-        setWrapUp(result.wrapUp)
+        setWrapUp(mode === 'wrap-up' ? result.wrapUp : null)
         setRecordId(result.recordId)
-        offerReflection()
+        if (mode === 'wrap-up') offerReflection()
       } finally {
         setPhase('ended')
       }
@@ -794,8 +840,9 @@ export function FocusLifecycle({
     const saved = restoreOffer
     if (!saved) return
     setRestoreOffer(null)
-    // AMB-2900 rule 6: dismissing ends the session; its record is kept.
-    await closeRestored(saved)
+    // AMB-2900 rule 6: dismissing ends the session; its record is kept. The end is
+    // now, because the person ended it now rather than letting it run out.
+    await closeRestored(saved, Date.now(), 'wrap-up')
   }, [restoreOffer, closeRestored])
 
   // ── Interruptions (AMB-2901, 2903, 2906) ──
@@ -869,19 +916,30 @@ export function FocusLifecycle({
     }
   }, [phase])
 
-  // ── Restore (AMB-2900 rules 2-7): when the legacy session comes back
-  // after a reopen and a saved lifecycle exists, offer to continue it
-  // (within 12 h) or close it at the last recorded moment (after). ──
+  // ── Restore (AMB-2900 rules 2-7, AMB-1604 rules 1-3): when the legacy session
+  // comes back after a reopen and a saved lifecycle exists, offer to continue it
+  // while its own duration has time left; once that duration has run out it is
+  // recorded as ended at its own end. ──
   useEffect(() => {
     if (!legacyRunning || controllerRef.current || restoreCheckedRef.current) return
     restoreCheckedRef.current = true
     const saved = loadSessionState(window.localStorage)
     if (!saved) return
-    const decision = decideRestore(saved.snapshot.savedAtMs, Date.now())
+    const endedAtMs = scheduledEndMs(saved)
+    // Nothing has run yet (a session closed during its countdown): only ever offered back.
+    if (endedAtMs === null) {
+      setRestoreOffer(saved)
+      return
+    }
+    const decision = decideRestore({
+      endedAtMs,
+      savedAtMs: saved.snapshot.savedAtMs,
+      nowMs: Date.now(),
+    })
     if (decision.kind === 'continue') {
       setRestoreOffer(saved)
     } else {
-      void closeRestored(saved)
+      void closeRestored(saved, decision.endedAtMs, decision.mode)
     }
   }, [legacyRunning, closeRestored])
 
@@ -983,6 +1041,21 @@ export function FocusLifecycle({
       start(todayBefore, problems)
     })()
   }, [onRequestLegacyStart, buildController, planLoading, ask, t])
+
+  // F1: the card's Start presses this lifecycle's own begin, so the machine, the block mark and the
+  // record all happen on the one path. The handle carries the pending flag with it: the card is the
+  // only surface that shows it.
+  useEffect(() => {
+    if (!startHandle) return
+    startHandle.current = { begin, starting }
+    return () => {
+      startHandle.current = null
+    }
+  }, [startHandle, begin, starting])
+
+  // The card's button says it is starting until the lifecycle answers, including the case where a
+  // refused start leaves the phase in draft.
+  useEffect(() => onStartingChange?.(starting), [onStartingChange, starting])
 
   /** AMB-2704 rule 5: the retry asks the device again, and the line goes when it answers clean. */
   const retryStart = useCallback(() => {
@@ -1185,7 +1258,12 @@ export function FocusLifecycle({
     // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.
     const away = Math.max(0, (Date.now() - restoreOffer.snapshot.savedAtMs) / 1000)
     return (
-      <section className="panel space-y-3 p-4" aria-label={t('focus.restore.title')}>
+      <GlassPanel
+        as="section"
+        radius={18}
+        className="space-y-3 p-4"
+        aria-label={t('focus.restore.title')}
+      >
         <p className="text-sm" role="status">
           {t('focus.restore.offer', { time: minutesLabel(away) })}
         </p>
@@ -1205,7 +1283,7 @@ export function FocusLifecycle({
             {t('focus.restore.dismiss')}
           </button>
         </div>
-      </section>
+      </GlassPanel>
     )
   }
 
@@ -1440,8 +1518,7 @@ export function FocusLifecycle({
         draft={draft}
         onChange={setDraft}
         onTask={onTask}
-        onStart={begin}
-        starting={starting}
+        showTask={hideTaskField !== true}
         locale={locale}
       />
       {!sharedDeviceOn && (

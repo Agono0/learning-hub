@@ -19,6 +19,12 @@ import { readJson, readQuery, withRoute } from '@/lib/api'
 import { mapTemplateStoreError } from '../store-error'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const querySchema = z.object({ templateId: z.string().min(1).max(120) })
 const bodySchema = z.object({
   doc: z.unknown(),

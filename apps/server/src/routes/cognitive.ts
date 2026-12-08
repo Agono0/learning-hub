@@ -5,8 +5,8 @@
  */
 import { asc, eq } from 'drizzle-orm'
 import {
-  tzOffsetQueryValueSchema,
-  tzOffsetValueSchema,
+  TZ_OFFSET_MAX,
+  TZ_OFFSET_MIN,
 } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -92,7 +92,7 @@ import {
   evaluateStructureMappingAttempt,
   unknownBaseAnalogError,
 } from '@learning-hub/core/analogy'
-import { ApiError, sendJson, jsonError, readJson, readQuery } from '../http'
+import { ApiError, sendJson, jsonError, readJson, readQuery, readTzOffsetQuery } from '../http'
 import type { Route } from './shared'
 import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 
@@ -225,8 +225,7 @@ async function getDifficultyAudit(
   res: ServerResponse,
   url: URL,
 ): Promise<void> {
-  const q = readQuery(url, z.object({ tzOffset: tzOffsetQueryValueSchema.optional() }))
-  const measured = deriveMeasuredBehavior(q.tzOffset ?? 0, 7)
+  const measured = deriveMeasuredBehavior(readTzOffsetQuery(url), 7)
   sendJson(res, 200, {
     ok: true,
     measured,
@@ -249,7 +248,7 @@ async function postDifficultyAudit(req: IncomingMessage, res: ServerResponse): P
     z.object({
       windowDays: z.number().int().min(1).max(28).default(7),
       minutesByTechnique: z.record(z.string(), z.number().min(0).max(10000)),
-      tzOffset: tzOffsetValueSchema.optional(),
+      tzOffset: z.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX).optional(),
     }),
   )
   // Measured telemetry is always recomputed server-side.

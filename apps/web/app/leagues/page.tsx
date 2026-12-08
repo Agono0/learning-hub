@@ -15,11 +15,11 @@ import {
   EmptyState,
   PageHeader,
   Panel,
-  Tabs,
   TextArea,
   TextField,
   Bidi,
 } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -126,7 +126,7 @@ type LeagueDigest = {
     }[]
   }
   eloMovers: { handle: string; delta: number; duels: number }[]
-  newAchievements: { handle: string; achievementId: string; earnedAt: string }[]
+  newAchievements: { handle: string; achievementId: string; title: string; earnedAt: string }[]
 }
 
 type DuelPlayerStats = {
@@ -448,8 +448,8 @@ function DigestPanel({ slug }: { slug: string }) {
         )}
         {digest.newAchievements.length > 0 && (
           <p className="mt-2 text-sm" data-testid="digest-badges">
-            New badges:{' '}
-            {digest.newAchievements.map((a) => `${a.handle} — ${a.achievementId}`).join(', ')}
+            {t('leagues.digest.newBadges')}{' '}
+            {digest.newAchievements.map((a) => `${a.handle} — ${a.title}`).join(', ')}
           </p>
         )}
         {digest.duels.recentCompleted.length > 0 && (
@@ -789,11 +789,11 @@ function StandingsTab({
                   >
                     <Badge tone={TIER_TONE[d.tier] ?? 'neutral'}>{d.tier}</Badge>
                     <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                      {d.standings.length} players
+                      {t('leagues.standings.players', { count: d.standings.length })}
                     </span>
                   </button>
                   {d.standings.length === 0 ? (
-                    <p className="text-xs text-neutral-400">empty</p>
+                    <p className="text-xs text-neutral-400">{t('leagues.standings.empty')}</p>
                   ) : (
                     <ol className="space-y-1" data-testid={`standings-${d.tier}`}>
                       {d.standings.map((s, i) => (
@@ -1407,7 +1407,10 @@ function DuelsTab({
   const [answersText, setAnswersText] = useState('')
   const [playSlug, setPlaySlug] = useState<string | null>(null)
 
-  const openDuels = useMemo(() => (detail?.duels ?? []).filter((d) => d.status === 'open') ?? [], [detail])
+  const openDuels = useMemo(
+    () => (detail?.duels ?? []).filter((d) => d.status === 'open') ?? [],
+    [detail],
+  )
   const [stats, setStats] = useState<DuelPlayerStats[]>([])
   useEffect(() => {
     if (!selected) return

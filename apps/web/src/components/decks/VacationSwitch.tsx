@@ -16,6 +16,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './decks-lane-catalogs'
 import { readerTodayKey } from '@/lib/reader-day'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface VacationRow {
   id: number
@@ -134,7 +135,7 @@ export function VacationSwitch(): React.ReactElement | null {
             <label className="text-sm text-secondary" htmlFor="vacation-return">
               {t.t('l11b.vacation.until')}
             </label>
-            <input
+            <TemporalInput
               id="vacation-return"
               type="date"
               className="panel-inset h-11 px-2 text-sm"

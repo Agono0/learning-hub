@@ -37,7 +37,15 @@ import {
   type OralRubricMark,
 } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest, type IdContext } from '../../../exam-profiles/_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace, type IdContext } from '../../../exam-profiles/_shared'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 const rubricLevelSchema = z.object({
   id: z.string().min(1).max(64),
@@ -135,7 +143,7 @@ function rowsFor(id: number, workspaceId: string) {
 
 /** GET /api/exam-attempts/[id]/oral. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const id = await attemptId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = loadAttempt(id, workspaceId)
@@ -177,7 +185,8 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** POST /api/exam-attempts/[id]/oral. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { principal, workspaceId } = await examRequest(req)
+  const principal = requireSessionOnly(req, { capability: 'exam.sit' })
+  const workspaceId = examWorkspace(principal)
   const id = await attemptId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = loadAttempt(id, workspaceId)

@@ -18,7 +18,7 @@
   "main": "./src/index.ts",
   "scripts": {
     "typecheck": "node ../../scripts/tsc-native.mjs -p tsconfig.json --noEmit",
-    "test": "vitest run",
+    "test": "node ../../scripts/check-test-collection.mjs",
     "digest": "node --import tsx src/digest.ts"
   },
   "dependencies": {

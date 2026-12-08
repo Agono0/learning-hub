@@ -77,7 +77,6 @@ const SKIP = new Set([
   'build',
   '.git',
 ])
-const MAX_DEPTH = 8
 const RULE_DIRS = ['packages/core/src', 'packages/db/src']
 
 function walk(dir, out = []) {
@@ -143,6 +142,10 @@ const isEntry = (f) => isRoute(f) || isPage(f) || isSpecialEntry(f)
 // 393 -> 386, and every module that came back is live in one of those apps (five of them in the
 // headless server's own platform routes).
 const APP_ENTRIES = [
+  // Next 16's request surface. Nothing imports it: Next calls it. It is the only entry that runs on
+  // every /api request, and leaving it out made `platform-host-guard` - the module it is the only
+  // reader of - read as having no reader at all.
+  'apps/web/proxy.ts',
   'apps/server/src/index.ts',
   'apps/worker/src/index.ts',
   'apps/cli/src/index.ts',
@@ -157,6 +160,30 @@ const APP_ENTRIES = [
 const missingEntries = APP_ENTRIES.filter((entry) => !existsSync(join(ROOT, entry)))
 if (missingEntries.length) {
   console.error(`entry points missing: ${missingEntries.join(', ')}`)
+  process.exit(1)
+}
+
+// Self-test, and the reason this gate can be trusted with a zero. A Next reserved file that is not
+// in APP_ENTRIES is invisible: nothing imports it, so every module it reaches reads as having no
+// reader. That is exactly how `apps/web/proxy.ts` was missed - `platform-host-guard`, which runs on
+// every /api request, sat in the baseline as unwired. The list below is Next's reserved app-root
+// files, checked against what exists, so a reserved file added later fails here instead of quietly
+// shrinking the graph. A known-reachable module is asserted too: the entry above must still reach
+// its guard, so a broken spec resolution turns this red rather than the module silently reappearing
+// in the baseline.
+const RESERVED_ROOT_FILES = [
+  'proxy.ts',
+  'middleware.ts',
+  'instrumentation.ts',
+  'instrumentation-client.ts',
+]
+const unnamedReserved = RESERVED_ROOT_FILES.map((name) => `apps/web/${name}`)
+  .filter((entry) => existsSync(join(ROOT, entry)))
+  .filter((entry) => !APP_ENTRIES.includes(entry))
+if (unnamedReserved.length) {
+  console.error(
+    `reserved Next entry points exist but are not in APP_ENTRIES: ${unnamedReserved.join(', ')}`,
+  )
   process.exit(1)
 }
 
@@ -429,6 +456,18 @@ const reachedFrom = new Map()
 }
 
 if (process.env.DEBUG_CALLERS) console.error('readerReachable:', readerReachable.size)
+
+// Self-test, the reachable half: the reserved entry above must still reach the module it is the only
+// reader of. A broken spec resolution, or a dropped `@learning-hub/*` branch, would put
+// `platform-host-guard` back in the baseline as unwired - the same false zero this gate exists to
+// prevent - and here it is red instead of quiet.
+const KNOWN_REACHABLE = 'packages/core/src/platform-host-guard/index.ts'
+if (!readerReachable.has(join(ROOT, KNOWN_REACHABLE))) {
+  console.error(
+    `self-test failed: ${KNOWN_REACHABLE} has no reader, and apps/web/proxy.ts imports it`,
+  )
+  process.exit(1)
+}
 const unusedFile = new Set(
   files
     .filter((f) => !isEntry(f) && !isTest(f) && !calledBy.get(f)?.size)
@@ -696,8 +735,12 @@ if (ratchet) {
     // to get a non-zero exit here, so every other caller - a sweep reading a baseline's recorded
     // command, a hook, a person - was told the gate was green while it named findings. Stale lines
     // are the one finding `--prune-baseline` exists to clear, so the code is taken after pruning:
-    // a line it just removed must not fail the run that removed it.
-    if (v.offenders.length || v.unexplained.length) process.exit(1)
+    // a line it just removed must not fail the run that removed it. A stale line left in place is
+    // the rot this gate exists to catch - a module that gained a reader while the baseline still
+    // claims it has none - so printing FAIL for it and exiting 0 made the one finding the gate is
+    // about the only one it approved (#7406).
+    const staleLeft = pruneBaseline ? [] : v.stale
+    if (v.offenders.length || v.unexplained.length || staleLeft.length) process.exit(1)
   } else if (strict) {
     process.exit(unreachable.length ? 1 : 0)
   }

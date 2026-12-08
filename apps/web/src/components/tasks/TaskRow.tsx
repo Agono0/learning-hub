@@ -23,9 +23,20 @@ import {
   ListChecks,
   ListMinus,
   MoreVertical,
+  Play,
+  Square,
   Trash2,
 } from 'lucide-react'
 import { Badge, IconButton, Menu } from '@/ui'
+import { useQueryClient } from '@tanstack/react-query'
+import { formatAppMinutes } from '@/lib/format'
+import {
+  startTrackedTask,
+  stopTrackedTask,
+  trackedElapsedMs,
+  useTrackedTask,
+} from '@/lib/tracked-task'
+import { TrackedTaskIndicator, spentTodayMs, wholeMinutes } from './TrackedTaskIndicator'
 import { cx } from '@/ui/cx'
 import { formatCalendarDay } from '@/lib/app-locale'
 import { DeadlineBadge, EstimateSpentBadge, PriorityBadge } from './TaskIndicators'
@@ -111,6 +122,13 @@ export function TaskRow({
   cursor,
 }: TaskRowProps) {
   const { t } = useTasksText()
+  const trackedState = useTrackedTask()
+  const queryClient = useQueryClient()
+  const tracking = trackedState.taskId === task.id
+  // The chip counts the session that is running right now, not just what the server has already
+  // logged: a task tracked for ten minutes reads ten minutes before the stop flushes it.
+  const liveMs =
+    spentTodayMs(task.timeSpentOnDay, today) + (tracking ? trackedElapsedMs(trackedState) : 0)
   const overdue = task.due !== null && task.due.slice(0, 10) < today
   const tracked = trackedTotal(task)
   const hasTime = task.estimateMs !== null || tracked > 0
@@ -204,6 +222,34 @@ export function TaskRow({
           <Check className="size-4" aria-hidden />
         </IconButton>
 
+        {/* The task's own clock (#7698): the only control on the web that starts and stops it. */}
+        <IconButton
+          label={
+            tracking
+              ? t('taskspanels.row-untrack', { title: task.title })
+              : t('taskspanels.row-track', { title: task.title })
+          }
+          size="sm"
+          aria-pressed={tracking}
+          onClick={() => {
+            if (tracking) {
+              void stopTrackedTask().then((result) => {
+                // The row's spent minutes come from the server map, so a landed stop refetches it.
+                if (result.ok) void queryClient.invalidateQueries({ queryKey: ['tasks'] })
+              })
+              return
+            }
+            startTrackedTask({ id: task.id, title: task.title, timeSpentOnDay: task.timeSpentOnDay })
+          }}
+          className={cx('shrink-0', tracking ? 'text-(--ac-strong)' : 'text-tertiary')}
+        >
+          {tracking ? (
+            <Square className="size-3.5 fill-current" aria-hidden />
+          ) : (
+            <Play className="size-3.5" aria-hidden />
+          )}
+        </IconButton>
+
         <span className="ms-auto flex shrink-0 items-center gap-1">
           {onUnsection !== undefined && (
             <IconButton
@@ -250,6 +296,14 @@ export function TaskRow({
       </button>
 
       <div className="mt-0.5 flex flex-wrap items-center gap-1 px-1">
+        <TrackedTaskIndicator
+          tracking={tracking}
+          timeSpentOnDay={task.timeSpentOnDay}
+          today={today}
+          label={t('taskspanels.row-tracking', {
+            minutes: formatAppMinutes(wholeMinutes(liveMs)),
+          })}
+        />
         <span className="flex flex-wrap items-center gap-1">
           {task.tagIds.map((id) => (
             <Badge key={id} tone="neutral">

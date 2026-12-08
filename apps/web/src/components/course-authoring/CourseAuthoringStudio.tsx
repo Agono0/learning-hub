@@ -106,13 +106,10 @@ export function CourseAuthoringStudio() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <PageHeader
-        title="Course authoring"
-        subtitle="Review a course file, restructure it safely, and merge two versions."
-      />
+      <PageHeader title={t('a14.authoring.title')} subtitle={t('a14.authoring.subtitle')} />
       {unreadable && (
-        <Callout tone="warning" title="Saved authoring data could not be read">
-          <p>Your changes will not be saved until you reset.</p>
+        <Callout tone="warning" title={t('a14.authoring.saved.readFailed')}>
+          <p>{t('a14.authoring.saved.resetBody')}</p>
           <Button
             variant="secondary"
             onClick={() => {
@@ -128,19 +125,15 @@ export function CourseAuthoringStudio() {
               setState(defaultState())
             }}
           >
-            Reset saved data
+            {t('a14.authoring.saved.reset')}
           </Button>
         </Callout>
       )}
-      {saveFailed && (
-        <Callout tone="warning">
-          Could not save in this browser. The page still works until you leave it.
-        </Callout>
-      )}
+      {saveFailed && <Callout tone="warning">{t('a14.authoring.saveFailed')}</Callout>}
 
-      <Panel title="Course">
+      <Panel title={t('a14.authoring.panel.course')}>
         <SourceBox
-          label="Course file (JSON, YAML or Markdown)"
+          label={t('a14.authoring.course.fileLabel')}
           value={state.source}
           onChange={(v) => update({ source: v.slice(0, MAX_SOURCE_CHARS) })}
         />
@@ -149,7 +142,7 @@ export function CourseAuthoringStudio() {
             variant="secondary"
             onClick={() => update({ source: courseToText(EXAMPLE_COURSE) })}
           >
-            Load example course
+            {t('a14.authoring.course.loadExample')}
           </Button>
           {state.source && (
             <Button
@@ -157,19 +150,18 @@ export function CourseAuthoringStudio() {
               data-testid="course-authoring-clear"
               onClick={() => setConfirmClear(true)}
             >
-              Clear
+              {t('a14.authoring.course.clear')}
             </Button>
           )}
         </div>
         {confirmClear && (
-          <Callout tone="warning" title="Clear the course source?">
+          <Callout tone="warning" title={t('a14.authoring.course.clearTitle')}>
             <p className="mt-1" data-testid="course-authoring-clear-body">
-              This removes the pasted course from this browser. Review, alignment, restructure and
-              export all read it, so what they showed goes with it. It cannot be undone.
+              {t('a14.authoring.course.clearBody')}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => setConfirmClear(false)}>
-                Keep it
+                {t('a14.authoring.course.keepIt')}
               </Button>
               <Button
                 variant="danger"
@@ -178,14 +170,12 @@ export function CourseAuthoringStudio() {
                   setConfirmClear(false)
                 }}
               >
-                Clear the source
+                {t('a14.authoring.course.clearSource')}
               </Button>
             </div>
           </Callout>
         )}
-        <p className="mt-2 text-xs opacity-80">
-          Everything stays in this browser. Nothing is uploaded or published from this page.
-        </p>
+        <p className="mt-2 text-xs opacity-80">{t('a14.authoring.course.privacy')}</p>
         {lastApplied && (
           <p className="mt-2 text-xs" data-testid="last-applied" role="status">
             {`Applied: ${lastApplied}. The course text above was updated.`}
@@ -195,8 +185,8 @@ export function CourseAuthoringStudio() {
 
       {!loaded.ok && !loaded.empty && <ParseIssues errors={loaded.errors} />}
       {!loaded.ok && loaded.empty && (
-        <EmptyState title="No course yet">
-          Paste a course file above, or load the example, to see checks and restructure options.
+        <EmptyState title={t('a14.authoring.empty.title')}>
+          {t('a14.authoring.empty.body')}
         </EmptyState>
       )}
 
@@ -246,7 +236,7 @@ export function CourseAuthoringStudio() {
       </div>
 
       {state.tab === 'review' && (
-        <Panel title="Review">
+        <Panel title={t('a14.authoring.panel.review')}>
           {report ? (
             <div className="space-y-3">
               <StatsLine report={report} />
@@ -284,35 +274,32 @@ export function CourseAuthoringStudio() {
               {course !== null && <PublishCheckPanel course={course} />}
             </div>
           ) : (
-            <p className="text-sm opacity-80">Load a valid course to see the review.</p>
+            <p className="text-sm opacity-80">{t('a14.authoring.review.empty')}</p>
           )}
         </Panel>
       )}
 
       {state.tab === 'alignment' && (
-        <Panel title="Objectives and exercises">
+        <Panel title={t('a14.authoring.panel.objectives')}>
           {report ? (
             <div className="space-y-4">
-              <p className="text-xs opacity-80">
-                Overlap is shared words between an objective and an exercise, or a shared skill. It
-                is not a judgment of fit.
-              </p>
+              <p className="text-xs opacity-80">{t('a14.authoring.objectives.overlap')}</p>
               <AlignmentTable matrix={report.alignment} />
-              <h3 className="text-sm font-semibold">Course outcomes</h3>
+              <h3 className="text-sm font-semibold">{t('a14.authoring.objectives.outcomes')}</h3>
               <OutcomeTable matrix={report.alignment} />
-              <h3 className="text-sm font-semibold">Objective verbs by Bloom level</h3>
+              <h3 className="text-sm font-semibold">{t('a14.authoring.objectives.verbs')}</h3>
               <LevelBars matrix={report.alignment} />
-              <h3 className="text-sm font-semibold">Time</h3>
+              <h3 className="text-sm font-semibold">{t('a14.authoring.objectives.time')}</h3>
               <TimeTable report={report} />
             </div>
           ) : (
-            <p className="text-sm opacity-80">Load a valid course first.</p>
+            <p className="text-sm opacity-80">{t('a14.authoring.common.loadFirst')}</p>
           )}
         </Panel>
       )}
 
       {state.tab === 'refactor' && (
-        <Panel title="Restructure">
+        <Panel title={t('a14.authoring.panel.restructure')}>
           {course ? (
             <RefactorForm
               course={course}
@@ -322,7 +309,7 @@ export function CourseAuthoringStudio() {
               }}
             />
           ) : (
-            <p className="text-sm opacity-80">Load a valid course first.</p>
+            <p className="text-sm opacity-80">{t('a14.authoring.common.loadFirst')}</p>
           )}
         </Panel>
       )}
@@ -330,7 +317,7 @@ export function CourseAuthoringStudio() {
       {state.tab === 'compare' && <ComparePanel state={state} update={update} />}
 
       {state.tab === 'export' && (
-        <Panel title="Export a packet">
+        <Panel title={t('a14.authoring.panel.export')}>
           {course ? (
             <ExportView course={course} ready />
           ) : (
@@ -349,6 +336,7 @@ function ComparePanel({
   state: AuthoringState
   update: (patch: Partial<AuthoringState>) => void
 }) {
+  const { t } = useAppTranslator()
   const [mode, setMode] = useState<'diff' | 'merge'>('diff')
   const diff = useMemo(
     () => (mode === 'diff' && state.theirs ? compareSources(state.source, state.theirs) : null),
@@ -362,37 +350,34 @@ function ComparePanel({
     [mode, state.base, state.source, state.theirs],
   )
   return (
-    <Panel title="Compare and merge">
+    <Panel title={t('a14.authoring.panel.compare')}>
       <div className="flex flex-wrap gap-2">
         <Button variant={mode === 'diff' ? 'primary' : 'secondary'} onClick={() => setMode('diff')}>
-          Compare two versions
+          {t('a14.authoring.compare.diff')}
         </Button>
         <Button
           variant={mode === 'merge' ? 'primary' : 'secondary'}
           onClick={() => setMode('merge')}
         >
-          Merge with a base
+          {t('a14.authoring.compare.merge')}
         </Button>
       </div>
       <div className="mt-3 space-y-2">
         {mode === 'merge' && (
           <SourceBox
-            label="Base version (the copy you both started from)"
+            label={t('a14.authoring.compare.base')}
             value={state.base}
             onChange={(v) => update({ base: v.slice(0, MAX_SOURCE_CHARS) })}
             rows={4}
           />
         )}
         <SourceBox
-          label="The other version"
+          label={t('a14.authoring.compare.theirs')}
           value={state.theirs}
           onChange={(v) => update({ theirs: v.slice(0, MAX_SOURCE_CHARS) })}
           rows={4}
         />
-        <p className="text-xs opacity-80">
-          Your course above is the version called &quot;yours&quot;. Matching uses slugs and
-          exercise ids. Exercises without ids are matched by wording, which can pair the wrong ones.
-        </p>
+        <p className="text-xs opacity-80">{t('a14.authoring.compare.note')}</p>
       </div>
       {diff &&
         (diff.ok ? <DiffList diff={diff.diff} /> : <Callout tone="warning">{diff.error}</Callout>)}

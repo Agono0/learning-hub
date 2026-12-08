@@ -10,7 +10,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import BoardsPage from '../app/boards/page'
 import { ensureAllLanes, ensureCatalog } from '@learning-hub/core/i18n'
 import {
@@ -37,7 +37,7 @@ type Task = {
   deadline: string | null
   isDone: boolean
   doneAt: string | null
-  wonthado: boolean
+  wontDo: boolean
   repeatCfgId: number | null
   order: number
   createdAt: string
@@ -59,7 +59,7 @@ const task = (id: number, title: string, priority: string): Task => ({
   deadline: null,
   isDone: false,
   doneAt: null,
-  wonthado: false,
+  wontDo: false,
   repeatCfgId: null,
   order: id,
   createdAt: '2026-12-01T09:00:00.000Z',
@@ -104,7 +104,7 @@ const SAMPLES: BoardRuleChip[] = [
     filter: { isDone: false, hasDue: false },
     apply: { clearDue: true },
   },
-  { id: 'p:wontdo', label: "Won't do", filter: { isDone: false, wonthado: true }, apply: {} },
+  { id: 'p:wontdo', label: "Won't do", filter: { isDone: false, wontDo: true }, apply: {} },
   { id: 'p:multi', label: 'Low or high', filter: { priority: ['low', 'high'] }, apply: {} },
   { id: 'p:proj', label: 'One project', filter: { projectId: 1 }, apply: { projectId: 1 } },
   { id: 'p:tag', label: 'One tag', filter: { tagId: 2 }, apply: { addTagId: 2 } },
@@ -159,7 +159,6 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   return json({ ok: true })
 }
 
-const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const params = new URLSearchParams(window.location.search)
 if (params.get('lang') === 'ar') {
   document.documentElement.lang = 'ar'
@@ -176,10 +175,12 @@ document.documentElement.dir = params.get('lang') === 'ar' ? 'rtl' : 'ltr'
 const boot = async (): Promise<void> => {
   await ensureAllLanes().catch(() => undefined)
   if (params.get('lang') === 'ar') await ensureCatalog('ar').catch(() => undefined)
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/boards')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider client={client}>
+    <LayoutTree>
       <BoardsPage />
-    </QueryClientProvider>,
+    </LayoutTree>,
   )
 }
 

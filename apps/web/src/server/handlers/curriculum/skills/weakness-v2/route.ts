@@ -22,7 +22,13 @@ import {
 import { cardPreviewText } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { sameDeckWorkspace } from '@/server/deck-scope'
+import { inCallerWorkspace, requireDeckInCallerScope, sameDeckWorkspace } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.read', 'study.state'],
+} as const
 
 function extractCardQandA(c: { id: number; type: string; content: unknown }): {
   front: string
@@ -65,8 +71,15 @@ function extractCardQandA(c: { id: number; type: string; content: unknown }): {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const deckRows = await db.select({ id: decks.id, name: decks.name }).from(decks)
+  // The door is deliberately shut here: `allowMember` is absent, so a member session is still refused
+  // as an owner-only route. What changes is the scope - every row below is somebody's content, and
+  // without a workspace predicate the radar blends every workspace's decks, cards and reviews into one
+  // answer. A key keeps its bound: the capability asked for is unchanged.
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const deckRows = await db
+    .select({ id: decks.id, name: decks.name })
+    .from(decks)
+    .where(sameDeckWorkspace(principal.workspaceId))
   const cardRows = await db
     .select({
       id: cards.id,
@@ -79,7 +92,9 @@ export const GET = withRoute(async (req: Request) => {
       lastReview: cards.lastReview,
     })
     .from(cards)
-    .where(eq(cards.suspended, false))
+    .where(
+      and(eq(cards.suspended, false), inCallerWorkspace(cards.workspaceId, principal.workspaceId)),
+    )
 
   const revlogRows = await db
     .select({
@@ -88,6 +103,7 @@ export const GET = withRoute(async (req: Request) => {
       createdAt: revlog.reviewedAt,
     })
     .from(revlog)
+    .where(inCallerWorkspace(revlog.workspaceId, principal.workspaceId))
     .orderBy(desc(revlog.id))
     .limit(1500)
 
@@ -157,15 +173,24 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, postSchema)
   let targetDeckId = body.deckId
+  // A deck named by the body is the caller's to write into, or it is refused (#2421).
+  if (targetDeckId) requireDeckInCallerScope(targetDeckId, principal)
 
   // If targetDeckId is not explicitly provided, look up the original card's deck
   if (!targetDeckId && body.originalCardId) {
     const orig = await db
       .select({ deckId: cards.deckId })
       .from(cards)
-      .where(eq(cards.id, body.originalCardId))
+      .where(
+        and(
+          eq(cards.id, body.originalCardId),
+          inCallerWorkspace(cards.workspaceId, principal.workspaceId),
+        ),
+      )
       .limit(1)
     if (orig.length > 0 && orig[0].deckId) {
+      // The original card's deck is checked the same way: its id came from the body too.
+      requireDeckInCallerScope(orig[0].deckId, principal)
       targetDeckId = orig[0].deckId
     }
   }
@@ -218,12 +243,20 @@ export const POST = withRoute(async (req: Request) => {
   )
 
   // Multi-row transactional write complying with Rule #6
+  let originalSuspended = false
   withTransaction((tx) => {
+    // The card's workspace is its deck's, read in the same transaction as the write (#2421).
+    const deck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, targetDeckId!))
+      .get()
     for (const cand of fresh) {
       if (cand.format === 'cloze') {
         tx.insert(cards)
           .values({
             deckId: targetDeckId!,
+            workspaceId: deck?.workspaceId ?? null,
             type: 'cloze',
             content: { cloze: { text: cand.front, answers: [cand.back], mode: 'basic' } },
             due: now,
@@ -233,6 +266,7 @@ export const POST = withRoute(async (req: Request) => {
         tx.insert(cards)
           .values({
             deckId: targetDeckId!,
+            workspaceId: deck?.workspaceId ?? null,
             type: 'basic',
             content: { basic: { front: cand.front, back: cand.back } },
             due: now,
@@ -245,7 +279,19 @@ export const POST = withRoute(async (req: Request) => {
     // Only when the split actually replaced it: every candidate can be a duplicate, and
     // suspending on an empty `fresh` removes the card and puts nothing in its place.
     if (body.originalCardId && fresh.length > 0) {
-      tx.update(cards).set({ suspended: true }).where(eq(cards.id, body.originalCardId)).run()
+      // The suspend carries the caller's workspace too. A deck id in the body skips the deck check
+      // above, so the card itself is the only thing that says whose row this is (#2421).
+      const suspended = tx
+        .update(cards)
+        .set({ suspended: true })
+        .where(
+          and(
+            eq(cards.id, body.originalCardId),
+            inCallerWorkspace(cards.workspaceId, principal.workspaceId),
+          ),
+        )
+        .run()
+      originalSuspended = (suspended?.changes ?? 0) > 0
     }
   })
 
@@ -255,7 +301,7 @@ export const POST = withRoute(async (req: Request) => {
     // Named back to the caller so a second apply is visible, not silent.
     skippedDuplicateCount: duplicates.length,
     // What happened, not what was asked: the original is only suspended when something fresh was
-    // inserted in its place (see the transaction above).
-    originalSuspended: !!body.originalCardId && fresh.length > 0,
+    // inserted in its place, and the update only touches a card in the caller's workspace.
+    originalSuspended,
   })
 })

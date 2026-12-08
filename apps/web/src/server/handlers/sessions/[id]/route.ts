@@ -7,11 +7,19 @@
  * `correction: true` so the log can mark it. Unknown id answers 404.
  * DELETE /api/sessions/:id — soft-delete tombstone the next sync
  * propagates; a deleted task never deletes the session (rule 7).
+ *
+ * Both act only inside the caller's workspace (#5493). An id that belongs to another workspace
+ * answers the same 404 an id that does not exist does: the route never confirms that a record it
+ * will not touch is there, which is the contract `requireOwnedRow` states for an id-addressed
+ * resource. The scope is `writeScope`, the same rule the column's writer uses.
  */
 import { z } from 'zod'
 import { deleteSessionRecord, editSessionRecord } from '@learning-hub/db/repos/sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'session.manage' } as const
 
 const patchSessionSchema = z.object({
   endedAt: z.string().min(10).max(40).optional(),
@@ -29,22 +37,22 @@ const patchSessionSchema = z.object({
 type Params = { params: Promise<{ id: string }> }
 
 export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req, { capability: 'session.manage' })
+  const principal = requirePrincipal(req, { capability: 'session.manage' })
   const { id } = await (ctx as Params).params
   const body = await readJson(req, patchSessionSchema)
-  try {
-    const updated = editSessionRecord(id, body)
-    if (!updated) return Response.json({ error: 'Session not found.' }, { status: 404 })
-    return Response.json({ session: updated.record, correction: updated.correction })
-  } catch (err) {
-    // Core validation rejects out-of-range values with a plain message.
-    return Response.json({ error: (err as Error).message }, { status: 400 })
-  }
+  // Out-of-range values are refused by `patchSessionSchema` above, so this repo call has no
+  // validation failure to map: a throw here is a fault and must reach the 500 path. Mapping it to a
+  // 400 with its message told the client what the store said.
+  const updated = editSessionRecord(id, body, writeScope(principal).workspaceId)
+  if (!updated) return Response.json({ error: 'Session not found.' }, { status: 404 })
+  return Response.json({ session: updated.record, correction: updated.correction })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req, { capability: 'session.manage' })
+  const principal = requirePrincipal(req, { capability: 'session.manage' })
   const { id } = await (ctx as Params).params
-  deleteSessionRecord(id)
+  if (!deleteSessionRecord(id, writeScope(principal).workspaceId)) {
+    return Response.json({ error: 'Session not found.' }, { status: 404 })
+  }
   return new Response(null, { status: 204 })
 })

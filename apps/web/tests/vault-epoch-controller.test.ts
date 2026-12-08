@@ -153,7 +153,7 @@ describe('what a failed reveal says', () => {
     expect(revealFailureMessageKey('wrap_older_than_content')).toBe('vaultepoch.reveal.behind')
     // The two other codes the controller returns are a real lock and a missing item: both keep the
     // locked line, because that is what the screen meant by it before this slice.
-    expect(revealFailureMessageKey('locked')).toBe('privatevault.error.locked')
-    expect(revealFailureMessageKey('not_found')).toBe('privatevault.error.locked')
+    expect(revealFailureMessageKey('locked')).toBe('secrets.error.locked')
+    expect(revealFailureMessageKey('not_found')).toBe('secrets.error.locked')
   })
 })

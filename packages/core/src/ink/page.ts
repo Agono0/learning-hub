@@ -4,14 +4,7 @@
  */
 import { decodeStroke, type InkStroke } from './index'
 
-export const INK_OWNER_TYPES = [
-  'note',
-  'source',
-  'document',
-  'review',
-  'page',
-  'pdf-page',
-] as const
+export const INK_OWNER_TYPES = ['note', 'source', 'document', 'review', 'page', 'pdf-page'] as const
 export type InkOwnerType = (typeof INK_OWNER_TYPES)[number]
 
 export const MAX_BATCH_STROKES = 200

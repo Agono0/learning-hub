@@ -34,6 +34,12 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['capture.organize', 'capture.read'],
+} as const
+
 const querySchema = z
   .object({
     workspaceId: z.string().min(1).max(64).optional(),
@@ -48,7 +54,7 @@ const bodySchema = z.discriminatedUnion('action', [
 ])
 
 function workspaceOf(req: Request) {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'capture.read', allowMember: true })
   const query = readQuery(req, querySchema)
   // The workspace id comes from the query, so it is the caller's claim and not the key's pin. A key
   // pinned to one workspace would otherwise read and write another one's snapshot settings.
@@ -97,6 +103,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  // Deleting and purging are organizing the captures the workspace holds, not reading them.
+  requirePrincipal(req, { capability: 'capture.organize', allowMember: true })
   const { principal, workspaceId } = workspaceOf(req)
   const input = await readJson(req, bodySchema)
   const now = new Date().toISOString()

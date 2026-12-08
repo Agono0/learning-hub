@@ -29,6 +29,12 @@ import * as practiceStudioRepo from '@learning-hub/db/repos/practice-studio'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 const studioSchema = z.enum(PRACTICE_STUDIOS)
@@ -96,7 +102,7 @@ function view(v: practiceStudioRepo.SessionView) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const query = readQuery(req, getQuerySchema)
   if (query.id) {
@@ -112,7 +118,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit', allowMember: true })
   requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, postSchema)
   const owner = principal.actorId

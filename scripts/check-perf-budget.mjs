@@ -39,6 +39,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { missingBaselinePaths } from './lib/baseline-paths.mjs'
 import { dirname, join, relative, resolve } from 'node:path'
 
 // LH_GATE_ROOT lets a harness point this gate at a scratch tree, the way the other gates do.
@@ -46,7 +47,6 @@ const ROOT = resolve(process.env.LH_GATE_ROOT ?? join(import.meta.dirname, '..')
 const WEB = join(ROOT, 'apps/web')
 const SRC = join(WEB, 'src')
 const APP = join(WEB, 'app')
-const CORE = join(ROOT, 'packages/core/src')
 const BASELINE = join(ROOT, 'scripts/perf-eager-baseline.json')
 // The accepted route sets, one list per baseline entry. Kept beside the baseline rather than in it
 // so the file a human reads for the reasons stays readable.
@@ -167,17 +167,50 @@ function sourceOf(file) {
 // 'gsap'` and so reported gsap as a static import of the file that exists to load it lazily.
 const FROM_RE = /\b(import|export)\b\s*(?!\()([\s\S]{0,300}?)\bfrom\s*['"]([^'"]+)['"]/g
 const BARE_RE = /\bimport\s*['"]([^'"]+)['"]/g
-const DYNAMIC_RE = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
 
-/** Static specifiers a file names, type-only imports excluded (they are erased before the bundle). */
-function staticSpecifiers(file) {
-  const source = sourceOf(file)
+/**
+ * True when an import/export clause binds no runtime value, so nothing of it survives compilation.
+ *
+ * Two spellings say that. `import type { A } from 'x'` is the whole-statement form, which this check
+ * has always skipped. `import { type A, type B } from 'x'` is the per-specifier form, which it did
+ * not: the clause starts with `{`, so the old test read it as a value import and charged the route
+ * for a package the compiler erases. Measured 2026-12-08: 234 of the 261 routes this check reported
+ * as reaching zod had no other path, most of them through one line of
+ * apps/web/src/ui/FeynmanExplanationCard.tsx, and the check read that as growth. The inline form is
+ * the house style here (202 clauses under apps/web), so reading it as a value import is not a corner
+ * case.
+ *
+ * A clause is type-only only when every binding in it is: `import { type A, b }` binds `b` and is a
+ * real import, and a default or namespace binding outside the braces is always a value. `type as t`
+ * is a value named `type` aliased, not the modifier, so it is kept.
+ */
+function clauseIsTypeOnly(between) {
+  if (/^\s*type\b/.test(between)) return true
+  const open = between.indexOf('{')
+  if (open < 0) return false
+  if (between.slice(0, open).trim() !== '') return false
+  const close = between.lastIndexOf('}')
+  if (close < open) return false
+  const bindings = between
+    .slice(open + 1, close)
+    .split(',')
+    .map((binding) => binding.trim())
+    .filter(Boolean)
+  return bindings.length > 0 && bindings.every((binding) => /^type\s+(?!as\s)/.test(binding))
+}
+
+/**
+ * Static specifiers a source string names, type-only imports excluded (they are erased before the
+ * bundle, in both the `import type { A }` and the `import { type A }` spelling - see
+ * `clauseIsTypeOnly`). Pure in its argument, so the package scan below can reuse the rule without
+ * going through `sourceOf` and its cache: that cache is the memory this check cannot spend.
+ */
+function specifiersInSource(source) {
   const out = []
   FROM_RE.lastIndex = 0
   let match
   while ((match = FROM_RE.exec(source))) {
-    const between = match[2] ?? ''
-    if (/^\s*type\b/.test(between)) continue
+    if (clauseIsTypeOnly(match[2] ?? '')) continue
     out.push(match[3])
   }
   BARE_RE.lastIndex = 0
@@ -185,14 +218,9 @@ function staticSpecifiers(file) {
   return out
 }
 
-/** Specifiers loaded on demand. They break the eager chain, which is the whole point of the rule. */
-function dynamicSpecifiers(file) {
-  const source = sourceOf(file)
-  const out = []
-  DYNAMIC_RE.lastIndex = 0
-  let match
-  while ((match = DYNAMIC_RE.exec(source))) out.push(match[1])
-  return out
+/** Static specifiers a file names. */
+function staticSpecifiers(file) {
+  return specifiersInSource(sourceOf(file))
 }
 
 const EXTENSIONS = ['', '.tsx', '.ts', '/index.tsx', '/index.ts']
@@ -378,14 +406,89 @@ list.sort((a, b) => {
   return b.publishedUnpackedKb - a.publishedUnpackedKb
 })
 
+/**
+ * The package tree, read flat.
+ *
+ * The route walk above answers "does a page reach a heavy package". It cannot answer "does a core
+ * module import one", because it only reads the core files some route reaches: at 5bfe10d0c, 126
+ * files under a package's `src` directory name zod statically, while the route walk sees at most 57
+ * of them, since its own baseline ratchet caps the importers it can find. The shape that would fix
+ * that - adding every package file as another root of the same walk - is the one already measured
+ * failing here: the header above records reading core into the eager map at 17 s and then OOM on a
+ * 2 GB box.
+ *
+ * So this pass resolves nothing, follows nothing and keeps no graph. One file is read, parsed and
+ * dropped before the next, and a file that imports a heavy package is recorded by path. The question
+ * it answers is reachability-free on purpose: a module nothing imports yet still costs the bundle
+ * the day something does.
+ */
+const PACKAGES = join(ROOT, 'packages')
+
+function packageRoots() {
+  if (!existsSync(PACKAGES)) return []
+  return readdirSync(PACKAGES)
+    .filter((name) => !name.startsWith('.') && name !== 'node_modules')
+    .map((name) => join(PACKAGES, name, 'src'))
+    .filter((dir) => existsSync(dir) && statSync(dir).isDirectory())
+}
+
+function scanPackageTrees() {
+  const roots = packageRoots()
+  const files = roots.flatMap((root) => walk(root))
+  const byPackage = new Map()
+  for (const file of files) {
+    let source
+    try {
+      source = stripComments(readFileSync(file, 'utf8'))
+    } catch {
+      continue
+    }
+    for (const specifier of specifiersInSource(source)) {
+      const pkg = packageOf(specifier)
+      if (!pkg || isExempt(specifier)) continue
+      if (!byPackage.has(pkg)) byPackage.set(pkg, new Set())
+      byPackage.get(pkg).add(rel(file))
+    }
+  }
+  const found = [...byPackage.entries()].map(([pkg, importers]) => ({
+    pkg,
+    files: importers.size,
+    importers: [...importers].sort(),
+  }))
+  found.sort((a, b) => b.files - a.files || a.pkg.localeCompare(b.pkg))
+  return { roots: roots.map(rel), scanned: files.length, list: found }
+}
+
+const packageScan = scanPackageTrees()
+const packageScanEmpty = packageScan.scanned === 0
+
 const baseline = existsSync(BASELINE)
   ? JSON.parse(readFileSync(BASELINE, 'utf8'))
   : { generatedAt: null, accepted: [] }
-const routeSets = existsSync(ROUTE_SETS) ? (JSON.parse(readFileSync(ROUTE_SETS, 'utf8')).routes ?? {}) : {}
+const routeSets = existsSync(ROUTE_SETS)
+  ? (JSON.parse(readFileSync(ROUTE_SETS, 'utf8')).routes ?? {})
+  : {}
 const acceptedEntries = baseline.accepted ?? []
+{
+  const goneAccepted = missingBaselinePaths(
+    ROOT,
+    acceptedEntries.map((entry) => entry.importedBy).filter(Boolean),
+  )
+  if (goneAccepted.length > 0) {
+    for (const file of goneAccepted)
+      console.error(`  missing ${file}: an accepted row's importedBy, not in the tree`)
+    console.error(
+      `perf budget: ${goneAccepted.length} accepted row(s) name a file that is not in the tree. An accepted finding for a missing file absorbs the same import the day it returns; run --write-baseline to drop it.`,
+    )
+    process.exit(1)
+  }
+}
 const acceptedByKey = new Map(acceptedEntries.map((entry) => [`${entry.pkg}|${entry.kind}`, entry]))
 const accepted = new Set(acceptedByKey.keys())
 const fresh = list.filter((finding) => !accepted.has(`${finding.pkg}|${finding.kind}`))
+const packageAccepted = new Map(
+  (baseline.packageImports?.accepted ?? []).map((entry) => [entry.pkg, entry]),
+)
 
 /**
  * Growth inside an accepted finding.
@@ -401,11 +504,36 @@ const grown = list.filter((finding) => {
   const entry = acceptedByKey.get(`${finding.pkg}|${finding.kind}`)
   if (!entry) return false
   const moreRoutes = typeof entry.routes === 'number' && finding.routeCount > entry.routes
-  const moreImporters = typeof entry.importers === 'number' && finding.importers.length > entry.importers
+  const moreImporters =
+    typeof entry.importers === 'number' && finding.importers.length > entry.importers
   return moreRoutes || moreImporters
 })
 const stale = acceptedEntries.filter(
   (entry) => !list.some((f) => f.pkg === entry.pkg && f.kind === entry.kind),
+)
+
+/**
+ * The package-tree ratchet, held apart from the route one on purpose.
+ *
+ * A route gaining a heavy import and a core file importing a heavy package are different failures
+ * with different fixes, so they are counted in separate sections: a rise in one must not be read as
+ * a rise in the other. `packageImports` in the baseline carries a count and the sorted file list, and
+ * the two have to describe the same set, or a hand edit would silently widen the acceptance.
+ */
+const packageGrown = packageScan.list.filter((finding) => {
+  const entry = packageAccepted.get(finding.pkg)
+  if (!entry || typeof entry.files !== 'number') return false
+  return finding.files > entry.files
+})
+const packageFresh = packageScan.list.filter((finding) => !packageAccepted.has(finding.pkg))
+const packageStale = [...packageAccepted.values()].filter(
+  (entry) => !packageScan.list.some((finding) => finding.pkg === entry.pkg),
+)
+const packageMismatched = [...packageAccepted.values()].filter(
+  (entry) =>
+    Array.isArray(entry.importers) &&
+    typeof entry.files === 'number' &&
+    entry.importers.length !== entry.files,
 )
 
 const commit = (() => {
@@ -426,11 +554,26 @@ const report = {
   pages: ENTRIES.filter((entry) => /\/page\.tsx$/.test(entry)).length,
   entries: ENTRIES.map(rel),
   findings: list,
+  packageImports: {
+    roots: packageScan.roots,
+    scanned: packageScan.scanned,
+    findings: packageScan.list,
+  },
   counts: {
     direct: list.filter((f) => f.kind === 'direct').length,
     indirect: list.filter((f) => f.kind === 'indirect').length,
     packages: new Set(list.map((f) => f.pkg)).size,
   },
+}
+
+// An empty scan is a broken root or a broken walk, never a clean tree: it is the one result that must
+// not be written down as a baseline, because an acceptance of zero on a gate that reads thousands of
+// files is a rubber stamp. Checked before the artifact and the baseline are written.
+if (packageScanEmpty) {
+  console.log(
+    `FAIL the package scan read no files. It walks ${packageScan.roots.length} root(s) under packages/*/src and found none, so the root or the walk is broken. Nothing was written.`,
+  )
+  process.exit(1)
 }
 
 if (artifactPath) {
@@ -451,7 +594,26 @@ if (writeBaseline) {
   }))
   writeFileSync(
     BASELINE,
-    `${JSON.stringify({ generatedAt: new Date().toISOString(), accepted: written }, null, 2)}\n`,
+    `${JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        accepted: written,
+        packageImports: {
+          generatedAt: new Date().toISOString(),
+          note: "Heavy packages imported from a package tree, reachability-free: the route walk above only reads the package files a page reaches, so a core module nothing imports yet is invisible to it. Written by --write-baseline; each entry's importer list must equal its count.",
+          accepted: packageScan.list.map((finding) => ({
+            pkg: finding.pkg,
+            files: finding.files,
+            importers: finding.importers,
+            why:
+              packageAccepted.get(finding.pkg)?.why ??
+              'accepted on the day the package-tree scan landed; replace with a reason and a plan',
+          })),
+        },
+      },
+      null,
+      2,
+    )}\n`,
   )
   writeFileSync(
     ROUTE_SETS,
@@ -459,13 +621,17 @@ if (writeBaseline) {
       {
         generatedAt: new Date().toISOString(),
         note: 'The accepted route set behind each entry in scripts/perf-eager-baseline.json. A grown finding diffs against it so the check can name the routes that joined and left. Written by --write-baseline; its lists must equal the baseline counts.',
-        routes: Object.fromEntries(list.map((finding) => [`${finding.pkg}|${finding.kind}`, finding.routes])),
+        routes: Object.fromEntries(
+          list.map((finding) => [`${finding.pkg}|${finding.kind}`, finding.routes]),
+        ),
       },
       null,
       2,
     )}\n`,
   )
-  console.log(`wrote ${rel(ROUTE_SETS)} with the accepted route set of ${written.length} finding(s)`)
+  console.log(
+    `wrote ${rel(ROUTE_SETS)} with the accepted route set of ${written.length} finding(s)`,
+  )
   console.log(`wrote ${rel(BASELINE)} with ${written.length} accepted finding(s)`)
 }
 
@@ -575,6 +741,54 @@ if (fresh.length) {
 } else if (list.length === 0) {
   lines.push('ok: no heavy package reaches a route eagerly')
 }
+
+lines.push('')
+lines.push(
+  `package tree: ${packageScan.scanned} file(s) under ${packageScan.roots.length} packages/*/src root(s), no route needed`,
+)
+for (const finding of packageScan.list) {
+  const entry = packageAccepted.get(finding.pkg)
+  const acceptedAt = entry && typeof entry.files === 'number' ? `, accepted at ${entry.files}` : ''
+  lines.push(
+    `  ${entry ? '·' : '!'} ${finding.pkg}: ${finding.files} file(s) import it statically${acceptedAt}`,
+  )
+}
+if (packageScan.list.length === 0)
+  lines.push('  ok: no heavy package is imported from a package tree')
+for (const finding of packageGrown) {
+  const entry = packageAccepted.get(finding.pkg)
+  lines.push('')
+  lines.push(
+    `FAIL ${finding.pkg} grew past its accepted package-tree reach: ${finding.files} file(s), accepted at ${entry.files}.`,
+  )
+  const recorded = Array.isArray(entry.importers) ? entry.importers : []
+  const joined = finding.importers.filter((file) => !recorded.includes(file))
+  const left = recorded.filter((file) => !finding.importers.includes(file))
+  if (joined.length) lines.push(`      joined: ${joined.join(', ')}`)
+  if (left.length) lines.push(`      left: ${left.join(', ')}`)
+  if (!joined.length && !left.length)
+    lines.push(
+      '      the file set is identical to the accepted one, so the count rose somewhere this diff cannot see',
+    )
+}
+if (packageFresh.length) {
+  lines.push('')
+  lines.push(
+    `FAIL ${packageFresh.length} package(s) are imported from a package tree and not in the baseline: ${packageFresh.map((finding) => finding.pkg).join(', ')}. Accept it with a reason in scripts/perf-eager-baseline.json, or move the import behind an import().`,
+  )
+}
+for (const entry of packageMismatched) {
+  lines.push('')
+  lines.push(
+    `FAIL scripts/perf-eager-baseline.json records ${entry.importers.length} importer(s) for ${entry.pkg} in packageImports; its count is ${entry.files}. The list and the count must describe the same set, so nothing was diffed against it.`,
+  )
+}
+if (packageStale.length) {
+  lines.push(
+    `  ${packageStale.length} packageImports entr${packageStale.length === 1 ? 'y is' : 'ies are'} no longer found; drop them with --write-baseline`,
+  )
+}
+
 lines.push('')
 lines.push(
   `route prefetch (informational - this section reports and never fails the check): ${prefetch.inList} link(s) rendered inside a list, ${prefetch.marked} with an explicit prefetch`,
@@ -595,4 +809,13 @@ if (prefetch.offenders.length === 0) {
 
 console.log(lines.join('\n'))
 
-if (strict && (fresh.length || grown.length || mismatchedSets)) process.exit(1)
+if (
+  strict &&
+  (fresh.length ||
+    grown.length ||
+    mismatchedSets ||
+    packageFresh.length ||
+    packageGrown.length ||
+    packageMismatched.length)
+)
+  process.exit(1)

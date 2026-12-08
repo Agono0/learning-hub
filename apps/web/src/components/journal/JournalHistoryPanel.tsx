@@ -15,6 +15,10 @@ import {
 import { JournalHistoryEntry } from './JournalHistoryEntry'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './journal-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
+
+/** The top of the mood scale, passed as a value so the digit follows the reader's numerals. */
+const MOOD_SCALE = 5
 
 export function JournalHistoryPanel() {
   const { t } = useAppTranslator()
@@ -41,17 +45,15 @@ export function JournalHistoryPanel() {
   return (
     <section className="space-y-4" aria-label={t('worklog.history.title')}>
       <div className="panel space-y-3">
-        <h2 className="font-semibold">Read-only Journal history</h2>
-        <p className="text-sm text-secondary">
-          Browse saved reflections one local calendar month at a time. No past entry is edited here.
-        </p>
+        <h2 className="font-semibold">{t('worklog.history.panel.title')}</h2>
+        <p className="text-sm text-secondary">{t('worklog.history.panel.intro')}</p>
         <div className="flex flex-wrap items-end gap-2">
           <button className="btn-ghost" onClick={() => changeMonth(stepMonth(month, -1, current))}>
-            Previous month
+            {t('worklog.history.panel.previousMonth')}
           </button>
           <label className="text-sm">
-            History month
-            <input
+            {t('worklog.history.panel.monthLabel')}
+            <TemporalInput
               className="input mt-1 block"
               type="month"
               min="0001-01"
@@ -65,21 +67,21 @@ export function JournalHistoryPanel() {
             disabled={month >= current}
             onClick={() => changeMonth(stepMonth(month, 1, current))}
           >
-            Next month
+            {t('worklog.history.panel.nextMonth')}
           </button>
           <button className="btn-ghost" onClick={() => changeMonth(current)}>
-            Current month
+            {t('worklog.history.panel.currentMonth')}
           </button>
           <button
             className="btn-ghost"
             disabled={result.isFetching}
             onClick={() => void result.refetch()}
           >
-            Refresh month
+            {t('worklog.history.panel.refresh')}
           </button>
         </div>
         <label className="block text-sm">
-          Search loaded month reflections
+          {t('worklog.history.panel.searchLabel')}
           <input
             className="input mt-1 w-full"
             type="search"
@@ -87,32 +89,31 @@ export function JournalHistoryPanel() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <p className="text-xs text-secondary">
-          Only {from} through {to}: small wins, gratitude and worry text. This is not whole-history
-          search. Worry hiding is display-only, and matches can reveal its presence.
-        </p>
+        <p className="text-xs text-secondary">{t('worklog.history.panel.scope', { from, to })}</p>
       </div>
       {result.isPending ? (
-        <p role="status">Loading saved month…</p>
+        <p role="status">{t('worklog.history.panel.loading')}</p>
       ) : result.isError ? (
         <div className="panel" role="alert">
-          Could not load this month.{' '}
+          {t('worklog.history.panel.loadFailed')}{' '}
           <button className="underline" onClick={() => void result.refetch()}>
-            Retry history
+            {t('worklog.history.panel.retry')}
           </button>
         </div>
       ) : (
         <>
           {all.length > 0 ? (
             <p role="status">
-              {all.length} recorded {all.length === 1 ? 'entry' : 'entries'} in {month}.{' '}
-              {query && matches.length > 0 ? `${matches.length} matching.` : ''}
+              {t('worklog.history.panel.count', { count: all.length, month })}{' '}
+              {query && matches.length > 0
+                ? t('worklog.history.panel.matching', { count: matches.length })
+                : ''}
             </p>
           ) : null}
           {all.length === 0 ? (
-            <p role="status">No saved entries in this month.</p>
+            <p role="status">{t('worklog.history.panel.empty')}</p>
           ) : matches.length === 0 ? (
-            <p role="status">No matching reflections in the loaded month.</p>
+            <p role="status">{t('worklog.history.panel.noMatches')}</p>
           ) : (
             <div className="grid gap-4 md:grid-cols-[230px_1fr]">
               <div className="space-y-2" aria-label={t('worklog.history.days')}>
@@ -125,7 +126,12 @@ export function JournalHistoryPanel() {
                   >
                     {entry.date}
                     <span className="mt-1 block text-xs text-secondary">
-                      {entry.mood === null ? 'Mood not recorded' : `Recorded mood ${entry.mood}/5`}
+                      {entry.mood === null
+                        ? t('worklog.history.panel.moodNone')
+                        : t('worklog.history.panel.moodRecorded', {
+                            mood: entry.mood,
+                            scale: MOOD_SCALE,
+                          })}
                     </span>
                   </button>
                 ))}
@@ -136,7 +142,7 @@ export function JournalHistoryPanel() {
                   entry={selected}
                 />
               ) : (
-                <p>Select a recorded day to read its saved reflection.</p>
+                <p>{t('worklog.history.panel.selectPrompt')}</p>
               )}
             </div>
           )}

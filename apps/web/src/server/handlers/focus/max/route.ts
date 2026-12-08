@@ -8,9 +8,9 @@
  * absolute 4h hard cap and, when the platform layer already knows it, the
  * enforcement tier (M2-03).
  */
-import { z } from 'zod'
 import {
   FOCUS_TIERS,
+  type FocusSessionTier,
   isValidNonce,
   maxFocusStartSchema,
   normalizeProofDomains,
@@ -23,11 +23,38 @@ import {
 } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { safeMessage } from '../../errors'
 
-/** Start boundary — the core schema plus the optional enforcement tier. */
-const startSchema = maxFocusStartSchema.extend({
-  tier: z.enum(FOCUS_TIERS).optional(),
-})
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
+
+/**
+ * Start boundary — the core validator plus the optional enforcement tier.
+ *
+ * The tier is read off the raw object after the core check rather than composed into a schema:
+ * `maxFocusStartSchema` is a plain validator now (#6933), so the extra field is a second step here
+ * instead of an `.extend`, and the two errors keep their own field paths.
+ */
+const startSchema = {
+  safeParse(raw: unknown) {
+    const base = maxFocusStartSchema.safeParse(raw)
+    if (!base.success) return base
+    const tier = typeof raw === 'object' && raw !== null ? (raw as { tier?: unknown }).tier : undefined
+    if (tier === undefined) return { success: true as const, data: base.data }
+    if (typeof tier !== 'string' || !(FOCUS_TIERS as readonly string[]).includes(tier)) {
+      return {
+        success: false as const,
+        error: {
+          issues: [{ path: ['tier'], message: `Expected one of ${FOCUS_TIERS.join(', ')}` }],
+        },
+      }
+    }
+    return { success: true as const, data: { ...base.data, tier: tier as FocusSessionTier } }
+  },
+}
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
@@ -82,6 +109,6 @@ export const POST = withRoute(async (req: Request) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const isConflict = message.includes('already in progress')
-    return Response.json({ ok: false, error: message }, { status: isConflict ? 409 : 400 })
+    return Response.json({ ok: false, error: safeMessage(err) }, { status: isConflict ? 409 : 400 })
   }
 })

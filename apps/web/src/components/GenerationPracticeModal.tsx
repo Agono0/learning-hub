@@ -42,6 +42,8 @@ import { hapticMedium, hapticLight, hapticWarning } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 import { IconButton } from '@/ui'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface GenerationPracticeModalProps {
   isOpen: boolean
@@ -117,6 +119,7 @@ export function GenerationPracticeModal({
   deckId,
   onComplete,
 }: GenerationPracticeModalProps) {
+  const { t } = useAppTranslator()
   const [concept, setConcept] = useState(initialConcept)
   const [explanation, setExplanation] = useState(initialExplanation)
   const [currentTier, setCurrentTier] = useState<GenerationTier>('stem_completion')
@@ -371,7 +374,7 @@ export function GenerationPracticeModal({
                   {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
                 </IconButton>
                 <IconButton
-                  label="Close dialog"
+                  label={t('l7.decks.closeDialog')}
                   onClick={onClose}
                   className="rounded-lg hover:bg-neutral-200/50 hover:text-neutral-700 dark:text-faint dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
                 >
@@ -449,7 +452,7 @@ export function GenerationPracticeModal({
 
                 {/* Masked display for Tier 1 Stem Completion */}
                 {ladder.tier === 'stem_completion' && ladder.maskedTarget && (
-                  <div className="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900/40 text-sm font-mono text-sky-900 dark:text-status-info-text leading-relaxed select-all">
+ <div className="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sm font-mono text-status-info-text leading-relaxed select-all">
                     {ladder.maskedTarget}
                   </div>
                 )}
@@ -553,7 +556,7 @@ export function GenerationPracticeModal({
                 </div>
 
                 {showHint && (
-                  <div className="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 text-xs text-amber-800 dark:text-status-warning-text animate-fade-in">
+                  <div className="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 text-xs text-status-warning-text animate-fade-in">
                     {ladder.hint}
                   </div>
                 )}
@@ -564,16 +567,16 @@ export function GenerationPracticeModal({
                 <div
                   className={`p-4 rounded-xl border animate-scale-in ${
                     evaluation.isCorrect
-                      ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/50 text-emerald-900 dark:text-emerald-100'
-                      : 'bg-rose-50/80 dark:bg-rose-950/20 border-rose-300 dark:border-rose-800/50 text-rose-900 dark:text-rose-100'
+                      ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-800/50 text-status-success-text'
+                      : 'bg-rose-50/80 dark:bg-rose-950/20 border-rose-300 dark:border-rose-800/50 text-danger-text'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2">
                       {evaluation.isCorrect ? (
-                        <CheckCircle2 className="h-5 w-5 text-status-success-text dark:text-status-success-text shrink-0" />
+                        <CheckCircle2 className="h-5 w-5 text-status-success-text shrink-0" />
                       ) : (
-                        <AlertCircle className="h-5 w-5 text-danger-text dark:text-danger-text shrink-0" />
+                        <AlertCircle className="h-5 w-5 text-danger-text shrink-0" />
                       )}
                       <div>
                         <h4 className="text-sm font-semibold">
@@ -589,7 +592,7 @@ export function GenerationPracticeModal({
                       <div className="text-xs font-mono font-bold">
                         {formatAppPercent(evaluation.similarityScore)} match
                       </div>
-                      <div className="text-11 font-mono text-status-success-text dark:text-status-success-text">
+                      <div className="text-11 font-mono text-status-success-text">
                         +{evaluation.retentionMultiplier.toFixed(2)}x boost
                       </div>
                     </div>

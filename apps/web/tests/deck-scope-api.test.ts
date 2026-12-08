@@ -114,6 +114,26 @@ describe('POST /api/decks/:id/reset-settings', () => {
   })
 })
 
+describe('POST /api/decks/:id/reset-settings/undo', () => {
+  it('refuses a deck from another workspace', async () => {
+    const H = await import('@/server/handlers/decks/[id]/reset-settings/undo/route')
+    const res = await H.POST(
+      owner.request(`/api/decks/${otherDeck}/reset-settings/undo`, { method: 'POST' }),
+      segment(otherDeck),
+    )
+    expect(await refusal(res)).toEqual({ status: 403, code: 'deck_not_in_workspace' })
+  })
+
+  it('does not refuse a deck in the caller workspace', async () => {
+    const H = await import('@/server/handlers/decks/[id]/reset-settings/undo/route')
+    const res = await H.POST(
+      owner.request(`/api/decks/${ownDeck}/reset-settings/undo`, { method: 'POST' }),
+      segment(ownDeck),
+    )
+    expect(res.status).not.toBe(403)
+  })
+})
+
 describe('GET /api/decks/:id/reset-settings', () => {
   it('refuses a deck from another workspace', async () => {
     const H = await import('@/server/handlers/decks/[id]/reset-settings/route')
@@ -186,6 +206,149 @@ describe('GET and POST /api/decks/doctor', () => {
     const H = await import('@/server/handlers/decks/doctor/route')
     const res = await H.POST(
       owner.request('/api/decks/doctor', { method: 'POST', json: { deckId: ownDeck, actions: [] } }),
+    )
+    expect(res.status).not.toBe(403)
+  })
+
+  it('answers a rename action that names a different deck than the body', async () => {
+    const H = await import('@/server/handlers/decks/doctor/route')
+    const res = await H.POST(
+      owner.request('/api/decks/doctor', {
+        method: 'POST',
+        json: {
+          deckId: ownDeck,
+          actions: [{ kind: 'rename-deck', deckId: otherDeck, to: 'x', rule: 'r' }],
+        },
+      }),
+    )
+    expect(await refusal(res)).toEqual({ status: 400, code: 'rename_deck_mismatch' })
+  })
+})
+
+/**
+ * The four deck routes below take their deck id from the path and had no workspace check at all
+ * (#6433). Each is refused with its own code rather than a 404, because a 404 is exactly what an
+ * unscoped read looks like from outside and it would hide whether the check is there.
+ */
+const soon = () => new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10)
+
+describe('POST and DELETE /api/decks/:id/pause', () => {
+  it('refuses a deck from another workspace on the pause', async () => {
+    const H = await import('@/server/handlers/decks/[id]/pause/route')
+    const res = await H.POST(
+      owner.request(`/api/decks/${otherDeck}/pause`, {
+        method: 'POST',
+        json: { until: soon() },
+      }),
+      segment(otherDeck),
+    )
+    expect(await refusal(res)).toEqual({ status: 403, code: 'deck_not_in_workspace' })
+  })
+
+  it('does not refuse a deck in the caller workspace on the pause', async () => {
+    const H = await import('@/server/handlers/decks/[id]/pause/route')
+    const res = await H.POST(
+      owner.request(`/api/decks/${ownDeck}/pause`, { method: 'POST', json: { until: soon() } }),
+      segment(ownDeck),
+    )
+    expect(res.status).not.toBe(403)
+  })
+
+  it('refuses a deck from another workspace on the unpause', async () => {
+    const H = await import('@/server/handlers/decks/[id]/pause/route')
+    const res = await H.DELETE(
+      owner.request(`/api/decks/${otherDeck}/pause`, { method: 'DELETE' }),
+      segment(otherDeck),
+    )
+    expect(await refusal(res)).toEqual({ status: 403, code: 'deck_not_in_workspace' })
+  })
+
+  it('does not refuse a deck in the caller workspace on the unpause', async () => {
+    const H = await import('@/server/handlers/decks/[id]/pause/route')
+    const res = await H.DELETE(
+      owner.request(`/api/decks/${ownDeck}/pause`, { method: 'DELETE' }),
+      segment(ownDeck),
+    )
+    expect(res.status).not.toBe(403)
+  })
+})
+
+describe('GET /api/decks/:id/reach', () => {
+  it('refuses a deck from another workspace', async () => {
+    const H = await import('@/server/handlers/decks/[id]/reach/route')
+    const res = await H.GET(owner.request(`/api/decks/${otherDeck}/reach`), segment(otherDeck))
+    expect(await refusal(res)).toEqual({ status: 403, code: 'deck_not_in_workspace' })
+  })
+
+  it('does not refuse a deck in the caller workspace', async () => {
+    const H = await import('@/server/handlers/decks/[id]/reach/route')
+    const res = await H.GET(owner.request(`/api/decks/${ownDeck}/reach`), segment(ownDeck))
+    expect(res.status).not.toBe(403)
+  })
+})
+
+describe('GET and PUT /api/decks/:id/weekly-pattern', () => {
+  it('refuses a deck from another workspace on the read', async () => {
+    const H = await import('@/server/handlers/decks/[id]/weekly-pattern/route')
+    const res = await H.GET(
+      owner.request(`/api/decks/${otherDeck}/weekly-pattern`),
+      segment(otherDeck),
+    )
+    expect(await refusal(res)).toEqual({ status: 403, code: 'deck_not_in_workspace' })
+  })
+
+  it('does not refuse a deck in the caller workspace on the read', async () => {
+    const H = await import('@/server/handlers/decks/[id]/weekly-pattern/route')
+    const res = await H.GET(owner.request(`/api/decks/${ownDeck}/weekly-pattern`), segment(ownDeck))
+    expect(res.status).not.toBe(403)
+  })
+
+  it('refuses a deck from another workspace on the write', async () => {
+    const H = await import('@/server/handlers/decks/[id]/weekly-pattern/route')
+    const res = await H.PUT(
+      owner.request(`/api/decks/${otherDeck}/weekly-pattern`, {
+        method: 'PUT',
+        json: { pattern: [] },
+      }),
+      segment(otherDeck),
+    )
+    expect(await refusal(res)).toEqual({ status: 403, code: 'deck_not_in_workspace' })
+  })
+
+  it('does not refuse a deck in the caller workspace on the write', async () => {
+    const H = await import('@/server/handlers/decks/[id]/weekly-pattern/route')
+    const res = await H.PUT(
+      owner.request(`/api/decks/${ownDeck}/weekly-pattern`, {
+        method: 'PUT',
+        json: { pattern: [] },
+      }),
+      segment(ownDeck),
+    )
+    expect(res.status).not.toBe(403)
+  })
+})
+
+describe('POST /api/decks/:id/weekly-pattern/preview', () => {
+  it('refuses a deck from another workspace', async () => {
+    const H = await import('@/server/handlers/decks/[id]/weekly-pattern/preview/route')
+    const res = await H.POST(
+      owner.request(`/api/decks/${otherDeck}/weekly-pattern/preview`, {
+        method: 'POST',
+        json: { pattern: [] },
+      }),
+      segment(otherDeck),
+    )
+    expect(await refusal(res)).toEqual({ status: 403, code: 'deck_not_in_workspace' })
+  })
+
+  it('does not refuse a deck in the caller workspace', async () => {
+    const H = await import('@/server/handlers/decks/[id]/weekly-pattern/preview/route')
+    const res = await H.POST(
+      owner.request(`/api/decks/${ownDeck}/weekly-pattern/preview`, {
+        method: 'POST',
+        json: { pattern: [] },
+      }),
+      segment(ownDeck),
     )
     expect(res.status).not.toBe(403)
   })

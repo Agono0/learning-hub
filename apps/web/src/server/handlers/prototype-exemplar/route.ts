@@ -63,6 +63,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const postPrototypeExemplarBodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('evaluate'),
@@ -106,7 +112,10 @@ const postPrototypeExemplarBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The ledger is a person's own sessions, and the route is declared `scope: 'actor'`: every read
+  // below is bounded to the seat asking (#7089).
+  const scope = { actorId: principal.actorId, isOwner: principal.isOwner }
   // History is best-effort: devices without an initialized database still get
   // the full scenario catalog (the studio must never depend on persistence).
   let history: {
@@ -116,9 +125,9 @@ export const GET = withRoute(async (req: Request) => {
   } | null = null
   try {
     history = {
-      lastSession: getLastSession(),
-      stats: statsByDay({ days: 7 }),
-      totalSessions: countSessions(),
+      lastSession: getLastSession(scope),
+      stats: statsByDay({ days: 7, scope }),
+      totalSessions: countSessions(scope),
     }
   } catch {
     history = null
@@ -133,7 +142,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  // Every action below reads or writes the caller's own ledger, so the scope is the caller (#7089).
+  const scope = { actorId: principal.actorId, isOwner: principal.isOwner }
   const body = await readJson(req, postPrototypeExemplarBodySchema)
 
   if (body.action === 'evaluate') {
@@ -179,6 +190,7 @@ export const POST = withRoute(async (req) => {
       setId: set.id,
       submission: body.submission,
       evaluation,
+      actorId: principal.actorId,
     })
     return Response.json({
       ok: true,
@@ -187,17 +199,19 @@ export const POST = withRoute(async (req) => {
   }
 
   if (body.action === 'listSessions') {
-    const sessions = listSessions({ limit: body.limit })
+    const sessions = listSessions({ limit: body.limit, scope })
     return Response.json({
       ok: true,
       sessions,
-      total: countSessions(),
+      total: countSessions(scope),
     })
   }
 
   if (body.action === 'exportSessions') {
     // CAT-909: the full session ledger, oldest first, full trials + metrics.
-    const sessions = exportSessions()
+    // The export is the same ledger as the list, so it takes the same scope: an export that read
+    // the whole table would be the same leak with a filename (#7089).
+    const sessions = exportSessions(scope)
     return Response.json({
       ok: true,
       count: sessions.length,

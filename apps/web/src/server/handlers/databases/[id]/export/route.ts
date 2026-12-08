@@ -3,6 +3,13 @@ import { exportStoredDatabase } from '@learning-hub/db/repos/database-transfer'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.export', 'row.read'],
+} as const
+
 const schema = z
   .object({
     viewId: entityId.optional(),
@@ -18,7 +25,9 @@ const EXPORT_TYPES = {
 } as const
 const EXPORT_EXTENSIONS = { csv: 'csv', markdown: 'md', json: 'json' } as const
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  // Bulk egress is a different risk from reading one row: a key that may read rows is not
+  // automatically allowed to take the whole database out as a file.
+  requirePrincipal(req, { capability: 'content.export' })
   const { id } = await ctx.params
   const params = new URL(req.url).searchParams
   params.delete('workspaceId')

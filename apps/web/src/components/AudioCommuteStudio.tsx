@@ -208,7 +208,10 @@ export function AudioCommuteStudio({
       recognition.interimResults = true
       // Hands-free answering is spoken in the interface language, so the recogniser follows it
       // (dictationLang), not a pinned 'en-US' that heard Arabic as English.
-      recognition.lang = dictationLang(locale, typeof navigator === 'undefined' ? 'en' : navigator.language)
+      recognition.lang = dictationLang(
+        locale,
+        typeof navigator === 'undefined' ? 'en' : navigator.language,
+      )
 
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
         let currentText = ''
@@ -576,5 +579,4 @@ export function AudioCommuteStudio({
       </div>
     </MotionSurface>
   )
-
 }

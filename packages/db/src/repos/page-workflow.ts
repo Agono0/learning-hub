@@ -368,6 +368,9 @@ export type VoteResult =
 export function voteReview(
   input: {
     workspaceId: string
+    /** The page the route was asked about. A review of another page is `not-found`, the same
+     *  answer an absent review gives, so the path id and the row it writes are the same page. */
+    pageId: string
     reviewId: string
     userId: string
     vote: 'approve' | 'changes'
@@ -383,6 +386,7 @@ export function voteReview(
       and(
         eq(pageApprovalRequests.id, input.reviewId),
         eq(pageApprovalRequests.workspaceId, input.workspaceId),
+        eq(pageApprovalRequests.pageId, input.pageId),
       ),
     )
     .get()
@@ -446,7 +450,7 @@ export function voteReview(
 
 /** The author cancels an open review (rule 8). The page goes back to draft if it still says in review. */
 export function cancelReview(
-  input: { workspaceId: string; reviewId: string; actorId: string; now?: number },
+  input: { workspaceId: string; pageId: string; reviewId: string; actorId: string; now?: number },
   db: Db = getDb(),
 ): { ok: true } | { ok: false; problem: 'not-found' | 'not-author' | 'closed' } {
   const review = db
@@ -456,6 +460,7 @@ export function cancelReview(
       and(
         eq(pageApprovalRequests.id, input.reviewId),
         eq(pageApprovalRequests.workspaceId, input.workspaceId),
+        eq(pageApprovalRequests.pageId, input.pageId),
       ),
     )
     .get()
@@ -490,9 +495,23 @@ export function cancelReview(
 
 /** A reviewer snoozes the reminder for one day (PGS-462 rule 4). */
 export function snoozeReview(
-  input: { workspaceId: string; reviewId: string; userId: string; now?: number },
+  input: { workspaceId: string; pageId: string; reviewId: string; userId: string; now?: number },
   db: Db = getDb(),
 ): boolean {
+  // The vote row is keyed by the review, so the review has to be this page's before the row is
+  // touched: without this read a person could snooze a review of a page the path never named.
+  const review = db
+    .select({ id: pageApprovalRequests.id })
+    .from(pageApprovalRequests)
+    .where(
+      and(
+        eq(pageApprovalRequests.id, input.reviewId),
+        eq(pageApprovalRequests.workspaceId, input.workspaceId),
+        eq(pageApprovalRequests.pageId, input.pageId),
+      ),
+    )
+    .get()
+  if (!review) return false
   const now = input.now ?? Date.now()
   const res = db
     .update(reviewVotes)

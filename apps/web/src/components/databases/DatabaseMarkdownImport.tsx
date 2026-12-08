@@ -186,7 +186,7 @@ export function DatabaseMarkdownImport({
               <p className="text-xs">{t('database.markdown.frontmatter')}</p>
             )}
             {preview.plan.issues.length > 0 && (
-              <ul className="list-disc ps-5 text-xs text-rose-800 dark:text-rose-200">
+              <ul className="list-disc ps-5 text-xs text-danger-text">
                 {preview.plan.issues.slice(0, 20).map((i, n) => (
                   <li key={n} className="break-words">
                     {i.file}:{' '}
@@ -215,7 +215,7 @@ export function DatabaseMarkdownImport({
         {message && (
           <p
             role={message.error ? 'alert' : 'status'}
-            className={`break-words ${message.error ? 'text-rose-800 dark:text-rose-200' : ''}`}
+            className={`break-words ${message.error ? 'text-danger-text' : ''}`}
           >
             {message.text}
           </p>

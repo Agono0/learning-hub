@@ -6,6 +6,9 @@ import { buildAnkiVersionRequest, type AnkiSyncMode } from '@learning-hub/core/a
 import { listAnkiMappings, upsertAnkiMapping } from '@learning-hub/db/repos/knowledge-graph'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
+
+export const access = { public: false, scope: 'workspace-member', capability: 'anki.sync' } as const
 
 const ankiActionSchema = z.object({
   action: z.enum(['test_connection', 'sync_card', 'list_mappings']),
@@ -26,7 +29,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'anki.sync' })
+  const principal = requirePrincipal(req, { capability: 'anki.sync' })
   const body = await readJson(req, ankiActionSchema)
 
   if (body.action === 'test_connection') {
@@ -44,6 +47,10 @@ export const POST = withRoute(async (req: Request) => {
     if (!body.cardId || !body.ankiNoteId) {
       return Response.json({ ok: false, error: 'cardId and ankiNoteId required' }, { status: 400 })
     }
+
+    // An Anki mapping is a write against the card it names, so the card is the caller's or the
+    // request is refused (#2421).
+    requireCardInWorkspace(body.cardId, principal.workspaceId)
 
     upsertAnkiMapping({
       cardId: body.cardId,

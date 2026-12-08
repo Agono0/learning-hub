@@ -17,6 +17,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['capture.read', 'capture.rules'],
+} as const
+
 const sourceSchema = z.object({
   kind: z.enum(['web', 'book', 'article', 'document']),
   title: z.string().min(1).max(400),

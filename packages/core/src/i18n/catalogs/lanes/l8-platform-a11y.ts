@@ -12,7 +12,7 @@ export const en: Record<string, string> = {
   'idle.later': 'Decide later',
   'idle.unknownGap':
     'The clock looked odd, so no idle time was counted. Your tracked time is unchanged.',
-  'idle.maxFocus': 'Idle detection is paused during a Max Focus session.',
+  'idle.maxFocus': 'Idle detection is paused during a locked session.',
   'update.fail.verification':
     'The update did not pass its safety check, so it was not installed. Your current version is untouched. Try again.',
   'update.fail.downgrade':
@@ -44,6 +44,7 @@ export const en: Record<string, string> = {
   'exam.profile.presetDisclaimer':
     'These are editable starting points, not official exam formats. Check your exam board’s current published rules before relying on the numbers.',
   'exam.profiles.questions': '{count, plural, one {# question} other {# questions}}',
+  'exam.profiles.questionsRange': '{min}-{max} questions',
   'exam.profiles.minutes': '{minutes} min',
   'exam.profiles.sections': '{count, plural, one {# section} other {# sections}}',
   'exam.profiles.edit': 'Edit',
@@ -224,6 +225,7 @@ export const en: Record<string, string> = {
   'exam.packs.offlineRefused': 'This paper does not allow offline runs.',
   'exam.packs.total': '{count, plural, one {# pack} other {# packs}}, {kb} KB in all',
   'exam.packs.offlineNote': 'Offline runs are self-reported practice, not verified sittings.',
+  'exam.packs.languageEnglish': 'English',
   'exam.error.name_missing': 'Both the English and the Arabic name are required.',
   'exam.error.no_sections': 'A paper needs at least one section.',
   'exam.error.section_id_missing': 'This section has no id.',
@@ -243,9 +245,11 @@ export const en: Record<string, string> = {
   'exam.error.points_invalid': 'Points per question must be above zero.',
   'exam.error.negative_invalid': 'The subtraction must be from {min} up to, not including, {max}.',
   'exam.error.weight_section_unknown': 'A weight names a section that does not exist ({id}).',
-  'exam.error.weights_not_normalized': 'Section weights add up to {sum}; they must add up to {target}.',
+  'exam.error.weights_not_normalized':
+    'Section weights add up to {sum}; they must add up to {target}.',
   'exam.error.pass_fraction_invalid': 'The pass mark must be between {min} and {max}.',
-  'exam.error.band_bounds_invalid': 'A band must run from {min} to {max} with its end above its start.',
+  'exam.error.band_bounds_invalid':
+    'A band must run from {min} to {max} with its end above its start.',
   'exam.error.band_name_missing': 'Every band needs both names.',
   'exam.error.band_overlap': 'Two bands overlap around {from}.',
   'exam.error.band_gap': 'A score near {from} falls in no band.',
@@ -370,7 +374,7 @@ export const en: Record<string, string> = {
   'exam.insights.drillFailed': 'The drill did not start. Try again.',
   'settings.motion.heading': 'Motion',
   'settings.motion.intro':
-    'Every animation the app uses, how long it runs, and what it becomes when you ask for less motion.',
+    'Every transition in the catalog, how long it runs, and what it becomes when you ask for less motion. The ambient scene has its own fades, pulse and drift, and they are not listed here.',
   'settings.motion.reducedLabel': 'Motion',
   'settings.motion.reducedHint':
     'Following the system takes the setting from your device; the durations below then assume motion is allowed.',
@@ -406,8 +410,8 @@ export const en: Record<string, string> = {
   'settings.motion.dismiss.escape': 'the escape key',
   'settings.motion.dismiss.gesture': 'a drag',
   'settings.motion.budgetOk':
-    'No transition runs longer than {max} ms, and every one has a reduced version.',
-  'settings.motion.budgetBad': 'Over the budget or missing a reduced version: {ids}',
+    'No transition in the catalog runs longer than {max} ms, and every one has a reduced version.',
+  'settings.motion.budgetBad': 'Over the catalog budget or missing a reduced version: {ids}',
   'settings.motion.noParallax': 'The app never uses parallax.',
   'note-graph.alt.title': 'Alternate routes',
   'note-graph.alt.hint':

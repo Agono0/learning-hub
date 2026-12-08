@@ -24,13 +24,13 @@ import { MoonStar } from 'lucide-react'
 import {
   afterAccept,
   afterOverride,
-  formatPlanClock,
   nightGuardDecision,
   scheduleForTomorrow,
   type NextCommitment,
   type NightGuardPrefs,
 } from '@learning-hub/core/planner/night-guard'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatAppClock } from '@/lib/format'
 import { Button } from '@/ui'
 import { hydratePlannerDay, readGuardPrefs, writeGuardPrefs } from '@/lib/planner-day'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -132,7 +132,7 @@ export function NightGuardSheet({
         {t('planner.day.guardTitle')}
       </h2>
       <p className="text-sm text-secondary">
-        {t('planner.day.guardBody', { time: decision.stopTime })}
+        {t('planner.day.guardBody', { time: formatAppClock(decision.stopMinute) })}
       </p>
       {decision.nextCommitment ? (
         <p className="text-xs text-secondary">
@@ -144,7 +144,7 @@ export function NightGuardSheet({
       ) : null}
       {moved ? (
         <p className="text-xs text-status-success-text">
-          {t('planner.day.guardMoved', { time: formatPlanClock(moved.startMinute) })}
+          {t('planner.day.guardMoved', { time: formatAppClock(moved.startMinute) })}
         </p>
       ) : null}
       {noRoom ? (

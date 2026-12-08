@@ -67,7 +67,7 @@ export function SharePreset(props: SharePresetProps) {
             onClick={toggle}
             disabled={busy}
             aria-pressed={shared}
-            className="rounded border border-gray-300 px-2 py-0.5 disabled:opacity-50 dark:border-gray-700"
+            className="rounded border border-neutral-300 px-2 py-0.5 disabled:opacity-50 dark:border-neutral-700"
           >
             {shared ? t('graph.share.unshare') : t('graph.share.to-workspace')}
           </button>
@@ -76,13 +76,13 @@ export function SharePreset(props: SharePresetProps) {
           <button
             type="button"
             onClick={copyLink}
-            className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+            className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
           >
             {copied ? t('graph.share.link-copied') : t('graph.share.copy-link')}
           </button>
         )}
         {copyFailed && (
-          <span role="alert" className="text-xs text-red-600 dark:text-red-400">
+          <span role="alert" className="text-xs text-danger-text">
             {t('graph.share.copy-failed')}
           </span>
         )}
@@ -90,19 +90,19 @@ export function SharePreset(props: SharePresetProps) {
           <button
             type="button"
             onClick={() => props.onCopyToMine()}
-            className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+            className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
           >
             {t('graph.share.copy-to-mine')}
           </button>
         )}
       </div>
       {shared && (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-neutral-500">
           {t('graph.share.owner-line', { owner: props.ownerName, updated: props.updatedAt })}
         </p>
       )}
       {shared && props.isOwner && (
-        <p className="mt-1 text-xs text-gray-500">{t('graph.share.readonly-note')}</p>
+        <p className="mt-1 text-xs text-neutral-500">{t('graph.share.readonly-note')}</p>
       )}
     </section>
   )

@@ -14,7 +14,7 @@
 import { type WrappedVaultKey } from '@learning-hub/core/private-vault/vault-key'
 import { apiSend } from '@/lib/transport'
 
-export const VAULT_DEVICE_KEY = 'lh.vault-epoch.device.v1'
+const VAULT_DEVICE_KEY = 'lh.vault-epoch.device.v1'
 
 /** A stable id for this install: random on first use, then the same value every time. */
 export function vaultDeviceId(storage: Storage): string {
@@ -34,9 +34,7 @@ export function vaultDeviceId(storage: Storage): string {
 export function revealFailureMessageKey(
   error: 'locked' | 'not_found' | 'wrap_older_than_content',
 ): string {
-  return error === 'wrap_older_than_content'
-    ? 'vaultepoch.reveal.behind'
-    : 'privatevault.error.locked'
+  return error === 'wrap_older_than_content' ? 'vaultepoch.reveal.behind' : 'secrets.error.locked'
 }
 
 /**

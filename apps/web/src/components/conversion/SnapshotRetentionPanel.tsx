@@ -49,10 +49,10 @@ export function formatBytes(bytes: number): string {
 function isSnapshotsView(value: SnapshotsView | undefined): value is SnapshotsView {
   return Boolean(
     value &&
-      value.setting &&
-      typeof value.setting.keepSource === 'boolean' &&
-      typeof value.explainerKey === 'string' &&
-      Array.isArray(value.items),
+    value.setting &&
+    typeof value.setting.keepSource === 'boolean' &&
+    typeof value.explainerKey === 'string' &&
+    Array.isArray(value.items),
   )
 }
 
@@ -68,14 +68,14 @@ export function SnapshotRetentionPanel({ workspaceId }: { workspaceId?: string }
     mutationFn: (keepSource: boolean) =>
       apiSend('/api/snapshots', 'POST', { action: 'set-keep', keepSource }),
     onSuccess: () => void query.refetch(),
-    onError: (err) => reportWriteFailure(err, 'that retention setting'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.retentionSetting'),
   })
 
   const remove = useMutation({
     mutationFn: (captureId: number) =>
       apiSend('/api/snapshots', 'POST', { action: 'delete', captureId }),
     onSuccess: () => void query.refetch(),
-    onError: (err) => reportWriteFailure(err, 'that capture delete'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.captureDelete'),
   })
 
   if (query.isLoading) return <Skeleton className="h-20 w-full" />

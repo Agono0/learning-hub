@@ -28,6 +28,12 @@ import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /**
  * The row as the admin table needs it. `title` and `version` arrive with migration 538 on the
  * community-items lane; until that lands the fallback below is the same one `itemTitle()` will own,

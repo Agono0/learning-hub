@@ -1,0 +1,27 @@
+{
+  "/api/focus/allowlists": {
+    "ok": true,
+    "allowlists": [
+      {
+        "id": 1,
+        "name": "دراسة",
+        "domains": ["github.com", "stackoverflow.com", "developer.mozilla.org"],
+        "apps": ["Code.exe"],
+        "isDefault": true
+      },
+      { "id": 2, "name": "صارم", "domains": ["docs.google.com"], "apps": [], "isDefault": false }
+    ]
+  },
+  "/api/focus/max": { "ok": true, "lock": null },
+  "/api/focus": { "ok": true, "sessions": [], "lock": null },
+  "/api/focus/bridge": { "ok": true, "bridge": null, "connected": false },
+  "/api/distractions": {
+    "ok": true,
+    "distractions": [
+      { "id": 1, "kind": "domain", "value": "youtube.com" },
+      { "id": 2, "kind": "app", "value": "Slack.exe" }
+    ]
+  },
+  "/api/onboarding/detox": { "ok": true, "state": {}, "steps": [] },
+  "/api/planner/blocks": { "ok": true, "blocks": [] }
+}

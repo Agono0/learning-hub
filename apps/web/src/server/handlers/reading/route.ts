@@ -7,11 +7,11 @@ import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core/ingest'
 import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
-import { countWords } from '@learning-hub/core/word-count'
 import {
   createSource,
   deleteSource,
   listSourceLibrary,
+  listSourceShelf,
   listSources,
 } from '@learning-hub/db/repos/reading'
 import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
@@ -23,6 +23,12 @@ import { sourcesWorkspace } from './_workspace'
 import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.delete', 'content.read'],
+} as const
 
 /** Upload cap per file, matching the 50 MB apkg import contract. */
 const MAX_UPLOAD_MB = 50
@@ -51,8 +57,11 @@ const libraryQuerySchema = z.object({
   fields: z.enum(['full', 'lean']).default('full'),
 })
 
-/** One shelf row: everything the studio draws, and the length it would otherwise count itself. */
-function leanSource(row: ReturnType<typeof listSourceLibrary>['sources'][number]) {
+/**
+ * One shelf row: everything the studio draws, and the length the database already stores. The body is
+ * not in this projection at all (`listSourceShelf`), so nothing here can count it (#5806).
+ */
+function leanSource(row: ReturnType<typeof listSourceShelf>['sources'][number]) {
   return {
     id: row.id,
     kind: row.kind,
@@ -64,7 +73,7 @@ function leanSource(row: ReturnType<typeof listSourceLibrary>['sources'][number]
     status: row.status,
     addedAt: row.addedAt,
     lastReadAt: row.lastReadAt,
-    wordCount: countWords(row.content ?? ''),
+    wordCount: row.wordCount ?? 0,
   }
 }
 export const GET = withRoute(async (req: Request) => {
@@ -83,9 +92,18 @@ export const GET = withRoute(async (req: Request) => {
       'invalid_query',
     )
   const { q, fields, ...scope } = parsed.data
+  if (fields === 'lean') {
+    // The shelf path never reads a body: the projection carries the stored count instead (#5806).
+    const shelf = listSourceShelf({ workspaceId, ...scope, query: q })
+    return Response.json({
+      ...shelf,
+      sources: shelf.sources.map(leanSource),
+      scope: { query: q, kind: scope.kind, status: scope.status },
+    })
+  }
   const library = listSourceLibrary({ workspaceId, ...scope, query: q })
   return Response.json({
-    ...(fields === 'lean' ? { ...library, sources: library.sources.map(leanSource) } : library),
+    ...library,
     scope: { query: q, kind: scope.kind, status: scope.status },
   })
 })

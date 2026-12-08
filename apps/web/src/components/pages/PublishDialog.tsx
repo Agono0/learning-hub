@@ -14,6 +14,7 @@ import { pagesRequest } from '@/lib/pages-api'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { FocusTrap } from '@/ui/FocusTrap'
 import './pages-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export type PublishStatus = 'off' | 'live' | 'gone'
 
@@ -95,7 +96,7 @@ export function PublishedBadge({
   status?: Exclude<PublishStatus, 'off'>
 }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300">
+    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-status-success-text">
       <span aria-hidden>●</span>
       {/* Both branches are literals, so each is written as its own call: a key chosen inside a
           ternary is invisible to the subset generator, which then drops it and paints the raw
@@ -163,7 +164,7 @@ export function PublishControl({
       >
         {needsShare ? t('publish.shareFirst') : t('publish.open')}
         {badge ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-status-success-text">
             <span aria-hidden>●</span>
             {t(badge)}
           </span>
@@ -452,7 +453,7 @@ export function PublishDialog({
 
                 <label className="block text-sm font-medium">
                   {t('publish.expiry')}
-                  <input
+                  <TemporalInput
                     type="date"
                     dir="ltr"
                     value={expiry}

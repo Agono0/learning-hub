@@ -159,22 +159,47 @@ describe('the two numbers the screen states', () => {
 describe('what the conversion report says about the source', () => {
   it('names the days left when a snapshot exists and a countdown is needed', () => {
     expect(
-      snapshotReportKey({ hasSnapshot: true, daysLeft: 12, state: 'degraded', settingEnabled: false }),
+      snapshotReportKey({
+        hasSnapshot: true,
+        daysLeft: 12,
+        state: 'degraded',
+        settingEnabled: false,
+      }),
     ).toBe('s6l.snapshot.keptDaysLeft')
     expect(
-      snapshotReportKey({ hasSnapshot: true, daysLeft: null, state: 'degraded', settingEnabled: false }),
+      snapshotReportKey({
+        hasSnapshot: true,
+        daysLeft: null,
+        state: 'degraded',
+        settingEnabled: false,
+      }),
     ).toBe('s6l.snapshot.kept')
   })
 
   it('never offers a source it did not keep', () => {
     expect(
-      snapshotReportKey({ hasSnapshot: false, daysLeft: null, state: 'lossy', settingEnabled: false }),
+      snapshotReportKey({
+        hasSnapshot: false,
+        daysLeft: null,
+        state: 'lossy',
+        settingEnabled: false,
+      }),
     ).toBe('s6l.snapshot.notKeptOff')
     expect(
-      snapshotReportKey({ hasSnapshot: false, daysLeft: null, state: 'clean', settingEnabled: true }),
+      snapshotReportKey({
+        hasSnapshot: false,
+        daysLeft: null,
+        state: 'clean',
+        settingEnabled: true,
+      }),
     ).toBe('s6l.snapshot.notKeptClean')
     expect(
-      snapshotReportKey({ hasSnapshot: false, daysLeft: null, state: 'degraded', settingEnabled: false }),
+      snapshotReportKey({
+        hasSnapshot: false,
+        daysLeft: null,
+        state: 'degraded',
+        settingEnabled: false,
+      }),
     ).toBe('s6l.snapshot.notKeptGone')
   })
 })

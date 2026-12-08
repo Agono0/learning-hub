@@ -19,6 +19,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '../../errors'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 type Ctx = { params: Promise<{ id: string }> }
 
 const reason = z.enum(STUDY_CORRECTION_REASONS)

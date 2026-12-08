@@ -106,7 +106,11 @@ describe('reused', () => {
     expect(second.flags.filter((f) => f.reason === 'reused')).toHaveLength(2)
 
     // The group the person did accept stays quiet on the next run of the same list.
-    const again = await runHealthCheck({ items: firstPaste, nowMs: NOW, acceptedGroupKeys: accepted })
+    const again = await runHealthCheck({
+      items: firstPaste,
+      nowMs: NOW,
+      acceptedGroupKeys: accepted,
+    })
     expect(again.flags.filter((f) => f.reason === 'reused')).toHaveLength(0)
   })
 

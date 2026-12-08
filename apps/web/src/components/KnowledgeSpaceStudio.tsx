@@ -13,7 +13,10 @@
 
 import React, { useEffect, useState, useTransition } from 'react'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { baseStateCount, closureRows } from '@/components/knowledge-space-closure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import { formatPercent } from '@learning-hub/core/i18n/index'
 import type {
   AdaptiveAssessmentSession,
   KnowledgeStructure,
@@ -37,12 +40,19 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 
 type StudioTab =
   'adaptive_assessment' | 'prerequisite_graph' | 'state_lattice' | 'fsrs_deck' | 'curriculum_audit'
 
 export function KnowledgeSpaceStudio() {
-  const { t } = useAppTranslator()
+  const { t, locale } = useAppTranslator()
+  // A percentage is the formatter's job, not the template's (#6951): the sign follows the reader's
+  // numerals setting, and formatPercent keeps the digits and the sign in one isolated run itself, so
+  // a template that typed the sign was deciding it for the reader instead.
+  const numerals = useStoredSetting<string>('language.numerals')
+  const percent = (fraction: number) =>
+    formatPercent(fraction, locale, { fractionDigits: 0 }, numerals)
   const [activeTab, setActiveTab] = useState<StudioTab>('adaptive_assessment')
   const [spaces, setSpaces] = useState<KnowledgeStructure[]>([])
   const [selectedDomainId, setSelectedDomainId] = useState<string>('elementary-algebra')
@@ -125,6 +135,8 @@ export function KnowledgeSpaceStudio() {
   }
 
   const activeStructure = spaces.find((s) => s.domainId === selectedDomainId) || spaces[0]
+  // What learning one more item actually gives the learner: the closure of their state plus it.
+  const nextStepRows = closureRows(activeStructure, session?.mostLikelyStateId)
   const currentItem = activeStructure?.domainItems?.find(
     (i) => i.id === session?.nextSuggestedItemId,
   )
@@ -136,8 +148,8 @@ export function KnowledgeSpaceStudio() {
     setFeedback({
       isCorrect,
       text: isCorrect
-        ? `Correct! Response Bayesian likelihood applied. Slip parameter β = ${currentItem.slipProbability}.`
-        : `Incorrect. Guess parameter η = ${currentItem.guessProbability}. Updating state distribution.`,
+        ? t('s4m.knownspace.48', { slip: currentItem.slipProbability })
+        : t('s4m.knownspace.49', { guess: currentItem.guessProbability }),
     })
 
     startTransition(async () => {
@@ -217,7 +229,7 @@ export function KnowledgeSpaceStudio() {
       <div className="panel-inset flex flex-wrap items-center justify-between gap-3 p-3">
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            Select Domain:
+            {t('s4m.knownspace.01')}
           </span>
           <div className="flex flex-wrap gap-2">
             {spaces.map((sp) => (
@@ -242,7 +254,7 @@ export function KnowledgeSpaceStudio() {
           className="min-h-[44px] flex items-center gap-1.5"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          Reset Adaptive Assessment
+          {t('s4m.knownspace.02')}
         </Button>
       </div>
 
@@ -257,8 +269,8 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <Activity className="w-4 h-4 text-teal-600" aria-hidden="true" />
-            1. Adaptive Assessment
+            <Activity className="w-4 h-4 text-status-success-text" aria-hidden="true" />
+            {t('s4m.knownspace.03')}
           </span>
         </button>
 
@@ -272,7 +284,7 @@ export function KnowledgeSpaceStudio() {
         >
           <span className="flex items-center justify-center gap-1.5">
             <GitBranch className="w-4 h-4 text-ac-text" aria-hidden="true" />
-            2. Prerequisite Graph
+            {t('s4m.knownspace.04')}
           </span>
         </button>
 
@@ -285,8 +297,8 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <Layers className="w-4 h-4 text-amber-600" aria-hidden="true" />
-            3. State Lattice & Paths
+            <Layers className="w-4 h-4 text-status-warning-text" aria-hidden="true" />
+            {t('s4m.knownspace.05')}
           </span>
         </button>
 
@@ -299,8 +311,8 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-            4. FSRS-6 Calibrated Deck ({deck.length})
+            <Sparkles className="w-4 h-4 text-status-success-text" aria-hidden="true" />
+            {t('s4m.knownspace.06', { total: deck.length ?? 0 })}
           </span>
         </button>
 
@@ -313,8 +325,8 @@ export function KnowledgeSpaceStudio() {
           }`}
         >
           <span className="flex items-center justify-center gap-1.5">
-            <BookOpen className="w-4 h-4 text-rose-600" aria-hidden="true" />
-            5. Curriculum Ingestion
+            <BookOpen className="w-4 h-4 text-danger-text" aria-hidden="true" />
+            {t('s4m.knownspace.07')}
           </span>
         </button>
       </div>
@@ -327,40 +339,36 @@ export function KnowledgeSpaceStudio() {
             <Panel className="p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-mono text-xs font-semibold">
-                    PROBE {session?.step ? session.step + 1 : 1}
+                  <span className="px-2.5 py-1 rounded bg-teal-100 dark:bg-teal-950 text-status-success-text font-mono text-xs font-semibold">
+                    {t('s4m.knownspace.08')} {session?.step ? session.step + 1 : 1}
                   </span>
                   <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                    {currentItem?.title ?? 'Adaptive Probe'}
+                    {currentItem?.title ?? t('s4m.knownspace.09')}
                   </h4>
                 </div>
                 <div className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Optimal Half-Split Target
+                  {t('s4m.knownspace.10')}
                 </div>
               </div>
 
               {session?.isTerminated ? (
                 <div className="p-6 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 space-y-3">
-                  <div className="flex items-center gap-2 text-teal-800 dark:text-teal-200 font-semibold text-lg">
-                    <CheckCircle2 className="w-5 h-5 text-teal-600" />
-                    Knowledge State Assessment Complete!
+                  <div className="flex items-center gap-2 text-status-success-text font-semibold text-lg">
+                    <CheckCircle2 className="w-5 h-5 text-status-success-text" />
+                    {t('s4m.knownspace.11')}
                   </div>
-                  <p className="text-sm text-teal-900 dark:text-teal-300">
-                    Belief distribution has converged to state{' '}
+                  <p className="text-sm text-status-success-text">
+                    {t('s4m.knownspace.12')}{' '}
                     <strong>
                       {diagnosis?.diagnosedState.stateId === '∅'
-                        ? '∅ (Empty Base)'
+                        ? t('s4m.knownspace.22')
                         : diagnosis?.diagnosedState.stateId}
                     </strong>{' '}
-                    with{' '}
-                    <strong>
-                      {Math.round((session?.confidence ?? 0.85) * 100)}% Bayesian confidence
-                    </strong>
-                    .
+                    {t('s4m.knownspace.13', { percent: percent(session?.confidence ?? 0.85) })}.
                   </p>
                   <div className="pt-2">
                     <Button onClick={() => setActiveTab('fsrs_deck')}>
-                      Inspect Generated FSRS-6 Flashcards
+                      {t('s4m.knownspace.14')}
                     </Button>
                   </div>
                 </div>
@@ -373,7 +381,7 @@ export function KnowledgeSpaceStudio() {
                   {currentItem.options && currentItem.options.length > 0 ? (
                     <div className="space-y-2">
                       <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider">
-                        Select Best Answer:
+                        {t('s4m.knownspace.15')}
                       </span>
                       {currentItem.options.map((opt, idx) => (
                         <button
@@ -381,8 +389,8 @@ export function KnowledgeSpaceStudio() {
                           onClick={() => setSelectedOption(idx)}
                           className={`min-h-[44px] w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                             selectedOption === idx
-                              ? 'border-teal-500 bg-teal-50/70 dark:bg-teal-950/40 font-medium text-teal-900 dark:text-teal-100'
-                              : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700/60'
+                              ? 'border-teal-500 bg-teal-50/70 dark:bg-teal-950/40 font-medium text-status-success-text'
+                              : 'border-neutral-200 dark:border-neutral-700 bg-(--glass-bg) dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700/60'
                           }`}
                         >
                           <span className="inline-block w-6 font-mono text-neutral-400">
@@ -402,7 +410,7 @@ export function KnowledgeSpaceStudio() {
                           }}
                           className="min-h-[44px] w-full"
                         >
-                          Submit Answer Choice
+                          {t('s4m.knownspace.16')}
                         </Button>
                       </div>
                     </div>
@@ -414,7 +422,8 @@ export function KnowledgeSpaceStudio() {
                         onClick={() => handleResponseSubmit(true)}
                         className="min-h-[44px] flex-1 flex items-center justify-center gap-2"
                       >
-                        <CheckCircle2 className="w-4 h-4" />I Solved It Correctly
+                        <CheckCircle2 className="w-4 h-4" />
+                        {t('s4m.knownspace.17')}
                       </Button>
                       {/* Admitting a miss is not a threat and must not look like one: this is a
                           person telling a spaced-repetition system the truth, and the answer feeds
@@ -425,7 +434,8 @@ export function KnowledgeSpaceStudio() {
                         onClick={() => handleResponseSubmit(false)}
                         className="min-h-[44px] flex-1 flex items-center justify-center gap-2"
                       >
-                        <XCircle className="w-4 h-4" />I Missed / Skipped It
+                        <XCircle className="w-4 h-4" />
+                        {t('s4m.knownspace.18')}
                       </Button>
                     </div>
                   )}
@@ -434,8 +444,8 @@ export function KnowledgeSpaceStudio() {
                     <div
                       className={`p-3 rounded-lg text-xs leading-relaxed ${
                         feedback.isCorrect
-                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
-                          : 'bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 text-status-success-text border border-emerald-200 dark:border-emerald-800'
+                          : 'bg-amber-50 dark:bg-amber-950/30 text-status-warning-text border border-amber-200 dark:border-amber-800'
                       }`}
                     >
                       {feedback.text}
@@ -450,11 +460,11 @@ export function KnowledgeSpaceStudio() {
           <div className="space-y-4">
             <Panel className="p-4 space-y-3">
               <h4 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-teal-600" />
-                State Belief Distribution
+                <Target className="w-4 h-4 text-status-success-text" />
+                {t('s4m.knownspace.19')}
               </h4>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Markovian posterior mass across valid states K ∈ K:
+                {t('s4m.knownspace.20')}
               </p>
 
               <div className="space-y-2 max-h-72 overflow-y-auto pe-1">
@@ -474,9 +484,9 @@ export function KnowledgeSpaceStudio() {
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-mono truncate max-w-[150px]">
-                          {st.stateId === '∅' ? '∅ (Empty)' : st.stateId}
+                          {st.stateId === '∅' ? t('s4m.knownspace.21') : st.stateId}
                         </span>
-                        <span className="font-semibold text-teal-700 dark:text-teal-300">
+                        <span className="font-semibold text-status-success-text">
                           {pct}%
                         </span>
                       </div>
@@ -496,13 +506,11 @@ export function KnowledgeSpaceStudio() {
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                Surmise Prerequisite Graph & Covers
+                {t('s4m.knownspace.24')}
               </h4>
-              <p className="text-xs text-neutral-500">
-                Quasi-order relations p ≤ q (Birkhoff 1937 down-set representation)
-              </p>
+              <p className="text-xs text-neutral-500">{t('s4m.knownspace.25')}</p>
             </div>
-            <Badge tone="accent">Acyclic Cover DAG</Badge>
+            <Badge tone="accent">{t('s4m.knownspace.26')}</Badge>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -513,22 +521,22 @@ export function KnowledgeSpaceStudio() {
                     {item.title}
                   </h5>
                   <Badge tone={item.difficulty > 0.6 ? 'warning' : 'neutral'}>
-                    Diff: {item.difficulty}
+                    {t('s4m.knownspace.27', { value: item.difficulty })}
                   </Badge>
                 </div>
                 <p className="text-xs text-neutral-600 dark:text-neutral-300">{item.description}</p>
 
                 <div className="pt-2 border-t border-neutral-200/60 dark:border-neutral-700 text-xs space-y-1">
                   <div>
-                    <span className="font-medium text-neutral-500">Direct Prerequisites: </span>
-                    <span className="text-teal-700 dark:text-teal-400">
+                    <span className="font-medium text-neutral-500">{t('s4m.knownspace.28')} </span>
+                    <span className="text-status-success-text">
                       {item.skillsRequired.length > 0
                         ? item.skillsRequired.join(', ')
-                        : 'None (Foundational)'}
+                        : t('s4m.knownspace.23')}
                     </span>
                   </div>
                   <div>
-                    <span className="font-medium text-neutral-500">Slip / Guess: </span>
+                    <span className="font-medium text-neutral-500">{t('s4m.knownspace.29')} </span>
                     <span>
                       β = {item.slipProbability} | η = {item.guessProbability}
                     </span>
@@ -546,25 +554,27 @@ export function KnowledgeSpaceStudio() {
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                Well-Graded Learning Space Lattices
+                {t('s4m.knownspace.30')}
               </h4>
               <p className="text-xs text-neutral-500">
-                {activeStructure?.states?.length ?? 0} valid states • Closed under union &
-                intersection
+                {t('s4m.knownspace.31', { total: activeStructure?.states?.length ?? 0 })}
+              </p>
+              <p className="text-xs text-neutral-500">
+                {t('s4m.knownspace.52', { count: baseStateCount(activeStructure) })}
               </p>
             </div>
-            <Badge tone="success">Well-Graded: True</Badge>
+            <Badge tone="success">{t('s4m.knownspace.32')}</Badge>
           </div>
 
           <div className="scroll-x">
             <table className="w-full text-start text-xs border-collapse">
               <thead>
                 <tr className="border-b border-neutral-200 dark:border-neutral-700 text-neutral-500 uppercase font-semibold">
-                  <th className="py-2.5 px-3">State ID</th>
-                  <th className="py-2.5 px-3">Level |K|</th>
-                  <th className="py-2.5 px-3">Inner Fringe K⁻</th>
-                  <th className="py-2.5 px-3">Outer Fringe K⁺ (ZPD)</th>
-                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3">{t('s4m.knownspace.33')}</th>
+                  <th className="py-2.5 px-3">{t('s4m.knownspace.34')}</th>
+                  <th className="py-2.5 px-3">{t('s4m.knownspace.35')}</th>
+                  <th className="py-2.5 px-3">{t('s4m.knownspace.36')}</th>
+                  <th className="py-2.5 px-3">{t('s4m.knownspace.37')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200/60 dark:divide-neutral-800">
@@ -576,13 +586,13 @@ export function KnowledgeSpaceStudio() {
                       className={isCurrent ? 'bg-teal-50/50 dark:bg-teal-950/30 font-semibold' : ''}
                     >
                       <td className="py-2.5 px-3 font-mono">
-                        {st.stateId === '∅' ? '∅ (Empty Base)' : st.stateId}
+                        {st.stateId === '∅' ? t('s4m.knownspace.22') : st.stateId}
                       </td>
                       <td className="py-2.5 px-3">{st.level}</td>
-                      <td className="py-2.5 px-3 text-emerald-700 dark:text-emerald-400">
+                      <td className="py-2.5 px-3 text-status-success-text">
                         {st.itemIds.slice(0, 2).join(', ') || '∅'}
                       </td>
-                      <td className="py-2.5 px-3 text-teal-700 dark:text-teal-400 font-medium">
+                      <td className="py-2.5 px-3 text-status-success-text font-medium">
                         {(activeStructure?.domainItems ?? [])
                           .filter((i) => !st.itemIds.includes(i.id))
                           .slice(0, 2)
@@ -591,9 +601,9 @@ export function KnowledgeSpaceStudio() {
                       </td>
                       <td className="py-2.5 px-3">
                         {isCurrent ? (
-                          <Badge tone="accent">Current Diagnosed State</Badge>
+                          <Badge tone="accent">{t('s4m.knownspace.38')}</Badge>
                         ) : (
-                          <span className="text-neutral-400">Available</span>
+                          <span className="text-neutral-400">{t('s4m.knownspace.39')}</span>
                         )}
                       </td>
                     </tr>
@@ -602,6 +612,27 @@ export function KnowledgeSpaceStudio() {
               </tbody>
             </table>
           </div>
+
+          {nextStepRows.length > 0 && (
+            <div className="panel-inset p-4 space-y-2">
+              <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                {t('s4m.knownspace.50')}
+              </p>
+              <ul className="space-y-1.5">
+                {nextStepRows.map((row) => (
+                  <li key={row.itemId} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono text-status-success-text">{row.itemId}</span>
+                    <span className="text-neutral-500">
+                      {t('s4m.knownspace.51', { state: row.stateId })}
+                    </span>
+                    <span className="text-neutral-400">
+                      {t('s4m.knownspace.34')} {row.level}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Panel>
       )}
 
@@ -611,13 +642,10 @@ export function KnowledgeSpaceStudio() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-emerald-600" />
-                Calibrated FSRS-6 Review Deck ({deck.length} Cards)
+                <Sparkles className="w-5 h-5 text-status-success-text" />
+                {t('s4m.knownspace.40', { total: deck.length ?? 0 })}
               </h4>
-              <p className="text-xs text-neutral-500">
-                Initial stability S₀ & difficulty D₀ calculated from prerequisite depth & fringe
-                position
-              </p>
+              <p className="text-xs text-neutral-500">{t('s4m.knownspace.41')}</p>
             </div>
             <Button
               onClick={exportDeck}
@@ -625,7 +653,7 @@ export function KnowledgeSpaceStudio() {
               className="min-h-[44px] flex items-center gap-1.5"
             >
               <Download className="w-4 h-4" />
-              Export Deck
+              {t('s4m.knownspace.42')}
             </Button>
           </div>
 
@@ -670,24 +698,18 @@ export function KnowledgeSpaceStudio() {
           <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
             <div>
               <h4 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                Curriculum Ingestion & Well-Graded Learning Space Audit
+                {t('s4m.knownspace.43')}
               </h4>
-              <p className="text-xs text-neutral-500">
-                Audits curriculum DAGs for dead-end cycles, bottleneck lessons, and well-graded
-                gradations
-              </p>
+              <p className="text-xs text-neutral-500">{t('s4m.knownspace.44')}</p>
             </div>
-            <Badge tone="accent">LHCF Contract</Badge>
+            <Badge tone="accent">{t('s4m.knownspace.45')}</Badge>
           </div>
 
           <div className="p-4 rounded-xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200 dark:border-teal-800 space-y-2 text-xs">
-            <div className="font-semibold text-teal-900 dark:text-teal-200 text-sm">
-              Curriculum Audit Status: 100% Well-Graded
+            <div className="font-semibold text-status-success-text text-sm">
+              {t('s4m.knownspace.46', { percent: percent(1) })}
             </div>
-            <p className="text-teal-800 dark:text-teal-300">
-              The curriculum graph satisfies Jordan-Hölder learning paths with zero circular
-              dead-ends. Every lesson can be reached via incremental single-skill steps.
-            </p>
+            <p className="text-status-success-text">{t('s4m.knownspace.47')}</p>
           </div>
         </Panel>
       )}

@@ -66,4 +66,15 @@ describe('334 weakness snapshots', () => {
     expect(s.totalCards).toBe(10)
     expect(repo.listSnapshots('owner-a', 100000, { db }).length).toBeLessThanOrEqual(repo.MAX_LIST)
   })
+
+  // #8234: a count with no scope in it cannot be read back, so the row says which workspace the card
+  // counts measured. null is the install's own curriculum, which is what every older row meant.
+  it('records the workspace the card counts were taken over', () => {
+    const s = repo.recordSnapshot('owner-a', counts({ workspaceId: 'ws-1' }), { db, now: day1 })
+    expect(s.workspaceId).toBe('ws-1')
+    expect(repo.getSnapshot('owner-a', '2026-12-01', { db })?.workspaceId).toBe('ws-1')
+    const later = repo.recordSnapshot('owner-a', counts({ workspaceId: null }), { db, now: day1Later })
+    expect(later.workspaceId).toBeNull()
+    expect(repo.listSnapshots('owner-a', 10, { db })).toHaveLength(1)
+  })
 })

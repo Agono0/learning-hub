@@ -10,15 +10,19 @@
  * Validation problems are a normal 200 response with `ok: false` and
  * path-addressed `errors` (they are the learner's to fix, not a server error).
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { LHCF_MAX_SOURCE_CHARS, lhcfStats, parseCurriculum } from '@learning-hub/core/curriculum'
 import { importDependencyReport } from '@learning-hub/core/courses'
 import { importCurriculum } from '@learning-hub/db/repos/curriculum'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
 
 /** At most 4 UTF-8 bytes per source character, plus the other fields. */
 const MAX_IMPORT_BODY_BYTES = LHCF_MAX_SOURCE_CHARS * 4 + 4096
@@ -47,19 +51,27 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   const { course } = parsed
+  const scope = writeScope(principal)
+  // The preview answers the same question the import does, in the same workspace: a slug another
+  // workspace holds is new here, because the upsert below creates it here. Scoping only the import
+  // and not the preview made `updatesExisting` an existence oracle over other workspaces' addresses
+  // (#7595), and it described this workspace's import wrongly at the same time.
   const existing = db
     .select({ id: courses.id })
     .from(courses)
-    .where(eq(courses.slug, course.slug))
+    .where(and(eq(courses.slug, course.slug), inCurriculumWorkspace(courses.workspaceId, scope.workspaceId)))
     .get()
   // LMS-213: a document may name prerequisite courses it needs. Whatever the app does not have
   // is reported by kind and name, and the course imports as a draft whose publish is refused
   // until the author links it. No placeholder course is ever created. Bank references resolve
   // once the question bank tables land (LMS-210); until then every bank name counts as unknown
   // and its exercises are copied from the document, which never blocks publishing.
+  // Only the caller's own courses can satisfy a prerequisite: an install-wide set would let a
+  // document link to a course the caller cannot see.
   const knownSlugs = db
     .select({ slug: courses.slug })
     .from(courses)
+    .where(inCurriculumWorkspace(courses.workspaceId, scope.workspaceId))
     .all()
     .map((r) => r.slug)
     .filter((slug): slug is string => Boolean(slug))
@@ -88,6 +100,6 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.dryRun) return Response.json(common)
-  const report = importCurriculum({ workspaceId: null }, course, undefined, principal.actorId)
+  const report = importCurriculum(scope, course, undefined, principal.actorId)
   return Response.json({ ...common, report, dependencies })
 })

@@ -1,6 +1,6 @@
 'use client'
 
-import { formatAppPercent } from '@/lib/format'
+import { formatAppClock, formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 import { useQuery } from '@tanstack/react-query'
@@ -116,7 +116,7 @@ function bestHoursSentence(t: T, hours: { hour: number; correctPct: number | nul
   if (eligible.length === 0) {
     return t('s4.el.analytics.bestHours.insufficient', { n: 10 })
   }
-  const fmt = (h: number) => `${String(h).padStart(2, '0')}:00`
+  const fmt = (h: number) => formatAppClock(h * 60)
   const win = (h: number) => `${fmt(h)}–${fmt((h + 1) % 24)}`
   const best = eligible.reduce((a, b) => (b.correctPct > a.correctPct ? b : a))
   const worst = eligible.reduce((a, b) => (b.correctPct < a.correctPct ? b : a))
@@ -349,7 +349,7 @@ export default function AnalyticsPage() {
 
         {/* Visual Reliability Diagram (SVG: Expected vs Empirical Accuracy) */}
         {d && (d.calibration ?? []).some((c) => c.actual != null) && (
-          <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
+          <div className="rounded-xl border border-(--glass-border) bg-(--glass-bg) p-4 space-y-2">
             <div className="flex items-center justify-between text-xs text-faint">
               <span>{t('s4.el.analytics.calibration.curve')}</span>
               <span className="text-xs text-tertiary">{t('s4.el.analytics.calibration.axes')}</span>
@@ -560,8 +560,8 @@ export default function AnalyticsPage() {
                 className="group relative flex-1"
                 title={t('s4.el.analytics.leaks.cell', {
                   date: l.date,
-                  leaks: l.leaks,
-                  sessions: l.sessions,
+                  leaks: l.leaks ?? 0,
+                  sessions: l.sessions ?? 0,
                 })}
               >
                 <div
@@ -574,7 +574,11 @@ export default function AnalyticsPage() {
         )}
         {d?.focusLeakTrend.slice(-3).map((l) => (
           <p key={l.date} className="text-xs text-tertiary">
-            {t('s4.el.analytics.leaks.row', { date: l.date, leaks: l.leaks, sessions: l.sessions })}
+            {t('s4.el.analytics.leaks.row', {
+              date: l.date,
+              leaks: l.leaks ?? 0,
+              sessions: l.sessions ?? 0,
+            })}
             {l.avgPerSession != null
               ? ` ${t('s4.el.analytics.leaks.rowAvg', { avg: l.avgPerSession })}`
               : ''}

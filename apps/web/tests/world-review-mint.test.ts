@@ -17,6 +17,7 @@ import { getDb } from '@learning-hub/db/client'
 import { revlog } from '@learning-hub/db/schema/01-content'
 import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-review-mint-')), 'r.db')
 const SECRET = 'test-focus-ledger-secret'
@@ -83,7 +84,7 @@ const mintReview = async (body: Record<string, unknown>): Promise<{ status: numb
 describe('the review mint pays the review row once', () => {
   it('pays what the row says, not what the request says', async () => {
     const revlogId = recordReview({ rating: 2, timeMs: 5000 })
-    const before = M.db.getCoinBalance()
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
     const res = await mintReview({
       cardId: getDb().select().from(revlog).where(eq(revlog.id, revlogId)).get()!.cardId,
       revlogId,
@@ -100,14 +101,14 @@ describe('the review mint pays the review row once', () => {
   it('pays once when two requests arrive together', async () => {
     const revlogId = recordReview({ rating: 4, timeMs: 5000 })
     const row = getDb().select().from(revlog).where(eq(revlog.id, revlogId)).get()!
-    const before = M.db.getCoinBalance()
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
     const [a, b] = await Promise.all([
       mintReview({ cardId: row.cardId, revlogId }),
       mintReview({ cardId: row.cardId, revlogId }),
     ])
     const credited = (a.body.coinsAwarded ?? 0) + (b.body.coinsAwarded ?? 0)
     expect(credited).toBe(3)
-    expect(M.db.getCoinBalance()).toBe(before + 3)
+    expect(M.db.getCoinBalance(LOCAL_LEARNER)).toBe(before + 3)
     const ledgerRows = getDb()
       .select()
       .from(M.db.studyCoinLedger)
@@ -134,12 +135,12 @@ describe('the review mint pays the review row once', () => {
   it('refuses and records when there is no signing key', async () => {
     const revlogId = recordReview({ rating: 4 })
     const row = getDb().select().from(revlog).where(eq(revlog.id, revlogId)).get()!
-    const before = M.db.getCoinBalance()
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
     delete process.env.FOCUS_LEDGER_SECRET
     try {
       const res = await mintReview({ cardId: row.cardId, revlogId })
       expect(res.status).toBe(503)
-      expect(M.db.getCoinBalance()).toBe(before)
+      expect(M.db.getCoinBalance(LOCAL_LEARNER)).toBe(before)
     } finally {
       process.env.FOCUS_LEDGER_SECRET = SECRET
     }
@@ -194,10 +195,37 @@ describe('the export checks both kinds of link', () => {
   })
 
   it('still verifies a bare-hash row written before links existed', async () => {
-    M.db.recordCoinTransaction({ amount: 5, reason: 'welcome_bonus', referenceId: 'legacy-bare' })
+    M.db.recordCoinTransaction({
+      userId: LOCAL_LEARNER,
+      amount: 5,
+      reason: 'welcome_bonus',
+      referenceId: 'legacy-bare',
+    })
     const res = await M.ledger.GET(owner.request('/api/world/ledger'))
     const body = (await res.json()) as { chainValid: boolean; transactions: { signature: string }[] }
     expect(body.chainValid).toBe(true)
     expect(body.transactions.some((t) => !t.signature.startsWith('v2:'))).toBe(true)
+  })
+})
+
+describe('a review from another named workspace', () => {
+  it('is refused like a review that is not there, and pays nothing', async () => {
+    // The review service writes the review's workspace from the card's deck, so the caller cannot
+    // steer it. A named workspace that is not the caller's is refused; the install's own null pool
+    // is admitted, which the cases above exercise.
+    const revlogId = recordReview({ rating: 4, timeMs: 5000 })
+    getDb()
+      .update(revlog)
+      .set({ workspaceId: 'ws-somebody-else' })
+      .where(eq(revlog.id, revlogId))
+      .run()
+    const row = getDb().select().from(revlog).where(eq(revlog.id, revlogId)).get()!
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
+    const res = await mintReview({ cardId: row.cardId, revlogId })
+    expect(res.status).toBe(200)
+    expect(res.body.valid).toBe(false)
+    expect(res.body.coinsAwarded).toBe(0)
+    expect(res.body.reason).toBe('No such review for this card')
+    expect(M.db.getCoinBalance(LOCAL_LEARNER)).toBe(before)
   })
 })

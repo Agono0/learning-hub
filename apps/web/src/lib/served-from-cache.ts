@@ -55,7 +55,9 @@ const listeners = new Set<() => void>()
  * A header that is not a positive finite number is treated as absent rather than as "saved at 0":
  * a broken stamp must not turn into a notice claiming the data is fifty-six years old.
  */
-export function cachedAtFromHeaders(headers: Headers | Record<string, string> | undefined): number | null {
+export function cachedAtFromHeaders(
+  headers: Headers | Record<string, string> | undefined,
+): number | null {
   if (!headers) return null
   const raw =
     typeof (headers as Headers).get === 'function'

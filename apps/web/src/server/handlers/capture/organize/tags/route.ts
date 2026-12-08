@@ -15,6 +15,12 @@ import { tagCounts } from '@learning-hub/core/capture/folders-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['capture.organize', 'capture.read'],
+} as const
+
 const postSchema = z.object({
   action: z.discriminatedUnion('kind', [
     z.object({
@@ -32,8 +38,8 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.read' })
-  return Response.json({ tags: tagCounts(captureOrganizeRepo.listWorkingSet()) })
+  const principal = requirePrincipal(req, { capability: 'capture.read' })
+  return Response.json({ tags: tagCounts(captureOrganizeRepo.listWorkingSet(principal)) })
 })
 
 export const POST = withRoute(async (req: Request) => {

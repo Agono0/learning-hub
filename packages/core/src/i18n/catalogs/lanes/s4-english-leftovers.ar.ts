@@ -37,7 +37,6 @@ export const ar: Record<string, string> = {
   's4.el.analytics.forecast.label': 'التوقع — البطاقات المستحقة في الثلاثين يومًا القادمة',
   's4.el.analytics.forecast.axisToday': 'اليوم',
   's4.el.analytics.forecast.axisLater': 'لاحقًا ←',
-  's4.el.analytics.heatmap.label': 'خريطة المراجعات الحرارية — آخر 30 يومًا',
   's4.el.analytics.heatmap.cell':
     '⁨{date}⁩: {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
 
@@ -101,7 +100,7 @@ export const ar: Record<string, string> = {
   's4.el.analytics.leaks.cell':
     '⁨{date}⁩: {leaks, plural, zero {صفر تسريبة} one {تسريبة واحدة} two {تسريبتان} few {# تسريبات} many {# تسريبة} other {# تسريبة}} في {sessions, plural, zero {صفر جلسة} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4.el.analytics.leaks.row':
-    '⁨{date}⁩: {leaks} تسريبة / {sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
+    '⁨{date}⁩: {leaks, plural, zero {صفر تسريبات} one {تسريبة واحدة} two {تسريبتين} few {# تسريبات} many {# تسريبة} other {# تسريبة}} / {sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4.el.analytics.leaks.rowAvg': '· متوسط {avg}',
 
   // ---- /forms ----
@@ -223,7 +222,6 @@ export const ar: Record<string, string> = {
   's4.el.probe.field.method': 'الطريقة',
   's4.el.probe.field.status': 'خطاف يجيب بالرمز',
   's4.el.probe.field.origin': 'المصدر للمقارنة',
-  's4.el.probe.error': 'تعذّرت إجابة المسبار.',
   's4.el.probe.exposure.q': 'هل يمكن الوصول إلى هذا الخادم من خارج هذا الجهاز؟',
   's4.el.probe.exposure.bound': 'مرتبط بـ ⁨{host}:{port}⁩',
   's4.el.probe.exposure.exposed': 'ما وراء المحلي، فيمكن لجهاز آخر بلوغ هذا المنفذ',
@@ -253,6 +251,14 @@ export const ar: Record<string, string> = {
   's4.el.probe.origin.same': 'المصدر نفسه لهذا المضيف',
   's4.el.probe.origin.different': 'ليس المصدر نفسه',
   's4.el.probe.origin.why': 'لماذا',
+  's4.el.probe.origin.why.same': 'المصدر يسمّي هذا المضيف والمنفذ',
+  's4.el.probe.origin.why.notUrl': 'ليس رابطًا، فلا طلب يمكن أن يحمله',
+  's4.el.probe.origin.why.scheme': 'الحارس يقارن مصادر http: فقط، وهذا {protocol}',
+  's4.el.probe.origin.why.userinfo': 'لا يجوز للمصدر أن يحمل بيانات مستخدم',
+  's4.el.probe.origin.why.path': 'لا يجوز للمصدر أن يحمل مسارًا',
+  's4.el.probe.origin.why.query': 'لا يجوز للمصدر أن يحمل استعلامًا أو جزءًا',
+  's4.el.probe.origin.why.host': 'المصدر يسمّي {originHost}، وليس {host}',
+  's4.el.probe.origin.why.port': 'المنفذ {originPort} وهذا المضيف يستمع على {hostPort}',
   's4.el.probe.retry.q': 'هل يُعاد هذا الفشل، ومتى المحاولة التالية؟',
   's4.el.probe.retry.endpoint': 'نقطة نهاية تجيب بـ {status}',
   's4.el.probe.retry.yes': 'نعم، تُعاد',
@@ -413,6 +419,10 @@ export const ar: Record<string, string> = {
   's4.el.backup.restore.processing': 'جارٍ المعالجة…',
   's4.el.backup.restore.failed': 'فشلت الاستعادة',
   // Same noun and the same evidence as mergeSummary above.
+  's4.el.backup.restore.passphraseNeeded':
+    'هذه النسخة الاحتياطية مشفّرة. أدخل عبارة المرور لاستعادتها.',
+  's4.el.backup.restore.wrongPassphrase':
+    'عبارة المرور هذه لم تفتح النسخة الاحتياطية. تحقّق منها، أو استعد نسخة احتياطية غير مشفّرة.',
   's4.el.backup.restore.mergeDone':
     'اكتمل الدمج الذكي — +{inserted, plural, zero {صفر صف مُدرج} one {صف مُدرج واحد} two {صفين مُدرجين} few {# صفوف مُدرجة} many {# صفًا مُدرجًا} other {# صف مُدرج}}، {updated, plural, zero {صفر صف محدَّث} one {صف محدَّث واحد} two {صفين محدَّثين} few {# صفوف محدَّثة} many {# صفًا محدَّثًا} other {# صف محدَّث}}{rescheduledSuffix}',
   's4.el.backup.restore.mergeDone.rescheduled':
@@ -441,6 +451,10 @@ export const ar: Record<string, string> = {
   's4.el.sync.source.cloud-pull': 'سحب من السحابة',
   's4.el.sync.source.cloud-sync': 'مزامنة سحابية',
   's4.el.sync.report.mergeFailed': 'فشل الدمج',
+  's4.el.sync.report.refusedPayload':
+    'هذه النسخة الاحتياطية ليست مما يستطيع التطبيق قراءته. لم يتغيّر شيء.',
+  's4.el.sync.report.refusedStorage': 'تعذّر على الجهاز كتابة البيانات المدموجة. لم يتغيّر شيء.',
+  's4.el.sync.report.technical': 'تفصيل تقني',
   's4.el.sync.report.refused': 'رُفض الدمج: ⁨{error}⁩. لم يتغيّر شيء.',
   's4.el.sync.report.sep': '، ',
   's4.el.sync.report.added': 'أُضيف {n}',
@@ -549,6 +563,8 @@ export const ar: Record<string, string> = {
   's4.el.failure.title.unknown': 'حدث أمر غير متوقع',
   's4.el.failure.reload': 'أعد تحميل الصفحة',
   's4.el.failure.retry': 'حاول مرة أخرى',
+  's4.failure.seat.ownerOnly': 'لا يستطيع تحميل {what} إلا مالك مساحة العمل.',
+  's4.failure.seat.capability': 'صلاحيات مقعدك لا تتيح تحميل {what}.',
   's4.el.failure.problemCode': 'رمز المشكلة: ⁨{code}⁩',
   's4.el.failure.reportIfRepeats': 'أبلغ عن هذا إن تكرر.',
 
@@ -747,7 +763,7 @@ export const ar: Record<string, string> = {
   's4.el.cognitiveLoad.foundations.title': 'أسس نظرية الحمل المعرفي والقياس النفسي',
   's4.el.cognitiveLoad.foundations.sweller.title': '1. الحمل الثلاثي عند سويلر (1988، 2011)',
   's4.el.cognitiveLoad.foundations.sweller.body':
-    'الذاكرة العاملة محدودة بحدّ نيلسون كوان البالغ أربع حزم (W ≤ 4 ± 1). وتُوزّع الذاكرة العاملة على الحمل الداخلي (تفاعل العناصر)، والحمل الخارجي (فوضى العرض)، والحمل الجرماني (تجريد المخططات). وعندما تتجاوز الحزم السعة، يحدث الاهتزاز المعرفي.',
+    'الذاكرة العاملة محدودة بحدّ نيلسون كوان البالغ أربع قطع (W ≤ 4 ± 1). وتُوزّع الذاكرة العاملة على الحمل الداخلي (تفاعل العناصر)، والحمل الخارجي (فوضى العرض)، والحمل الجرماني (تجريد المخططات). وعندما تتجاوز الحزم السعة، يحدث الاهتزاز المعرفي.',
   's4.el.cognitiveLoad.foundations.paas.title':
     '2. الكفاءة ثنائية الأبعاد عند Paas وVan Merriënboer (1993)',
   's4.el.cognitiveLoad.foundations.paas.body':
@@ -779,7 +795,7 @@ export const ar: Record<string, string> = {
   's4.el.interactivity.badge.paas': 'كفاءة Paas (1992)',
   's4.el.interactivity.card.interactivity.title': 'تفاعل العناصر',
   's4.el.interactivity.card.interactivity.body':
-    'المادة عالية تفاعل العناصر تتطلب إبقاء عدة عناصر متفاعلة في الذاكرة العاملة في الوقت نفسه. وبدون تحزيم المخططات، يتجاوز الحمل المعرفي الكلي حد سعة كوان (أربع حزم)، فيحدث الشلل المعرفي.',
+    'المادة عالية تفاعل العناصر تتطلب إبقاء عدة عناصر متفاعلة في الذاكرة العاملة في الوقت نفسه. وبدون تقطيع المخططات إلى قطع، يتجاوز الحمل المعرفي الكلي حد سعة كوان (أربع حزم)، فيحدث الشلل المعرفي.',
   's4.el.interactivity.card.isolated.title': 'تأثير العناصر المعزولة',
   's4.el.interactivity.card.isolated.body':
     'أثبت Pollock وآخرون (2002) أن عرض العناصر المكوّنة معزولة أولًا، ثم اقترانها الثنائي ودمجها النظامي، يمكّن المبتدئين من اكتساب مخططات معقدة كان يستحيل معالجتها في الوقت نفسه.',
@@ -943,7 +959,8 @@ export const ar: Record<string, string> = {
   's4.el.metrics.value': '{value}',
 
   // ---- /elaborative-interrogation: the four refusals its own handlers raise ----
-  's4.el.interrogation.noFacts': 'لم يُعثر على حقائق بطول جملة. استخدم جملًا كاملة من {min} إلى {max} كلمة.',
+  's4.el.interrogation.noFacts':
+    'لم يُعثر على حقائق بطول جملة. استخدم جملًا كاملة من {min} إلى {max} كلمة.',
   's4.el.interrogation.extractionFailed': 'تعذّر الاستخراج. حاول مجددًا.',
   's4.el.interrogation.gradingFailed': 'تعذّر التصحيح. حاول مجددًا.',
   's4.el.interrogation.exportFailed': 'تعذّر التصدير. حاول مجددًا.',

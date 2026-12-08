@@ -145,12 +145,12 @@ export function LinkTypesView({
     <section className="mt-6 space-y-3" data-testid="link-types-panel">
       <h2 className="font-medium">{t('links.type.title')}</h2>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       ) : null}
       {saved ? (
-        <p role="status" className="text-sm text-emerald-700">
+        <p role="status" className="text-sm text-status-success-text">
           {saved}
         </p>
       ) : null}
@@ -331,7 +331,7 @@ export function LinkTypesPanel({
 
   if (failed)
     return (
-      <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
+      <p role="alert" className="mt-4 text-xs text-danger-text">
         {translate('links.type.failed')}
       </p>
     )

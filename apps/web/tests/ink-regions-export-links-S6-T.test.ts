@@ -119,7 +119,7 @@ describe('note links (ZNE-005)', () => {
   it('a note deleted after linking is gone from the region on the next read', async () => {
     const db = await import('@learning-hub/db')
     await post('link', 'low', noteId)
-    db.deleteNote(Number(noteId))
+    db.deleteNote({ workspaceId: null }, Number(noteId))
     const list = (await (await R.GET(req('GET', undefined, '?page=0'), ctx())).json()) as {
       regions: { id: string; noteIds: string[] }[]
     }

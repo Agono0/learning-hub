@@ -7,15 +7,26 @@
 import { z } from 'zod'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 const createRaidSchema = z.object({
   bossKey: z.string().min(1).max(40).optional().default('chronos'),
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })
+  // A member creates a raid with a seat in the workspace they joined; the owner already has one
+  // everywhere. Same shape as `online/rooms/route.ts`, which the join-side raid routes already
+  // follow: without this the list and the create call answered `not_owner` to the member who can
+  // open and leave a raid by id (#2832).
+  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const body = await readJson(req, createRaidSchema)
   const server = getDefaultOnlineServer()
   const identity = getOnlineIdentity()

@@ -463,24 +463,72 @@ const EN_CUES = [
 ]
 
 /**
- * Arabic cue phrases for the same jobs (HLQ-001 rule 9). This is the set the
- * spec names, written from the standard connectives of textbook Arabic; it is a
- * starting list and wants a native speaker's review before it is treated as
- * settled.
+ * Arabic cue phrases for the same jobs (HLQ-001 rule 9), grouped by the job each one does so a
+ * reviewer can judge a group instead of a flat list (#5758).
+ *
+ * The twelve phrases this list started with found nothing in six ordinary textbook sentences about
+ * the cell (#5758): they carried emphasis and quantity but no way to say "this sentence names a term
+ * and defines it", which is what an explanatory Arabic sentence actually does. The definition and
+ * finding groups below are that missing half, and the sentence `الخلية هي الوحدة الأساسية للحياة`
+ * now scores on `الأساسية` instead of scoring nothing.
+ *
+ * The copula is deliberately absent: `هو`, `هي`, `من` and `في` are in nearly every Arabic sentence,
+ * and one cue is worth 2 against a threshold of 2, so adding one of them would make the whole page
+ * a highlight. The patterns do the job instead.
+ *
+ * Still a list a native speaker can improve, and the review note the spec asks for stands.
  */
 const AR_CUES = [
-  'لأن',
-  'لذلك',
-  'تعريف',
+  // Definition: naming a term and saying what it is.
   'يعرف بأنه',
+  'تعريف',
+  'هو عبارة عن',
+  'عبارة عن',
+  'يقصد به',
+  'يطلق عليه',
+  'يسمى',
+  'يعني أن',
+  'بمعنى',
+  // Cause and consequence.
+  'لأن',
+  'بسبب',
+  'نتيجة لذلك',
+  'لذلك',
+  'بالتالي',
+  'لذا',
+  'إذن',
+  // Findings and evidence.
   'تشير الدراسات',
+  'تشير',
+  'أظهرت',
+  'أثبتت',
+  'يؤكد',
   'الأبحاث',
+  'الدراسات',
+  'وفقا ل',
+  // Emphasis and importance.
   'مهم',
+  'أهم',
+  'الأهم',
+  'أهمية',
+  'الرئيسي',
+  'الرئيسية',
+  'الأساسي',
+  'الأساسية',
+  'المفتاح',
+  'الجوهري',
+  // Quantity and degree.
+  'بالمئة',
+  'بالمائة',
+  'في المئة',
+  'نسبة',
+  // Sequence and conclusion.
+  'أولا',
+  'ثانيا',
+  'أخيرا',
+  'الخلاصة',
   'دائمًا',
   'أبدًا',
-  'أولًا',
-  'المفتاح',
-  'بالمئة',
 ]
 
 function escapeRegExp(literal: string): string {

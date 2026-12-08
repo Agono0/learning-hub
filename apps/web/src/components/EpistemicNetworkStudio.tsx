@@ -406,7 +406,7 @@ export function EpistemicNetworkStudio() {
 
       {/* Status banner */}
       {statusMessage && (
-        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-status-success-text dark:text-status-success-text border border-emerald-200 dark:border-emerald-800">
+        <div className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs text-status-success-text border border-emerald-200 dark:border-emerald-800">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{statusMessage}</span>
         </div>
@@ -651,7 +651,7 @@ export function EpistemicNetworkStudio() {
                                 isDiagonal
                                   ? 'bg-neutral-100/50 dark:bg-(--hub-surface)/30 text-secondary'
                                   : weight > 0
-                                    ? 'bg-blue-50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-300 font-bold'
+                                    ? 'bg-blue-50 dark:bg-blue-950/20 text-status-info-text font-bold'
                                     : 'text-secondary'
                               }`}
                             >
@@ -795,7 +795,7 @@ export function EpistemicNetworkStudio() {
                         {pt.y})
                       </span>
                       <span className="text-11 italic">
-                        Density: {formatAppPercent(pt.networkDensity)}
+                        {t('s4m.epistemicnetwork.density')} {formatAppPercent(pt.networkDensity)}
                       </span>
                     </div>
                   </div>
@@ -816,7 +816,7 @@ export function EpistemicNetworkStudio() {
               </p>
 
               {model.subtractiveGaps.length === 0 ? (
-                <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/20 p-4 border border-emerald-200 dark:border-emerald-800 text-xs text-status-success-text dark:text-status-success-text">
+                <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/20 p-4 border border-emerald-200 dark:border-emerald-800 text-xs text-status-success-text">
                   <CheckCircle2 className="h-4 w-4 inline me-1.5" />
                   {t('s4m.epistemicnetwork.32')}
                 </div>
@@ -828,10 +828,12 @@ export function EpistemicNetworkStudio() {
                         <div className="flex items-center gap-2">
                           <AlertTriangle className="h-4 w-4 text-status-warning-text shrink-0" />
                           <span className="font-bold text-strong">
-                            Missing Connection: {gap.codeA} ↔ {gap.codeB}
+                            {t('s4m.epistemicnetwork.missingConnection')} {gap.codeA} ↔ {gap.codeB}
                           </span>
                         </div>
-                        <Badge tone="warning">Gap: +{formatAppPercent(gap.gapMagnitude)}</Badge>
+                        <Badge tone="warning">
+                          {t('s4m.epistemicnetwork.gap')} +{formatAppPercent(gap.gapMagnitude)}
+                        </Badge>
                       </div>
 
                       <div className="panel-inset grid grid-cols-2 gap-4 text-11 p-2.5">

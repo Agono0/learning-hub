@@ -12,6 +12,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { z } from 'zod'
 import { requireOwnerPrincipal } from '../access'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const previewSchema = z.object({ incoming: z.unknown() })
 
 export const GET = withRoute(async (req: Request) => {

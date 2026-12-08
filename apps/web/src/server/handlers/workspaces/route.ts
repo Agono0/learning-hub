@@ -18,6 +18,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { pageAction } from '../pages/route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['members.read', 'settings.workspace'],
+} as const
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'members.read' })
   // The pages screen has to say whether a remembered workspace was deleted or is simply not
@@ -56,7 +62,7 @@ export const POST = withRoute(async (req: Request) => {
   )
   if (body.action === 'create-tenant') {
     // The creator is the verified owner; a client-supplied creatorId is only a claim that must match.
-    assertClaim(principal, body.creatorId)
+    assertClaim(principal, body.creatorId, { required: true })
     const { action: _action, ...input } = { ...body, creatorId: principal.actorId }
     return Response.json(createWorkspace(input), { status: 201 })
   }

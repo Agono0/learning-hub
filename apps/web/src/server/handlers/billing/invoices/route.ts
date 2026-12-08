@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/core/billing/invoice-list'
 import { paymentState } from '@learning-hub/core/billing/invoice-state'
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
+import { disputedInvoiceIds } from '@learning-hub/db/repos/charge-disputes'
 import { handSettledDays } from '@learning-hub/db/repos/invoice-settlements'
 import {
   asListable,
@@ -27,6 +28,8 @@ import { getWorkspaceSettings } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
+
+export const access = { public: false, scope: 'actor', capability: 'billing.view' } as const
 
 const querySchema = z
   .object({
@@ -40,7 +43,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'billing.view', allowMember: true })
   const query = readQuery(req, querySchema)
   const { workspaceId, role } = resolveBillingWorkspace(principal, query.workspaceId ?? null)
   const decision = mayReadInvoiceList(role)
@@ -65,6 +68,9 @@ export const GET = withRoute(async (req: Request) => {
   })
 
   const handSettled = handSettledDays(workspaceId)
+  // CBK-001: the mark comes from the dispute rows. `invoices.dispute_open` was read here and written
+  // by nothing, so this list said "not disputed" for every invoice that ever carried one.
+  const disputed = disputedInvoiceIds(workspaceId)
   const byNumber = new Map(rows.map((row) => [row.number, row]))
   const now = new Date().toISOString()
   return Response.json({
@@ -89,7 +95,7 @@ export const GET = withRoute(async (req: Request) => {
         issuedAt: stored?.issuedAt ?? null,
         dueOn: stored?.dueAt ? stored.dueAt.slice(0, 10) : null,
         kind: stored?.kind ?? 'invoice',
-        disputeOpen: stored?.disputeOpen ?? false,
+        disputeOpen: stored ? disputed.has(stored.id) : false,
         invoiceId: stored?.id ?? null,
         handSettledOn: stored ? (handSettled.get(stored.id) ?? null) : null,
         paymentState: state ? { state: state.state, daysOverdue: state.daysOverdue } : null,

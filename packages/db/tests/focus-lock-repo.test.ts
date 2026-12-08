@@ -18,6 +18,7 @@ import {
   getActiveFocusLock,
   getMaxFocusSessionRow,
   getOpenFocusSession,
+  getOpenFocusSessionFor,
   getOrCreateFocusBridge,
   initDb,
   listFocusAllowlists,
@@ -35,6 +36,9 @@ import {
   updateFocusAllowlist,
   type LearningHubDB,
 } from '../src/index'
+
+/** Every row in these tests is the install's own list: no actor owns it. */
+const installScope = { actorId: null }
 
 let db: LearningHubDB
 
@@ -87,12 +91,15 @@ describe('max focus lifecycle', () => {
   })
 
   it('starts a lock with a frozen, normalized allowlist snapshot', () => {
-    createFocusAllowlist({
-      name: 'Uni',
-      domains: ['https://www.My-Uni.edu/path'],
-      apps: ['Code.EXE'],
-      isDefault: true,
-    })
+    createFocusAllowlist(
+      {
+        name: 'Uni',
+        domains: ['https://www.My-Uni.edu/path'],
+        apps: ['Code.EXE'],
+        isDefault: true,
+      },
+      installScope,
+    )
     const { session, lock } = start(30, { extraDomains: ['docs.rs'], task: 'Thesis' })
     expect(session.mode).toBe('max')
     expect(lock.exitState).toBe('locked')
@@ -100,7 +107,11 @@ describe('max focus lifecycle', () => {
     expect(lock.allowlist.apps).toEqual(['code.exe'])
 
     // later allowlist edits don't change the running lock
-    updateFocusAllowlist(listFocusAllowlists()[0]!.id, { domains: ['other.org'] })
+    updateFocusAllowlist(
+      listFocusAllowlists(installScope)[0]!.id,
+      { domains: ['other.org'] },
+      installScope,
+    )
     expect(getActiveFocusLock().allowlist.domains).toContain('my-uni.edu')
     expect(getActiveFocusLock().task).toBe('Thesis')
   })
@@ -180,6 +191,23 @@ describe('open-session semantics (regressions)', () => {
     expect(getOpenFocusSession()?.id).toBe(older!.id)
   })
 
+  it('an open session is found by its own actor, not by whoever is newest (#8236)', () => {
+    const [mine] = db
+      .insert(focusSessions)
+      .values({ startedAt: minutesAgo(30), plannedMinutes: 25, actorId: 'actor-a' })
+      .returning()
+      .all()
+    db.insert(focusSessions)
+      .values({ startedAt: minutesAgo(5), plannedMinutes: 50, actorId: 'actor-b' })
+      .run()
+    expect(getOpenFocusSessionFor('actor-a')?.id).toBe(mine!.id)
+    expect(getOpenFocusSessionFor('actor-b')?.id).not.toBe(mine!.id)
+    expect(getOpenFocusSessionFor('actor-c')).toBeUndefined()
+    // The lock machine still asks about the machine rather than about a person: the newest open row
+    // anywhere is actor-b's, and that is the right answer for a lock that holds the device.
+    expect(getOpenFocusSession()?.actorId).toBe('actor-b')
+  })
+
   it('a max lock that expired while the app was closed does not block a new one', () => {
     const [stale] = db
       .insert(focusSessions)
@@ -215,19 +243,25 @@ describe('open-session semantics (regressions)', () => {
 
 describe('allowlist CRUD', () => {
   it('keeps exactly one default, normalizes entries, and deletes', () => {
-    const a = createFocusAllowlist({ name: 'A', domains: ['A.com'], apps: [], isDefault: true })
-    const b = createFocusAllowlist({ name: 'B', domains: [], apps: ['X.exe'], isDefault: true })
-    const rows = listFocusAllowlists()
+    const a = createFocusAllowlist(
+      { name: 'A', domains: ['A.com'], apps: [], isDefault: true },
+      installScope,
+    )
+    const b = createFocusAllowlist(
+      { name: 'B', domains: [], apps: ['X.exe'], isDefault: true },
+      installScope,
+    )
+    const rows = listFocusAllowlists(installScope)
     expect(rows.filter((r) => r.isDefault).map((r) => r.id)).toEqual([b.id])
     expect(rows[0]!.id).toBe(b.id) // default sorts first
     expect(a.domains).toEqual(['a.com'])
 
-    expect(updateFocusAllowlist(a.id, { isDefault: true })?.isDefault).toBe(true)
-    expect(listFocusAllowlists().filter((r) => r.isDefault)).toHaveLength(1)
-    expect(updateFocusAllowlist(99_999, { name: 'x' })).toBeNull()
+    expect(updateFocusAllowlist(a.id, { isDefault: true }, installScope)?.isDefault).toBe(true)
+    expect(listFocusAllowlists(installScope).filter((r) => r.isDefault)).toHaveLength(1)
+    expect(updateFocusAllowlist(99_999, { name: 'x' }, installScope)).toBeNull()
 
-    expect(deleteFocusAllowlist(a.id)).toBe(true)
-    expect(deleteFocusAllowlist(a.id)).toBe(false)
+    expect(deleteFocusAllowlist(a.id, installScope)).toBe(true)
+    expect(deleteFocusAllowlist(a.id, installScope)).toBe(false)
   })
 })
 
@@ -396,5 +430,24 @@ describe('M2-03 lock-state persistence (state / tier / exitReason / hardCapAt)',
     const exits = listMaxFocusExits()
     expect(exits).toHaveLength(1)
     expect(exits[0]).toMatchObject({ trigger: 'max_focus_exit', proceeded: true })
+  })
+})
+
+describe('focus allowlist actor scope', () => {
+  it("keeps one actor's presets out of another's list, edit, delete and default (#2421)", () => {
+    const alice = { actorId: 'actor-alice' }
+    const bob = { actorId: 'actor-bob' }
+    const mine = createFocusAllowlist(
+      { name: 'Alice', domains: ['a.example'], apps: [], isDefault: true },
+      alice,
+    )
+    createFocusAllowlist({ name: 'Bob', domains: ['b.example'], apps: [], isDefault: true }, bob)
+    expect(listFocusAllowlists(alice).map((r) => r.name)).toEqual(['Alice'])
+    expect(listFocusAllowlists(bob).map((r) => r.name)).toEqual(['Bob'])
+    // A new default clears the caller's own default, not another person's.
+    expect(listFocusAllowlists(bob)[0]!.isDefault).toBe(true)
+    expect(updateFocusAllowlist(mine.id, { name: 'hijack' }, bob)).toBeNull()
+    expect(deleteFocusAllowlist(mine.id, bob)).toBe(false)
+    expect(deleteFocusAllowlist(mine.id, alice)).toBe(true)
   })
 })

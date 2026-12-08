@@ -80,16 +80,19 @@ function loadBaseline() {
 const id = (entry) => `${entry.path}:${entry.key}`
 
 function main() {
-  const files = catalogFiles().map((path) => ({ path, text: readFileSync(join(root, path), 'utf8') }))
+  const files = catalogFiles().map((path) => ({
+    path,
+    text: readFileSync(join(root, path), 'utf8'),
+  }))
   const found = findPercentSigns(files)
   const foundIds = new Set(found.map(id))
   const baseline = loadBaseline()
   const baselineIds = new Set(baseline.map(id))
 
   if (process.argv.includes('--write')) {
-    const next = found.map((entry) => ({ path: entry.path, key: entry.key })).sort((a, b) =>
-      id(a) < id(b) ? -1 : 1,
-    )
+    const next = found
+      .map((entry) => ({ path: entry.path, key: entry.key }))
+      .sort((a, b) => (id(a) < id(b) ? -1 : 1))
     writeFileSync(BASELINE, `${JSON.stringify(next, null, 2)}\n`)
     console.log(`percent-signs: baseline written with ${next.length} templates`)
     return 0
@@ -106,7 +109,8 @@ function main() {
       'The sign belongs to formatPercent, which picks it from the numerals setting; drop it from the',
     )
     console.error('template and pass the formatted value at the call site.')
-    for (const entry of added) console.error(`  ${entry.path}:${entry.line}  ${entry.key}  ${entry.value}`)
+    for (const entry of added)
+      console.error(`  ${entry.path}:${entry.line}  ${entry.key}  ${entry.value}`)
   }
   if (fixed.length > 0) {
     console.error(

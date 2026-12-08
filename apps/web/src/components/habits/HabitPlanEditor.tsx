@@ -18,6 +18,7 @@ import type { WeekStart } from '@learning-hub/core/habits/schedule'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeFailureText } from '@/lib/write-failure'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface PlanDto {
   schedule: HabitSchedule
@@ -240,7 +241,7 @@ export function HabitPlanEditor({
         )}
         <label className="block space-y-1">
           <span className="text-xs text-tertiary">{t('habits.plan.reminder')}</span>
-          <input
+          <TemporalInput
             className="input"
             type="time"
             value={toHHMM(plan.reminderMinutes)}
@@ -288,7 +289,7 @@ export function HabitPlanEditor({
         </label>
         <label className="block space-y-1">
           <span className="text-xs text-tertiary">{t('habits.plan.pauseFrom')}</span>
-          <input
+          <TemporalInput
             className="input"
             type="date"
             value={plan.pausedFrom ?? ''}
@@ -297,7 +298,7 @@ export function HabitPlanEditor({
         </label>
         <label className="block space-y-1">
           <span className="text-xs text-tertiary">{t('habits.plan.pauseTo')}</span>
-          <input
+          <TemporalInput
             className="input"
             type="date"
             value={plan.pausedTo ?? ''}

@@ -6,6 +6,13 @@ import { z } from 'zod'
 import { createPalace, listPalaces } from '@learning-hub/db/repos/memory'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const createPalaceSchema = z.object({
   name: z.string().trim().min(1, 'name required'),
@@ -20,9 +27,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createPalaceSchema)
-  const result = createPalace({
+  const result = createPalace(writeScope(principal), {
     name: body.name,
     description: body.description ?? null,
     rooms: body.rooms,

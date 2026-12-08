@@ -7,13 +7,15 @@
  * both events. Pure decisions; the repo writes rows and audit.
  */
 
+import type { InvoicePayState } from './pay-state'
+
 export const SETTLEMENT_METHODS = ['bank-transfer', 'cash', 'cheque', 'other'] as const
 export type SettlementMethod = (typeof SETTLEMENT_METHODS)[number]
 
 export interface MarkInput {
   actorIsOwner: boolean
   reauthenticated: boolean
-  invoice: { payState: 'unpaid' | 'paid' | 'hand-settled' | 'void'; paidByProvider: boolean }
+  invoice: { payState: InvoicePayState; paidByProvider: boolean }
   method: string
   /** Calendar date (YYYY-MM-DD) the money was received. */
   settledOn: string
@@ -41,6 +43,10 @@ export type MarkDecision =
 export function decideMarkSettled(i: MarkInput): MarkDecision {
   if (!i.actorIsOwner) return { ok: false, reason: 'only the owner can mark an invoice settled' }
   if (!i.reauthenticated) return { ok: false, reason: 'sign in again to confirm a billing change' }
+  // Credit covering the whole gross is the one state where "not unpaid" is not the whole story:
+  // there is nothing to record, so the refusal says why rather than naming a state back at the owner.
+  if (i.invoice.payState === 'credited-zero')
+    return { ok: false, reason: 'credit covers this invoice in full, so there is no payment to record' }
   if (i.invoice.payState !== 'unpaid')
     return {
       ok: false,
@@ -93,7 +99,7 @@ export type UnmarkDecision =
 export function decideUnmark(i: {
   actorIsOwner: boolean
   reauthenticated: boolean
-  payState: 'unpaid' | 'paid' | 'hand-settled' | 'void'
+  payState: InvoicePayState
   reason: string
 }): UnmarkDecision {
   if (!i.actorIsOwner) return { ok: false, reason: 'only the owner can remove a settlement mark' }

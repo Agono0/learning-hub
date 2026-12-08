@@ -16,6 +16,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import { Providers } from '../../../src/components/Providers'
+import { GlassField } from '../../../src/components/ambient/glass-field'
 import { LocaleBootstrap } from '../../../src/components/LocaleBootstrap'
 
 export type FrameLocale = 'ar' | 'en'
@@ -78,6 +79,12 @@ export function frameMount(node: React.ReactNode): void {
   createRoot(document.getElementById('root')!).render(
     <>
       <LocaleBootstrap />
+      {/* #6877: the root layout mounts the ambient field above the providers
+          (`apps/web/app/layout.tsx:151`), and no frame entry did, so every frame measured a page
+          without the moving blurred layers the owner was feeling. It is mounted here, in the one
+          place every entry passes through, at the layout's own position: a sibling before
+          `Providers`, outside the error boundary. */}
+      <GlassField />
       <Providers>
         {node}
       </Providers>

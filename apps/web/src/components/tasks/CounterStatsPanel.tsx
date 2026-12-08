@@ -75,7 +75,7 @@ export function CounterStatsPanel({
   const [tapped, setTapped] = useState<number[]>([])
 
   const tap = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your counter'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.counter'),
     mutationFn: (id: number) =>
       apiSend(`/api/tasks-counters/${id}/increment`, 'POST', { day: today, by: 1 }),
     onSuccess: (_res, id) => {

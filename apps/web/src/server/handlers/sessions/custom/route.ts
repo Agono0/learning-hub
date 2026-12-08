@@ -7,7 +7,7 @@
  * suspension is a promise, and a source that yields nothing answers with a count of zero rather than
  * an empty session.
  */
-import { and, inArray, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
 import {
   CUSTOM_SESSION_ORDERS,
@@ -15,9 +15,16 @@ import {
   buildCustomSelection,
 } from '@learning-hub/core/study-session/custom-selection'
 import { db } from '@learning-hub/db/client'
-import { cards } from '@learning-hub/db/schema/01-content'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInCallerScope, sameDeckWorkspace } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'session.manage',
+} as const
 
 const requestSchema = z.object({
   deckIds: z.array(z.number().int().positive()).max(50).optional(),
@@ -29,17 +36,24 @@ const requestSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'session.manage' })
+  const principal = requirePrincipal(req, { capability: 'session.manage' })
   const body = await readJson(req, requestSchema)
 
-  const filters: SQL[] = []
+  // A deck the builder names is the caller's (#2421).
+  for (const deckId of body.deckIds ?? []) requireDeckInCallerScope(deckId, principal)
+
+  // And the cards the builder counts are the caller's: a card belongs to a deck, so the deck's
+  // workspace is the scope. Before this the read took every card in the install.
+  const filters: SQL[] = [sameDeckWorkspace(principal.workspaceId)]
   if (body.deckIds?.length) filters.push(inArray(cards.deckId, body.deckIds))
   const rows = db
-    .select()
+    .select({ card: cards })
     .from(cards)
-    .where(filters.length ? and(...filters) : undefined)
+    .innerJoin(decks, eq(cards.deckId, decks.id))
+    .where(and(...filters))
     .limit(5000)
     .all()
+    .map((row) => row.card)
 
   const scoped = body.tags?.length
     ? rows.filter((row) => body.tags!.every((tag) => row.tags.includes(tag)))

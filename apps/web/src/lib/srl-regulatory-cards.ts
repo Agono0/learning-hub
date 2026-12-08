@@ -6,10 +6,13 @@
  * and a maturity index into the export, and it clamps the multiplier to the range the spec
  * allows instead of trusting the index to stay inside 0..1.
  */
-import { type FSRSRegulatoryCard, type SRLChallengeScenario } from '@learning-hub/core/srl/self-regulated-learning-engine'
+import {
+  type FSRSRegulatoryCard,
+  type SRLChallengeScenario,
+} from '@learning-hub/core/srl/self-regulated-learning-engine'
 
 /** The highest stability multiplier an export may recommend (MTC-106 rule 1). */
-export const SRL_STABILITY_MULTIPLIER_CEILING = 1.75
+const SRL_STABILITY_MULTIPLIER_CEILING = 1.75
 
 /**
  * `1.0 + 0.75 * maturity`, clamped to 1.0..1.75.

@@ -54,6 +54,11 @@ export function dryRunImport(input: {
   rows: ImportRowResult[]
   counts: Record<ImportRowClass, number>
   wouldInvite: number
+  /**
+   * Echoed so a caller can say the seat sentence in its reader's language (#7903). The sentence
+   * itself stays below for the callers that print it.
+   */
+  seatsRemaining: number | null
   seatNote: string
   createsNothing: true
 } {
@@ -101,7 +106,14 @@ export function dryRunImport(input: {
       : counts.would_invite <= input.seatsRemaining
         ? `All ${counts.would_invite} invitations fit the remaining seats.`
         : `Only ${input.seatsRemaining} of the ${counts.would_invite} rows fit the seats left on this plan. The rest would be refused, not silently dropped.`
-  return { rows: results, counts, wouldInvite: counts.would_invite, seatNote, createsNothing: true }
+  return {
+    rows: results,
+    counts,
+    wouldInvite: counts.would_invite,
+    seatsRemaining: input.seatsRemaining,
+    seatNote,
+    createsNothing: true,
+  }
 }
 
 /** CSV-002: the real run, per row, independent, and atomic within a row. */

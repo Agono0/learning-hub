@@ -5,6 +5,7 @@ import {
   index,
   integer,
   real,
+  sql,
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
@@ -15,6 +16,7 @@ import type { IdeaLinkType, IdeaStage } from '@learning-hub/core/types'
 
 export const goals = table('goals', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
   wish: text('wish').notNull(), // WOOP
   outcome: text('outcome'),
   obstacle: text('obstacle'),
@@ -34,6 +36,7 @@ export const goals = table('goals', {
 /** Atomic habits: Clear's cue/craving/response/reward loop + stacking anchors. */
 export const habits = table('habits', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
   name: text('name').notNull(),
   cue: text('cue'),
   cueType: text('cue_type'), // time|location|preceding|emotional|people
@@ -104,8 +107,16 @@ export const habitEntries = table(
 )
 
 /** Commitment devices: a weekly metric threshold plus visible stakes. */
-export const commitments = table('commitments', {
+export const commitments = table(
+  'commitments',
+  {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /**
+   * Whose commitment this is (#7839). Null on a row written before the column existed: nothing on
+   * those rows names a person, so they are the install's own and only a caller with no workspace
+   * seat edits them - the rule migration 779 gave a capture's owner.
+   */
+  ownerId: text('owner_id'),
   title: text('title').notNull(),
   metric: text('metric').notNull(), // reviews|focus_minutes|lessons
   threshold: integer('threshold').notNull(), // weekly target
@@ -115,13 +126,22 @@ export const commitments = table('commitments', {
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
   endsAt: text('ends_at'),
-})
+  },
+  // One person's commitments, newest first (#7839).
+  (t) => [index('commitments_owner_idx').on(t.ownerId)],
+)
 
 /** Daily journal entry: mood, small wins, gratitude, worry dump. */
 export const journalEntries = table(
   'journal_entries',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /**
+     * Whose entry this is (#7736). Null is a row written before the column existed: nothing on it says
+     * who wrote it, so it is shown to nobody rather than attributed by guess. Every new row carries
+     * the id `worldUserId(principal)` gives, which is `'default'` for the install owner.
+     */
+    userId: text('user_id'),
     date: text('date').notNull(), // YYYY-MM-DD
     mood: integer('mood'), // 1-5 emoji scale (Daylio pattern)
     smallWins: text('small_wins'),
@@ -132,12 +152,23 @@ export const journalEntries = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('journal_date_idx').on(t.date)],
+  // One entry per person per day, and the unattributed rows keep a key of their own: a unique index
+  // over a nullable column does not constrain two NULLs, so each shape needs its own partial index
+  // (#7736, the same shape 780 and 782 use).
+  (t) => [
+    uniqueIndex('journal_date_idx')
+      .on(t.date)
+      .where(sql`"user_id" IS NULL`),
+    uniqueIndex('journal_date_owner_uq')
+      .on(t.userId, t.date)
+      .where(sql`"user_id" IS NOT NULL`),
+  ],
 )
 
 /** Motivational quotes (seeded or user-added) with who/when/why context. */
 export const quotes = table('quotes', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
   text: text('text').notNull(),
   author: text('author').notNull(),
   context: text('context'), // who/when/why — quotes carry history
@@ -175,6 +206,7 @@ export const ideas = table(
   'ideas',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     title: text('title').notNull(),
     content: text('content').notNull().default(''),
     stage: text('stage').$type<IdeaStage>().notNull().default('seed'),
@@ -190,7 +222,7 @@ export const ideas = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('ideas_stage_idx').on(t.stage)],
+  (t) => [index('ideas_project_idx').on(t.projectId), index('ideas_stage_idx').on(t.stage)],
 )
 
 /** Directed links between ideas (related/contradicts/…, Zettelkasten). */
@@ -210,5 +242,9 @@ export const ideaLinks = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('idea_links_from_idx').on(t.fromIdeaId), index('idea_links_to_idx').on(t.toIdeaId)],
+  (t) => [
+    uniqueIndex('idea_links_edge_uq').on(t.fromIdeaId, t.toIdeaId, t.type),
+    index('idea_links_from_idx').on(t.fromIdeaId),
+    index('idea_links_to_idx').on(t.toIdeaId),
+  ],
 )

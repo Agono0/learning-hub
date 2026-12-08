@@ -160,8 +160,7 @@ export function PageTrash() {
     onError: () =>
       setNotice({
         tone: 'danger',
-        kind:
-          typed.trim() === String(entries.length) ? 'emptyAllFailed' : 'emptyAllMismatch',
+        kind: typed.trim() === String(entries.length) ? 'emptyAllFailed' : 'emptyAllMismatch',
       }),
   })
 

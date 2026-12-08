@@ -17,7 +17,7 @@
  * stored number, so a throttled or sleeping tab cannot make the sitting run
  * long (ARE-024), and the countdown is compared against the server's `endsAt`.
  */
-import { formatAppPercent } from '@/lib/format'
+import { formatAppElapsed, formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
@@ -55,7 +55,12 @@ import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { isSpeechAvailable, speak } from '@/lib/speech'
 import { useStoredSetting } from '@/lib/settings-store'
 import { readAidPrefs, writeAidPrefs } from '@/lib/exam-a11y-prefs'
-import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Toggle } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
+import { Sheet } from '@/ui/Sheet'
+import { Toggle } from '@/ui/Toggle'
 import { ExamReviewPanel } from './ExamReviewPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -150,10 +155,7 @@ function isAnswered(record: ExamAnswerRecord | undefined): boolean {
 }
 
 function formatClock(ms: number): string {
-  const total = Math.max(0, Math.ceil(ms / 1000))
-  const minutes = Math.floor(total / 60)
-  const seconds = total % 60
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+  return formatAppElapsed(Math.max(0, Math.ceil(ms / 1000)))
 }
 
 /** What the history endpoint returns, narrowed to what this screen reads. */
@@ -1196,9 +1198,9 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                       : locked
                         ? 'cursor-not-allowed bg-neutral-100 text-neutral-400 opacity-50 dark:bg-neutral-900'
                         : isFlagged
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
+                          ? 'bg-amber-100 text-status-warning-text dark:bg-amber-950/60'
                           : answered
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text'
+                            ? 'bg-emerald-100 text-status-success-text dark:bg-emerald-950/60'
                             : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-faint'
                   }`}
                 >
@@ -1455,7 +1457,7 @@ export function IntegrityConsentSheet({
   const { t } = useAppTranslator(locale)
   return (
     <div
-      className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)"
+      className="space-y-4 rounded-2xl border border-neutral-200 bg-(--glass-bg) p-5 dark:border-(--hub-border)"
       data-testid="exam-integrity-sheet"
     >
       <div>

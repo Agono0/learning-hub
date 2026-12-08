@@ -6,18 +6,19 @@
  * from it even if it wanted to. An event that has not ended answers 404 with `not_ended`, which the
  * page shows as "still running" rather than as a failure.
  */
-import { getEventResult, getPartyRaidWorkspace } from '@learning-hub/db/repos/party-raids'
-import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { getEventResult } from '@learning-hub/db/repos/party-raids'
+import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { requireRaidSeat } from '@/server/raid-seat'
+
+export const access = { public: false, scope: 'workspace-member' } as const
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   // The seat is checked in the workspace the raid lives in. Checking the caller's own workspace let a
   // member of one workspace read another's raid by id.
-  const workspaceId = getPartyRaidWorkspace(id)
-  if (workspaceId === null) throw new ApiError(404, 'No such raid')
-  if (!principal.isOwner) requireWorkspaceMember(principal, workspaceId)
+  requireRaidSeat(principal, id)
   const stored = getEventResult(id)
   if (!stored) {
     return Response.json({ error: 'not_ended' }, { status: 404 })

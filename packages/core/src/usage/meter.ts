@@ -67,6 +67,14 @@ export const METERS: readonly MeterSpec[] = [
     perMember: false,
   },
   {
+    limitKey: 'saved_search_runs_monthly',
+    unit: 'requests',
+    window: 'calendar-month',
+    countingRule:
+      'saved-search runs served in the calendar month; a run the cap refused never counts',
+    perMember: false,
+  },
+  {
     limitKey: 'workspace_seats',
     unit: 'seats',
     window: 'level',

@@ -50,6 +50,14 @@ export interface Principal {
   via: PrincipalVia
   sessionId?: string
   keyId?: string
+  /**
+   * For an `api_key`: the capabilities its scopes translate to, BEFORE the holder's seat narrows
+   * them. `capabilities` is the intersection, so a key whose scopes grant `content.read` but whose
+   * holder has no seat capability holds nothing - and a refusal that reads only `capabilities`
+   * cannot tell that from a key that was minted without the scope, so it tells the caller to add a
+   * scope it already has (#2861). Absent on every other principal.
+   */
+  scopeCapabilities?: readonly string[]
 }
 
 /** What the transport layer collected. It is built from the request object, never from its body. */
@@ -231,12 +239,14 @@ export function resolvePrincipal(
       owner !== null && constantTimeEqual(key.actorId, owner)
         ? [CAP_ALL]
         : lookup.seatCapabilities(key.actorId, key.workspaceId)
+    const granted = capabilitiesForScopes(key.scopes)
     return {
       ok: true,
       principal: {
         actorId: key.actorId,
         workspaceId: key.workspaceId,
-        capabilities: intersectCapabilities(capabilitiesForScopes(key.scopes), seat),
+        capabilities: intersectCapabilities(granted, seat),
+        scopeCapabilities: granted,
         isOwner: false,
         via: 'api_key',
         keyId: key.keyId,

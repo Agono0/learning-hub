@@ -17,6 +17,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['reading.read', 'reading.write'],
+} as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 const nodeSchema: z.ZodType<OutlineNode> = z.lazy(() =>
@@ -51,7 +57,7 @@ function documentIdOf(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { capability: 'reading.read', allowMember: true })
   const { id: documentId } = await ctx.params
   const id = documentIdOf(documentId)
   sourceFor(principal, id, 'content.read')
@@ -59,7 +65,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'reading.write' })
   const { id: documentId } = await ctx.params
   const id = documentIdOf(documentId)
   sourceFor(principal, id, 'content.edit')

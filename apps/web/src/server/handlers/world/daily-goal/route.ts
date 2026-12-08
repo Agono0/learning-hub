@@ -10,6 +10,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { worldUserId } from '@/server/handlers/world/owner'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const claimSchema = z.object({
   dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 })

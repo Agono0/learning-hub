@@ -32,8 +32,8 @@ export const ar: Record<string, string> = {
   'support.state.fail': 'فاشل',
   'support.state.unknown': 'غير معروف',
 
-  'support.bundle.title': 'حزمة التشخيص',
-  'support.bundle.intro': 'ملف صغير للدعم. ترى كل قسم قبل إنشاء الحزمة، ويمكنك استبعاد أي قسم.',
+  'support.bundle.title': 'رزمة التشخيص',
+  'support.bundle.intro': 'ملف صغير للدعم. ترى كل قسم قبل إنشاء الرزمة، ويمكنك استبعاد أي قسم.',
   'support.bundle.section.appVersion': 'إصدار التطبيق',
   'support.bundle.section.platform': 'المنصة',
   'support.bundle.section.ceremonyRecord': 'سجل الإعداد',
@@ -44,12 +44,12 @@ export const ar: Record<string, string> = {
   'support.bundle.titlesWarn':
     'العناوين تكشف موضوع ملاحظاتك، لذلك تحتاج مربع اختيار مستقلاً لا يفعّله غيره.',
   'support.bundle.excluded': 'مستبعدة ما لم تختر العناوين: {items}.',
-  'support.bundle.build': 'أنشئ الحزمة',
-  'support.bundle.size': '{lines} سطراً، {kb} ك.ب',
-  'support.bundle.files': 'ملفات الحزمة: {files}',
+  'support.bundle.build': 'أنشئ الرزمة',
+  'support.bundle.size': '{lines, plural, zero {لا سطر} one {سطر واحد} two {سطران} few {# أسطر} many {# سطرًا} other {# سطر}}، {kb} ك.ب',
+  'support.bundle.files': 'ملفات الرزمة: {files}',
   'support.bundle.unavailable': 'غير موجود في هذا الملف: {items}.',
   'support.bundle.savedLocally': 'تُحفظ حيث تختار. لا يُرفع شيء تلقائياً.',
-  'support.bundle.download': 'نزّل الحزمة',
+  'support.bundle.download': 'نزّل الرزمة',
 
   'support.crash.title': 'تقارير الأعطال',
   'support.crash.intro': 'إذا توقف التطبيق عن العمل، فهذا ما قد يحمله التقرير وما لا يحمله أبداً.',
@@ -92,7 +92,7 @@ export const ar: Record<string, string> = {
   'support.recovery.typed': 'اكتب {word} للتأكيد',
   'support.recovery.confirmWord': 'إعادة',
   'support.recovery.reset': 'أعد الضبط واحذف النص المشفّر القديم',
-  'support.recovery.resetRecorded': 'تُسجّل إعادة الضبط باسمك، وتُعرض الحزمة بعدها.',
+  'support.recovery.resetRecorded': 'تُسجّل إعادة الضبط باسمك، وتُعرض الرزمة بعدها.',
   'support.recovery.resetBlocked': 'لا يُحذف شيء قبل كتابة الكلمة.',
 
   'support.scripts.title': 'ما يقوله الدعم حسب رمز الخطأ',

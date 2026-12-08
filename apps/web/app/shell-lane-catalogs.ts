@@ -18,6 +18,8 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_feynman_page } from '@learning-hub/core/i18n/catalogs/lanes/feynman-page'
+import { en as en_mindmap_page } from '@learning-hub/core/i18n/catalogs/lanes/mindmap-page'
 import { en as en_a16_destructive } from '@learning-hub/core/i18n/catalogs/lanes/a16-destructive'
 import { en as en_interference_page } from '@learning-hub/core/i18n/catalogs/lanes/interference-page'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
@@ -40,6 +42,9 @@ import { en as en_tutor_page } from '@learning-hub/core/i18n/catalogs/lanes/tuto
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_foc_block_start } from '@learning-hub/core/i18n/catalogs/lanes/foc-block-start'
+import { en as en_foc_phone } from '@learning-hub/core/i18n/catalogs/lanes/foc-phone'
+import { en as en_tasks_panels } from '@learning-hub/core/i18n/catalogs/lanes/tasks-panels'
 
 // Two lanes the shell surface paints but its manifest names without a whole-lane import:
 // the card-report actions and the share-recipient pages. Generated subsets, so the shell ships
@@ -56,17 +61,22 @@ registerLaneCatalogs({
   'c1-capture-intake': en_c1_capture_intake,
   'context-variability-page': en_context_variability_page,
   'failure-what': en_failure_what,
+  'feynman-page': en_feynman_page,
+  'foc-block-start': en_foc_block_start,
+  'foc-phone': en_foc_phone,
   'foc-week': en_foc_week,
   'interference-page': en_interference_page,
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,
   'l6-learning-capture': en_l6_learning_capture,
+  'mindmap-page': en_mindmap_page,
   's4-ar-leftovers': en_s4_ar_leftovers,
   's4-ar-studios': en_s4_ar_studios,
   's4-english-leftovers': en_s4_english_leftovers,
   's4-page-titles': en_s4_page_titles,
   's4-s50': en_s4_s50,
   's6j-product-areas': en_s6j_product_areas,
+  'tasks-panels': en_tasks_panels,
   'tutor-page': en_tutor_page,
   't2-plan-sharing': en_t2_plan_sharing,
   'wiring-S6-AE': en_wiring_S6_AE,

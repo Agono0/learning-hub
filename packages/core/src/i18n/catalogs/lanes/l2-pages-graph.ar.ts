@@ -1,7 +1,9 @@
 export const ar: Record<string, string> = {
   'comments.body.empty': 'هذا التعليق فارغ.',
-  'comments.body.limit': 'التعليق لا يزيد على {limit} حرفا.',
-  'comments.thread.limit': 'السلسلة لا تزيد على {limit} تعليقا.',
+  'comments.body.limit':
+    'التعليق لا يزيد على {limit, plural, zero {# حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
+  'comments.thread.limit':
+    'السلسلة لا تزيد على {limit, plural, zero {# تعليق} one {تعليق واحد} two {تعليقين} few {# تعليقات} many {# تعليقًا} other {# تعليق}}.',
   'comments.anchor.empty': 'اختر نصا للتعليق عليه.',
   'comments.deleted-stub': 'تم حذف هذا التعليق.',
   'comments.reply.missing': 'التعليق الذي ترد عليه لم يعد موجودا.',
@@ -61,7 +63,8 @@ export const ar: Record<string, string> = {
   'graph.local.direction.out': 'روابط خارجة',
   'graph.local.direction.in': 'روابط واردة',
   'graph.local.refresh': 'تحديث',
-  'graph.local.counts': '{nodes, plural, zero {صفر ملاحظة} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} · {edges, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
+  'graph.local.counts':
+    '{nodes, plural, zero {صفر ملاحظة} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} · {edges, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
   'graph.local.hidden-neighbors':
     '{count, plural, zero {لا جيران آخرون مخفيون عند هذا العمق} one {جار آخر مخفي عند هذا العمق} two {جاران آخران مخفيان عند هذا العمق} few {# جيران آخرون مخفيون عند هذا العمق} many {# جارًا آخر مخفيًا عند هذا العمق} other {# جار آخر مخفي عند هذا العمق}}',
   'graph.local.too-large': 'هذه الجيرة كبيرة. تبقى المرشحات مفعلة ليبقى الرسم مقروءا.',
@@ -81,7 +84,8 @@ export const ar: Record<string, string> = {
   'graph.local.edit-groups': 'تحرير المجموعات',
   'graph.local.group-count':
     '{name}: {count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}',
-  'graph.local.filtered-count': '{count} من {total} باهتة',
+  'graph.local.filtered-count':
+    '{count, plural, zero {لا شيء} one {واحد} two {اثنان} few {#} many {#} other {#}} من {total, plural, zero {لا عناصر باهتة} one {عنصر واحد باهت} two {عنصرين باهتين} few {# عناصر باهتة} many {# عنصرًا باهتًا} other {# عنصر باهت}}',
   'graph.local.pinned': '(مثبتة)',
   'graph.local.degree':
     '{count, plural, zero {لا روابط} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}}',
@@ -100,7 +104,8 @@ export const ar: Record<string, string> = {
   'graph.filter.property-key': 'اسم الخاصية',
   'graph.filter.add-condition': 'أضف شرطا',
   'graph.filter.remove-condition': 'احذف الشرط',
-  'graph.filter.cap': 'يحمل المرشح {cap, plural, zero {صفر شرط} one {شرط واحد} two {شرطين} few {# شروط} many {# شرطًا} other {# شرط}} على الأكثر.',
+  'graph.filter.cap':
+    'يحمل المرشح {cap, plural, zero {صفر شرط} one {شرط واحد} two {شرطين} few {# شروط} many {# شرطًا} other {# شرط}} على الأكثر.',
   'graph.filter.combine': 'الدمج',
   'graph.filter.combine.all': 'كل الشروط',
   'graph.filter.combine.any': 'أي شرط',
@@ -125,7 +130,8 @@ export const ar: Record<string, string> = {
   'graph.filter.op.atMost': 'على الأكثر',
   'graph.groups.title': 'المجموعات',
   'graph.groups.add': 'أضف مجموعة',
-  'graph.groups.cap': 'يحمل الرسم {cap, plural, zero {صفر مجموعة} one {مجموعة واحدة} two {مجموعتين} few {# مجموعات} many {# مجموعة} other {# مجموعة}} على الأكثر.',
+  'graph.groups.cap':
+    'يحمل الرسم {cap, plural, zero {صفر مجموعة} one {مجموعة واحدة} two {مجموعتين} few {# مجموعات} many {# مجموعة} other {# مجموعة}} على الأكثر.',
   'graph.groups.first-match': 'أول مجموعة مطابقة تلوّن العقدة.',
   'graph.groups.name': 'اسم المجموعة',
   'graph.groups.color': 'اللون',
@@ -178,7 +184,8 @@ export const ar: Record<string, string> = {
   'graph.presets.name': 'اسم الإعداد',
   'graph.presets.name-placeholder': 'سمّ هذا العرض',
   'graph.presets.save': 'احفظ الإعداد',
-  'graph.presets.cap': 'يمكنك الاحتفاظ بـ {cap, plural, zero {صفر إعداد} one {إعداد واحد} two {إعدادين} few {# إعدادات} many {# إعدادًا} other {# إعداد}} على الأكثر.',
+  'graph.presets.cap':
+    'يمكنك الاحتفاظ بـ {cap, plural, zero {صفر إعداد} one {إعداد واحد} two {إعدادين} few {# إعدادات} many {# إعدادًا} other {# إعداد}} على الأكثر.',
   'graph.presets.shared': 'مشترك',
   'graph.presets.default': 'افتراضي',
   'graph.presets.modified': 'معدّل',
@@ -227,7 +234,7 @@ export const ar: Record<string, string> = {
   'canvas.node.hint':
     '\u062d\u0631\u0651\u0643 \u0627\u0644\u0639\u0646\u0635\u0631 \u0628\u0645\u0641\u0627\u062a\u064a\u062d \u0627\u0644\u0623\u0633\u0647\u0645\u060c \u0648\u0645\u0639 \u0645\u0641\u062a\u0627\u062d \u0627\u0644\u062a\u062d\u0648\u064a\u0644 \u062e\u0637\u0648\u0629 \u0623\u0643\u0628\u0631.',
   'canvas.views.cap':
-    '\u064a\u0645\u0643\u0646\u0643 \u062d\u0641\u0638 \u0645\u0627 \u064a\u0635\u0644 \u0625\u0644\u0649 {cap} \u0639\u0631\u0648\u0636 \u0644\u0643\u0644 \u0644\u0648\u062d\u0629.',
+    'يمكنك حفظ ما يصل إلى {cap, plural, zero {# عرض} one {عرض واحد} two {عرضين} few {# عروض} many {# عرضًا} other {# عرض}} لكل لوحة.',
   'tags.title': 'الوسوم',
   'tags.empty': 'لا وسوم بعد. أنشئ أول وسم.',
   'tags.create.name': 'اسم الوسم',
@@ -266,8 +273,30 @@ export const ar: Record<string, string> = {
   'graph.history.continue': 'تابع التشغيل',
   'graph.history.play-reduced-motion': 'التشغيل متوقف مع تقليل الحركة؛ حرّك المنزلق يدويا.',
   'graph.history.load-failed': 'تعذرت قراءة التاريخ.',
-  'graph.history.counts': '{nodes, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · {links, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
+  'graph.history.counts':
+    '{nodes, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · {links, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
   'search.scope.label': 'ابحث في',
+
+  // /search kind chips: one label per hit kind, the same map on the palette, /search and the
+  // scope selector's fallback (SEARCH_KIND_LABELS in core stays the English fallback).
+  'search.kind.task': 'مهام',
+  'search.kind.note': 'ملاحظات',
+  'search.kind.card': 'بطاقات',
+  'search.kind.lesson': 'دروس',
+  'search.kind.highlight': 'تظليلات',
+  'search.kind.idea': 'أفكار',
+  'search.kind.journal': 'يوميات',
+  'search.kind.quote': 'اقتباسات',
+  'search.kind.source': 'قراءات',
+  'search.kind.project': 'مشاريع',
+  'search.kind.mindmap': 'خرائط ذهنية',
+  'search.kind.canvas': 'لوحات',
+  'search.kind.palace': 'قصور',
+  'search.kind.goal': 'أهداف',
+  'search.kind.habit': 'عادات',
+  'search.kind.capture': 'التقاطات',
+  'search.kind.sq3r': 'أسئلة SQ3R',
+  'search.kind.chat': 'محادثات المعلّم',
   // /search scope names (#2573)
   'search.scope.all': 'الكل',
   'search.scope.all-kinds': 'نظرة عامة على كل الأنواع',
@@ -366,7 +395,8 @@ export const ar: Record<string, string> = {
   'workflow.freshness.renew': 'تجديد',
   'workflow.freshness.outdated':
     '{count, plural, zero {تجاوزت موعد مراجعتها الآن.} one {تجاوزت موعد مراجعتها بيوم واحد.} two {تجاوزت موعد مراجعتها بيومين.} few {تجاوزت موعد مراجعتها بـ # أيام.} many {تجاوزت موعد مراجعتها بـ # يومًا.} other {تجاوزت موعد مراجعتها بـ # يوم.}}',
-  'collections.add-note.full': 'هذه المجموعة ممتلئة ({limit} ملاحظة).',
+  'collections.add-note.full':
+    'هذه المجموعة ممتلئة ({limit, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}).',
   'collections.add-note.invalid': 'لا يمكن إضافة هذه الملاحظة: إنها مفقودة أو في المهملات.',
   'collections.add-note.placeholder': 'ابحث عن ملاحظة لإضافتها…',
   'collections.cancel': 'إلغاء',
@@ -377,7 +407,8 @@ export const ar: Record<string, string> = {
   'collections.count.one': 'ملاحظة واحدة',
   'collections.delete': 'حذف المجموعة',
   'collections.delete.confirm': 'حذف',
-  'collections.description.too-long': 'الوصف {limit} حرفا كحد أقصى.',
+  'collections.description.too-long':
+    'الوصف {limit, plural, zero {# حرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى.',
   'collections.drag.hint': 'اسحب لإعادة ترتيب القائمة',
   'collections.empty': 'لا مجموعات بعد',
   'collections.empty.hint': 'أنشئ قائمة ثم أضف إليها ملاحظات من أي ملاحظة.',
@@ -388,7 +419,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا ملاحظات مخفية} one {ملاحظة واحدة لا يمكنك قراءتها} two {ملاحظتان لا يمكنك قراءتهما} few {# ملاحظات لا يمكنك قراءتها} many {# ملاحظة لا يمكنك قراءتها} other {# ملاحظة لا يمكنك قراءتها}}',
   'collections.loading': 'جار تحميل المجموعات…',
   'collections.name.empty': 'أعط المجموعة اسما.',
-  'collections.name.too-long': 'الاسم {limit} حرفا كحد أقصى.',
+  'collections.name.too-long':
+    'الاسم {limit, plural, zero {# حرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى.',
   'collections.new.button': 'مجموعة جديدة',
   'collections.new.description': 'الوصف (اختياري)',
   'collections.new.placeholder': 'اسم مجموعة جديدة…',
@@ -440,7 +472,8 @@ export const ar: Record<string, string> = {
   'related.reason.pinned-one-way': 'مثبتة من هذه الصفحة',
   'related.reason.same-parent': 'ضمن الصفحة الأم نفسها',
   'related.reason.tags': 'تشترك في {tags}',
-  'related.reason.tags-more': 'تشترك في {tags} و{count} أخرى',
+  'related.reason.tags-more':
+    'تشترك في {tags} و{count, plural, zero {لا غيرها} one {واحدة أخرى} two {اثنتين أخريين} few {# أخريات} many {# أخرى} other {# أخرى}}',
   'related.retry': 'إعادة المحاولة',
   'related.section.linked-from': 'مرتبطة بهذه الصفحة',
   'related.section.links-to': 'ترتبط بها هذه الصفحة',
@@ -519,7 +552,8 @@ export const ar: Record<string, string> = {
   'duplicate.item.viewers': 'المشاهدون',
   'duplicate.error.not-found': 'هذه الصفحة لم تعد موجودة.',
   'duplicate.error.target-not-found': 'المكان المختار لم يعد موجودًا.',
-  'duplicate.error.too-large': 'لا يمكن تكرار أكثر من {limit} صفحة دفعة واحدة.',
+  'duplicate.error.too-large':
+    'لا يمكن تكرار أكثر من {limit, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} دفعة واحدة.',
   'duplicate.error.too-deep': 'ستكون النسخة عميقة جدًا في شجرة الصفحات.',
   'duplicate.error.generic': 'تعذّر تكرار الصفحة. لم يتغير شيء.',
   'insights.title': 'تحليلات الصفحة',

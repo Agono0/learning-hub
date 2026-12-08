@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SIZE_BAND_KB } from '../src/private-vault/versions'
 import { formatMessage } from '../src/i18n/plural'
+import { formatNumber } from '../src/i18n/format-options'
 import { ar } from '../src/i18n/catalogs/lanes/vault-items.ar'
 import { en } from '../src/i18n/catalogs/lanes/vault-items'
 
@@ -34,17 +35,22 @@ describe('the size band copy states the constants it describes', () => {
   })
 
   it('prints the same boundary in Arabic', () => {
+    // The Arabic band templates are flat (`أقل من {size} ك.ب`), and a numeric argument on the flat
+    // path now goes through the app formatter, so the boundary reaches an Arabic reader in the
+    // digits that reader asked for. The assertion still pins the constant, in the shape the
+    // sentence prints it (#7395).
+    const arDigits = (value: number) => formatNumber(value, 'ar')
     expect(formatMessage(ar['vaultitems.history.band.tiny'], params.tiny, 'ar')).toContain(
-      String(SIZE_BAND_KB.tiny),
+      arDigits(SIZE_BAND_KB.tiny),
     )
     expect(formatMessage(ar['vaultitems.history.band.small'], params.small, 'ar')).toContain(
-      String(SIZE_BAND_KB.tiny),
+      arDigits(SIZE_BAND_KB.tiny),
     )
     expect(formatMessage(ar['vaultitems.history.band.medium'], params.medium, 'ar')).toContain(
-      String(SIZE_BAND_KB.medium),
+      arDigits(SIZE_BAND_KB.medium),
     )
     expect(formatMessage(ar['vaultitems.history.band.large'], params.large, 'ar')).toContain(
-      String(SIZE_BAND_KB.medium),
+      arDigits(SIZE_BAND_KB.medium),
     )
   })
 

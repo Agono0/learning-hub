@@ -34,7 +34,7 @@ export function createFailureCopy(
 ): string {
   const code = error instanceof HubApiError ? error.code : undefined
   return code === 'workspace_limit'
-    ? t('residency.create.limit', { limit: String(MAX_WORKSPACES) })
+    ? t('residency.create.limit', { limit: MAX_WORKSPACES })
     : t('residency.create.failed')
 }
 
@@ -151,7 +151,7 @@ export function WorkspaceRegionDialog({ locale, onCreated, onClose }: Props) {
         ) : null}
 
         {error ? (
-          <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+          <p role="alert" className="mt-3 text-sm text-danger-text">
             {error}
           </p>
         ) : null}

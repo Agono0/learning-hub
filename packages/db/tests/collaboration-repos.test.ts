@@ -359,17 +359,34 @@ describe('guests', () => {
     expect(countGuestPages('g1', { db })).toBe(2)
     expect(listGuestPages('g1', { db })).toEqual([PAGE, OTHER])
 
-    const resent = resendPageGuestInvite({ id: 'g1', expiresAt: 9000 }, { db, now: 500 })
+    // A guest of another workspace is not resent, converted or removed by knowing its id: the route
+    // that reaches these passes the workspace its guard proved (#7936).
+    expect(
+      resendPageGuestInvite({ id: 'g1', workspaceId: 'ws-2', expiresAt: 9000 }, { db, now: 450 }),
+    ).toBeNull()
+    expect(removePageGuest({ id: 'g1', workspaceId: 'ws-2' }, { db, now: 460 })).toBe(false)
+
+    const resent = resendPageGuestInvite(
+      { id: 'g1', workspaceId: 'ws-1', expiresAt: 9000 },
+      { db, now: 500 },
+    )
     expect(resent?.expiresAt).toBe(9000)
 
+    expect(
+      convertPageGuestToMember(
+        { id: 'g1', workspaceId: 'ws-2', userId: 'u20', level: 'comment' },
+        { db, now: 550 },
+      ),
+    ).toBeNull()
+
     const converted = convertPageGuestToMember(
-      { id: 'g1', userId: 'u20', level: 'comment' },
+      { id: 'g1', workspaceId: 'ws-1', userId: 'u20', level: 'comment' },
       { db, now: 600 },
     )
     expect(converted?.userId).toBe('u20')
     expect(listPageGuests({ workspaceId: 'ws-1' }, { db })).toHaveLength(1)
 
-    expect(removePageGuest('g1', { db, now: 700 })).toBe(true)
+    expect(removePageGuest({ id: 'g1', workspaceId: 'ws-1' }, { db, now: 700 })).toBe(true)
     expect(listGuestPages('g1', { db })).toEqual([])
     expect(listPageGuests({ workspaceId: 'ws-1' }, { db })).toHaveLength(0)
     expect(listPageGuests({ workspaceId: 'ws-1', includeRemoved: true }, { db })).toHaveLength(1)

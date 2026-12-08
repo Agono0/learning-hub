@@ -101,7 +101,7 @@ export function Play({ t, onStep, onReset }: PlayProps) {
   }, [toggle])
 
   if (!allowed) {
-    return <p className="text-xs text-gray-500">{t('graph.history.play-reduced-motion')}</p>
+    return <p className="text-xs text-neutral-500">{t('graph.history.play-reduced-motion')}</p>
   }
 
   return (
@@ -111,14 +111,14 @@ export function Play({ t, onStep, onReset }: PlayProps) {
         onClick={toggle}
         aria-pressed={playing}
         aria-label={playing ? t('graph.history.pause') : t('graph.history.play')}
-        className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+        className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
       >
         {playing ? '⏸' : '▶'}
       </button>
       <button
         type="button"
         onClick={stop}
-        className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+        className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
       >
         {t('graph.history.stop')}
       </button>
@@ -127,7 +127,7 @@ export function Play({ t, onStep, onReset }: PlayProps) {
         <select
           value={speed}
           onChange={(e) => setSpeed(Number(e.target.value) as PlaySpeed)}
-          className="rounded border border-gray-300 px-1 py-0.5 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-1 py-0.5 dark:border-neutral-700"
         >
           {PLAY_SPEEDS.map((s) => (
             <option key={s} value={s}>
@@ -140,7 +140,7 @@ export function Play({ t, onStep, onReset }: PlayProps) {
         <button
           type="button"
           onClick={toggle}
-          className="rounded border border-amber-500 px-2 py-0.5 text-amber-700 dark:text-amber-400"
+          className="rounded border border-amber-500 px-2 py-0.5 text-status-warning-text"
         >
           {t('graph.history.continue')}
         </button>

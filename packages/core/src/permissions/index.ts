@@ -25,7 +25,6 @@
  *    keeps working without it, so the UI never shows a dead end.
  */
 
-
 import type { PermissionPromptDecision } from './permissions.schema'
 export type { PermissionPromptDecision } from './permissions.schema'
 
@@ -289,7 +288,6 @@ export const PERMISSION_CATALOG: Readonly<Record<PermissionId, PermissionDef>> =
   /* Schemas — every persisted/transmitted shape is validated (rule 5).  */
   /* ------------------------------------------------------------------ */
 }
-
 
 export type PermissionSnapshot = Partial<Record<PermissionId, PermissionStatus>>
 

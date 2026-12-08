@@ -12,6 +12,14 @@ import {
 } from '@learning-hub/db/repos/annotations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
+import { sourcesWorkspace } from '@/server/handlers/reading/_workspace'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 const schema = z
   .object({
@@ -32,9 +40,15 @@ const schema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
-  const result = createCardsFromHighlights(body.deckId, body.items)
+  // The deck the body names is the caller's, or the request is refused (#2421).
+  requireDeckInCallerScope(body.deckId, principal)
+  // The deck is checked against the caller's workspace; the highlight is checked against the
+  // reading workspace its source lives in, which is where `local` names the install (#2421).
+  const result = createCardsFromHighlights(body.deckId, body.items, {
+    sourceWorkspaceId: sourcesWorkspace(principal),
+  })
   if (!result) throw new ApiError(404, 'deck not found')
   return Response.json({ ok: true, ...result })
 })

@@ -13,6 +13,13 @@ import type { Sq3rQuestionItem } from '@learning-hub/db/schema/03-reading-pipeli
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
+import { requireDeckInReadingWorkspace } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.create', 'content.edit', 'content.read'],
+} as const
 
 const questionItemSchema = z.object({
   id: z.string().trim().min(1).max(80),
@@ -68,6 +75,9 @@ export const PUT = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.create' }))
   const body = await readJson(req, convertCardsSchema)
+  // Cards are created into the deck the body names, so it is checked before the conversion runs
+  // (#2421). The reading family's workspace is a string, so the check admits install-level decks.
+  if (body.deckId !== undefined) requireDeckInReadingWorkspace(body.deckId, workspaceId)
   const outcome = convertSq3rToCards(
     {
       sourceId: body.sourceId,

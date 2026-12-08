@@ -11,7 +11,7 @@ import React, { useRef } from 'react'
 import { contentBounds, type BoardRect, type Viewport } from './viewport'
 import './canvas-lane-catalogs'
 
-export const MINIMAP_MIN_NODES = 3
+const MINIMAP_MIN_NODES = 3
 const MAP_W = 160
 const MAP_H = 120
 
@@ -39,7 +39,7 @@ export function Minimap({ t, nodes, view, viewportSize, onPan }: MinimapProps) {
       <button
         type="button"
         onClick={() => setHidden(false)}
-        className="absolute bottom-2 end-2 rounded border border-gray-300 bg-white px-2 py-1 text-xs dark:border-gray-700 dark:bg-gray-900"
+        className="absolute bottom-2 end-2 rounded border border-neutral-300 bg-white px-2 py-1 text-xs dark:border-neutral-700 dark:bg-neutral-900"
       >
         {t('canvas.minimap.show')}
       </button>
@@ -75,7 +75,7 @@ export function Minimap({ t, nodes, view, viewportSize, onPan }: MinimapProps) {
         <button
           type="button"
           onClick={() => setHidden(true)}
-          className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs dark:border-gray-700 dark:bg-gray-900"
+          className="rounded border border-neutral-300 bg-white px-2 py-0.5 text-xs dark:border-neutral-700 dark:bg-neutral-900"
         >
           {t('canvas.minimap.hide')}
         </button>
@@ -86,7 +86,7 @@ export function Minimap({ t, nodes, view, viewportSize, onPan }: MinimapProps) {
         width={MAP_W}
         height={MAP_H}
         aria-hidden="true"
-        className="rounded border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-900"
+        className="rounded border border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900"
         onPointerDown={(e) => {
           ;(e.target as Element).setPointerCapture?.(e.pointerId)
           dragTo(e)

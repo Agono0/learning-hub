@@ -11,7 +11,7 @@ import { and, asc, eq, gte, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { getAgendaSkippedKinds } from '@learning-hub/db/repos/agenda-skips'
-import { getOpenFocusSession } from '@learning-hub/db/repos/focus-lock'
+import { getOpenFocusSessionFor } from '@learning-hub/db/repos/focus-lock'
 import { getDailyQuest } from '@learning-hub/db/repos/quests'
 import { getDailyQuote } from '@learning-hub/db/repos/quotes'
 import {
@@ -44,6 +44,11 @@ import { dayKey, isWeekend } from '@learning-hub/core/streaks'
 import { guardSection } from '@learning-hub/core/agenda'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { seatActor } from '@/server/seat-scope'
+import { worldUserId } from '@/server/handlers/world/owner'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** One unfinished thing the dashboard invites the learner back to. */
 export interface OpenLoop {
@@ -123,7 +128,7 @@ function isFreshStartMoment(d: Date): boolean {
 
 /** GET /api/dashboard */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const now = new Date()
   const today = dayKey(now)
   // Journal rows are keyed by the learner's LOCAL day (the page writes `date` from its own
@@ -132,12 +137,22 @@ export const GET = withRoute(async (req: Request) => {
   // wrote their entry to go and log a small win (JRA-202). Everything else on this payload
   // stays on the UTC key it has always used.
   const journalToday = dayKey(now, tzOffsetFromQuery(req))
+  // The caller's workspace (#7089): the dashboard's counters are counts of rows somebody owns, and
+  // every one of them was counting the whole install.
+  const scope = writeScope(principal)
   // Each section is read on its own (AGD-113): one failure is named in
   // `degraded` and its rows are left out, instead of failing the whole page.
   const failed: string[] = []
 
   // Shared stats repo: the same aggregations MCP/CLI/the headless server serve.
-  const dueCount = await guardSection('reviews', () => getDueCardCount({ now }), 0, failed)
+  // The number on this page is the reader's own (#6794): a card they have never graded is due for
+  // them even when the install scheduled it months out.
+  const dueCount = await guardSection(
+    'reviews',
+    () => getDueCardCount({ now, scope, seat: seatActor(principal) }),
+    0,
+    failed,
+  )
   const streakRow = await guardSection('streak', () => getStreakRow({ now }), null, failed)
   const { total: xpTotal, today: xpToday } = await guardSection(
     'xp',
@@ -251,7 +266,7 @@ export const GET = withRoute(async (req: Request) => {
   // ADR 0004) over the same UTC day key the agenda and XP totals use.
   const reviewsToday = await guardSection(
     'reviewsToday',
-    () => getTodayReviewTallies({ now }).reviews,
+    () => getTodayReviewTallies({ now, scope }).reviews,
     0,
     failed,
   )
@@ -269,12 +284,14 @@ export const GET = withRoute(async (req: Request) => {
     failed,
   )
 
-  // The live focus session (not completed, not ended): same repo call the
-  // focus handler uses, so the dashboard ring and /focus always agree.
+  // The live focus session (not completed, not ended) of this caller (#8236). The repo call took no
+  // actor, so the ring showed whichever block was newest in the install - the same leak the focus
+  // list had. The predicate is the one `focus/[id]` states: a block belongs to the actor who
+  // started it.
   const runningFocus = await guardSection(
     'runningFocus',
     () => {
-      const openFocus = getOpenFocusSession()
+      const openFocus = getOpenFocusSessionFor(principal.actorId)
       return openFocus
         ? {
             id: openFocus.id,
@@ -293,7 +310,12 @@ export const GET = withRoute(async (req: Request) => {
       const [journalRow] = await db
         .select({ id: journalEntries.id })
         .from(journalEntries)
-        .where(eq(journalEntries.date, journalToday))
+        .where(
+          and(
+            eq(journalEntries.date, journalToday),
+            eq(journalEntries.userId, worldUserId(principal)),
+          ),
+        )
         .limit(1)
       return journalRow != null
     },

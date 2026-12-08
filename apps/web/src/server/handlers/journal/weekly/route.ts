@@ -1,4 +1,4 @@
-import { and, gte, lte, sql } from 'drizzle-orm'
+import { and, eq, gte, lte, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { habitLogs, journalEntries } from '@learning-hub/db/schema/05-human-systems'
 import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
@@ -7,10 +7,13 @@ import { aggregateWeek, type DailyReviewsRow, type XpDailyRow } from '@learning-
 import { mondayOf, resolveWeekStart } from '@learning-hub/core/journal/week-start'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** GET /api/journal/weekly?weekStart=YYYY-MM-DD&tzOffset=N — the honest weekly review from real data. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const resolved = resolveWeekStart(url.searchParams.get('weekStart'), new Date(), tz)
@@ -31,8 +34,11 @@ export const GET = withRoute(async (req: Request) => {
       completed: focusSessions.completed,
     })
     .from(focusSessions)
+    // The week's own blocks (#8236): the dates alone summed every person's minutes into the
+    // caller's review. The rule is `focus/[id]`'s - a block belongs to the actor who started it.
     .where(
       and(
+        eq(focusSessions.actorId, principal.actorId),
         gte(focusSessions.startedAt, weekStart),
         lte(focusSessions.startedAt, weekEnd + 'T23:59:59'),
       ),
@@ -43,10 +49,18 @@ export const GET = withRoute(async (req: Request) => {
     .from(habitLogs)
     .where(and(gte(habitLogs.date, weekStart), lte(habitLogs.date, weekEnd)))
     .all()
+  // The week's entries for the caller only (#7736). Before the owner column this read every person's
+  // journal for the week, which is the hole the issue records.
   const entries = db
     .select({ date: journalEntries.date, mood: journalEntries.mood })
     .from(journalEntries)
-    .where(and(gte(journalEntries.date, weekStart), lte(journalEntries.date, weekEnd)))
+    .where(
+      and(
+        gte(journalEntries.date, weekStart),
+        lte(journalEntries.date, weekEnd),
+        eq(journalEntries.userId, worldUserId(principal)),
+      ),
+    )
     .all()
 
   const week = aggregateWeek(weekStart, {

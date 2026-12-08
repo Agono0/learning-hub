@@ -37,18 +37,13 @@ import type { ExamProfile } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
-import {
-  Button,
-  Callout,
-  EmptyState,
-  IconButton,
-  PageHeader,
-  Panel,
-  SelectField,
-  Sheet,
-  Skeleton,
-  TextField,
-} from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { SelectField, TextField } from '@/ui/Field'
+import { IconButton } from '@/ui/IconButton'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
+import { Sheet } from '@/ui/Sheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './exam-profiles-lane-catalogs'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -68,7 +63,6 @@ function blankDateDraft(): ExamDateDraft {
     time: null,
     zoneId: null,
     profileId: null,
-    workspaceId: null,
     notes: '',
     weight: 1,
   }
@@ -91,7 +85,6 @@ function dateDraftFrom(date: ExamDate): ExamDateDraft {
     time: date.time,
     zoneId: date.zoneId,
     profileId: date.profileId,
-    workspaceId: date.workspaceId,
     notes: date.notes,
     weight: date.weight,
   }
@@ -154,7 +147,7 @@ function fireTime(iso: string, locale: string): string {
  * What will fire and when, and what already settled, for one exam date
  * (ARE-158 rule 2, ARE-426 rule 4). Pure: the container owns the queries.
  */
-export function ExamReminderSummary({
+function ExamReminderSummary({
   data,
   t,
   locale,
@@ -205,7 +198,7 @@ export function ExamReminderSummary({
 }
 
 /** The cadence editor: milestone checkboxes, morning-of and its time. Pure. */
-export function ExamReminderForm({
+function ExamReminderForm({
   value,
   onChange,
   onSave,
@@ -290,7 +283,7 @@ export function DateReminders({
     queryFn: () => apiGet<RemindersResponse>(`/api/exam-dates/${dateId}/reminders`),
   })
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reminders'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.reminders'),
     mutationFn: (settings: ExamReminderSettings) =>
       apiSend(`/api/exam-dates/${dateId}/reminders?zone=${encodeURIComponent(readerZone)}`, 'PUT', {
         settings,
@@ -405,7 +398,7 @@ export function ExamDatesStudio() {
   }
 
   const saveDate = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam date'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examDate'),
     mutationFn: (input: { id: number | null; draft: ExamDateDraft }) =>
       input.id === null
         ? apiSend('/api/exam-dates', 'POST', { draft: input.draft })
@@ -417,7 +410,7 @@ export function ExamDatesStudio() {
   })
 
   const deleteDate = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam date'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examDate'),
     mutationFn: (id: number) => apiSend(`/api/exam-dates/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeletingDate(null)
@@ -426,7 +419,7 @@ export function ExamDatesStudio() {
   })
 
   const saveCalendar = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam date'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examDate'),
     mutationFn: (input: { id: number | null; draft: AcademicCalendarDraft }) =>
       input.id === null
         ? apiSend('/api/academic-calendars', 'POST', { draft: input.draft })
@@ -438,7 +431,7 @@ export function ExamDatesStudio() {
   })
 
   const deleteCalendar = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam date'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examDate'),
     mutationFn: (id: number) => apiSend(`/api/academic-calendars/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeletingCalendar(null)
@@ -528,7 +521,7 @@ export function ExamDatesStudio() {
                         date.daysLeft < 0
                           ? 'bg-neutral-100 text-faint dark:bg-neutral-800'
                           : date.daysLeft <= 7
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
+                            ? 'bg-amber-100 text-status-warning-text dark:bg-amber-950/60'
                             : 'bg-indigo-50 text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300'
                       }`}
                     >
@@ -748,6 +741,15 @@ export function ExamDatesStudio() {
               dir="ltr"
               hint={t('exam.dates.field.zoneHint')}
             />
+            {/* The profile list is the select's options; a failed read left it showing only "no
+                profile", which reads as "you have no profiles" rather than a read that failed. */}
+            {profilesQ.isError ? (
+              <LocalizedLoadFailure
+                error={profilesQ.error}
+                what={t('failure.what.examProfile')}
+                onRetry={() => void profilesQ.refetch()}
+              />
+            ) : null}
             <SelectField
               label={t('exam.dates.field.profile')}
               value={

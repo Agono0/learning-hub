@@ -10,6 +10,7 @@
  */
 import { rowLimit } from '../limits'
 import { requireContentScope, type ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { and, asc, desc, eq, sql, type Column, type SQL } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, revlog } from '../schema'
@@ -226,7 +227,7 @@ export interface FatigueReviewRow {
  * review the learner undid should not shape a session-length recommendation.
  */
 export function recentFatigueReviews(
-  opts: { limit?: number; db?: LearningHubDB } = {},
+  opts: { limit?: number; db?: LearningHubDB; scope?: ContentScope } = {},
 ): FatigueReviewRow[] {
   const db = opts.db ?? getDb()
   const limit = opts.limit ?? 5000
@@ -238,7 +239,12 @@ export function recentFatigueReviews(
       reviewedAt: revlog.reviewedAt,
     })
     .from(revlog)
-    .where(notUndoneReview(revlog.id))
+    .where(
+      and(
+        notUndoneReview(revlog.id),
+        opts.scope ? inCurriculumWorkspace(revlog.workspaceId, opts.scope.workspaceId) : undefined,
+      ),
+    )
     .orderBy(desc(revlog.id))
     .limit(rowLimit(limit))
     .all()

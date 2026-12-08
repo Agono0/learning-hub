@@ -18,4 +18,5 @@ export const APP_SEARCH_LANES = [
   'l4c-search-links',
   'remedial-panel',
   's6b-search-library',
+  's6b-search-page',
 ] as const

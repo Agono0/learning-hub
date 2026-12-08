@@ -210,8 +210,33 @@ describe('Journal repository (B1)', () => {
     expect(db.select().from(xpEvents).all()).toHaveLength(1)
     const tomb = db.$client
       .prepare('SELECT COUNT(*) AS n FROM sync_tombstones WHERE table_name = ? AND record_key = ?')
-      .get('journal_entries', 'date:2026-11-11:type:') as { n: number }
+      .get('journal_entries', 'date:2026-11-11:owner:default:type:') as { n: number }
     expect(tomb.n).toBe(1)
+  })
+
+  it('a second person on the same day earns the day too (#7775)', () => {
+    const first = upsertJournalEntry({ date: '2026-11-13', smallWins: 'a' }, { db })
+    expect(first.xpAwarded).toBe(15)
+    // The award was keyed on the date alone, so this second write was paid nothing even though it is a
+    // different person's first entry for the day.
+    const second = upsertJournalEntry(
+      { date: '2026-11-13', smallWins: 'b', userId: 'member-1' },
+      { db },
+    )
+    expect(second.created).toBe(true)
+    expect(second.xpAwarded).toBe(15)
+    expect(db.select().from(xpEvents).all()).toHaveLength(2)
+  })
+
+  it("one person's delete does not suppress another person's award (#7775)", () => {
+    upsertJournalEntry({ date: '2026-11-14', smallWins: 'a' }, { db })
+    expect(deleteJournalEntry('2026-11-14', { db })).toEqual({ deleted: true })
+    const other = upsertJournalEntry(
+      { date: '2026-11-14', smallWins: 'b', userId: 'member-1' },
+      { db },
+    )
+    expect(other.created).toBe(true)
+    expect(other.xpAwarded).toBe(15)
   })
 
   it('rewrite after delete pays 0', () => {

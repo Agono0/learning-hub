@@ -1,5 +1,40 @@
-/** Split from schema.ts — // ─── Curriculum ───────────────────────────────────────────────────────────── */
+/** Split from schema.ts — 
+/**
+ * A staff seat that names the courses it covers (#7580).
+ *
+ * `courses.staff` says what a person may do, never which course they may do it on, and before this
+ * table `courseRoleOf` read that capability as a licence on every course in the install. A row here
+ * is the missing half: the grant names one course, and the role helpers ask it instead.
+ *
+ * `revoked_at` rather than a delete, for the same reason the teaching roster keeps its leavers: a
+ * grant is part of who could change a course's marks, and a row that vanishes cannot answer that.
+ */
+export const courseStaffGrants = table(
+  'course_staff_grants',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    /** The account the grant covers. */
+    actorId: text('actor_id').notNull(),
+    grantedBy: text('granted_by').notNull(),
+    grantedAt: integer('granted_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    revokedBy: text('revoked_by'),
+  },
+  (t) => [
+    // One live grant per person per course; a re-grant after a revoke is a new row's worth of
+    // history, so the uniqueness is enforced by the repo on the live rows rather than here.
+    index('course_staff_grants_course_idx').on(t.courseId, t.revokedAt),
+    index('course_staff_grants_actor_idx').on(t.actorId),
+  ],
+)
+export type CourseStaffGrantRow = typeof courseStaffGrants.$inferSelect
 
+// ─── Curriculum ───────────────────────────────────────────────────────────── */
+
+import { sql } from 'drizzle-orm'
 import {
   sqliteTable as table,
   index,
@@ -17,6 +52,18 @@ import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 export const tracks = table(
   'tracks',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
+    /**
+     * Whose mastery this row is (#7072). Null is the row that predates the column: one blended value
+     * for the whole install, or for the workspace once `workspace_id` was filled. The contract step
+     * makes it required, and what happens to the blended rows is the data owner's decision, so
+     * nothing here guesses at an owner.
+     *
+     * The same identity as `revlog.actor_id` (migration 778, #6794): one person, named for what the
+     * row says about them. A join between the two is a join on one identity, not on two.
+     */
+    learnerId: text('learner_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     slug: text('slug'), // LHCF track key (slugified track name); null for legacy rows
     title: text('title').notNull(),
@@ -33,6 +80,8 @@ export const tracks = table(
 export const courses = table(
   'courses',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     trackId: integer('track_id')
       .notNull()
@@ -121,6 +170,8 @@ export const courses = table(
 export const courseTeachingAdaptations = table(
   'course_teaching_adaptations',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     courseId: integer('course_id')
       .notNull()
@@ -140,6 +191,8 @@ export const courseTeachingAdaptations = table(
 export const units = table(
   'units',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     courseId: integer('course_id')
       .notNull()
@@ -156,6 +209,8 @@ export const units = table(
 export const lessons = table(
   'lessons',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     unitId: integer('unit_id')
       .notNull()
@@ -196,6 +251,8 @@ export type LessonContent = {
 export const skills = table(
   'skills',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     name: text('name').notNull(),
     description: text('description'),
@@ -204,13 +261,26 @@ export const skills = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('skills_name_idx').on(t.name)],
+  // One catalog per workspace, and the install's own rows keyed as they were: a unique index over a
+  // nullable column does not constrain two NULLs, so each shape that may hold a NULL needs its own
+  // partial index. Until 782 the key was unique on the name alone, which made a second workspace's
+  // "Fractions" collide with a row it cannot see (#7707).
+  (t) => [
+    uniqueIndex('skills_name_idx')
+      .on(t.name)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('skills_name_scope_uq')
+      .on(t.workspaceId, t.name)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 
 /** prerequisite DAG: `from` must be mastered before `to` unlocks */
 export const skillEdges = table(
   'skill_edges',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     fromSkillId: integer('from_skill_id')
       .notNull()
@@ -219,13 +289,24 @@ export const skillEdges = table(
       .notNull()
       .references(() => skills.id, { onDelete: 'cascade' }),
   },
-  (t) => [uniqueIndex('skill_edges_pair_idx').on(t.fromSkillId, t.toSkillId)],
+  // The same split for the edges, and it matters for the same reason: an edge belongs to the workspace
+  // that owns the two skills it joins, and two workspaces holding the same pair are not a conflict.
+  (t) => [
+    uniqueIndex('skill_edges_pair_idx')
+      .on(t.fromSkillId, t.toSkillId)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('skill_edges_pair_scope_uq')
+      .on(t.workspaceId, t.fromSkillId, t.toSkillId)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 
 /** Per-skill mastery state: BKT pKnown, attempt stats and puzzle-Elo. */
 export const mastery = table(
   'mastery',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     skillId: integer('skill_id')
       .notNull()
@@ -238,7 +319,29 @@ export const mastery = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('mastery_skill_idx').on(t.skillId)],
+  // One row per skill, per workspace, per learner, with a key of its own for each of the four
+  // combinations the expand allows: a unique index over a nullable column does not constrain two
+  // NULLs, so every shape that may hold NULLs needs its own partial index. The same shape the focus
+  // allowlist uses (08-addiction-helper.ts:87-91).
+  //
+  // The two keys that carry no learner cover the rows that predate the learner column, which are one
+  // blended value each: 774 added them for the workspace split (#7072), and 780 narrows them to the
+  // rows that still have no learner and adds the two that name one. Until the contract step those
+  // blended rows keep exactly the meaning they have today.
+  (t) => [
+    uniqueIndex('mastery_skill_install_uq')
+      .on(t.skillId)
+      .where(sql`"workspace_id" IS NULL AND "learner_id" IS NULL`),
+    uniqueIndex('mastery_skill_scope_uq')
+      .on(t.workspaceId, t.skillId)
+      .where(sql`"workspace_id" IS NOT NULL AND "learner_id" IS NULL`),
+    uniqueIndex('mastery_learner_install_uq')
+      .on(t.learnerId, t.skillId)
+      .where(sql`"workspace_id" IS NULL AND "learner_id" IS NOT NULL`),
+    uniqueIndex('mastery_learner_scope_uq')
+      .on(t.workspaceId, t.learnerId, t.skillId)
+      .where(sql`"workspace_id" IS NOT NULL AND "learner_id" IS NOT NULL`),
+  ],
 )
 
 /**
@@ -248,6 +351,8 @@ export const mastery = table(
  * default, never the other way (ARE-426 rule 5).
  */
 export const examDateReminderSettings = table('exam_date_reminder_settings', {
+  /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+  workspaceId: text('workspace_id'),
   examDateId: integer('exam_date_id').primaryKey(),
   /** Days-before milestones the learner picked, JSON number array. */
   milestones: text('milestones', { mode: 'json' }).$type<number[]>().notNull(),
@@ -272,6 +377,8 @@ export const examDateReminders = table(
   'exam_date_reminders',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     examDateId: integer('exam_date_id').notNull(),
     /** Stable id of the instance within the date: `milestone-7` or `morning-of`. */
     reminderKey: text('reminder_key').notNull(),
@@ -304,30 +411,37 @@ export const examDateReminders = table(
 )
 
 /** Countdown anchors that drive exam-day / cram planning. */
-export const examDates = table('exam_dates', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  courseId: integer('course_id'),
-  title: text('title').notNull(),
-  date: text('date').notNull(), // ISO date
-  // spec 24/06 ARE-080: the columns below are additive; pre-24/06 rows read as
-  // an untimed, unzoned, unlinked date.
-  /** Start clock, HH:MM in `zoneId`; null for an all-day date. */
-  time: text('time'),
-  /** IANA zone the date is read in; null follows the reader's zone. */
-  zoneId: text('zone_id'),
-  /** The exam profile this date sits for (ARE-080 rule 2). */
-  profileId: integer('profile_id'),
-  /** Workspace that shared this date; members see it read-only (ARE-080 rule 3). */
-  workspaceId: text('workspace_id'),
-  notes: text('notes').notNull().default(''),
-  /** Relative weight when one plan splits capacity across exams (ARE-082 rule 3). */
-  weight: integer('weight').notNull().default(1),
-  /** Set when the date passed and the row moved to history (ARE-082 rule 4). */
-  archivedAt: text('archived_at'),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const examDates = table(
+  'exam_dates',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id'),
+    title: text('title').notNull(),
+    date: text('date').notNull(), // ISO date
+    // spec 24/06 ARE-080: the columns below are additive; pre-24/06 rows read as
+    // an untimed, unzoned, unlinked date.
+    /** Start clock, HH:MM in `zoneId`; null for an all-day date. */
+    time: text('time'),
+    /** IANA zone the date is read in; null follows the reader's zone. */
+    zoneId: text('zone_id'),
+    /** The exam profile this date sits for (ARE-080 rule 2). */
+    profileId: integer('profile_id'),
+    /** Workspace that shared this date; members see it read-only (ARE-080 rule 3). */
+    workspaceId: text('workspace_id'),
+    notes: text('notes').notNull().default(''),
+    /** Relative weight when one plan splits capacity across exams (ARE-082 rule 3). */
+    weight: integer('weight').notNull().default(1),
+    /** Set when the date passed and the row moved to history (ARE-082 rule 4). */
+    archivedAt: text('archived_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    index('exam_dates_archived_idx').on(t.archivedAt),
+    index('exam_dates_profile_idx').on(t.profileId),
+  ],
+)
 
 /**
  * Per-lesson study progress (Coursera-style "in progress / completed"), one row per learner per lesson.
@@ -336,6 +450,8 @@ export const examDates = table('exam_dates', {
 export const lessonProgress = table(
   'lesson_progress',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     /**
      * The learner this progress belongs to. Nullable only for rows written before migration 503 that
@@ -368,6 +484,8 @@ export const lessonProgress = table(
 export const courseProjectStages = table(
   'course_project_stages',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     courseId: integer('course_id')
       .notNull()
@@ -393,6 +511,8 @@ export const courseProjectStages = table(
 export const courseExamAttempts = table(
   'course_exam_attempts',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     courseId: integer('course_id')
       .notNull()
@@ -441,6 +561,8 @@ export const courseExamAttempts = table(
 export const questionBanks = table(
   'question_banks',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** The author who owns the bank. Sharing it with another author is an explicit act (rule 7). */
     ownerId: text('owner_id').notNull(),
@@ -458,6 +580,8 @@ export const questionBanks = table(
 export const questionBankItems = table(
   'question_bank_items',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     bankId: integer('bank_id')
       .notNull()
@@ -480,6 +604,8 @@ export const questionBankItems = table(
 export const questionBankVersions = table(
   'question_bank_versions',
   {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     id: integer('id').primaryKey({ autoIncrement: true }),
     bankId: integer('bank_id')
       .notNull()
@@ -499,6 +625,8 @@ export const questionBankVersions = table(
 
 /** The version of a bank one course reads from. One bank per course; no row means no bank. */
 export const courseQuestionBankPins = table('course_question_bank_pins', {
+  /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+  workspaceId: text('workspace_id'),
   courseId: integer('course_id')
     .primaryKey()
     .references(() => courses.id, { onDelete: 'cascade' }),
@@ -515,6 +643,8 @@ export const certificates = table(
   'certificates',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     courseId: integer('course_id')
       .notNull()
       .references(() => courses.id, { onDelete: 'cascade' }),
@@ -550,6 +680,8 @@ export const certificates = table(
 
 /** The optional validity period a course states for its certificate, in months (LMS-134). */
 export const courseCertificateValidity = table('course_certificate_validity', {
+  /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+  workspaceId: text('workspace_id'),
   courseId: integer('course_id')
     .primaryKey()
     .references(() => courses.id, { onDelete: 'cascade' }),
@@ -563,6 +695,8 @@ export const certificateHistory = table(
   'certificate_history',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
     certificateId: integer('certificate_id')
       .notNull()
       .references(() => certificates.id, { onDelete: 'cascade' }),
@@ -580,19 +714,25 @@ export const certificateHistory = table(
 )
 
 /** Concrete projects with milestones, optionally promoted from ideas. */
-export const projects = table('projects', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  title: text('title').notNull(),
-  description: text('description'),
-  ideaId: integer('idea_id'), // promoted from the idea system
-  trackId: integer('track_id'),
-  status: text('status').notNull().default('active'), // active|done|dropped
-  dueDate: text('due_date'),
-  milestones: text('milestones', { mode: 'json' })
-    .$type<{ label: string; done: boolean }[]>()
-    .notNull()
-    .default([]),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-})
+export const projects = table(
+  'projects',
+  {
+    /** MIG-002 expand (#7074): the workspace that owns this row; null until the contract step. */
+    workspaceId: text('workspace_id'),
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    title: text('title').notNull(),
+    description: text('description'),
+    ideaId: integer('idea_id'), // promoted from the idea system
+    trackId: integer('track_id'),
+    status: text('status').notNull().default('active'), // active|done|dropped
+    dueDate: text('due_date'),
+    milestones: text('milestones', { mode: 'json' })
+      .$type<{ label: string; done: boolean }[]>()
+      .notNull()
+      .default([]),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('projects_idea_idx').on(t.ideaId)],
+)

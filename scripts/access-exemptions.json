@@ -1,0 +1,122 @@
+[
+  {
+    "route": "admin/invite-mail/events",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "auth/pair",
+    "reason": "public-by-design"
+  },
+  {
+    "route": "auth/setup",
+    "reason": "public-by-design"
+  },
+  {
+    "route": "capture/mail/inbound",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "embed/client.js",
+    "reason": "public-by-design"
+  },
+  {
+    "route": "f/[publicId]",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "f/[publicId]/embed",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "f/[publicId]/plain",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "f/[publicId]/q/[fieldId]",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "f/[publicId]/start",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "f/[publicId]/submit",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "f/[publicId]/submit-plain",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "f/[publicId]/upload",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "forms/submission/[token]/deletion-request",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "forms/uploads/[hash]",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "hooks/[pathToken]",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "invites/[token]",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "platform/manifest",
+    "reason": "public-by-design"
+  },
+  {
+    "route": "public/pages/[token]",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "s/[publicId]",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "s/[publicId]/assets/[path]",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "s/[publicId]/databases/[databaseId]",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "s/[publicId]/plain",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "s/[publicId]/plain/search",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "s/[publicId]/robots.txt",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "s/[publicId]/search",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "s/[publicId]/sitemap.xml",
+    "reason": "possession-credential"
+  },
+  {
+    "route": "telemetry/crash",
+    "reason": "public-by-design"
+  },
+  {
+    "route": "verify/certificate",
+    "reason": "public-by-design"
+  },
+  {
+    "route": "verify/exam-certificate",
+    "reason": "public-by-design"
+  }
+]

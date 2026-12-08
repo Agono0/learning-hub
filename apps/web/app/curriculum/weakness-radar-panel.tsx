@@ -49,9 +49,7 @@ export function WeaknessRadarPanel({ radar, t, formatPercent }: WeaknessRadarPan
                   style={{ width: `${Math.round(s.pKnown * 100)}%` }}
                 />
               </div>
-              <span className="text-end tabular-nums text-tertiary">
-                {formatPercent(s.pKnown)}
-              </span>
+              <span className="text-end tabular-nums text-tertiary">{formatPercent(s.pKnown)}</span>
             </div>
           ))}
         </div>

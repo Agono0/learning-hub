@@ -86,6 +86,17 @@ describe('certificate', () => {
     ])
   })
 
+  it('asks only for the exam when the course states no pass mark (#3956)', () => {
+    const completionOnly = { ...base, examPassScore: null }
+    expect(certificateEligibility({ ...completionOnly, bestExamScore: 0.2 })).toEqual({
+      eligible: true,
+      missing: [],
+    })
+    expect(certificateEligibility({ ...completionOnly, bestExamScore: null }).missing).toEqual([
+      'Take the final exam',
+    ])
+  })
+
   it('ignores exam/project rules when the course has none or they are disabled', () => {
     expect(
       certificateEligibility({

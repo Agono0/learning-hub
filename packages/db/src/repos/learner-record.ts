@@ -5,7 +5,7 @@
  * retention window stands. The learner is always the caller; no function takes another person's id
  * from a request.
  */
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, or } from 'drizzle-orm'
 import {
   DEFAULT_RETENTION,
   markAttribution,
@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../client'
 import { listTeachingRoster } from './course-teachers'
+import type { ContentScope } from './content-scope'
 import {
   assignments,
   certificates,
@@ -89,8 +90,23 @@ export function getCourseRecord(
   now: number = Date.now(),
   config: RetentionConfig = DEFAULT_RETENTION,
   db: LearningHubDB = getDb(),
+  scope?: ContentScope,
 ): CourseRecord | null {
-  const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  // The row this returns is the caller's own, so the catalogue's draft rule does not belong here: a
+  // learner keeps their record when a course is unpublished. What the row needs is the workspace
+  // half, so another named workspace's course id answers unknown_course (#7089).
+  const course = db
+    .select()
+    .from(courses)
+    .where(
+      and(
+        eq(courses.id, courseId),
+        scope
+          ? or(isNull(courses.workspaceId), eq(courses.workspaceId, scope.workspaceId))
+          : undefined,
+      ),
+    )
+    .all()[0]
   if (!course) return null
   const enrolment = db
     .select()

@@ -1,5 +1,8 @@
 import { BillingScreen } from '@/components/BillingScreen'
 import { BillingUsageSection } from '@/components/billing/BillingUsageSection'
+import { ExemptionsSection } from '@/components/billing/ExemptionsSection'
+import { PlanRequestsSection } from '@/components/billing/PlanRequestsSection'
+import { QuotesSection } from '@/components/billing/QuotesSection'
 import { SubscriptionSection } from '@/components/billing/SubscriptionSection'
 
 /**
@@ -14,6 +17,12 @@ export default function BillingPage() {
       {/* SUB-1: the period end and the renewal date, and the three changes that move them. */}
       <SubscriptionSection />
       <BillingUsageSection />
+      {/* TXE-001: the tax-exemption claims, owner-only, over a route that had no screen. */}
+      <ExemptionsSection />
+      {/* QTE-001: written quotes, owner-only, and not invoices. */}
+      <QuotesSection />
+      {/* PLC-001 to PLC-003: the ask, and the owner's decision, on the money screen. */}
+      <PlanRequestsSection />
     </div>
   )
 }

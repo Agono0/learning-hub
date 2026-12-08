@@ -32,7 +32,7 @@ function task(overrides: Partial<TaskItem> = {}): TaskItem {
     deadline: null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: null,
     order: 0,
     createdAt: '2026-11-21T00:00:00.000Z',
@@ -79,7 +79,7 @@ describe('isOverdueTask', () => {
     expect(isOverdueTask(task({ due: '2026-11-21', isDone: true, doneAt: NOW() }), TODAY)).toBe(
       false,
     )
-    expect(isOverdueTask(task({ due: '2026-11-21', wonthado: true }), TODAY)).toBe(false)
+    expect(isOverdueTask(task({ due: '2026-11-21', wontDo: true }), TODAY)).toBe(false)
     expect(isOverdueTask(task({ due: null }), TODAY)).toBe(false)
   })
 })
@@ -88,7 +88,7 @@ describe('todaysTasks / overdueTasks / todayCount', () => {
   const list = [
     task({ id: 1, due: TODAY }), // today, open
     task({ id: 2, due: TODAY, isDone: true, doneAt: NOW() }), // today, done
-    task({ id: 3, due: TODAY, wonthado: true }), // today, won't-do
+    task({ id: 3, due: TODAY, wontDo: true }), // today, won't-do
     task({ id: 4, due: '2026-11-20' }), // overdue
     task({ id: 5, due: '2026-11-19' }), // more overdue (sorts first)
     task({ id: 6, due: '2026-11-23' }), // tomorrow

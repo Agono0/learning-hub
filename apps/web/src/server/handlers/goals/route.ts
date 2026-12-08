@@ -3,11 +3,20 @@ import { createGoal, getGoal, listGoals, reconcileGoal } from '@learning-hub/db/
 import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 /** GET /api/goals — WOOP goals, newest first. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const rows = listGoals()
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // The list read every goal on the install (#7089). The table carries a workspace, so the route
+  // reads it in the caller's scope: the install's own rows plus that workspace, never another's.
+  const rows = listGoals({ scope: writeScope(principal) })
   return Response.json({ goals: rows })
 })
 
@@ -24,7 +33,7 @@ const createGoalSchema = z.object({
 
 /** POST /api/goals — create a WOOP goal (validated: wish + if-then plan shape). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createGoalSchema)
   const asString = (v?: string | null): string | null =>
     v !== undefined && v !== null && v.trim() !== '' ? v : null
@@ -52,7 +61,7 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const created = createGoal({
+  const created = createGoal(writeScope(principal), {
     wish: wish.trim(),
     outcome,
     obstacle,

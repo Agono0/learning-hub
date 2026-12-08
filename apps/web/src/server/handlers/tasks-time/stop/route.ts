@@ -13,6 +13,8 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../../tasks/_shared'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({
   taskId: z.number().int().positive(),
   /** Final buffer to flush (optional — a stop without time just summarizes). */
@@ -27,7 +29,7 @@ export const POST = withRoute(async (req: Request) => {
     const body = await readJson(req, bodySchema)
     const task = getTaskItem(body.taskId)
     if (!task) return Response.json({ error: 'Task not found' }, { status: 404 })
-    if (task.isDone || task.wonthado) {
+    if (task.isDone || task.wontDo) {
       return Response.json(
         { error: 'Completed and won\u2019t-do tasks are not trackable.' },
         { status: 400 },

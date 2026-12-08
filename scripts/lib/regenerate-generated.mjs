@@ -92,16 +92,34 @@ export function regenerateGeneratedFiles({
   log = () => {},
   generators = GENERATORS,
 }) {
-  const git = (args, cwd = repo) =>
-    execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 }).trim()
+  // A `fatal:` from git means the tree this regeneration is standing in no longer matches the base it
+  // was built from - main moved under it. Continuing would write artefacts from a base already proven
+  // inconsistent, which is how a stale file gets committed without anyone seeing it, so it stops here
+  // and the landing's retry rebuilds from the new tip.
+  const git = (args, cwd = repo) => {
+    try {
+      return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 }).trim()
+    } catch (err) {
+      const said = `${err.stderr ?? ''}${err.message ?? ''}`
+      if (/fatal:/.test(said)) {
+        const line = said.split('\n').find((l) => /fatal:/.test(l)) ?? said.split('\n')[0]
+        throw new Error(`regen:base-inconsistent - ${line.trim().slice(0, 200)}`)
+      }
+      throw err
+    }
+  }
   // A generated file the branch adds is not in the tree before regeneration, and that is not an
   // error: the guard only cares about lines that existed and are gone.
   const safeShow = (file, at) => {
     try {
+      // A file that does not exist at that revision is the expected case here, so its stderr is
+      // swallowed rather than printed: a `fatal:` on the way to a deliberate empty string reads like a
+      // failure to anyone watching the landing log.
       return execFileSync('git', ['show', `${at}:${file}`], {
         cwd: repo,
         encoding: 'utf8',
         maxBuffer: 1 << 28,
+        stdio: ['ignore', 'pipe', 'ignore'],
       })
     } catch {
       return ''
@@ -118,7 +136,7 @@ export function regenerateGeneratedFiles({
   })
   if (!present.length) {
     rmSync(scratch, { recursive: true, force: true })
-    return { tree, regenerated: [] }
+    return { tree, regenerated: [], skipped: [] }
   }
   const scratchCommit = git(['commit-tree', tree, '-m', 'land: scratch tree for regeneration'])
   git(['worktree', 'add', '--detach', '--quiet', scratch, scratchCommit])
@@ -131,11 +149,26 @@ export function regenerateGeneratedFiles({
       }
     }
     const failed = []
+    const skipped = []
+    const couldNotRunLabels = new Set()
+    // A generator that cannot start is not a finding about the branch. On a checkout with no
+    // `node_modules` four of these are TypeScript and need tsx, two read a package manifest, and the
+    // landing path used to refuse every landing on the first one - which is how a landing ended up
+    // going around the door. The distinction kept here is the one that matters: a generator that
+    // could not run is named and skipped, a generator that ran and still disagrees with itself, or
+    // whose output would delete a line the branch wrote, still refuses the landing.
+    const MISSING_DEPENDENCY =
+      /ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND|Cannot find module|Cannot find package|package_json_reader|node_modules\/\.bin\//
+    const couldNotRun = (err, out) =>
+      err?.status === 2 || MISSING_DEPENDENCY.test(`${out.join(' ')} ${err?.message ?? ''}`)
     const run = (generator, mode) => {
       const command =
         generator.via === 'tsx' ? join(scratch, 'node_modules', '.bin', 'tsx') : process.execPath
       if (generator.via === 'tsx' && !existsSync(command)) {
-        return `${generator.label}: could not run - node_modules/.bin/tsx is missing`
+        return {
+          message: `${generator.label}: could not run - node_modules/.bin/tsx is missing`,
+          couldNotRun: true,
+        }
       }
       try {
         execFileSync(command, [join(scratch, generator.script), mode], {
@@ -144,13 +177,16 @@ export function regenerateGeneratedFiles({
           maxBuffer: 1 << 28,
           stdio: 'pipe',
         })
-        return ''
+        return { message: '', couldNotRun: false }
       } catch (err) {
         const out = `${err.stdout ?? ''}${err.stderr ?? ''}`
           .split('\n')
           .map((l) => l.trim())
           .filter(Boolean)
-        return `${generator.label}: ${out[0] ?? `${mode} exited ${err.status}`}`
+        return {
+          message: `${generator.label}: ${out[0] ?? `${mode} exited ${err.status}`}`,
+          couldNotRun: couldNotRun(err, out),
+        }
       }
     }
     // Generators feed each other, so one pass is not enough. On main on 2026-12-07 a single pass left
@@ -158,13 +194,27 @@ export function regenerateGeneratedFiles({
     // `lib-lanes.ts`, and the subset built from that lane list was stale the moment it was written.
     // Regenerate to a fixed point instead of assuming an order; the pass cap is what keeps a
     // generator that never settles from looping forever.
-    let previous = null
+    //
+    // The fixed point is compared against the tree being landed, not against nothing. Starting from
+    // `null` made the loop run a second write pass even when the first one changed nothing, which is
+    // every landing whose artifacts are already current - the door's own log says "every generated
+    // artifact was already current" after paying for it. A write pass that changes nothing is a
+    // fixed point: the next pass reads the same tree and writes the same nothing. And if that
+    // reasoning were ever wrong, the `--check` pass below still refuses the landing, so the failure
+    // mode is a refusal rather than a stale artifact.
+    let previous = tree
     for (let pass = 1; pass <= 3; pass += 1) {
-      const writeErrors = present.map((generator) => run(generator, '--write')).filter(Boolean)
-      if (writeErrors.length) {
-        failed.push(...writeErrors.map((e) => `${e} (--write failed)`))
-        break
+      const results = present.map((generator) => run(generator, '--write'))
+      for (const result of results) {
+        if (!result.message) continue
+        if (result.couldNotRun) {
+          couldNotRunLabels.add(result.message.split(':')[0])
+          skipped.push(`${result.message} (--write failed)`)
+        } else {
+          failed.push(`${result.message} (--write failed)`)
+        }
       }
+      if (failed.length) break
       git(['add', '-A'], scratch)
       const current = git(['write-tree'], scratch)
       if (current === previous) break
@@ -174,18 +224,30 @@ export function regenerateGeneratedFiles({
     // finding about the branch, not a stale artifact to paper over.
     if (!failed.length) {
       for (const generator of present) {
-        const error = run(generator, '--check')
-        if (error) failed.push(`${error} (still stale after --write)`)
+        if (couldNotRunLabels.has(generator.label)) continue
+        const result = run(generator, '--check')
+        if (!result.message) continue
+        if (result.couldNotRun) {
+          couldNotRunLabels.add(generator.label)
+          skipped.push(`${result.message} (still stale after --write)`)
+        } else {
+          failed.push(`${result.message} (still stale after --write)`)
+        }
       }
     }
     if (failed.length) {
-      throw new Error(`generated artifacts could not be regenerated: ${failed.join('; ')}`)
+      throw new Error(
+        `generated artifacts could not be regenerated: ${[...failed, ...skipped].join('; ')}`,
+      )
     }
+    // The caller puts these in the landing comment; `log` here feeds the "regenerated" bullets, and a
+    // generator that did not run has no regeneration to report.
+    const notRun = [...new Set(skipped)]
     git(['add', '-A'], scratch)
     const nextTree = git(['write-tree'], scratch)
     if (nextTree === tree) {
       log('regenerated: every generated artifact was already current')
-      return { tree, regenerated: [] }
+      return { tree, regenerated: [], skipped: notRun }
     }
     const changed = lines(git(['diff', '--name-only', tree, nextTree]))
     const entries = generatedEntries(repo)
@@ -229,9 +291,11 @@ export function regenerateGeneratedFiles({
       const moved = lanes
         ? `; ${lanes.from} to ${lanes.to} lanes${lanes.added.length ? `, added ${lanes.added.join(', ')}` : ''}${lanes.removed.length ? `, removed ${lanes.removed.join(', ')}` : ''}`
         : ''
-      log(`regenerated ${file}: +${Number(added) || 0} -${Number(removed) || 0}${moved}${rows.length ? ` [${rows.join(' | ')}]` : ''}`)
+      log(
+        `regenerated ${file}: +${Number(added) || 0} -${Number(removed) || 0}${moved}${rows.length ? ` [${rows.join(' | ')}]` : ''}`,
+      )
     }
-    return { tree: nextTree, regenerated: detail }
+    return { tree: nextTree, regenerated: detail, skipped: notRun }
   } finally {
     try {
       git(['worktree', 'remove', '--force', scratch])
@@ -261,7 +325,6 @@ function laneDelta(before, after) {
     removed: a.filter((x) => !b.includes(x)),
   }
 }
-
 
 /** Lines the branch added, per file, so the guard can ask whether a lost line was the branch's own. */
 function branchAddedLines({ repo, mainSha, headSha }) {

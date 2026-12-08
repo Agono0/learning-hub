@@ -17,6 +17,7 @@ import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useTasksText } from './use-tasks-text'
 import { formatDayKey } from './format-day'
 import './tasks-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** One repeat-config row as the handlers return it. */
 export interface RepeatCfgRow {
@@ -117,7 +118,7 @@ export function RepeatConfigDialog({
   const valid = errors.interval === '' && errors.startDate === '' && errors.endDate === ''
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your repeat setting'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.repeatSetting'),
     mutationFn: (d: RepeatCfgDraft) => {
       const body = {
         title: d.title.trim() === '' ? null : d.title.trim(),
@@ -193,10 +194,10 @@ export function RepeatConfigDialog({
             value={draft.interval}
             onChange={(e) => patch({ interval: e.target.value })}
             error={
-                errors.interval === ''
-                  ? undefined
-                  : t(errors.interval, { min: REPEAT_INTERVAL_MIN, max: REPEAT_INTERVAL_MAX })
-              }
+              errors.interval === ''
+                ? undefined
+                : t(errors.interval, { min: REPEAT_INTERVAL_MIN, max: REPEAT_INTERVAL_MAX })
+            }
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -227,12 +228,12 @@ export function RepeatConfigDialog({
         <div className="space-y-1.5">
           <p className="label">{t('taskspanels.repeat-skip')}</p>
           <div className="flex gap-2">
-            <input
+            <TemporalInput
               type="date"
               className="input h-9 flex-1"
               value={skipInput}
               onChange={(e) => setSkipInput(e.target.value)}
-              aria-label={t('taskspanels.repeat-skip-add-label')}
+              aria-label={t('taskspanels.skipDate.add.aria')}
             />
             <Button variant="ghost" className="text-xs" onClick={addSkipDate}>
               {t('taskspanels.addbar-add')}
@@ -272,5 +273,3 @@ export function RepeatConfigDialog({
     </Sheet>
   )
 }
-
-export default RepeatConfigDialog

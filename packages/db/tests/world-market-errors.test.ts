@@ -11,6 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-world-market-errors-')), 'market.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -40,9 +41,11 @@ function paidItem() {
 
 describe('purchaseMarketItem failures are typed', () => {
   it('reports an unknown item id as MarketItemNotFoundError', () => {
-    expect(() => db.purchaseMarketItem('no_such_item')).toThrow(db.MarketItemNotFoundError)
+    expect(() => db.purchaseMarketItem('no_such_item', LOCAL_LEARNER)).toThrow(
+      db.MarketItemNotFoundError,
+    )
     try {
-      db.purchaseMarketItem('no_such_item')
+      db.purchaseMarketItem('no_such_item', LOCAL_LEARNER)
     } catch (err) {
       expect(err).toBeInstanceOf(db.MarketItemNotFoundError)
       expect((err as InstanceType<Db['MarketItemNotFoundError']>).itemId).toBe('no_such_item')
@@ -54,7 +57,7 @@ describe('purchaseMarketItem failures are typed', () => {
     const theme = db.getMarketCatalog().find((i) => i.category === 'timer_theme')
     expect(theme).toBeDefined()
     try {
-      db.purchaseMarketItem(theme!.id)
+      db.purchaseMarketItem(theme!.id, LOCAL_LEARNER)
       throw new Error('expected a refusal')
     } catch (err) {
       expect(err).toBeInstanceOf(db.ItemNotPurchasableError)
@@ -69,7 +72,7 @@ describe('purchaseMarketItem failures are typed', () => {
       .find((i) => db.PURCHASABLE_CATEGORIES.includes(i.category) && i.isDefault)
     expect(freebie).toBeDefined()
     try {
-      db.purchaseMarketItem(freebie!.id)
+      db.purchaseMarketItem(freebie!.id, LOCAL_LEARNER)
       throw new Error('expected a refusal')
     } catch (err) {
       expect(err).toBeInstanceOf(db.ItemNotPurchasableError)
@@ -79,19 +82,19 @@ describe('purchaseMarketItem failures are typed', () => {
 
   it('reports a second purchase of an owned item as ItemAlreadyUnlockedError and charges once', () => {
     const item = paidItem()
-    const before = db.getCoinBalance()
-    db.purchaseMarketItem(item.id)
-    const afterFirst = db.getCoinBalance()
+    const before = db.getCoinBalance(LOCAL_LEARNER)
+    db.purchaseMarketItem(item.id, LOCAL_LEARNER)
+    const afterFirst = db.getCoinBalance(LOCAL_LEARNER)
     expect(afterFirst).toBe(before - item.priceCoins)
 
     try {
-      db.purchaseMarketItem(item.id)
+      db.purchaseMarketItem(item.id, LOCAL_LEARNER)
       throw new Error('expected a refusal')
     } catch (err) {
       expect(err).toBeInstanceOf(db.ItemAlreadyUnlockedError)
       expect((err as InstanceType<Db['ItemAlreadyUnlockedError']>).itemId).toBe(item.id)
       expect((err as Error).message).toBe(`Item ${item.name} is already unlocked`)
     }
-    expect(db.getCoinBalance()).toBe(afterFirst)
+    expect(db.getCoinBalance(LOCAL_LEARNER)).toBe(afterFirst)
   })
 })

@@ -10,7 +10,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LayoutTree, setHarnessPathname } from './layout-tree'
 import { ToastProvider } from '@/ui/Toast'
 import AccountSettingsPage from '../app/settings/account/page'
 import { ensureCatalog } from '@learning-hub/core/i18n/catalogs/registry'
@@ -21,15 +21,15 @@ document.documentElement.lang = ar ? 'ar' : 'en'
 document.documentElement.dir = ar ? 'rtl' : 'ltr'
 
 void (ar ? ensureCatalog('ar') : Promise.resolve(true)).then(() => {
+  // The route this entry stands in for, so the shell highlights it (#8002).
+  setHarnessPathname('/settings/account')
   createRoot(document.getElementById('root') as HTMLElement).render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <LayoutTree>
       <ToastProvider>
         <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
           <AccountSettingsPage />
         </div>
       </ToastProvider>
-    </QueryClientProvider>,
+    </LayoutTree>,
   )
 })

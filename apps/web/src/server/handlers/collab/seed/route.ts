@@ -27,6 +27,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, requirePageAccess } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const noStore = { 'cache-control': 'no-store' }
 
 const getQuery = z.object({ workspaceId: z.string(), pageId: z.string().min(1).max(128) }).strict()

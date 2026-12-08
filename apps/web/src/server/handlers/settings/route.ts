@@ -20,11 +20,19 @@ import type { AIProvider } from '@learning-hub/core/types'
 import '@/lib/ai'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import {
   actorPreferenceValues,
   writeActorPreferences,
   type ActorPreferenceKey,
 } from '@learning-hub/db/repos/actor-preferences'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['settings.read', 'settings.write'],
+} as const
 
 /** Providers accepted by the settings boundary — the full registry set. */
 const aiProviderSchema = z.enum([
@@ -119,8 +127,12 @@ async function getRow() {
   return created!
 }
 
-async function isWorkspaceEmpty(): Promise<boolean> {
-  const [anyCourse] = await db.select({ id: courses.id }).from(courses).limit(1)
+async function isWorkspaceEmpty(workspaceId: string | null): Promise<boolean> {
+  const [anyCourse] = await db
+    .select({ id: courses.id })
+    .from(courses)
+    .where(inCurriculumWorkspace(courses.workspaceId, workspaceId))
+    .limit(1)
   if (anyCourse) return false
   const [anyCard] = await db.select({ id: cards.id }).from(cards).limit(1)
   return !anyCard
@@ -128,7 +140,10 @@ async function isWorkspaceEmpty(): Promise<boolean> {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'settings.read' })
-  const [row, empty] = await Promise.all([getRow(), isWorkspaceEmpty()])
+  const [row, empty] = await Promise.all([
+    getRow(),
+    isWorkspaceEmpty(writeScope(principal).workspaceId),
+  ])
   // These three are per-actor now (migration 749): they are read through from where
   // /api/preferences keeps them, so this page and the shell cannot disagree about the theme. The
   // rest of the row - the AI key above all - stays this install's own.
@@ -201,7 +216,10 @@ export const PUT = withRoute(async (req: Request) => {
   if (body.sidebarCollapsedGroups !== undefined)
     perActor.sidebarCollapsedGroups = JSON.stringify(body.sidebarCollapsedGroups ?? [])
   if (Object.keys(perActor).length > 0) writeActorPreferences(principal.actorId, perActor)
-  const [updated, empty] = await Promise.all([getRow(), isWorkspaceEmpty()])
+  const [updated, empty] = await Promise.all([
+    getRow(),
+    isWorkspaceEmpty(writeScope(principal).workspaceId),
+  ])
   return Response.json({
     ok: true,
     settings: {

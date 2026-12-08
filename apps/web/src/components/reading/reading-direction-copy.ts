@@ -6,6 +6,10 @@ import { formatNumber } from '@learning-hub/core/i18n/index'
  * It lives here rather than in the lane catalogs on purpose: a direction is a proposal, not shipped
  * copy, and the lane catalogs are the shipped surface's own words. Both languages are carried so the
  * Arabic sheets show real Arabic rather than English inside an RTL frame.
+ *
+ * Reviewed 2026-12-08 against a proposal to move it onto a lane, and kept: the reason above is the
+ * standing one. Both sheets are at parity (31 keys each, 41 for the resurface sheet), so the move was
+ * possible and the only thing keeping it here is that a proposal is not shipped copy.
  */
 export type DirectionLang = 'en' | 'ar'
 

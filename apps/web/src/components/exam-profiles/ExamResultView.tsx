@@ -12,6 +12,7 @@
  * decision is the only thing that can move it, through its own route.
  */
 import React, { useMemo, useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { PaperScore } from '@learning-hub/core/exam-profiles'
@@ -20,7 +21,10 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Button, Callout, EmptyState, Panel, PageHeader, Skeleton } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
 import { ExamReviewPanel } from './ExamReviewPanel'
 import './exam-profiles-lane-catalogs'
 
@@ -95,7 +99,18 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
     )
   }
   if (attemptQuery.isLoading) return <Skeleton className="m-4 h-64" />
-  if (attemptQuery.isError || !attemptQuery.data) {
+  if (attemptQuery.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={attemptQuery.error}
+        what={t('failure.what.examResult')}
+        onRetry={() => void attemptQuery.refetch()}
+      />
+    )
+  }
+  if (!attemptQuery.data) {
+    // An answered read with no attempt in it is not a failed read: a retry cannot mend it, so it
+    // keeps the panel's own sentence and offers no button.
     return <Callout tone="warning">{t('exam.result.loadFailed')}</Callout>
   }
 
@@ -199,7 +214,13 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
 
       <Panel className="space-y-3 p-5" data-testid="exam-certificate-panel" data-print-page>
         <h2 className="text-sm font-semibold">{t('exam.certificate.title')}</h2>
-        {live.length > 0 ? (
+        {certificatesQuery.isError ? (
+          <LocalizedLoadFailure
+            error={certificatesQuery.error}
+            what={t('failure.what.examCertificate')}
+            onRetry={() => void certificatesQuery.refetch()}
+          />
+        ) : live.length > 0 ? (
           live.map((certificate) => (
             <div key={certificate.id} className="space-y-2" data-testid="exam-certificate-issued">
               <p className="text-sm text-secondary">{t('exam.certificate.issued')}</p>

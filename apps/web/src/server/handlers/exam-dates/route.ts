@@ -16,6 +16,12 @@ import { examDatesWorkspace } from './_workspace'
 import { reconcileRemindersForDate } from './_shared'
 import { upsertExamDateSchema } from './schema'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** The zone a date counts down in: its own when pinned, else the caller's. */
 function countdownZone(dateZone: string | null, callerZone: string | null): string {
   return dateZone ?? callerZone ?? 'UTC'
@@ -50,11 +56,6 @@ export const POST = withRoute(async (req: Request) => {
   const date = examDatesRepo.createExamDate(draft, { workspaceId })
   // A date with no cadence row plans the default cadence's reminders (ARE-426 rules 1, 5).
   const callerZone = new URL(req.url).searchParams.get('zone')
-  reconcileRemindersForDate(
-    date,
-    Date.now(),
-    callerZone ?? date.zoneId ?? 'UTC',
-    workspaceId,
-  )
+  reconcileRemindersForDate(date, Date.now(), callerZone ?? date.zoneId ?? 'UTC', workspaceId)
   return Response.json({ date }, { status: 201 })
 })

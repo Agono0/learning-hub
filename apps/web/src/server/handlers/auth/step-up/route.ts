@@ -20,6 +20,8 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOwner } from '@/server/session-claim'
 
+export const access = { public: false, scope: 'actor' } as const
+
 const actionSchema = z.enum(STEP_UP_ACTIONS)
 
 const querySchema = z.object({
@@ -38,7 +40,7 @@ export const GET = withRoute(async (req: Request) => {
   // A session is what this route acts on, and a key has none: no catalog capability stands for
   // session management, so the gate is the credential itself, the same refusal audit retention uses.
   if (principal.via === 'api_key')
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
   const { sessionId, action } = readQuery(req, querySchema)
   requireSessionOwner(principal, sessionId)
   const decision = checkStepUp({ sessionId, action })
@@ -50,7 +52,7 @@ export const POST = withRoute(async (req: Request) => {
   // A session is what this route acts on, and a key has none: no catalog capability stands for
   // session management, so the gate is the credential itself, the same refusal audit retention uses.
   if (principal.via === 'api_key')
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
   const body = await readJson(req, bodySchema)
   // A proof is a security fact the gate reads later: it is recorded for the caller's own session
   // only, so one caller cannot arm it for another.

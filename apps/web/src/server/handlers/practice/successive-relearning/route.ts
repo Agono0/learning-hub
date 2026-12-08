@@ -15,8 +15,22 @@ import { CALIBRATED_SUCCESSIVE_SUITES } from '@learning-hub/core/successive-rele
 
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { advancePlanToNextSession, computeQueueState, createRelearningItem, generateRelearningAudit, recordItemTrial, relearningPlanSchema, synthesizeFSRSDeckCards, trialInputSchema } from '@learning-hub/core/successive-relearning/successive-relearning-engine.schema'
+import {
+  advancePlanToNextSession,
+  computeQueueState,
+  createRelearningItem,
+  generateRelearningAudit,
+  recordItemTrial,
+  relearningPlanSchema,
+  synthesizeFSRSDeckCards,
+  trialInputSchema,
+} from '@learning-hub/core/successive-relearning/successive-relearning-engine.schema'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const requestActionSchema = z.object({
   action: z

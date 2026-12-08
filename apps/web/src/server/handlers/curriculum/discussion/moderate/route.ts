@@ -7,9 +7,10 @@
  *   resolve-report  a teacher closes a learner's report.
  *   decide-appeal   the course publisher answers the one appeal a removal allows.
  *
- * Every action needs a live roster row on THIS course (`discussionViewer`), and a removal is refused
- * again by `remove()` against the same roster, so a teacher of another course cannot moderate here
- * even if the body names this course id.
+ * Every action needs a live roster row on THIS course (`discussionViewer`), and each one is refused
+ * again by the repo against the row's own course - `remove()` through `discussionRemoveItem` for a
+ * removal, `resolveReport` and `discussionDecideAppeal` for the other two - so a teacher of another
+ * course cannot moderate here even if the body names this course id (#8245).
  */
 import { z } from 'zod'
 import {
@@ -19,8 +20,9 @@ import {
 } from '@learning-hub/db/repos/discussion-moderation'
 import { REASONS } from '@learning-hub/core/discussion'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { discussionViewer } from '@/server/curriculum-discussion'
+
+export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -55,7 +57,10 @@ const fail = (code: string) =>
   Response.json({ ok: false, error: code }, { status: STATUS[code] ?? 400 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'courses.staff' })
+  // #7803: the course decides, and it decided one line below already. The install-wide capability
+  // in front of it refused a teacher on this course's roster who does not hold it, while
+  // `viewer.teacher` is the answer the route wants. `discussionViewer` resolves the caller through
+  // `courseActor`, so an anonymous caller is still refused there.
   const body = await readJson(req, bodySchema)
   const viewer = await discussionViewer(req, body.courseId)
   if (!viewer.teacher) return fail('not-a-teacher-of-this-course')
@@ -74,7 +79,11 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({ ok: true, reason: res.removal.reason, at: res.removal.at })
     }
     case 'resolve-report': {
-      const res = resolveReport({ reportId: body.reportId, actorId: viewer.actorId })
+      const res = resolveReport({
+        reportId: body.reportId,
+        courseId: body.courseId,
+        actorId: viewer.actorId,
+      })
       if (!res.ok) return fail(res.refused)
       return Response.json({ ok: true })
     }
@@ -82,7 +91,11 @@ export const POST = withRoute(async (req: Request) => {
       // The appeal goes to the course publisher (LMS-103 rule 4), so this one also wants the staff
       // capability: a co-teacher answers learners, the publisher answers the appeal about them.
       if (!viewer.staff) return fail('not-a-teacher-of-this-course')
-      const res = discussionDecideAppeal({ appealId: body.appealId, actorId: viewer.actorId })
+      const res = discussionDecideAppeal({
+        appealId: body.appealId,
+        courseId: body.courseId,
+        actorId: viewer.actorId,
+      })
       if (!res.ok) return fail(res.refused)
       return Response.json({ ok: true })
     }

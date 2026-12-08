@@ -20,6 +20,12 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['row.read', 'row.write'],
+} as const
+
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   // The principal first: an anonymous caller is refused (401) before any parameter is judged.
   const workspaceId = databaseScope(req)

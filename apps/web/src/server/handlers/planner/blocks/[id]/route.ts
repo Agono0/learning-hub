@@ -46,6 +46,7 @@ import { BLOCK_IN_PROGRESS } from '@learning-hub/core/focus/plan-handoff/block-m
 import { writeBack, writeBackState } from '@learning-hub/core/focus/plan-handoff/write-back'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -76,13 +77,17 @@ export const GET = withRoute(async (req: Request, ctx?: unknown) => {
 
 /** PATCH /api/planner/blocks/:id { status: 'in-progress' } */
 export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const id = await blockId(ctx)
   const body = await readJson(req, patchSchema)
   if ('writeBack' in body) {
-    const record = getSessionRecord(body.writeBack.recordId)
+    // The record has to be the caller's as well as this block's (#5493). The write-back reads the
+    // record's planned length to decide whether the block is done, so a record from another
+    // workspace would decide this block's state.
+    const workspaceId = writeScope(principal).workspaceId
+    const record = getSessionRecord(body.writeBack.recordId, workspaceId)
     if (!record || record.blockId !== String(id)) throw new ApiError(409, 'Record is not on block')
-    const totals = blockSessionTotals(id)
+    const totals = blockSessionTotals(id, { workspaceId })
     const state = writeBackState(totals.anyFullLength)
     const done = state === 'done'
     const plan = writeBack({
@@ -118,7 +123,10 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
       return Response.json({ ok: true, block, moved: false, from })
     }
     const length = block.endMinute - block.startMinute
-    const target = listPlannedBlocks({ from: body.date, to: body.date })
+    const target = listPlannedBlocks(
+      { from: body.date, to: body.date },
+      { scope: writeScope(principal) },
+    )
     const gap = freeGapsBetween(STUDY_WINDOW.startMinute, STUDY_WINDOW.endMinute, target).find(
       (g) => g.endMinute - g.startMinute >= length,
     )
@@ -152,4 +160,8 @@ export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
 })
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const

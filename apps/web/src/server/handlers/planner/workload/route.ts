@@ -20,6 +20,7 @@ import {
   type DayLoad,
 } from '@learning-hub/core/study-plan-rules/session-breaks'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
@@ -33,10 +34,12 @@ const querySchema = z.object({
 
 /** GET /api/planner/workload */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = writeScope(principal).workspaceId
   const q = readQuery(req, querySchema)
-  const blocks = listPlannedBlocks({ from: q.day, to: q.day })
-  const logs = listTimeLogs({ day: q.day })
+  const planScope = writeScope(principal)
+  const blocks = listPlannedBlocks({ from: q.day, to: q.day }, { scope: planScope })
+  const logs = listTimeLogs({ day: q.day, workspaceId })
   const trackedMinutes = Math.round(logs.reduce((n, l) => n + l.sessionMs, 0) / 60_000)
   const plannedMinutes = blocks.reduce((n, b) => n + b.minutes, 0)
 
@@ -53,7 +56,7 @@ export const GET = withRoute(async (req: Request) => {
       throw new ApiError(400, 'weekStart needs a valid IANA zone, such as Africa/Cairo')
     }
     const start = planWeekStart(q.day, q.weekStart)
-    const sessions = listTimeLogs({ from: planDayAdd(start, -1), to: planDayAdd(start, 7) })
+    const sessions = listTimeLogs({ from: planDayAdd(start, -1), to: planDayAdd(start, 7), workspaceId })
       .filter((l) => l.startedAt)
       .map((l) => ({ startedAt: l.startedAt as string, minutes: l.sessionMs / 60_000 }))
     week = weekTotals(sessions, q.day, q.weekStart, q.zone)
@@ -64,11 +67,11 @@ export const GET = withRoute(async (req: Request) => {
   // enough data rather than guessing.
   const windowStart = planDayAdd(q.day, -6)
   const plannedByDay = new Map<string, number>()
-  for (const b of listPlannedBlocks({ from: windowStart, to: q.day })) {
+  for (const b of listPlannedBlocks({ from: windowStart, to: q.day }, { scope: planScope })) {
     plannedByDay.set(b.date, (plannedByDay.get(b.date) ?? 0) + b.minutes)
   }
   const trackedByDay = new Map<string, number>()
-  for (const l of listTimeLogs({ from: windowStart, to: q.day })) {
+  for (const l of listTimeLogs({ from: windowStart, to: q.day, workspaceId })) {
     if (!l.day) continue
     trackedByDay.set(l.day, (trackedByDay.get(l.day) ?? 0) + l.sessionMs / 60_000)
   }
@@ -88,10 +91,10 @@ export const GET = withRoute(async (req: Request) => {
   if (day.overcommitted) {
     const firstAhead = planDayAdd(q.day, 1)
     const ahead = new Map<string, number>()
-    for (const b of listPlannedBlocks({
-      from: firstAhead,
-      to: planDayAdd(q.day, LOOKAHEAD_DAYS),
-    })) {
+    for (const b of listPlannedBlocks(
+      { from: firstAhead, to: planDayAdd(q.day, LOOKAHEAD_DAYS) },
+      { scope: planScope },
+    )) {
       ahead.set(b.date, (ahead.get(b.date) ?? 0) + b.minutes)
     }
     const days: DayLoad[] = Array.from({ length: LOOKAHEAD_DAYS }, (_, i) => {
@@ -114,4 +117,4 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { public: false, scope: 'workspace-member' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const

@@ -96,10 +96,16 @@ for (let i = 0; i < prs.length; i += 15) {
   const parts = batch.map(
     (p) => `p${p.number}: pullRequest(number:${p.number}){files(first:100){nodes{path}}}`,
   )
-  const data = await gql(`query{repository(owner:"${OWNER}",name:"${NAME}"){${parts.join(' ')}}}`, {})
+  const data = await gql(
+    `query{repository(owner:"${OWNER}",name:"${NAME}"){${parts.join(' ')}}}`,
+    {},
+  )
   for (const p of batch) {
     const node = data.repository[`p${p.number}`] ?? {}
-    filesOf.set(p.number, ((node.files ?? {}).nodes ?? []).map((f) => f.path))
+    filesOf.set(
+      p.number,
+      ((node.files ?? {}).nodes ?? []).map((f) => f.path),
+    )
   }
 }
 
@@ -108,7 +114,7 @@ const rows = prs.map((p) => {
   const doors = files.filter((f) => doorModules.has(f))
   const routes = files
     .filter((f) => /^apps\/web\/app\/.*page\.tsx$/.test(f))
-    .map((f) => (f.replace(/^apps\/web\//, '').replace(/\/page\.tsx$/, '') || '/'))
+    .map((f) => f.replace(/^apps\/web\//, '').replace(/\/page\.tsx$/, '') || '/')
   const routeDoors = routes.map((r) => ({ route: r, doors: doorOfRoute.get(r) ?? null }))
   const known = routeDoors.filter((r) => r.doors !== null)
   const worstRoute = known.length ? known.reduce((a, b) => (a.doors <= b.doors ? a : b)) : null
@@ -131,7 +137,9 @@ rows.sort((a, b) => Number(b.risky) - Number(a.risky) || b.doors - a.doors || b.
 const shown = LIMIT ? rows.slice(0, LIMIT) : rows
 
 if (json) {
-  console.log(JSON.stringify({ routes: head.routes, doorModules: doorModules.size, prs: shown }, null, 2))
+  console.log(
+    JSON.stringify({ routes: head.routes, doorModules: doorModules.size, prs: shown }, null, 2),
+  )
 } else {
   const risky = rows.filter((r) => r.risky)
   console.log(
@@ -144,7 +152,9 @@ if (json) {
     if (!r.doors && !r.routes) continue
     const flag = r.risky ? 'FLOOR' : r.doors ? 'door ' : 'route'
     const worst = r.worstRoute ? `${r.worstRoute.route} (${r.worstRoute.doors} doors)` : '-'
-    console.log(`${flag} #${r.number} doors=${r.doors} routes=${r.routes} worst=${worst}${r.draft ? ' draft' : ''}`)
+    console.log(
+      `${flag} #${r.number} doors=${r.doors} routes=${r.routes} worst=${worst}${r.draft ? ' draft' : ''}`,
+    )
     console.log(`      ${r.title.slice(0, 88)}`)
     for (const d of r.doorFiles) console.log(`      door: ${d}`)
   }

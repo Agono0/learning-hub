@@ -20,6 +20,12 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const layerSchema = z.object({
   file: z.string().min(1).max(256),
   loopStart: z.number().min(0).optional(),
@@ -80,9 +86,10 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/marketplace/sound-packs */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, submissionSchema)
-  const result = publishAudioPack(body)
+  // The listing records who published it, so the withdrawal has something to check (#7420).
+  const result = publishAudioPack(body, { workspaceId: principal.workspaceId ?? 'local' })
   if (!result.ok) {
     return Response.json(
       {

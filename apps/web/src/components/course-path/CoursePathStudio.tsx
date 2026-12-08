@@ -20,6 +20,12 @@ import {
   TextArea,
   TextField,
 } from '@/ui'
+// The lane this studio paints, not the shared registry: `@/components/shared-lane-catalogs` registers
+// ninety lanes at module scope, and this file's words are all in `s4-ar-studios`. Every page mounting
+// the studio carried every lane's English copy otherwise. `@/ui/lane-catalogs/s4-ar-studios` is the
+// one-lane module, the shape InterleavingStudio and s57-hud-keys already use.
+import '@/ui/lane-catalogs/s4-ar-studios'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { analyze, type Analysis } from './analyze'
 import { EXAMPLE_COURSE } from './example-course'
 import {
@@ -33,18 +39,28 @@ import {
 } from './state'
 
 const UNMET_SHOWN = 5
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const WEEKDAY_INDEXES = [0, 1, 2, 3, 4, 5, 6]
 
 function localDateKey(d: Date): string {
   const p = (n: number) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-const STAGE_LABEL: Record<LessonFrontier['stage'], string> = {
-  completed: 'Done',
-  'in-progress': 'In progress',
-  ready: 'Ready',
-  'soft-locked': 'Better later',
+type Translate = ReturnType<typeof useAppTranslator>['t']
+
+/** One `t('...')` per stage: a label chosen through a map is invisible to the surface subset scan. */
+function stageLabel(t: Translate, stage: LessonFrontier['stage']): string {
+  if (stage === 'completed') return t('s4m.coursepath.stage.done')
+  if (stage === 'in-progress') return t('s4m.coursepath.stage.inProgress')
+  if (stage === 'ready') return t('s4m.coursepath.stage.ready')
+  return t('s4m.coursepath.stage.betterLater')
+}
+
+/** The same, for the mastery levels: the id stays canonical, the label is translated at paint. */
+function levelLabel(t: Translate, id: MasteryLevelId): string {
+  if (id === 'new') return t('s4m.coursepath.level.new')
+  if (id === 'learning') return t('s4m.coursepath.level.learning')
+  return t('s4m.coursepath.level.solid')
 }
 
 /** The "start with" skills that a lesson the learner has left can actually raise. */
@@ -53,8 +69,9 @@ function fixableRoots(f: LessonFrontier): string[] {
 }
 
 export function ParseIssues({ errors }: { errors: Issue[] }) {
+  const { t } = useAppTranslator()
   return (
-    <Callout tone="danger" title="This course could not be read">
+    <Callout tone="danger" title={t('s4m.coursepath.parse.title')}>
       <ul className="list-disc ps-5" data-testid="course-issues">
         {errors.slice(0, 8).map((e, i) => (
           <li key={i}>
@@ -64,29 +81,36 @@ export function ParseIssues({ errors }: { errors: Issue[] }) {
           </li>
         ))}
       </ul>
-      {errors.length > 8 && <p>{`${errors.length - 8} more problems not shown.`}</p>}
+      {errors.length > 8 && <p>{t('s4m.coursepath.parse.more', { count: errors.length - 8 })}</p>}
     </Callout>
   )
 }
 
 export function LevelsNote() {
+  const { t } = useAppTranslator()
   return (
     <p className="mt-2 text-xs opacity-80" data-testid="levels-note">
-      Levels are your own estimate, not measured mastery. Only Solid counts as knowing a skill: a
-      lesson stays &quot;better later&quot; until the skills it builds on are Solid, and New or
-      Learning do not unlock it.
+      {t('s4m.coursepath.levelsNote')}
     </p>
   )
 }
 
 export function UnlockerList({ unlockers }: { unlockers: Unlocker[] }) {
+  const { t } = useAppTranslator()
   return (
     <ol className="list-decimal space-y-1 ps-5 text-sm" data-testid="unlockers">
       {unlockers.map((u) => (
         <li key={u.skill}>
           {u.minutesToTrain > 0
-            ? `${u.name}: ${u.downstreamLessons} later lesson(s) depend on it, about ${u.minutesToTrain} min to train.`
-            : `${u.name}: ${u.downstreamLessons} later lesson(s) depend on it, but no lesson left in this course teaches it.`}
+            ? t('s4m.coursepath.unlocker.train', {
+                name: u.name,
+                count: u.downstreamLessons,
+                minutes: u.minutesToTrain,
+              })
+            : t('s4m.coursepath.unlocker.noLesson', {
+                name: u.name,
+                count: u.downstreamLessons,
+              })}
         </li>
       ))}
     </ol>
@@ -100,6 +124,7 @@ export function LessonList({
   analysis: Analysis
   onStatus: (slug: string, done: boolean) => void
 }) {
+  const { t } = useAppTranslator()
   const stages = new Map(analysis.frontier.lessons.map((l) => [l.slug, l]))
   const skillName = new Map(analysis.model.skills.map((s) => [s.slug, s.name]))
   const names = (slugs: string[]) => slugs.map((s) => skillName.get(s) ?? s).join(', ')
@@ -127,20 +152,24 @@ export function LessonList({
                       />
                       <span className="font-medium">{l.title}</span>
                     </label>
-                    <Badge>{STAGE_LABEL[f.stage]}</Badge>
-                    <span className="text-xs opacity-70">{`${f.minutes} min`}</span>
+                    <Badge>{stageLabel(t, f.stage)}</Badge>
+                    <span className="text-xs opacity-70">
+                      {t('s4m.coursepath.minutes', { minutes: f.minutes })}
+                    </span>
                   </div>
                   {f.stage === 'soft-locked' && (
                     <p className="mt-1 text-xs opacity-80" data-testid={`why-${l.slug}`}>
-                      {`Needs ${names(f.blockedBy)} first.`}
+                      {t('s4m.coursepath.lesson.needs', { skills: names(f.blockedBy) })}
                       {fixableRoots(f).length > 0 &&
                       !fixableRoots(f).every((s) => f.blockedBy.includes(s))
-                        ? ` Start with ${names(fixableRoots(f))}.`
+                        ? t('s4m.coursepath.lesson.startWith', { skills: names(fixableRoots(f)) })
                         : ''}
                       {f.untrainableBlockers.length > 0
-                        ? ` No lesson left in this course trains ${names(f.untrainableBlockers)}.`
+                        ? t('s4m.coursepath.lesson.untrainable', {
+                            skills: names(f.untrainableBlockers),
+                          })
                         : ''}
-                      {' You can still open it.'}
+                      {t('s4m.coursepath.lesson.stillOpen')}
                     </p>
                   )}
                 </li>
@@ -165,9 +194,10 @@ export function PlanView({
   lessonTitles?: Record<string, string>
   skillNames?: Record<string, string>
 }) {
+  const { t } = useAppTranslator()
   const lt = (slug: string) => lessonTitles[slug] ?? slug
   const sn = (slug: string) => skillNames[slug] ?? slug
-  if (!plan) return <EmptyState title="No plan yet">{note ?? ''}</EmptyState>
+  if (!plan) return <EmptyState title={t('s4m.coursepath.plan.empty')}>{note ?? ''}</EmptyState>
   const day = (iso: string) =>
     formatMoment(`${iso}T00:00:00Z`, currentAppLocale(), 'date', {
       format: {
@@ -181,38 +211,48 @@ export function PlanView({
   return (
     <div className="space-y-3" data-testid="plan">
       {plan.status === 'fits' && (
-        <Callout tone="success" title="This fits before the deadline">
-          {`${plan.totalRemainingMinutes} minutes of lessons across ${plan.days.filter((d) => d.entries.length).length} study days, with ${plan.reviewsScheduled} review(s) scheduled.`}
+        <Callout tone="success" title={t('s4m.coursepath.plan.fits.title')}>
+          {t('s4m.coursepath.plan.fits.body', {
+            minutes: plan.totalRemainingMinutes,
+            days: plan.days.filter((d) => d.entries.length).length,
+            reviews: plan.reviewsScheduled,
+          })}
         </Callout>
       )}
       {plan.status === 'fits-without-reviews' && (
-        <Callout tone="warning" title="Lessons fit, but only without reviews">
-          <span data-testid="plan-no-reviews">
-            No review slots are scheduled. This plan finishes the lessons; it does not mean you will
-            remember them. Add study time or a later day to make room for reviews.
-          </span>
+        <Callout tone="warning" title={t('s4m.coursepath.plan.noReviews.title')}>
+          <span data-testid="plan-no-reviews">{t('s4m.coursepath.plan.noReviews.body')}</span>
         </Callout>
       )}
       {plan.status === 'does-not-fit' && (
-        <Callout tone="warning" title="This does not fit before the deadline">
-          <span data-testid="plan-shortfall">{`${plan.shortfallMinutes} minutes are left over. Add study time, move the deadline, or drop lessons.`}</span>
+        <Callout tone="warning" title={t('s4m.coursepath.plan.noFit.title')}>
+          <span data-testid="plan-shortfall">
+            {t('s4m.coursepath.plan.noFit.body', { minutes: plan.shortfallMinutes })}
+          </span>
         </Callout>
       )}
       {!plan.prerequisiteSafe && (
-        <Callout tone="warning" title="Some prerequisites are not covered by this course">
+        <Callout tone="warning" title={t('s4m.coursepath.plan.unmet.title')}>
           <ul className="list-disc ps-5" data-testid="plan-unmet">
             {plan.unmetPrerequisites.slice(0, UNMET_SHOWN).map((u, i) => (
-              <li
-                key={i}
-              >{`${lt(u.lesson)} builds on ${sn(u.prerequisite)}, which is not Solid yet and no remaining lesson teaches it.`}</li>
+              <li key={i}>
+                {t('s4m.coursepath.plan.unmet.item', {
+                  lesson: lt(u.lesson),
+                  prerequisite: sn(u.prerequisite),
+                })}
+              </li>
             ))}
             {plan.unmetPrerequisites.length > UNMET_SHOWN && (
-              <li data-testid="plan-unmet-more">{`and ${plan.unmetPrerequisites.length - UNMET_SHOWN} more`}</li>
+              <li data-testid="plan-unmet-more">
+                {t('s4m.coursepath.plan.unmet.more', {
+                  count: plan.unmetPrerequisites.length - UNMET_SHOWN,
+                })}
+              </li>
             )}
             {plan.outOfOrder.map((o) => (
-              <li
-                key={o.lesson}
-              >{`${lt(o.lesson)} could not be ordered after its prerequisites.`}</li>
+              <li key={o.lesson}>
+                {t('s4m.coursepath.plan.unmet.order', { lesson: lt(o.lesson) })}
+              </li>
             ))}
           </ul>
         </Callout>
@@ -220,12 +260,15 @@ export function PlanView({
       {plan.status === 'fits' &&
         (plan.reviewsOverdueUnscheduled > 0 || plan.reviewsAfterLastStudyDay > 0) && (
           <p className="text-xs opacity-80" data-testid="plan-review-counts">
-            {`${plan.reviewsOverdueUnscheduled} review(s) had no room and ${plan.reviewsAfterLastStudyDay} fall after your last study day.`}
+            {t('s4m.coursepath.plan.reviewCounts', {
+              overdue: plan.reviewsOverdueUnscheduled,
+              after: plan.reviewsAfterLastStudyDay,
+            })}
           </p>
         )}
       {plan.defaultEstimate.length > 0 && (
         <p className="text-xs opacity-80" data-testid="plan-defaults">
-          {`${plan.defaultEstimate.length} lesson(s) have no time estimate and count as 20 minutes.`}
+          {t('s4m.coursepath.plan.defaults', { count: plan.defaultEstimate.length })}
         </p>
       )}
       <ol className="space-y-2">
@@ -240,9 +283,12 @@ export function PlanView({
               <ul className="mt-1 space-y-0.5">
                 {d.entries.map((e, i) => (
                   <li key={i}>
-                    {e.kind === 'review' ? 'Review: ' : ''}
+                    {e.kind === 'review' ? t('s4m.coursepath.plan.reviewPrefix') : ''}
                     {e.title}
-                    <span className="opacity-70">{` · ${e.minutes} min${e.continues ? ' (continues)' : ''}`}</span>
+                    <span className="opacity-70">
+                      {t('s4m.coursepath.plan.entryMeta', { minutes: e.minutes })}
+                      {e.continues ? t('s4m.coursepath.plan.continues') : ''}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -251,7 +297,14 @@ export function PlanView({
       </ol>
       {plan.unfinished.length > 0 && (
         <p className="text-xs" data-testid="plan-unfinished">
-          {`Not finished: ${plan.unfinished.map((u) => `${lt(u.lesson)} (${u.minutesLeft} min)`).join(', ')}.`}
+          {t('s4m.coursepath.plan.unfinished', {
+            lessons: plan.unfinished
+              .map(
+                (u) =>
+                  `${lt(u.lesson)} (${t('s4m.coursepath.minutes', { minutes: u.minutesLeft })})`,
+              )
+              .join(', '),
+          })}
         </p>
       )}
     </div>
@@ -259,7 +312,8 @@ export function PlanView({
 }
 
 export function LintList({ findings }: { findings: LintFinding[] }) {
-  if (!findings.length) return <p className="text-sm">No course problems found.</p>
+  const { t } = useAppTranslator()
+  if (!findings.length) return <p className="text-sm">{t('s4m.coursepath.lint.none')}</p>
   return (
     <ul className="space-y-2 text-sm" data-testid="lint-list">
       {findings.map((f, i) => (
@@ -276,6 +330,7 @@ export function LintList({ findings }: { findings: LintFinding[] }) {
 }
 
 export function CoursePathStudio() {
+  const { t } = useAppTranslator()
   const [prefs, setPrefs] = useState<PathPrefs>(defaultPrefs)
   const [loaded, setLoaded] = useState(false)
   const [unreadable, setUnreadable] = useState(false)
@@ -316,14 +371,11 @@ export function CoursePathStudio() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <PageHeader
-        title="Course path"
-        subtitle="See what to study next in a course and a plan that fits your deadline."
-      />
+      <PageHeader title={t('s4m.coursepath.title')} subtitle={t('s4m.coursepath.subtitle')} />
 
       {unreadable && (
-        <Callout tone="warning" title="Saved course path data could not be read">
-          <p>Your changes will not be saved until you reset.</p>
+        <Callout tone="warning" title={t('s4m.coursepath.unreadable.title')}>
+          <p>{t('s4m.coursepath.unreadable.body')}</p>
           <Button
             variant="secondary"
             onClick={() => {
@@ -339,19 +391,15 @@ export function CoursePathStudio() {
               setPrefs(defaultPrefs())
             }}
           >
-            Reset saved data
+            {t('s4m.coursepath.unreadable.reset')}
           </Button>
         </Callout>
       )}
-      {saveFailed && (
-        <Callout tone="warning">
-          Could not save in this browser. The page still works until you leave it.
-        </Callout>
-      )}
+      {saveFailed && <Callout tone="warning">{t('s4m.coursepath.saveFailed')}</Callout>}
 
-      <Panel title="Course">
+      <Panel title={t('s4m.coursepath.course.panel')}>
         <TextArea
-          label="Course file (JSON, YAML or Markdown)"
+          label={t('s4m.coursepath.course.fileLabel')}
           rows={6}
           value={prefs.source}
           onChange={(e) => update({ source: e.target.value.slice(0, 1_000_000) })}
@@ -371,7 +419,7 @@ export function CoursePathStudio() {
                 })
             }}
           >
-            Load example course
+            {t('s4m.coursepath.course.loadExample')}
           </Button>
           {prefs.source && (
             <Button
@@ -379,7 +427,7 @@ export function CoursePathStudio() {
               data-testid="course-path-clear"
               onClick={() => setPending('clear')}
             >
-              Clear
+              {t('s4m.coursepath.course.clear')}
             </Button>
           )}
         </div>
@@ -388,18 +436,18 @@ export function CoursePathStudio() {
             tone="warning"
             title={
               pending === 'clear'
-                ? 'Clear the course, the levels and the done lessons?'
-                : 'Load the example over the levels you set?'
+                ? t('s4m.coursepath.confirm.clear.title')
+                : t('s4m.coursepath.confirm.example.title')
             }
           >
             <p className="mt-1" data-testid="course-path-confirm-body">
               {pending === 'clear'
-                ? 'This removes everything you typed on this page from this browser, and it cannot be undone.'
-                : 'The example course replaces the source and resets every skill level and done lesson.'}
+                ? t('s4m.coursepath.confirm.clear.body')
+                : t('s4m.coursepath.confirm.example.body')}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => setPending(null)}>
-                Keep what I have
+                {t('s4m.coursepath.confirm.keep')}
               </Button>
               <Button
                 variant="danger"
@@ -416,20 +464,20 @@ export function CoursePathStudio() {
                   setPending(null)
                 }}
               >
-                {pending === 'clear' ? 'Clear it' : 'Load the example'}
+                {pending === 'clear'
+                  ? t('s4m.coursepath.confirm.clear.do')
+                  : t('s4m.coursepath.confirm.example.do')}
               </Button>
             </div>
           </Callout>
         )}
-        <p className="mt-2 text-xs opacity-80">
-          Everything stays in this browser. Skill levels and done lessons are what you enter here.
-        </p>
+        <p className="mt-2 text-xs opacity-80">{t('s4m.coursepath.course.storageNote')}</p>
       </Panel>
 
       {result && !result.ok && prefs.source.trim() && <ParseIssues errors={result.errors} />}
       {!prefs.source.trim() && (
-        <EmptyState title="No course yet">
-          Paste a course file or load the example to begin.
+        <EmptyState title={t('s4m.coursepath.empty.title')}>
+          {t('s4m.coursepath.empty.body')}
         </EmptyState>
       )}
 
@@ -438,13 +486,19 @@ export function CoursePathStudio() {
           <Callout tone="accent" title={analysis.course.title}>
             <span data-testid="next-lesson">
               {analysis.frontier.next
-                ? `Next: ${analysis.model.lessons.find((l) => l.slug === analysis.frontier.next)?.title}`
-                : 'All lessons are done.'}
+                ? t('s4m.coursepath.next.lesson', {
+                    title: analysis.model.lessons.find((l) => l.slug === analysis.frontier.next)
+                      ?.title,
+                  })
+                : t('s4m.coursepath.next.allDone')}
             </span>
-            {` · ${analysis.frontier.completed} of ${analysis.frontier.total} done`}
+            {t('s4m.coursepath.next.progress', {
+              completed: analysis.frontier.completed,
+              total: analysis.frontier.total,
+            })}
           </Callout>
 
-          <Panel title="Your skill levels">
+          <Panel title={t('s4m.coursepath.skills.panel')}>
             <div className="grid gap-3 sm:grid-cols-2">
               {analysis.model.skills.map((s) => (
                 <SelectField
@@ -459,7 +513,7 @@ export function CoursePathStudio() {
                 >
                   {MASTERY_LEVELS.map((l) => (
                     <option key={l.id} value={l.id}>
-                      {l.label}
+                      {levelLabel(t, l.id)}
                     </option>
                   ))}
                 </SelectField>
@@ -469,12 +523,12 @@ export function CoursePathStudio() {
           </Panel>
 
           {analysis.frontier.unlockers.length > 0 && (
-            <Panel title="Work on these first">
+            <Panel title={t('s4m.coursepath.unlockers.panel')}>
               <UnlockerList unlockers={analysis.frontier.unlockers} />
             </Panel>
           )}
 
-          <Panel title="Lessons">
+          <Panel title={t('s4m.coursepath.lessons.panel')}>
             <LessonList
               analysis={analysis}
               onStatus={(slug, done) =>
@@ -483,17 +537,17 @@ export function CoursePathStudio() {
             />
           </Panel>
 
-          <Panel title="Plan to a last study day">
+          <Panel title={t('s4m.coursepath.planPanel.title')}>
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField
-                label="Last study day (included)"
+                label={t('s4m.coursepath.planPanel.lastDay')}
                 type="date"
                 value={prefs.deadline}
                 min={today}
                 onChange={(e) => update({ deadline: e.target.value })}
               />
               <TextField
-                label="Minutes per study day"
+                label={t('s4m.coursepath.planPanel.minutesPerDay')}
                 type="number"
                 min={1}
                 max={1440}
@@ -504,10 +558,13 @@ export function CoursePathStudio() {
               />
             </div>
             <fieldset className="mt-3">
-              <legend className="text-sm">Days off</legend>
+              <legend className="text-sm">{t('s4m.coursepath.planPanel.daysOff')}</legend>
               <div className="mt-1 flex flex-wrap gap-3 text-sm">
-                {WEEKDAYS.map((name, d) => (
-                  <label key={name} className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
+                {WEEKDAY_INDEXES.map((d) => (
+                  <label
+                    key={d}
+                    className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11"
+                  >
                     <input
                       type="checkbox"
                       checked={prefs.restWeekdays.includes(d)}
@@ -519,7 +576,7 @@ export function CoursePathStudio() {
                         })
                       }
                     />
-                    {name}
+                    {t(`s4m.coursepath.weekday.${d}`)}
                   </label>
                 ))}
               </div>
@@ -529,7 +586,7 @@ export function CoursePathStudio() {
                 plan={analysis.plan}
                 note={
                   prefs.minutesPerDay < 1
-                    ? 'Minutes per day must be at least 1.'
+                    ? t('s4m.coursepath.planPanel.minMinutes')
                     : analysis.planNote
                 }
                 lessonTitles={Object.fromEntries(
@@ -540,7 +597,7 @@ export function CoursePathStudio() {
             </div>
           </Panel>
 
-          <Panel title="Course checks">
+          <Panel title={t('s4m.coursepath.checks.panel')}>
             <LintList findings={analysis.lint} />
           </Panel>
         </>

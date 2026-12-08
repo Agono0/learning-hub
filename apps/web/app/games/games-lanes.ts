@@ -9,4 +9,4 @@
  * other direction: a lane named here that no file under this directory uses is a lane the surface
  * pays for and never paints.
  */
-export const APP_GAMES_LANES = ['failure-what', 'l9-duels-local'] as const
+export const APP_GAMES_LANES = ['failure-what', 'games', 'l9-duels-local'] as const

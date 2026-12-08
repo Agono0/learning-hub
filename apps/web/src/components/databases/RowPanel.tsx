@@ -18,6 +18,7 @@ import {
   type RowPanelTab,
 } from '@learning-hub/core/databases/row-page'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { titleDirection } from '@/lib/title-direction'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { FocusTrap } from '@/ui/FocusTrap'
@@ -177,7 +178,9 @@ export function RowPanel({
         )}
         <header className="flex min-w-0 flex-wrap items-start gap-2 border-b border-neutral-200 p-3 dark:border-neutral-700">
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-base font-semibold" dir="auto">
+            {/* A truncated title states its direction from its own letters, not from its first
+                one: an Arabic title that opens with a Latin parenthetical is still Arabic (#5753). */}
+            <h2 className="truncate text-base font-semibold" dir={titleDirection(row.title)}>
               {row.title || t('database.row.untitled')}
             </h2>
             <p className="truncate text-xs opacity-70" dir="auto">

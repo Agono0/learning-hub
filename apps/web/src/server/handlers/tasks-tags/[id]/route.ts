@@ -11,6 +11,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit'],
+} as const
+
 const patchSchema = z.object({
   name: z.string().min(1).max(100).optional(),
   color: z.string().max(40).nullable().optional(),

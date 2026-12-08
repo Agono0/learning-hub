@@ -7,6 +7,7 @@
  * from the scenario.
  */
 import React, { useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { Button, Badge, Callout, EmptyState, Panel, SelectField, TextField } from '@/ui'
@@ -25,20 +26,24 @@ export function ExamPrepStudio() {
   const [mode, setMode] = useState<'guided' | 'advanced'>('guided')
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t('exam.profiles.planningMode')}>
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label={t('exam.profiles.planningMode')}
+      >
         <Button
           variant={mode === 'guided' ? 'primary' : 'secondary'}
           aria-pressed={mode === 'guided'}
           onClick={() => setMode('guided')}
         >
-          Guided plan
+          {t('exam.prep.mode.guided')}
         </Button>
         <Button
           variant={mode === 'advanced' ? 'primary' : 'secondary'}
           aria-pressed={mode === 'advanced'}
           onClick={() => setMode('advanced')}
         >
-          Advanced
+          {t('exam.prep.mode.advanced')}
         </Button>
       </div>
       {mode === 'guided' ? (
@@ -51,6 +56,7 @@ export function ExamPrepStudio() {
 }
 
 function AdvancedPrepStudio() {
+  const { t } = useAppTranslator()
   const [examId, setExamId] = useState('')
   const [date, setDate] = useState('')
   const [perDay, setPerDay] = useState('30')
@@ -84,10 +90,19 @@ function AdvancedPrepStudio() {
 
   return (
     <div className="space-y-4" data-testid="exam-prep-studio">
-      <Panel title="Your exam" data-testid="prep-controls">
+      <Panel title={t('exam.prep.controls.title')} data-testid="prep-controls">
         <div className="grid gap-3 sm:grid-cols-2">
+          {/* The saved exams are the options here. A read that failed left the select holding only
+              "choose a date", so the learner read it as "I have no saved exams". */}
+          {exams.isError ? (
+            <LocalizedLoadFailure
+              error={exams.error}
+              what={t('failure.what.examPacks')}
+              onRetry={() => void exams.refetch()}
+            />
+          ) : null}
           <SelectField
-            label="Saved exam"
+            label={t('exam.prep.savedExam')}
             value={examId}
             onChange={(e) => {
               setExamId(e.target.value)
@@ -95,7 +110,7 @@ function AdvancedPrepStudio() {
             }}
             data-testid="prep-exam"
           >
-            <option value="">Choose an exam date…</option>
+            <option value="">{t('exam.prep.chooseDate')}</option>
             {(exams.data?.exams ?? []).map((x) => (
               <option key={x.id} value={x.id}>
                 {x.title} · {x.date}
@@ -103,7 +118,7 @@ function AdvancedPrepStudio() {
             ))}
           </SelectField>
           <TextField
-            label="Or any date"
+            label={t('exam.prep.anyDate')}
             type="date"
             value={date}
             onChange={(e) => {
@@ -113,14 +128,14 @@ function AdvancedPrepStudio() {
             data-testid="prep-date"
           />
           <TextField
-            label="Reviews per study day"
+            label={t('exam.prep.perDay')}
             inputMode="numeric"
             value={perDay}
             onChange={(e) => setPerDay(e.target.value)}
             data-testid="prep-perday"
           />
           <TextField
-            label="Target recall (%)"
+            label={t('exam.prep.targetRecall')}
             inputMode="numeric"
             value={target}
             onChange={(e) => setTarget(e.target.value)}
@@ -128,7 +143,7 @@ function AdvancedPrepStudio() {
           />
         </div>
         <fieldset className="mt-3">
-          <legend className="text-sm font-medium">Rest days</legend>
+          <legend className="text-sm font-medium">{t('exam.prep.restDays')}</legend>
           <div className="mt-1 flex flex-wrap gap-2">
             {DAYS.map((name, i) => (
               <label
@@ -149,7 +164,7 @@ function AdvancedPrepStudio() {
           </div>
         </fieldset>
         <fieldset className="mt-3" data-testid="prep-cram">
-          <legend className="text-sm font-medium">Cram mode</legend>
+          <legend className="text-sm font-medium">{t('exam.prep.cramMode')}</legend>
           <label className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
@@ -157,11 +172,11 @@ function AdvancedPrepStudio() {
               onChange={(e) => setCram(e.target.checked)}
               data-testid="prep-cram-toggle"
             />
-            Rank what is left by gain per minute
+            {t('exam.prep.rankByGain')}
           </label>
           <div className="mt-2 max-w-56">
             <TextField
-              label="Cram window (days before the exam)"
+              label={t('exam.prep.cramWindow')}
               inputMode="numeric"
               value={cramWindow}
               onChange={(e) => setCramWindow(e.target.value)}
@@ -170,24 +185,19 @@ function AdvancedPrepStudio() {
           </div>
           <p className="mt-1 text-xs opacity-70">{cramWindowHint(cramWindowN)}</p>
         </fieldset>
-        <p className="mt-2 text-xs opacity-70">
-          A date counts through the end of that day. The schedule is a suggestion from a model. It
-          does not review anything for you.
-        </p>
+        <p className="mt-2 text-xs opacity-70">{t('exam.prep.dateNote')}</p>
       </Panel>
 
       {!chosen && (
-        <EmptyState title="Pick an exam date">
-          Choose a saved exam or any date to see a day-by-day review schedule toward it.
-        </EmptyState>
+        <EmptyState title={t('exam.prep.empty.title')}>{t('exam.prep.empty.body')}</EmptyState>
       )}
-      {chosen && prep.isLoading && <Callout tone="neutral">Working it out…</Callout>}
+      {chosen && prep.isLoading && <Callout tone="neutral">{t('exam.prep.working')}</Callout>}
       {chosen && prep.isError && (
-        <Callout tone="danger">
-          {cram && prep.error instanceof Error
-            ? prep.error.message
-            : 'Could not build the schedule. Check the date and try again.'}
-        </Callout>
+        <LocalizedLoadFailure
+          error={prep.error}
+          what={t('failure.what.examSchedule')}
+          onRetry={() => void prep.refetch()}
+        />
       )}
 
       {prep.data && <PrepPreview result={prep.data} />}
@@ -204,9 +214,7 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
   // carries the summary and the days but not the exam date is still not a plan, and `plan.exam`
   // is sliced below, so a guard that stops at the other two fields lets the throw through.
   if (!plan || !plan.summary || !Array.isArray(plan.days) || typeof plan.exam !== 'string') {
-    return (
-      <Callout tone="danger">Could not build the schedule. Check the date and try again.</Callout>
-    )
+    return <Callout tone="danger">{t('exam.prep.buildFailed')}</Callout>
   }
   const cram = cramLine(plan)
   const examDay = plan?.exam?.slice(0, 10) ?? ''
@@ -225,11 +233,9 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
             data-testid="prep-summary"
           >
             {plan.summary.seenCards === 0 ? (
-              <Callout tone="warning">
-                You have not studied any of these cards yet, so there is nothing to schedule.
-              </Callout>
+              <Callout tone="warning">{t('exam.prep.nothingStudied')}</Callout>
             ) : plan.expired ? (
-              <Callout tone="warning">This date has passed. There is nothing to schedule.</Callout>
+              <Callout tone="warning">{t('exam.prep.datePassed')}</Callout>
             ) : (
               <div className="space-y-2">
                 <p className="text-sm" data-testid="prep-headline">
@@ -237,23 +243,25 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
                 </p>
                 <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
                   <div>
-                    <dt className="text-xs opacity-70">No more reviews</dt>
+                    <dt className="text-xs opacity-70">{t('exam.prep.baseline')}</dt>
                     <dd className="tabular-nums" data-testid="prep-baseline">
                       {pct(plan.summary.baseline)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs opacity-70">If all planned reviews are made</dt>
+                    <dt className="text-xs opacity-70">{t('exam.prep.planned')}</dt>
                     <dd className="tabular-nums" data-testid="prep-planned">
                       {pct(plan.summary.planned)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs opacity-70">Planned reviews</dt>
+                    <dt className="text-xs opacity-70">{t('exam.prep.plannedReviews')}</dt>
                     <dd className="tabular-nums">{plan.summary.plannedReviews}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs opacity-70">Cards below {pct(plan.targetRecall)}</dt>
+                    <dt className="text-xs opacity-70">
+                      {t('exam.prep.belowTarget', { target: pct(plan.targetRecall) })}
+                    </dt>
                     <dd className="tabular-nums">{plan.summary.belowTarget}</dd>
                   </div>
                 </dl>
@@ -273,17 +281,14 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
                   </Callout>
                 )}
                 {plan.summary.capacityBound && (
-                  <Callout tone="neutral">
-                    Some days had more useful reviews than the daily limit. Raising the limit would
-                    add them.
-                  </Callout>
+                  <Callout tone="neutral">{t('exam.prep.overLimit')}</Callout>
                 )}
               </div>
             )}
           </Panel>
 
           {cram && (
-            <Panel title="Cram mode" data-testid="prep-cram-line">
+            <Panel title={t('exam.prep.cram.title')} data-testid="prep-cram-line">
               <p className="text-sm">{cram.text}</p>
               <p className="mt-1 text-xs opacity-70">{cram.detail}</p>
               <Callout tone="neutral">{cram.honestLine}</Callout>
@@ -293,11 +298,8 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
           <AssumptionsBlock items={plan.assumptions} confidence={plan.confidence} />
 
           {plan.days.length > 0 && (
-            <Panel title="Day by day" data-testid="prep-days">
-              <p className="mb-2 text-xs opacity-70">
-                The percentage on each day is the model's average exam-day recall after that day's
-                reviews, if all of them are made and remembered.
-              </p>
+            <Panel title={t('exam.prep.days.title')} data-testid="prep-days">
+              <p className="mb-2 text-xs opacity-70">{t('exam.prep.days.note')}</p>
               <ol className="space-y-2">
                 {plan.days.map((d) => (
                   <PrepDay key={d.date} day={d} today={d.date === todayKey} />

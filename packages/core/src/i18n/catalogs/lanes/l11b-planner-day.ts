@@ -6,6 +6,14 @@
 export const en: Record<string, string> = {
   'planner.day.coveragePace': 'Coverage pace',
   'planner.day.target': 'Daily target',
+  'planner.day.targetRest': 'Rest day: nothing planned and nothing due.',
+  'planner.day.targetTitle': 'Today: {total} min of {capacity}',
+  'planner.day.targetLessons': 'Lessons {minutes} min',
+  'planner.day.targetReview': 'Review {minutes} min',
+  'planner.day.targetReviewFills':
+    'Reviews fill your {minutes} min for today, so lessons are paused.',
+  'planner.day.targetTrimmed': 'Lessons are trimmed to fit your {minutes} min per day.',
+  'planner.day.targetAria': '{lessons} lessons, {review} review',
   'planner.day.energyTitle': 'Energy fit',
   'planner.day.energyDefault': 'Default curve. It is a default, not a reading of you.',
   'planner.day.energyFitted': 'Fitted from your last {sessions} rated sessions.',
@@ -40,7 +48,8 @@ export const en: Record<string, string> = {
   'planner.day.guardStart': 'Start anyway',
   'planner.day.guardTomorrow': 'Schedule for tomorrow',
   'planner.day.guardOff': 'Turn off the guard',
-  'planner.day.guardMoved': 'Moved to tomorrow at {time}. Tonight is closed. It stays there until the plan is regenerated for that range.',
+  'planner.day.guardMoved':
+    'Moved to tomorrow at {time}. Tonight is closed. It stays there until the plan is regenerated for that range.',
   'planner.day.guardNoRoom': 'Tomorrow has no free time that holds it, so nothing moved.',
   'planner.day.conflictBanner': '{count} blocks moved off busy time',
   'planner.day.conflictMoved': 'Moved from {from} to {to}',

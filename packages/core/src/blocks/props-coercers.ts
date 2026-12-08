@@ -82,7 +82,10 @@ export function oneOf<T extends string>(values: readonly T[], options: Common = 
 }
 
 /** `z.array(inner)` with the length bounds; an element that fails rejects the whole list. */
-export function list(inner: Coercer, options: Common & { min?: number; max?: number } = {}): Coercer {
+export function list(
+  inner: Coercer,
+  options: Common & { min?: number; max?: number } = {},
+): Coercer {
   return (value) => {
     if (value === undefined && options.optional) return ok(undefined)
     if (value === null && options.nullable) return ok(null)

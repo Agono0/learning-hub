@@ -111,7 +111,7 @@ const out = {
   'lane-loaders.d.ts': [
     banner([
       'The declaration for ./lane-loaders.mjs, written without naming a lane so the type program',
-      'reads this instead of 608 catalog modules. The shape is the runtime file\'s own shape, so',
+      "reads this instead of 608 catalog modules. The shape is the runtime file's own shape, so",
       'nothing a consumer types against changes.',
     ]),
     '',

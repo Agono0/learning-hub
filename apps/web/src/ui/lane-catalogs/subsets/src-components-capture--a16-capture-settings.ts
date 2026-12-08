@@ -58,6 +58,8 @@ registerLaneCatalogs({
     "capture.mail.filesTo": "Files into {name}",
     "capture.mail.filesToGone": "Files into the inbox (that deck is gone)",
     "capture.mail.heldEmpty": "Nothing is held. Mail over your daily limit waits here instead of bouncing.",
+    "capture.mail.heldNotice": "{count} messages held ({reason})",
+    "capture.mail.heldNoticeOne": "{count} message held ({reason})",
     "capture.mail.heldTitle": "Held mail",
     "capture.mail.loadFailed": "The capture address could not be loaded.",
     "capture.mail.loading": "Loading…",

@@ -15,10 +15,7 @@ export default function SharePlanPage() {
   const { t } = useAppTranslator()
   return (
     <div className="space-y-4">
-      <PageHeader
-        title={t('planShare.title')}
-        subtitle={t('planShare.intro')}
-      />
+      <PageHeader title={t('planShare.title')} subtitle={t('planShare.intro')} />
       <PlanSharePanel />
     </div>
   )

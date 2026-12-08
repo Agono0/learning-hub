@@ -90,6 +90,12 @@ function measureMarkPositioning(): boolean | null {
 
 export default function TextDisplaySettingsPage() {
   const { t } = useAppTranslator(undefined, TEXT_DISPLAY_CATALOGS)
+  // A closed set of densities, so every label is a static key.
+  const vocalizationLabels: Record<'full' | 'core' | 'none', string> = {
+    full: t('l23.vocalization.full'),
+    core: t('l23.vocalization.core'),
+    none: t('l23.vocalization.none'),
+  }
   const [density, setDensity] = useState<VocalizationDensity>('core')
   const [markScale, setMarkScale] = useState(1.5)
   const [probeRun, setProbeRun] = useState(0)
@@ -138,7 +144,7 @@ export default function TextDisplaySettingsPage() {
               variant={density === level ? 'primary' : 'ghost'}
               onClick={() => setDensity(level)}
             >
-              {t(`l23.vocalization.${level}`)}
+              {vocalizationLabels[level]}
             </Button>
           ))}
         </div>
@@ -173,7 +179,7 @@ export default function TextDisplaySettingsPage() {
         </p>
         <p
           role="alert"
-          className={`text-sm ${contrastOk ? 'text-tertiary' : 'text-danger-text dark:text-danger-text'}`}
+          className={`text-sm ${contrastOk ? 'text-tertiary' : 'text-danger-text'}`}
         >
           {contrastOk ? t('l23.marks.contrastOk') : t('l23.marks.contrastFail')}
         </p>

@@ -14,7 +14,15 @@ import * as examDisputesRepo from '@learning-hub/db/repos/exam-disputes'
 import { randomCodeBytes, type CertificateRule } from '@learning-hub/core/exam-profiles'
 import { z } from 'zod'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest } from '../../exam-profiles/_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace } from '../../exam-profiles/_shared'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 const bodySchema = z.object({
   attemptId: z.coerce.number().int().positive(),
@@ -29,7 +37,7 @@ function attemptOr404(attemptId: number, workspaceId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const attemptId = Number(new URL(req.url).searchParams.get('attemptId') ?? '')
   if (!Number.isInteger(attemptId) || attemptId <= 0) throw new ApiError(400, 'Invalid attemptId')
   attemptOr404(attemptId, workspaceId)
@@ -39,7 +47,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { principal, workspaceId } = await examRequest(req)
+  const principal = requireSessionOnly(req, { capability: 'exam.sit' })
+  const workspaceId = examWorkspace(principal)
   const body = await readJson(req, bodySchema)
   attemptOr404(body.attemptId, workspaceId)
   const result = examCertificatesRepo.issueCertificateForAttempt(body.attemptId, {

@@ -5,11 +5,13 @@ import { Button } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 const FALLBACK: Record<string, string> = {
   'metrics.title': 'Graph metrics',
   'metrics.pages': '{count} pages, {linked} with links',
-  'metrics.connections': '{connections} connections over {links} links',
+  'metrics.connections':
+    '{connections, plural, one {# connection} other {# connections}} over {links, plural, one {# link} other {# links}}',
   'metrics.density': 'Density {density}',
   'metrics.clustering': 'Clustering {value}',
   'metrics.components': '{count} separate groups',
@@ -20,7 +22,8 @@ const FALLBACK: Record<string, string> = {
   'metrics.bridges': 'Pages that hold the graph together',
   'metrics.bridges-definition':
     'A bridge page is one whose removal splits the graph into more separate groups.',
-  'metrics.bridges-too-small': 'Bridge pages need at least {min} pages in the graph.',
+  'metrics.bridges-too-small':
+    'Bridge pages need at least {min, plural, one {# page} other {# pages}} in the graph.',
   'metrics.bottlenecks': 'Pages most paths run through',
   'metrics.bottlenecks-definition':
     'Ranked by the share of shortest paths between other pages that run through the page.',
@@ -39,7 +42,7 @@ const FALLBACK: Record<string, string> = {
   'report.broken-links': 'Broken links',
   'report.empty': 'Nothing in this report.',
   'report.capped': 'Showing the first {shown} of {total}.',
-  'report.too-small': 'This report needs at least {min} pages.',
+  'report.too-small': 'This report needs at least {min, plural, one {# page} other {# pages}}.',
   'report.close': 'Close the report',
   'report.failed': 'The report could not be read.',
   'report.pair': '{a} and {b} share {count} neighbours',
@@ -47,11 +50,9 @@ const FALLBACK: Record<string, string> = {
 
 const t0: Translate = (key, params) => {
   const text = FALLBACK[key] ?? key
-  if (!params) return text
-  return Object.entries(params).reduce(
-    (acc, [name, value]) => acc.replace(`{${name}}`, String(value)),
-    text,
-  )
+  // The fallback copy carries the same plural blocks as the catalog, so it renders through the
+  // same formatter: a naive placeholder replace would print the block instead of choosing a form.
+  return params ? formatMessage(text, params, 'en') : text
 }
 
 export interface GraphMetricsPayload {
@@ -382,7 +383,7 @@ export function GraphMetricsPanel({
   if (failed)
     return (
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="text-xs text-danger-text">
           {translate('metrics.failed')}
         </p>
         <Button variant="secondary" onClick={() => void load()}>

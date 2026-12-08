@@ -21,6 +21,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { requireRuleWorkspace } from '../../rule-guard'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'automation.write',
+} as const
+
 const schema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
   enabled: z.boolean(),

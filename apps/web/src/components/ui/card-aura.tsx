@@ -140,7 +140,7 @@ function ClayBody({ shape, fill, twisted }: { shape: AuraShape; fill: string; tw
  * and an inline cap lose to the `.card-aura svg` / `aura-*` rules, but without them an unstyled svg
  * paints at the width of its container (a black mark across the viewport, seen on /apprenticeship).
  */
-export const AURA_FALLBACK_STOP = '#d4d4dc'
+const AURA_FALLBACK_STOP = '#d4d4dc'
 
 export function AuraSvg({ shape = 'liquid', hue = 1 }: { shape?: AuraShape; hue?: AuraHue }) {
   const id = `aura-clay-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`

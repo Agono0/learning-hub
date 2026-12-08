@@ -14,6 +14,11 @@
  *
  * Each case builds a fixture tree and runs the real script against it through `LH_BASELINE_ROOT`, so
  * what is tested is the script's behaviour and not a copy of it.
+ *
+ * `count` stopped being an assertion (#7263): the file holds its own count and the gate that owns the
+ * file holds the ratchet, so a count that moved since the entry was last looked at is a reading the
+ * gate prints, and the case below pins that it is not a failure - a lane that legitimately changes a
+ * baseline must not have to hand-edit the registry before its own change can land.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -89,6 +94,20 @@ test('a count that changed is written, with the date it changed', () => {
   const written = registryOf(root)['scripts/a-baseline.json']
   assert.equal(written.count, 2)
   assert.equal(written.measured, today)
+})
+
+test('a count that moved since the entry was last looked at is a reading, not a finding (#7263)', () => {
+  const root = fixture(
+    { 'scripts/a-baseline.json': entry(3, '2026-01-01') },
+    { 'scripts/a-baseline.json': ['one', 'two'] },
+  )
+  const { code, stdout } = run(root)
+  assert.equal(code, 0, 'a lane that changed its own baseline must not be blocked by the registry')
+  assert.match(
+    stdout,
+    /reading: scripts\/a-baseline\.json: 2 things now, 3 when last looked at on 2026-01-01/,
+  )
+  assert.match(stdout, /1 count\(s\) moved since last looked at, 0 finding\(s\)/)
 })
 
 test('an unchanged count keeps its date, because nothing measured it', () => {
@@ -258,6 +277,15 @@ test('an aggregate that records a total of its own is a finding, because the row
   // The failure #5213 kept finding was the copy, not the tree: 294 rows under their own budgets, and
   // a recorded total 4,781,598 B over what those rows add up to. The total is derived from the rows
   // now, so an entry that still records one is told to delete the field rather than to restamp it.
+
+  test('a data record named allowlist is accounted for like a baseline', () => {
+    // The name rule that let the next gate in: a ratchet recorded in `x-allowlist.json` said nothing
+    // to a walk that only looked for files named baseline.
+    const root = fixture({}, { 'scripts/x-allowlist.json': { a: 'a reason' } })
+    const { code, stdout } = run(root)
+    assert.equal(code, 1)
+    assert.match(stdout, /scripts\/x-allowlist\.json: no entry/)
+  })
   const stale = fixture(
     {
       'scripts/a-baseline.json': entry(2, '2026-01-01', {
@@ -321,4 +349,56 @@ test('an export the module does not have is a finding, not a zero', () => {
   const { code, stdout } = run(root)
   assert.equal(code, 1)
   assert.match(stdout, /no export named GONE_BASELINE/)
+})
+
+test('--write leaves no recorded total behind, because the rows derive it', () => {
+  // The writer and the check disagreed about the same file: `--write` refreshed
+  // `aggregate.recorded` from the rows, and the check reports an entry that carries one as a
+  // finding. A re-baseline therefore wrote a number the next run failed on.
+  const root = fixture(
+    {
+      'scripts/a-baseline.json': entry(3, '2026-01-01', {
+        shape: 'map',
+        path: 'routes',
+        aggregate: { path: 'routes', unit: 'bytes' },
+      }),
+    },
+    { 'scripts/a-baseline.json': { routes: { '/a': 10, '/b': 20 } } },
+  )
+  const wrote = run(root, '--write')
+  assert.equal(wrote.code, 0, wrote.stdout)
+  assert.doesNotMatch(wrote.stdout, /aggregate/)
+  const written = registryOf(root)['scripts/a-baseline.json']
+  assert.equal(written.count, 2)
+  assert.equal('recorded' in written.aggregate, false)
+  const after = run(root)
+  assert.equal(after.code, 0, after.stdout)
+})
+
+test('an aggregate path that is not a map of numbers is refused, not read as zero', () => {
+  // A total this cannot read is not a total of nothing. The finding names the path rather than
+  // deriving zero from a shape the registry described wrongly.
+  const root = fixture(
+    {
+      'scripts/a-baseline.json': entry(2, '2026-01-01', {
+        shape: 'map',
+        path: 'routes',
+        aggregate: { path: 'routes', unit: 'bytes' },
+      }),
+    },
+    { 'scripts/a-baseline.json': { routes: 'not a map of rows', other: 1 } },
+  )
+  const { code, stdout } = run(root)
+  assert.equal(code, 1)
+  assert.match(stdout, /aggregate path "routes" is not a map of numbers/)
+})
+
+test('a source module called budget is domain code, not a record', () => {
+  // The widening is by name *and* by data extension: `allowlist`, `budget` and `ceiling` count when
+  // they are data files, so a source module named `budget.ts` is domain code and does not arrive in
+  // the registry as if it were a baseline.
+  const root = fixture({}, { 'packages/core/src/budget.ts': 'export const BUDGET = 1\n' })
+  const { code, stdout } = run(root)
+  assert.equal(code, 0, stdout)
+  assert.doesNotMatch(stdout, /budget\.ts/)
 })

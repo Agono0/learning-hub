@@ -22,7 +22,7 @@ interface TipsResponse {
 }
 
 export function OnboardingTipsPanel({ locale }: { locale?: string | null }) {
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   const qc = useQueryClient()
   const { data, isError } = useQuery<TipsResponse>({
     queryKey: ['onboarding-tips'],
@@ -36,7 +36,7 @@ export function OnboardingTipsPanel({ locale }: { locale?: string | null }) {
     onSuccess: (next) => {
       qc.setQueryData(['onboarding-tips'], next)
     },
-    onError: (err) => reportWriteFailure(err, 'that tip update'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.tipUpdate'),
   })
 
   if (isError) {

@@ -58,10 +58,21 @@ import { syncPrivateItem } from '@learning-hub/core/capture/access/private-conte
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
 const captureSchema = z.object({
   text: z.string().min(1),
   sourceUrl: z.string().url().optional().or(z.literal('')),
   sourceTitle: z.string().optional(),
+  /**
+   * #7589: the name the item should carry, distinct from `sourceTitle`, which is where the text came
+   * from. `core/watch/naming.ts` computes it; a caller that sends none gets the old behaviour.
+   */
+  title: z.string().max(300).optional(),
   tags: z.array(z.string()).optional(),
   /** Idempotency key from the offline outbox; a repeat returns the stored capture. */
   clientId: z.string().min(1).max(80).optional(),
@@ -135,12 +146,15 @@ function refusal(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 50, 100)
   const includeProcessed = url.searchParams.get('includeProcessed') === 'true'
 
-  const captures = listQuickCaptures(limit, includeProcessed)
+  const captures = listQuickCaptures(limit, includeProcessed, {
+    actorId: principal.actorId,
+    isOwner: principal.isOwner,
+  })
   return Response.json({
     ok: true,
     captures,
@@ -148,7 +162,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, captureSchema)
   const now = Date.now()
   const surface = body.surface ?? 'quick'
@@ -346,6 +360,8 @@ export const POST = withRoute(async (req: Request) => {
             text,
             sourceUrl,
             sourceTitle: body.sourceTitle || null,
+            title: body.title ?? null,
+            ownerId: principal.actorId,
             tags: body.tags || [],
             clientId,
             conversion: body.conversion ?? null,
@@ -371,6 +387,8 @@ export const POST = withRoute(async (req: Request) => {
         text,
         sourceUrl,
         sourceTitle: body.sourceTitle || null,
+        title: body.title ?? null,
+        ownerId: principal.actorId,
         tags: body.tags || [],
         clientId,
         conversion: body.conversion ?? null,

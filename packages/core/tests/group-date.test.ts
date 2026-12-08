@@ -94,7 +94,9 @@ describe('buckets resolve in the view time zone (CAL-004, DBS-142 rule 3)', () =
   })
 
   it('does not shift a bare calendar date', () => {
-    expect(key(day('2026-11-01'), 'day', ctx({ timeZone: 'Pacific/Kiritimati' }))).toBe('2026-11-01')
+    expect(key(day('2026-11-01'), 'day', ctx({ timeZone: 'Pacific/Kiritimati' }))).toBe(
+      '2026-11-01',
+    )
     expect(key(day('2026-11-01'), 'day', ctx({ timeZone: 'Pacific/Niue' }))).toBe('2026-11-01')
   })
 
@@ -154,7 +156,16 @@ describe('the query engine groups by the configured bucket', () => {
       [12, '2026-11-20'],
     ]
     for (const [n, due] of rows)
-      s = addRow(s, { id: id(n), pageId: id(n + 100), title: `Row ${n}`, values: { [id(6)]: { start: due, hasTime: false } } }, n)
+      s = addRow(
+        s,
+        {
+          id: id(n),
+          pageId: id(n + 100),
+          title: `Row ${n}`,
+          values: { [id(6)]: { start: due, hasTime: false } },
+        },
+        n,
+      )
     return s
   }
 
@@ -184,13 +195,20 @@ describe('the query engine groups by the configured bucket', () => {
       timeZone: 'Africa/Cairo',
       now: Date.parse('2026-11-05T09:00:00Z'),
     })
-    expect(q.groups.map((g) => g.key)).toEqual(['relative:overdue', 'relative:today', 'relative:later'])
+    expect(q.groups.map((g) => g.key)).toEqual([
+      'relative:overdue',
+      'relative:today',
+      'relative:later',
+    ])
     expect(q.groups.map((g) => g.label)).toEqual(['Overdue', 'Today', 'Later'])
   })
 
   it('falls back to day buckets when the stored granularity is not one it knows', () => {
     const s = seed()
-    const loaded = loadViewConfig(s, { ...view(s), config: { ...view(s).config, groupDateMode: 'fortnight' } })
+    const loaded = loadViewConfig(s, {
+      ...view(s),
+      config: { ...view(s).config, groupDateMode: 'fortnight' },
+    })
     expect(loaded.config.groupDateMode).toBe('day')
   })
 })

@@ -11,7 +11,7 @@ export const ar: Record<string, string> = {
     'تُقرأ الكتابة اليدوية بدقة أقل من النص المطبوع. تُحفظ الصورة دائمًا.',
   'capture.settings.installPack': 'نزّل حزمة اللغة للمسح بهذه اللغة.',
   'capture.settings.allSitesWarning':
-    'قراءة كل المواقع تعني أن الإضافة يمكنها رؤية عنوان أي صفحة تفتحها. شغّلها فقط إن أردت الالتقاط من أي مكان.',
+    'قراءة كل المواقع تعني أن إضافة المتصفح يمكنها رؤية عنوان أي صفحة تفتحها. شغّلها فقط إن أردت الالتقاط من أي مكان.',
   'capture.console.noError': 'لا خطأ',
   'capture.console.parked': 'بانتظارك',
   'capture.console.discarded': 'تم التجاهل. لم يُحفظ شيء.',
@@ -77,7 +77,8 @@ export const ar: Record<string, string> = {
   'capture.mail.copied': 'نُسخ',
   'capture.mail.maskedHint': 'يُعرض جزء من العنوان فقط. النسخ يأخذ العنوان كاملًا.',
   'capture.mail.aliases': 'العناوين البديلة',
-  'capture.mail.aliasLimit': 'يمكنك أن تملك {max, plural, zero {صفر عنوان} one {عنوان واحد} two {عنوانين} few {# عناوين} many {# عنوانًا} other {# عنوان}}. أوقف واحدًا لتضيف غيره.',
+  'capture.mail.aliasLimit':
+    'يمكنك أن تملك {max, plural, zero {صفر عنوان} one {عنوان واحد} two {عنوانين} few {# عناوين} many {# عنوانًا} other {# عنوان}}. أوقف واحدًا لتضيف غيره.',
   'capture.mail.aliasLabel': 'اسم هذا العنوان',
   'capture.mail.addAlias': 'أضف عنوانًا بديلًا',
   'capture.mail.aliasDestination': 'يُحفظ في',

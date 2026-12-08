@@ -203,7 +203,10 @@ export interface AnnouncementDelivery {
   deliverAt: Date | null
 }
 
-/** The wall clock of a person, as the "HH:MM" the quiet-hours rule reads. */
+/**
+ * The wall clock of a person, as the "HH:MM" the quiet-hours rule reads. A value compared against
+ * the stored quiet-hours strings, never shown, so it stays Latin.
+ */
 export function personHHMM(at: Date, tzOffsetMinutes: number): string {
   const local = new Date(at.getTime() - tzOffsetMinutes * 60_000)
   return `${String(local.getUTCHours()).padStart(2, '0')}:${String(local.getUTCMinutes()).padStart(2, '0')}`

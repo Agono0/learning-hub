@@ -6,6 +6,12 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 /**
  * /api/periodic-notes/template (workspace scoped)
  * GET ?kind=weekly          the template body of that kind and the variables a template can use

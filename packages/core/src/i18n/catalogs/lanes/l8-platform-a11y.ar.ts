@@ -6,10 +6,10 @@ export const ar: Record<string, string> = {
   'idle.discard': 'احذف {minutes} دقيقة من الوقت الضائع',
   'idle.later': 'قرر لاحقا',
   'idle.unknownGap': 'بدت الساعة غير منتظمة، لذلك لم يُحتسب وقت خمول. وقتك المتتبع لم يتغير.',
-  'idle.maxFocus': 'كشف الخمول متوقف أثناء جلسة التركيز الأقصى.',
+  'idle.maxFocus': 'يُوقف كشف الخمول أثناء الجلسة المقفلة.',
   'update.fail.verification':
     'لم يجتز التحديث فحص الأمان، لذلك لم يُثبَّت. نسختك الحالية سليمة. حاول مرة أخرى.',
-  'update.fail.downgrade': 'هذه الحزمة أقدم من النسخة التي لديك، لذلك لم تُثبَّت.',
+  'update.fail.downgrade': 'هذه العبوة أقدم من النسخة التي لديك، لذلك لم تُثبَّت.',
   'update.fail.network': 'تعذر تنزيل التحديث. تحقق من اتصالك وحاول مرة أخرى.',
   'update.fail.other': 'تعذر تثبيت التحديث. نسختك الحالية سليمة. حاول مرة أخرى.',
   'counter.undo': 'تراجع عن آخر نقرة على {label}',
@@ -38,6 +38,7 @@ export const ar: Record<string, string> = {
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions':
     '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
+  'exam.profiles.questionsRange': '{min}-{max, plural, zero {صفر أسئلة} one {سؤال واحد} two {سؤالين} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
   'exam.profiles.minutes':
     '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'exam.profiles.sections':
@@ -224,6 +225,7 @@ export const ar: Record<string, string> = {
   'exam.packs.total':
     '{count, plural, zero {لا حزم} one {حزمة واحدة} two {حزمتان} few {# حزم} many {# حزمة} other {# حزمة}}، {kb} كيلوبايت إجمالا',
   'exam.packs.offlineNote': 'التشغيل دون اتصال تدريب ذاتي التقييم، وليس جلسة موثقة.',
+  'exam.packs.languageEnglish': 'الإنجليزية',
   'exam.error.name_missing': 'الاسم بالإنجليزية والعربية مطلوبان.',
   'exam.error.no_sections': 'تحتاج الورقة إلى قسم واحد على الأقل.',
   'exam.error.section_id_missing': 'هذا القسم بلا معرّف.',
@@ -371,7 +373,8 @@ export const ar: Record<string, string> = {
   'exam.insights.drillGo': 'ابدأ التدريب',
   'exam.insights.drillFailed': 'لم يبدأ التدريب. حاول مرة أخرى.',
   'settings.motion.heading': 'الحركة',
-  'settings.motion.intro': 'كل حركة في التطبيق، ومدتها، وما تصير إليه عندما تطلب حركة أقل.',
+  'settings.motion.intro':
+    'كل انتقال في الكتالوج، ومدته، وما يصير إليه عندما تطلب حركة أقل. وللمشهد المحيط تلاشيه ونبضه وانسيابه، وهي ليست مدرجة هنا.',
   'settings.motion.reducedLabel': 'الحركة',
   'settings.motion.reducedHint':
     'اتّباع النظام يأخذ الإعداد من جهازك؛ والمدَد أدناه تفترض السماح بالحركة.',
@@ -409,8 +412,8 @@ export const ar: Record<string, string> = {
   'settings.motion.dismiss.escape': 'مفتاح الهروب',
   'settings.motion.dismiss.gesture': 'سحب',
   'settings.motion.budgetOk':
-    'لا يتجاوز أي انتقال {max, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}، ولكل انتقال نسخة مخففة.',
-  'settings.motion.budgetBad': 'تجاوز الحد أو تنقصه نسخة مخففة: {ids}',
+    'لا يتجاوز أي انتقال في الكتالوج {max, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}، ولكل انتقال نسخة مخففة.',
+  'settings.motion.budgetBad': 'تجاوز ميزانية الكتالوج أو تنقصه نسخة مخففة: {ids}',
   'settings.motion.noParallax': 'لا يستخدم التطبيق تأثير المنظور المتوازي أبدا.',
   'note-graph.alt.title': 'مسارات بديلة',
   'note-graph.alt.hint':
@@ -421,14 +424,14 @@ export const ar: Record<string, string> = {
   'note-graph.alt.untitled': 'بلا عنوان',
   'note-graph.alt.shortest': 'أقصر مسار',
   'note-graph.alt.alternate': 'المسار البديل {n}',
-  'note-graph.alt.hops': '{count} خطوة',
+  'note-graph.alt.hops': '{count, plural, zero {صفر خطوات} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}',
   'note-graph.alt.reason.pick': 'اختر ملاحظتين لترى المسارات بينهما.',
   'note-graph.alt.reason.ok': 'هذه هي المسارات بين الملاحظتين.',
   'note-graph.alt.reason.none': 'لم يُطلب مسار إضافي.',
   'note-graph.alt.reason.unreachable': 'لا يوجد مسار يصل بين هاتين الملاحظتين.',
   'note-graph.alt.reason.depth': 'المسار موجود لكنه يتجاوز ثماني خطوات.',
   'note-graph.alt.reason.limit':
-    'توقف البحث بعد {count} ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
+    'توقف البحث بعد {count, plural, zero {صفر ملاحظات} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
   'note-graph.alt.reason.no-disjoint':
     'كل مسار آخر يعيد استخدام ملاحظة من مسار أعلاه، فلا يوجد طريق منفصل.',
   'notes.paths.title': 'مسارات الملاحظات',

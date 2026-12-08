@@ -22,6 +22,12 @@ import {
   type BackupIndexPage,
 } from '../../../backup-shared'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'settings.workspace',
+} as const
+
 const bodySchema = z.object({ source: z.string() }).strict()
 
 export const POST = withRoute(async (req: Request) => {

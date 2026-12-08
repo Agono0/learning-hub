@@ -21,6 +21,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { liveTagRegistry } from '@/lib/tag-registry'
 
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 const postSchema = z.object({
   name: z.string().max(200),
   query: z.string().max(400),

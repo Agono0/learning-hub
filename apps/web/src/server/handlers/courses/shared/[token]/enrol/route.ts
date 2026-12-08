@@ -8,8 +8,16 @@
  */
 import { z } from 'zod'
 import { enrolThroughShareLink } from '@learning-hub/db/repos/course-share-links'
+import { enrolInCourse } from '@learning-hub/db/repos/enrollments'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
 
 const bodySchema = z.object({ inviteAccepted: z.boolean().optional() })
 
@@ -20,10 +28,17 @@ const STATUS: Record<string, number> = {
   not_found: 404,
   invite_required: 403,
   account_required: 401,
+  unknown_course: 404,
+  not_published: 403,
+  archived: 403,
+  unstaffed: 403,
+  already_enrolled: 409,
+  already_requested: 409,
 }
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ token: string }> }) => {
-  const principal = await requirePrincipal(req, { capability: 'content.edit' })
+  const principal = await requirePrincipal(req, { capability: 'study.state' })
+  requireSessionOnly(req, { capability: 'content.read', allowMember: true })
   const { token } = await ctx.params
   const body = await readJson(req, bodySchema).catch(() => EMPTY_BODY)
   const result = enrolThroughShareLink({
@@ -39,8 +54,24 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ toke
       result.error.code,
     )
   }
+  // The link decides whether the caller may enrol; the row is the catalogue's own, with the share
+  // source on the event. A course by approval answers `requested`, which the screen says out loud
+  // instead of showing an enrolment the row does not have yet.
+  const enrolled = enrolInCourse(
+    { courseId: result.enrolment.courseId, userId: principal.actorId },
+    Date.now(),
+  )
+  if (!enrolled.ok) {
+    throw new ApiError(
+      STATUS[enrolled.error.code] ?? 400,
+      'That enrolment did not go through',
+      undefined,
+      enrolled.error.code,
+    )
+  }
   return Response.json({
-    enrolled: true,
+    enrolled: enrolled.state === 'active',
+    state: enrolled.state,
     courseId: result.enrolment.courseId,
     source: result.event.source,
     subscribedToUpdates: result.subscribedToUpdates,

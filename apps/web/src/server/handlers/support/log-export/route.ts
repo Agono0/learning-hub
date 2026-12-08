@@ -12,6 +12,8 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { APP_VERSION } from '@/lib/updates'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 const MAX_DEVICE_LABEL = 80
 
 export const GET = withRoute(async (req: Request) => {

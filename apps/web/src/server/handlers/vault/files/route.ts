@@ -12,6 +12,12 @@ import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from '../../notes/import/base64'
 import { pageAction, pageScope } from '../../pages/route'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
+
 /** 17 MiB of JSON: 12 MiB of bytes as base64 plus the envelope. */
 const MAX_FILE_BODY_BYTES = 17 * 1024 * 1024
 

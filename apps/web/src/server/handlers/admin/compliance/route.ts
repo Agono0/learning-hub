@@ -31,6 +31,8 @@ import { workspaceNameOf } from '@/server/admin-console'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 /** One stored setting value, or undefined when this workspace never wrote it. */

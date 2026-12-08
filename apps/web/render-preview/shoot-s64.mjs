@@ -157,6 +157,9 @@ for (const view of views)
         await p.waitForTimeout(500)
         const r = await p.evaluate(probe)
         const name = `${view}-${lang}-${w}-${theme}`
+        // Wait for the vendored faces before the pixels are taken (#8044): a shot that races
+        // the font load is the right family at the wrong weight, which looks entirely right.
+        await p.evaluate(() => document.fonts.ready)
         await p.screenshot({ path: `${out}/${name}.png`, fullPage: true })
         const flags = []
         if (errs.length) flags.push('ERR ' + errs.join(';'))

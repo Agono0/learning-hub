@@ -136,9 +136,7 @@ export default function PageAliasesScreen() {
           'POST',
           { alias },
         )
-        setNotice(
-          (await loadAliases({ quiet: true })) ? s.added : `${s.added} ${s.refreshFailed}`,
-        )
+        setNotice((await loadAliases({ quiet: true })) ? s.added : `${s.added} ${s.refreshFailed}`)
       } catch (error) {
         const refusal = error as Refusal
         if (refusal.code)

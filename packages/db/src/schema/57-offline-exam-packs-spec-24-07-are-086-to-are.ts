@@ -80,6 +80,7 @@ export const examPacks = table(
  */
 export const vacations = table('vacations', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
   startedAt: integer('started_at').notNull(),
   returnDate: text('return_date').notNull(),
   endedAt: integer('ended_at'),
@@ -95,6 +96,7 @@ export const practiceStudioSessions = table(
   'practice_studio_sessions',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     ownerId: text('owner_id').notNull(),
     studio: text('studio').$type<'free-recall' | 'pretest' | 'interference'>().notNull(),
     topic: text('topic').notNull(),
@@ -119,6 +121,7 @@ export const practiceStudioAttempts = table(
   'practice_studio_attempts',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     sessionId: text('session_id')
       .notNull()
       .references(() => practiceStudioSessions.id, { onDelete: 'cascade' }),
@@ -162,7 +165,11 @@ export const bookmarkGroups = table(
       .$defaultFn(() => new Date().toISOString()),
     deletedAt: text('deleted_at'),
   },
-  (t) => [uniqueIndex('bookmark_groups_natural_uq').on(t.workspaceId, t.userId, t.name)],
+  (t) => [
+    uniqueIndex('bookmark_groups_natural_uq')
+      .on(t.workspaceId, t.userId, t.name)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
 )
 export type BookmarkGroupRow = typeof bookmarkGroups.$inferSelect
 
@@ -189,7 +196,9 @@ export const bookmarks = table(
     deletedAt: text('deleted_at'),
   },
   (t) => [
-    uniqueIndex('bookmarks_natural_uq').on(t.workspaceId, t.userId, t.kind, t.target),
+    uniqueIndex('bookmarks_natural_uq')
+      .on(t.workspaceId, t.userId, t.kind, t.target)
+      .where(sql`"deleted_at" IS NULL`),
     index('bookmarks_group_idx').on(t.groupId),
   ],
 )
@@ -205,6 +214,7 @@ export const studySessions = table(
   'study_sessions',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     blockId: text('block_id'),
     courseId: integer('course_id'),
     deckId: integer('deck_id'),
@@ -236,6 +246,7 @@ export const studySessionEdits = table(
   'study_session_edits',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     sessionId: text('session_id').notNull(),
     beforeJson: text('before_json').notNull(),
     afterJson: text('after_json').notNull(),
@@ -258,6 +269,7 @@ export const courseImports = table(
   'course_imports',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     manifestName: text('manifest_name').notNull(),
     /** The course row this import created or updated; null only if the course was removed later. */
     courseId: integer('course_id'),
@@ -289,6 +301,7 @@ export const plannedBlocks = table(
   'planned_blocks',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     /** Local day key, YYYY-MM-DD, in the learner's calendar zone. */
     date: text('date').notNull(),
     /**
@@ -308,6 +321,16 @@ export const plannedBlocks = table(
     label: text('label').notNull(),
     /** Who placed it: 'study-plan' (the weekly template), 'exam-prep' (a plan accepted for an exam) or 'import'. */
     source: text('source').notNull().default('study-plan'),
+    /**
+     * The day the template put this block on, when a person moved it to another day. Null for a block
+     * nobody moved. A rebuild replaces a range from the template, so without this a move was undone by
+     * the next rebuild; `replacePlannedBlocks` keeps a row that carries it and fills the day around it.
+     */
+    movedFromDate: text('moved_from_date'),
+    /** The start minute the template placed it at, with `movedFromDate`. A rebuild skips that slot. */
+    movedFromStartMinute: integer('moved_from_start_minute'),
+    /** When the move happened. Set with `movedFromDate` and never cleared by a rebuild. */
+    movedAt: text('moved_at'),
     /**
      * The UID the event carried in the file this block was imported from (spec 19.8 PLN-171), or null
      * for a block the app placed. Unique when set, so importing the same file twice finds the block it
@@ -341,6 +364,7 @@ export const examPlanAccepts = table(
   'exam_plan_accepts',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     examId: integer('exam_id').notNull(),
     examTitle: text('exam_title').notNull(),
     acceptedAt: text('accepted_at').notNull(),
@@ -362,6 +386,7 @@ export const savedExamPlans = table(
   'saved_exam_plans',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     examId: integer('exam_id').notNull(),
     /** When the plan was computed; the date every stale mark is stated against. */
     computedAt: text('computed_at').notNull(),
@@ -384,6 +409,7 @@ export const tutorPracticeSessions = table(
   'tutor_practice_sessions',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     ownerId: text('owner_id').notNull(),
     cardId: integer('card_id'),
     topicKey: text('topic_key').notNull(),
@@ -419,6 +445,7 @@ export const examQuestions = table(
   'exam_questions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id, { onDelete: 'cascade' }),
@@ -468,6 +495,7 @@ export const examQuestionRevisions = table(
   'exam_question_revisions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     questionId: integer('question_id')
       .notNull()
       .references(() => examQuestions.id, { onDelete: 'cascade' }),
@@ -499,6 +527,7 @@ export const examPassages = table(
   'exam_passages',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id, { onDelete: 'cascade' }),
@@ -577,6 +606,7 @@ export const platformIntakeLog = table(
   'platform_intake_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     /** The principal the row belongs to (migration 750). Null only on rows older than the column. */
     ownerId: text('owner_id'),
     at: text('at').notNull(),
@@ -595,6 +625,7 @@ export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
  * `@learning-hub/core/platform-intake`. Device-local: on the sync skip list.
  */
 export const importManifests = table('import_manifests', {
+  workspaceId: text('workspace_id'),
   batchId: text('batch_id').primaryKey(),
   /** The principal the batch belongs to (migration 750). Null only on rows older than the column. */
   ownerId: text('owner_id'),
@@ -658,6 +689,7 @@ export type SiteRow = typeof sites.$inferSelect
 export const sitePages = table(
   'site_pages',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -683,7 +715,10 @@ export const sitePages = table(
       .notNull()
       .default(false),
   },
-  (t) => [primaryKey({ columns: [t.siteId, t.pageId] })],
+  (t) => [
+    index('site_pages_language_idx').on(t.siteId, t.language),
+    primaryKey({ columns: [t.siteId, t.pageId] }),
+  ],
 )
 export type SitePageRow = typeof sitePages.$inferSelect
 
@@ -691,6 +726,7 @@ export type SitePageRow = typeof sitePages.$inferSelect
 export const siteEditors = table(
   'site_editors',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -732,7 +768,11 @@ export const collections = table(
       .$defaultFn(() => new Date().toISOString()),
     deletedAt: text('deleted_at'),
   },
-  (t) => [uniqueIndex('collections_natural_uq').on(t.workspaceId, t.ownerId, t.nameKey)],
+  (t) => [
+    uniqueIndex('collections_natural_uq')
+      .on(t.workspaceId, t.ownerId, t.nameKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
 )
 export type CollectionRow = typeof collections.$inferSelect
 
@@ -745,6 +785,7 @@ export const collectionItems = table(
   'collection_items',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     collectionId: text('collection_id').notNull(),
     noteId: text('note_id').notNull(),
     position: text('position').notNull(),
@@ -757,7 +798,9 @@ export const collectionItems = table(
     deletedAt: text('deleted_at'),
   },
   (t) => [
-    uniqueIndex('collection_items_natural_uq').on(t.collectionId, t.noteId),
+    uniqueIndex('collection_items_natural_uq')
+      .on(t.collectionId, t.noteId)
+      .where(sql`"deleted_at" IS NULL`),
     index('collection_items_note_idx').on(t.noteId),
   ],
 )
@@ -772,6 +815,7 @@ export const collectionShares = table(
   'collection_shares',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     collectionId: text('collection_id').notNull(),
     /** user | link */
     principalKind: text('principal_kind').notNull(),
@@ -787,7 +831,9 @@ export const collectionShares = table(
     deletedAt: text('deleted_at'),
   },
   (t) => [
-    uniqueIndex('collection_shares_natural_uq').on(t.collectionId, t.principalKind, t.principalId),
+    uniqueIndex('collection_shares_natural_uq')
+      .on(t.collectionId, t.principalKind, t.principalId)
+      .where(sql`"deleted_at" IS NULL`),
     index('collection_shares_collection_idx').on(t.collectionId),
   ],
 )
@@ -802,6 +848,7 @@ export const siteNavItems = table(
   'site_nav_items',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -821,6 +868,7 @@ export type SiteNavItemRow = typeof siteNavItems.$inferSelect
 export const siteRedirects = table(
   'site_redirects',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -837,6 +885,7 @@ export type SiteRedirectRow = typeof siteRedirects.$inferSelect
 export const siteSearchDocs = table(
   'site_search_docs',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -853,6 +902,7 @@ export type SiteSearchDocRow = typeof siteSearchDocs.$inferSelect
 
 /** The owner-written text a missing path shows (NAV-004), one row per site. */
 export const siteNotFoundPages = table('site_not_found_pages', {
+  workspaceId: text('workspace_id'),
   siteId: text('site_id')
     .primaryKey()
     .references(() => sites.id),
@@ -937,6 +987,7 @@ export type CollabOpRow = typeof collabOps.$inferSelect
 export const siteDatabases = table(
   'site_databases',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -960,6 +1011,7 @@ export type SiteDatabaseRow = typeof siteDatabases.$inferSelect
 export const siteAssets = table(
   'site_assets',
   {
+    workspaceId: text('workspace_id'),
     siteId: text('site_id')
       .notNull()
       .references(() => sites.id),
@@ -1119,19 +1171,23 @@ export type RelatedHiddenRow = typeof relatedHidden.$inferSelect
  * opaque to the service because the item key lives in the link fragment, and `owner_id` is the verified
  * principal's actor id, set by the route and never read from a request body.
  */
-export const oneTimeSecrets = table('one_time_secrets', {
-  id: text('id').primaryKey(),
-  ownerId: text('owner_id').notNull(),
-  title: text('title'),
-  readLimit: text('read_limit').notNull(),
-  readCount: integer('read_count').notNull().default(0),
-  ciphertext: text('ciphertext').notNull(),
-  expiresAt: integer('expires_at').notNull(),
-  createdAt: integer('created_at').notNull(),
-  revokedAt: integer('revoked_at'),
-  usedAt: integer('used_at'),
-  lastReadAt: integer('last_read_at'),
-})
+export const oneTimeSecrets = table(
+  'one_time_secrets',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    title: text('title'),
+    readLimit: text('read_limit').notNull(),
+    readCount: integer('read_count').notNull().default(0),
+    ciphertext: text('ciphertext').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    usedAt: integer('used_at'),
+    lastReadAt: integer('last_read_at'),
+  },
+  (t) => [index('idx_one_time_secrets_owner').on(t.ownerId)],
+)
 
 export type OneTimeSecretRow = typeof oneTimeSecrets.$inferSelect
 
@@ -1145,6 +1201,7 @@ export const prepPlanVersions = table(
   'prep_plan_versions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     examId: integer('exam_id').notNull(),
     /** When this version was computed. */
     createdAt: text('created_at').notNull(),
@@ -1215,6 +1272,7 @@ export type PageApprovalRequestRow = typeof pageApprovalRequests.$inferSelect
 export const reviewVotes = table(
   'review_votes',
   {
+    workspaceId: text('workspace_id'),
     reviewId: text('review_id').notNull(),
     userId: text('user_id').notNull(),
     vote: text('vote').$type<'pending' | 'approve' | 'changes'>().notNull(),
@@ -1250,6 +1308,7 @@ export const captureAutoTagPatterns = table(
   'capture_auto_tag_patterns',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     patternKey: text('pattern_key').notNull(),
     tag: text('tag').notNull(),
     matchesJson: text('matches_json').notNull(),
@@ -1279,6 +1338,7 @@ export const authoringLog = table(
   'authoring_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     courseId: integer('course_id')
       .notNull()
       .references(() => courses.id, { onDelete: 'cascade' }),
@@ -1302,6 +1362,7 @@ export const weaknessSnapshots = table(
   'weakness_snapshots',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     ownerId: text('owner_id').notNull(),
     day: text('day').notNull(),
     takenAt: text('taken_at').notNull(),
@@ -1323,11 +1384,43 @@ export type WeaknessSnapshotRow = typeof weaknessSnapshots.$inferSelect
  * exact JSON the client already wrote to localStorage, so the move off the device is a read and a
  * write in the same shape.
  */
-export const plannerDayStore = table('planner_day_store', {
-  key: text('key').primaryKey(),
-  value: text('value').notNull(),
-  updatedAt: text('updated_at').notNull(),
-})
+/**
+ * The three planner documents the day surfaces read and write whole (spec 08.05, AMB-501/504/506),
+ * one row per key per seat (#8197).
+ *
+ * The table was keyed on `key` alone, so the whole install held at most three rows and every
+ * workspace and every seat read and wrote the same ones: a write in a second workspace replaced the
+ * first's document, and the `workspace_id` column that would have said whose it was was written by
+ * nothing. `learner_id` is the seat, and the two partial indexes are the two shapes a row can have:
+ *
+ *  - no workspace and no learner: the install's own document, which is the row every install already
+ *    has, because an owner session holds no workspace to name it with;
+ *  - a learner id: one member's own document in their workspace.
+ *
+ * Two indexes rather than one key over all three columns because SQLite treats every NULL as
+ * distinct: a unique index over a nullable column does not constrain two NULLs, so each shape needs
+ * its own - the split 780, 782, 783 and 787 use.
+ */
+export const plannerDayStore = table(
+  'planner_day_store',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
+    /** The seat this document belongs to. NULL is the install's own seat, not a missing value. */
+    learnerId: text('learner_id'),
+    key: text('key').notNull(),
+    value: text('value').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('planner_day_store_own_uq')
+      .on(t.key)
+      .where(sql`"workspace_id" IS NULL AND "learner_id" IS NULL`),
+    uniqueIndex('planner_day_store_learner_uq')
+      .on(t.workspaceId, t.learnerId, t.key)
+      .where(sql`"learner_id" IS NOT NULL`),
+  ],
+)
 
 /**
  * Self-regulated learning sessions (migration 271, spec 46.01 MTC-107). One row per sitting of the SRL
@@ -1340,6 +1433,7 @@ export const srlSessions = table(
   'srl_sessions',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     ownerId: text('owner_id').notNull(),
     challengeId: text('challenge_id').notNull(),
     goalOrientation: text('goal_orientation').notNull(),
@@ -1512,14 +1606,24 @@ export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
  * store `@learning-hub/core/flags/evaluate` reads a snapshot from; migration 535 creates the table
  * on an existing database.
  */
-export const featureFlags = table('feature_flags', {
-  name: text('name').primaryKey(),
-  gates: text('gates').notNull().default(''),
-  ownerId: text('owner_id').notNull(),
-  createdAt: text('created_at').notNull(),
-  surfaces: text('surfaces').notNull().default(''),
-  rolloutPercent: integer('rollout_percent').notNull().default(0),
-})
+export const featureFlags = table(
+  'feature_flags',
+  {
+    name: text('name').notNull(),
+    /**
+     * The workspace whose flags these are (#6956). Required: a switch that has to apply install-wide
+     * is config, not a flag. The key is `(workspace_id, name)`, so two workspaces may each hold a
+     * flag of the same name and one workspace cannot hold two.
+     */
+    workspaceId: text('workspace_id').notNull(),
+    gates: text('gates').notNull().default(''),
+    ownerId: text('owner_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    surfaces: text('surfaces').notNull().default(''),
+    rolloutPercent: integer('rollout_percent').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.name] })],
+)
 
 /**
  * Reading order per page (migration 412, spec 18/07 RAX-003). One row per change: the current order is the
@@ -1532,6 +1636,7 @@ export const pdfReadingOrder = table(
   'pdf_reading_order',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     documentId: text('document_id').notNull(),
     page: integer('page').notNull(),
     version: integer('version').notNull(),
@@ -1552,6 +1657,7 @@ export const examResultVersions = table(
   'exam_result_versions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     attemptId: integer('attempt_id')
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
@@ -1580,6 +1686,7 @@ export const examScoreOverrides = table(
   'exam_score_overrides',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     attemptId: integer('attempt_id')
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
@@ -1606,6 +1713,7 @@ export const examAttemptLog = table(
   'exam_attempt_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     attemptId: integer('attempt_id')
       .notNull()
       .references(() => examAttempts.id, { onDelete: 'cascade' }),
@@ -1715,6 +1823,7 @@ export const reviewRequests = table(
   'review_requests',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     /** comment, block or page. */
     targetKind: text('target_kind').notNull(),
     targetId: text('target_id').notNull(),
@@ -1747,6 +1856,7 @@ export const deckChangeLog = table(
   'deck_change_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     deckId: integer('deck_id')
       .notNull()
       .references(() => decks.id, { onDelete: 'cascade' }),
@@ -1820,6 +1930,7 @@ export const peerReviewScores = table(
   'peer_review_scores',
   {
     id: text('id').primaryKey(),
+    workspaceId: text('workspace_id'),
     roundId: text('round_id').notNull(),
     reviewerId: text('reviewer_id').notNull(),
     status: text('status').$type<'draft' | 'submitted' | 'withdrawn'>().notNull().default('draft'),
@@ -1837,40 +1948,47 @@ export const peerReviewScores = table(
 export type PeerReviewScoreRow = typeof peerReviewScores.$inferSelect
 
 /** A turn in of a shared page (spec 09 COL-1080 to COL-1085): the frozen copy plus its history. */
-export const pageTurnIns = table('page_turn_ins', {
-  id: text('id').primaryKey(),
-  assignmentId: text('assignment_id').notNull(),
-  pageId: text('page_id').notNull(),
-  workspaceId: text('workspace_id').notNull(),
-  submittedBy: text('submitted_by').notNull(),
-  /** The members the turn in counts for: everyone on the page at that moment. */
-  memberIds: text('member_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
-  /** The class's teachers, who read the frozen copy and may split the credit. */
-  teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
-  /** The page as it read at turn in; the teacher reads this, never the live page. */
-  frozen: text('frozen', { mode: 'json' })
-    .$type<{
-      pageId: string
-      versionId: string
-      title: string
-      markdown: string
-      frozenAtMs: number
-    }>()
-    .notNull(),
-  versionId: text('version_id').notNull(),
-  state: text('state').$type<'turned_in' | 'withdrawn'>().notNull().default('turned_in'),
-  attemptNo: integer('attempt_no').notNull().default(1),
-  dueAt: integer('due_at'),
-  closesAt: integer('closes_at'),
-  zone: text('zone'),
-  late: integer('late', { mode: 'boolean' }).notNull().default(false),
-  /** A teacher's hand split of the credit, when they made one. */
-  credit: text('credit', { mode: 'json' }).$type<{ memberId: string; share: number }[] | null>(),
-  submittedAt: integer('submitted_at').notNull(),
-  openedAt: integer('opened_at'),
-  withdrawnAt: integer('withdrawn_at'),
-  reopenedAt: integer('reopened_at'),
-})
+export const pageTurnIns = table(
+  'page_turn_ins',
+  {
+    id: text('id').primaryKey(),
+    assignmentId: text('assignment_id').notNull(),
+    pageId: text('page_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    submittedBy: text('submitted_by').notNull(),
+    /** The members the turn in counts for: everyone on the page at that moment. */
+    memberIds: text('member_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** The class's teachers, who read the frozen copy and may split the credit. */
+    teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** The page as it read at turn in; the teacher reads this, never the live page. */
+    frozen: text('frozen', { mode: 'json' })
+      .$type<{
+        pageId: string
+        versionId: string
+        title: string
+        markdown: string
+        frozenAtMs: number
+      }>()
+      .notNull(),
+    versionId: text('version_id').notNull(),
+    state: text('state').$type<'turned_in' | 'withdrawn'>().notNull().default('turned_in'),
+    attemptNo: integer('attempt_no').notNull().default(1),
+    dueAt: integer('due_at'),
+    closesAt: integer('closes_at'),
+    zone: text('zone'),
+    late: integer('late', { mode: 'boolean' }).notNull().default(false),
+    /** A teacher's hand split of the credit, when they made one. */
+    credit: text('credit', { mode: 'json' }).$type<{ memberId: string; share: number }[] | null>(),
+    submittedAt: integer('submitted_at').notNull(),
+    openedAt: integer('opened_at'),
+    withdrawnAt: integer('withdrawn_at'),
+    reopenedAt: integer('reopened_at'),
+  },
+  (t) => [
+    index('page_turn_ins_assignment_idx').on(t.assignmentId, t.submittedAt),
+    index('page_turn_ins_page_idx').on(t.pageId, t.submittedAt),
+  ],
+)
 export type PageTurnInRow = typeof pageTurnIns.$inferSelect
 
 /**
@@ -1909,7 +2027,10 @@ export const pageWorkspacePresence = table(
     updatedAt: integer('updated_at').notNull(),
     removedAt: integer('removed_at'),
   },
-  (t) => [primaryKey({ columns: [t.workspaceId, t.memberId] })],
+  (t) => [
+    index('page_workspace_presence_active_idx').on(t.workspaceId, t.removedAt),
+    primaryKey({ columns: [t.workspaceId, t.memberId] }),
+  ],
 )
 
 /**
@@ -1962,11 +2083,19 @@ export const invoices = table(
     netMinor: integer('net_minor').notNull().default(0),
     taxMinor: integer('tax_minor').notNull().default(0),
     totalMinor: integer('total_minor').notNull().default(0),
+    /** The credit the provider applied to this invoice, in minor units (#8083). */
+    creditAppliedMinor: integer('credit_applied_minor').notNull().default(0),
     status: text('status').notNull().default('open'),
     issuedAt: text('issued_at').notNull(),
     dueAt: text('due_at'),
     paidAt: text('paid_at'),
     buyerReference: text('buyer_reference'),
+    /**
+     * Kept for rows written before CBK-001 (spec 15.97): nothing writes it now, and the disputed mark
+     * is an open row in `charge_disputes`, which the records list, the year roll-up and the dispute
+     * panel all read. Left in place rather than dropped because a column that always reads false is
+     * harmless, and a migration that removes it is a second change to the same table.
+     */
     disputeOpen: integer('dispute_open', { mode: 'boolean' }).notNull().default(false),
     createdAt: text('created_at').notNull(),
   },
@@ -2097,6 +2226,7 @@ export const notificationRoutes = table(
 export const learnerStudyState = table(
   'learner_study_state',
   {
+    workspaceId: text('workspace_id'),
     actorId: text('actor_id').notNull(),
     surface: text('surface').$type<'chunks' | 'resurface'>().notNull(),
     stateJson: text('state_json').notNull(),
@@ -2116,6 +2246,7 @@ export const onlineThemes = table(
   'online_themes',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id'),
     /** The manifest's own id, stable across versions of the same theme. */
     themeId: text('theme_id').notNull(),
     name: text('name').notNull(),
@@ -2144,3 +2275,35 @@ export const onlineThemes = table(
 )
 export type OnlineThemeRow = typeof onlineThemes.$inferSelect
 // ==== end C7 ===================================================================================
+
+/**
+ * A written quote issued before anyone subscribes (QTE-001 to QTE-003, spec 15.65).
+ *
+ * Not an invoice: it charges nothing, starts nothing, and expires on the day it states. `lines` is
+ * the priced document as JSON, and `total_minor` is stored beside it so a list states a total
+ * without parsing the document. `accepted_on` is the day the quote was accepted, and acceptance is
+ * the whole of what it records: no invoice is written and no subscription starts here.
+ */
+export const billingQuotes = table(
+  'billing_quotes',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    number: text('number').notNull(),
+    plan: text('plan').notNull(),
+    seats: integer('seats').notNull(),
+    period: text('period').notNull(),
+    currency: text('currency').notNull(),
+    lines: text('lines').notNull(),
+    totalMinor: integer('total_minor').notNull(),
+    issuedOn: text('issued_on').notNull(),
+    expiresOn: text('expires_on').notNull(),
+    acceptedOn: text('accepted_on'),
+    issuedBy: text('issued_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('billing_quotes_number_idx').on(t.workspaceId, t.number),
+    index('billing_quotes_workspace_idx').on(t.workspaceId, t.issuedOn),
+  ],
+)

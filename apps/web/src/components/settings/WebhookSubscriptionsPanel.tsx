@@ -81,7 +81,7 @@ export function DeliveryLog({
     <MotionSurface id="webhooks.delivery-log" className="mt-2">
       {failed ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p role="alert" className="text-sm text-rose-600">
+          <p role="alert" className="text-sm text-danger-text">
             {t('l7.wmg.error')}
           </p>
           <Button variant="secondary" onClick={load}>
@@ -234,7 +234,7 @@ export function WebhookSubscriptionsPanel() {
 
       {secret ? <SecretCallout t={t} secret={secret} /> : null}
       {failed ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-danger-text">
           {t('l7.wmg.error')}
         </p>
       ) : null}
@@ -304,7 +304,7 @@ export function WebhookSubscriptionsPanel() {
                     : t('l7.wmg.never')}
                 </p>
                 {ep.rotating && ep.secretPrevExpiresAt ? (
-                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                  <p className="text-xs text-status-warning-text">
                     {t('l7.wmg.rotating')}{' '}
                     {formatMoment(
                       new Date(ep.secretPrevExpiresAt),

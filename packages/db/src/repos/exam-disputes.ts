@@ -206,10 +206,7 @@ export function listAttemptDisputes(attemptId: number, opts: ExamDisputeOptions 
     .from(examDisputes)
     .where(
       opts.workspaceId
-        ? and(
-            eq(examDisputes.attemptId, attemptId),
-            eq(examDisputes.workspaceId, opts.workspaceId),
-          )
+        ? and(eq(examDisputes.attemptId, attemptId), eq(examDisputes.workspaceId, opts.workspaceId))
         : eq(examDisputes.attemptId, attemptId),
     )
     .orderBy(asc(examDisputes.id))

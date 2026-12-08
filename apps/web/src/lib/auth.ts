@@ -208,6 +208,23 @@ export function requireKeyHolds(principal: Principal, capability: string): void 
 }
 
 /**
+ * A row the caller must own, or the same 404 a missing row gets.
+ *
+ * `rowOwnerId` is the row's OWN actor column, read from the row, never the caller's claim about who
+ * they are: a route that acts on a row addressed by id hands the column here and this compares it to
+ * the principal. The refusal is 404 rather than 403 so "not yours" and "does not exist" are
+ * indistinguishable, which is what an id-addressed resource owes a caller who is not its owner.
+ */
+export function requireOwnedRow(
+  principal: Pick<Principal, 'actorId'>,
+  rowOwnerId: string | null | undefined,
+): void {
+  if (!rowOwnerId || rowOwnerId !== principal.actorId) {
+    throw new ApiError(404, 'not-found', undefined, 'not-found')
+  }
+}
+
+/**
  * The principal plus proof of a seat in the workspace the request names.
  *
  * A session is not pinned to a workspace, so the seat is the check; a key is pinned, and
@@ -253,7 +270,8 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
   // answers for the key's owner, who may hold a seat in many workspaces (and, for the install
   // owner, every page workspace), so without this a key could act outside the one it was made
   // for. A key principal always carries a pin; one with none is refused rather than let through.
-  // Sessions carry no pin and are not touched by this.
+  // This compares the pin only for an API key: a session's reach is its seat, which is the lookup
+  // below, and a session's pin is read by `requirePrincipal`, not here.
   if (principal.via === 'api_key' && principal.workspaceId !== workspaceId)
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
@@ -266,9 +284,10 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
  * workspace id from the query, the body or the path.
  *
  * The id proves which workspace the caller is naming, not that the caller belongs to it. A key
- * carries a pin, and `requirePrincipal` only uses that pin when the route hands the id over; a
- * session carries no pin at all. The seat lookup is the one check that answers for both, so a
- * route that reads or writes in a workspace it named calls this first.
+ * carries a pin that `requirePrincipal` uses when the route hands the id over. A member session may
+ * carry one too - `issueMemberSession` pins it to a workspace - and the same rule holds it. The
+ * seat lookup is the one check that answers for both, so a route that reads or writes in a workspace
+ * it named calls this first.
  *
  * The refusal is 403 `wrong_workspace`, not 404: a workspace id is not a secret, and a listing
  * route that answered "not found" for a workspace the caller can see in their own switcher would
@@ -318,9 +337,20 @@ export function principalRefusal(req: Request): Response | null {
  * The transition rule: routes that still receive an identity field keep accepting it as a CLAIM,
  * and it must equal the verified principal. Throws 403 otherwise. Remove the field from the
  * schema once the clients stop sending it.
+ *
+ * `required` is for the sites whose schema already demands the field: it says at the call site that
+ * an absent claim is a refusal rather than "no claim". It changes nothing a client can reach today -
+ * a body or query missing a required field is refused by the schema before this runs - and it is
+ * there so the rule survives the field becoming optional, and so a reader can tell the two kinds of
+ * site apart. The sites whose schema makes the field optional pass nothing and say why.
  */
-export function assertClaim(principal: Principal, claimed: string | null | undefined): void {
-  if (!claimMatches(principal, claimed)) {
+export function assertClaim(
+  principal: Principal,
+  claimed: string | null | undefined,
+  opts: { required?: boolean } = {},
+): void {
+  const absent = claimed === null || claimed === undefined || claimed === ''
+  if ((opts.required === true && absent) || !claimMatches(principal, claimed)) {
     throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
   }
 }
@@ -343,6 +373,13 @@ export function assertMemberClaim(
   workspaceId: string,
   memberId: string | null | undefined,
 ): void {
+  // A key is pinned to one workspace, and the claim names another: refuse before the member row is
+  // read, so a route that parses its body some other way than `readJson` cannot act across the pin.
+  // `readJson` holds a key to its pin for the body it parses; this is the same rule where the claim
+  // is asserted, and the two answer with the same refusal.
+  if (principal.via === 'api_key' && principal.workspaceId !== workspaceId) {
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  }
   if (memberId == null) return
   const linked = memberActorId(workspaceId, memberId)
   if (linked === undefined || linked === null || !claimMatches(principal, linked)) {

@@ -37,7 +37,7 @@ export interface SpeechResultEventLike {
 export type SpeechRecognitionCtor = new () => SpeechRecognitionLike
 
 /** The standard or WebKit-prefixed recogniser constructor, if the browser has one. */
-export function speechRecognitionCtor(): SpeechRecognitionCtor | null {
+function speechRecognitionCtor(): SpeechRecognitionCtor | null {
   if (typeof window === 'undefined') return null
   const w = window as unknown as {
     SpeechRecognition?: SpeechRecognitionCtor

@@ -67,7 +67,7 @@ const Ver = ({ v }: { v: string }) => (
 )
 
 /** The newest release of this template that is above the installed version. */
-export function newestRelease(
+function newestRelease(
   install: StoredInstall,
   releases: readonly UpdateRelease[],
 ): UpdateRelease | null {
@@ -92,10 +92,7 @@ interface CheckAnswer {
  * One check against the local release feed. A hosted feed passes its own answer here; a release
  * that is not newer is a 304, so nothing is downloaded and the ETag stays.
  */
-export function localFeedAnswer(
-  install: StoredInstall,
-  releases: readonly UpdateRelease[],
-): CheckAnswer {
+function localFeedAnswer(install: StoredInstall, releases: readonly UpdateRelease[]): CheckAnswer {
   const next = newestRelease(install, releases)
   return next ? { status: 200, etag: `"${next.version}"` } : { status: 304, etag: null }
 }

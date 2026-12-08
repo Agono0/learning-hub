@@ -203,6 +203,7 @@ export function offsetLabel(addToWallMinutes: number): string {
   const offsetMinutes = -addToWallMinutes
   const sign = offsetMinutes < 0 ? '-' : '+'
   const abs = Math.abs(offsetMinutes)
+  // A zone offset code (UTC+02:00), like a version string: it stays Latin.
   return `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`
 }
 

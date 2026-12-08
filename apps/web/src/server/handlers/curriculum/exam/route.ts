@@ -23,6 +23,23 @@ import {
 import { outcomeFrom } from '@learning-hub/core/elo'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
+
+/**
+ * The workspace these exam reads belong to: the caller's own, resolved the way a write resolves it.
+ * The newest exam date is not an install-wide fact, so a read without this returned another
+ * workspace's exam.
+ */
+function examScope(req: Request): string | null {
+  return writeScope(requirePrincipal(req)).workspaceId
+}
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 const examPostSchema = z.object({
   action: z.enum(['set', 'plan', 'mock', 'submit'], {
@@ -49,12 +66,17 @@ const examPostSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'exam.read' })
-  const [exam] = await db.select().from(examDates).orderBy(desc(examDates.date)).limit(1)
-  const plan = exam ? await buildPlan(exam) : null
+  const [exam] = await db
+    .select()
+    .from(examDates)
+    .where(inCurriculumWorkspace(examDates.workspaceId, examScope(req)))
+    .orderBy(desc(examDates.date))
+    .limit(1)
+  const plan = exam ? await buildPlan(exam, examScope(req)) : null
   return Response.json({ exam: exam ?? null, plan })
 })
 
-async function buildPlan(exam: { date: string; title: string }) {
+async function buildPlan(exam: { date: string; title: string }, workspaceId: string | null) {
   const rows = await db
     .select({
       skillId: skills.id,
@@ -64,6 +86,7 @@ async function buildPlan(exam: { date: string; title: string }) {
     })
     .from(skills)
     .leftJoin(mastery, eq(mastery.skillId, skills.id))
+    .where(inCurriculumWorkspace(skills.workspaceId, workspaceId))
   return {
     examTitle: exam.title,
     ...examCountdownPlan(
@@ -90,14 +113,19 @@ export const POST = withRoute(async (req: Request) => {
       .insert(examDates)
       .values({ title: body.title.trim(), date: body.date, courseId: body.courseId ?? null })
       .returning()
-    return Response.json({ ok: true, exam, plan: await buildPlan(exam) })
+    return Response.json({ ok: true, exam, plan: await buildPlan(exam, examScope(req)) })
   }
 
   if (action === 'plan') {
-    const [exam] = await db.select().from(examDates).orderBy(desc(examDates.date)).limit(1)
+    const [exam] = await db
+      .select()
+      .from(examDates)
+      .where(inCurriculumWorkspace(examDates.workspaceId, examScope(req)))
+      .orderBy(desc(examDates.date))
+      .limit(1)
     if (!exam)
       return Response.json({ error: 'no exam set — POST action:set first' }, { status: 404 })
-    return Response.json({ ok: true, plan: await buildPlan(exam) })
+    return Response.json({ ok: true, plan: await buildPlan(exam, examScope(req)) })
   }
 
   if (action === 'mock') {
@@ -144,6 +172,10 @@ export const POST = withRoute(async (req: Request) => {
     // A card an author suspended while the learner was sitting the paper is withdrawn: it does not
     // move mastery and it is named in `skipped`, so the page leaves it out of the average (#3420).
     const skipped: { cardId: number; reason: 'suspended' }[] = []
+    // The mastery rows this paper grades belong to the workspace the paper was sat in (#7072): a row
+    // written with no workspace is invisible to every scoped read of the same table, the quest count
+    // included.
+    const examWorkspaceId = examScope(req)
     const graded = withTransaction((tx) => {
       const out: {
         cardId: number
@@ -170,7 +202,12 @@ export const POST = withRoute(async (req: Request) => {
             : (r.outcome ?? (r.grade ? outcomeFrom(r.grade, r.confidence ?? 1) : 0))
         const correct = outcome >= 0.5
         if (card.skillId) {
-          const applied = applySkillResponse(tx, { skillId: card.skillId, outcome, correct })
+          const applied = applySkillResponse(tx, {
+            skillId: card.skillId,
+            outcome,
+            correct,
+            workspaceId: examWorkspaceId,
+          })
           out.push({
             cardId: card.id,
             skillId: card.skillId,

@@ -45,7 +45,7 @@ function plantedRepo(generatorSource) {
 function landReady({ root, base }) {
   const result = spawnSync(
     process.execPath,
-    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', base],
+    [join(root, 'scripts', 'check-land-ready.mjs'), '--with-toolchain', '--root', root, '--base', base],
     { cwd: root, encoding: 'utf8' },
   )
   return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
@@ -56,7 +56,11 @@ test('a generator that cannot start is a refusal, and the reason is in the outpu
   const { status, output } = landReady(repo)
   assert.notEqual(status, 0, 'land-ready must refuse a check that could not run')
   assert.match(output, /lane catalogs:/, 'the failing generator is named')
-  assert.match(output, /ERR_MODULE_NOT_FOUND|Cannot find (module|package)/, 'the reason is quoted, not swallowed')
+  assert.match(
+    output,
+    /ERR_MODULE_NOT_FOUND|Cannot find (module|package)/,
+    'the reason is quoted, not swallowed',
+  )
 })
 
 /**
@@ -66,20 +70,28 @@ test('a generator that cannot start is a refusal, and the reason is in the outpu
  * tree", so a real finding on #6283 was read twice as a resolver problem.
  */
 test('a finding reads as a finding, not as a crash', () => {
-  const repo = plantedRepo("console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n")
+  const repo = plantedRepo(
+    "console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n",
+  )
   const { status, output } = landReady(repo)
   assert.notEqual(status, 0)
   const line = output.split('\n').find((candidate) => candidate.includes('lane catalogs:')) ?? ''
   assert.match(line, /lane catalogs: findings: .*8 reachable lane\(s\)/, output)
   // Scoped to this generator: a planted repo has no check:direction or check:scope-order, so other
   // lines legitimately say could-not-run.
-  assert.doesNotMatch(line, /could not run|not a verdict on the tree/, `a finding must not be called a crash:\n${line}`)
+  assert.doesNotMatch(
+    line,
+    /could not run|not a verdict on the tree/,
+    `a finding must not be called a crash:\n${line}`,
+  )
 })
 
 test('the could-not-run message and the finding message are different text', () => {
   const broken = landReady(plantedRepo("import absent from './this-module-does-not-exist.mjs'\n"))
   const found = landReady(
-    plantedRepo("console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n"),
+    plantedRepo(
+      "console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n",
+    ),
   )
   const brokenLine = broken.output.split('\n').find((line) => line.includes('lane catalogs:')) ?? ''
   const foundLine = found.output.split('\n').find((line) => line.includes('lane catalogs:')) ?? ''
@@ -90,7 +102,9 @@ test('the could-not-run message and the finding message are different text', () 
 })
 
 test('a generator that takes the exit-2 contract is could-not-run, whatever it printed', () => {
-  const repo = plantedRepo("console.error('the surface graph has no entry for apps/web/app/x')\nprocess.exit(2)\n")
+  const repo = plantedRepo(
+    "console.error('the surface graph has no entry for apps/web/app/x')\nprocess.exit(2)\n",
+  )
   const { status, output } = landReady(repo)
   assert.notEqual(status, 0)
   assert.match(output, /lane catalogs: could not run: the surface graph has no entry/, output)
@@ -115,7 +129,11 @@ test('a tree with no compile check is could-not-run, never clean', () => {
   const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
   const { output } = landReady(repo)
   assert.match(output, /land-ready: build: COULD-NOT-RUN/, output)
-  assert.doesNotMatch(output, /land-ready: ok - nothing this landing would push/, 'an absent compile check is not a clean tree')
+  assert.doesNotMatch(
+    output,
+    /land-ready: ok - nothing this landing would push/,
+    'an absent compile check is not a clean tree',
+  )
 })
 
 test('a generator that is current does not fail that step', () => {
@@ -163,7 +181,15 @@ function deletionRepo({ ageDays = 0, cases_ = 24 } = {}) {
 }
 
 function deletionsOnly(repo, prBody) {
-  const args = [join(repo.root, 'scripts', 'check-land-ready.mjs'), '--root', repo.root, '--base', repo.base, '--deletions-only']
+  const args = [
+    join(repo.root, 'scripts', 'check-land-ready.mjs'),
+    '--with-toolchain',
+    '--root',
+    repo.root,
+    '--base',
+    repo.base,
+    '--deletions-only',
+  ]
   if (prBody !== undefined) {
     const path = join(repo.root, 'pr-body.md')
     writeFileSync(path, prBody)
@@ -177,8 +203,15 @@ test('a branch that deletes lines added minutes ago is refused, and the commit i
   const repo = deletionRepo()
   const { status, output } = deletionsOnly(repo)
   assert.notEqual(status, 0, 'this is a refusal, not a note')
-  assert.match(output, new RegExp(`deletes 24 line\\(s\\) of packages/db/tests/example.test.ts that ${repo.adding}`))
-  assert.match(output, /add the cases/, 'the subject is quoted so a reader knows what is being undone')
+  assert.match(
+    output,
+    new RegExp(`deletes 24 line\\(s\\) of packages/db/tests/example.test.ts that ${repo.adding}`),
+  )
+  assert.match(
+    output,
+    /add the cases/,
+    'the subject is quoted so a reader knows what is being undone',
+  )
   assert.match(output, /minute\(s\) ago|hour\(s\) ago/, 'the age is stated')
 })
 
@@ -224,7 +257,8 @@ test('a file that replaces recent lines with as many of its own is a note, not a
   git(['commit', '-qm', 'base'])
 
   const target = join(root, 'packages/core/restore.ts')
-  const block = (tag) => Array.from({ length: 30 }, (_, i) => `export const ${tag}${i} = ${i}`).join('\n')
+  const block = (tag) =>
+    Array.from({ length: 30 }, (_, i) => `export const ${tag}${i} = ${i}`).join('\n')
   writeFileSync(target, `${block('old')}\n`)
   git(['add', '-A'])
   git(['commit', '-qm', 'the recent work'])
@@ -237,7 +271,15 @@ test('a file that replaces recent lines with as many of its own is a note, not a
 
   const result = spawnSync(
     process.execPath,
-    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', base, '--deletions-only'],
+    [
+      join(root, 'scripts', 'check-land-ready.mjs'),
+      '--with-toolchain',
+      '--root',
+      root,
+      '--base',
+      base,
+      '--deletions-only',
+    ],
     { cwd: root, encoding: 'utf8' },
   )
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
@@ -263,7 +305,12 @@ test('a generated file this branch carries is reported when the base regenerated
   git(['config', 'user.email', 'test@example.com'])
   git(['config', 'user.name', 'test'])
   const target = join(root, 'packages/core/generated.json')
-  const rows = (tag, count) => JSON.stringify(Array.from({ length: count }, (_, i) => `${tag}${i}`), null, 2)
+  const rows = (tag, count) =>
+    JSON.stringify(
+      Array.from({ length: count }, (_, i) => `${tag}${i}`),
+      null,
+      2,
+    )
 
   writeFileSync(join(root, 'README.md'), 'base\n')
   writeFileSync(target, rows('first', 30))
@@ -286,17 +333,27 @@ test('a generated file this branch carries is reported when the base regenerated
 
   const result = spawnSync(
     process.execPath,
-    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', 'main', '--deletions-only'],
+    [
+      join(root, 'scripts', 'check-land-ready.mjs'),
+      '--root',
+      root,
+      '--base',
+      'main',
+      '--deletions-only',
+    ],
     { cwd: root, encoding: 'utf8' },
   )
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
   assert.equal(result.status, 0, 'a regenerated file is never refused on its line count')
-  assert.match(output, /generated: packages\/core\/generated\.json is written by scripts\/gen-thing\.mjs/)
+  assert.match(
+    output,
+    /generated: packages\/core\/generated\.json is written by scripts\/gen-thing\.mjs/,
+  )
   assert.match(output, new RegExp(`would undo ${regeneratedBy}`))
   assert.doesNotMatch(output, /FAIL/)
 })
 
-test('a branch behind the base is judged on its own commits, not on the base\'s', () => {
+test("a branch behind the base is judged on its own commits, not on the base's", () => {
   const root = mkdtempSync(join(tmpdir(), 'land-ready-fork-'))
   mkdirSync(join(root, 'scripts'), { recursive: true })
   mkdirSync(join(root, 'apps/web'), { recursive: true })
@@ -326,15 +383,22 @@ test('a branch behind the base is judged on its own commits, not on the base\'s'
 
   const result = spawnSync(
     process.execPath,
-    [join(root, 'scripts', 'check-land-ready.mjs'), '--root', root, '--base', 'main', '--touched-only'],
+    [
+      join(root, 'scripts', 'check-land-ready.mjs'),
+      '--root',
+      root,
+      '--base',
+      'main',
+      '--touched-only',
+    ],
     { cwd: root, encoding: 'utf8' },
   )
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
   assert.equal(result.status, 0, output)
-  assert.match(output, /apps\/web\/mine\.ts/, 'the branch\'s own change is in the touched list')
+  assert.match(output, /apps\/web\/mine\.ts/, "the branch's own change is in the touched list")
   assert.doesNotMatch(
     output,
     /apps\/web\/theirs\.ts/,
-    'a file only main touched is not this landing\'s work, so it must not be checked',
+    "a file only main touched is not this landing's work, so it must not be checked",
   )
 })

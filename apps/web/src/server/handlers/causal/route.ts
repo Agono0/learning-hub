@@ -12,9 +12,20 @@
  */
 
 import { z } from 'zod'
-import { createStandardEducationSCM, simulateIntervention, evaluateCounterfactual, checkDSeparation, evaluateBackdoorAdmissibility, getStandardDiagnosticProblems, evaluateDiagnosticResponses, bridgeCausalToCurriculum } from '@learning-hub/core/causal/counterfactual-engine'
+import {
+  createStandardEducationSCM,
+  simulateIntervention,
+  evaluateCounterfactual,
+  checkDSeparation,
+  evaluateBackdoorAdmissibility,
+  getStandardDiagnosticProblems,
+  evaluateDiagnosticResponses,
+  bridgeCausalToCurriculum,
+} from '@learning-hub/core/causal/counterfactual-engine'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const CausalActionSchema = z.object({
   action: z

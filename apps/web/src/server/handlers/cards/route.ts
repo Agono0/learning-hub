@@ -17,6 +17,16 @@ import { cardPreviewText } from '@learning-hub/core/cards'
 import { sortCardsByText } from '@learning-hub/core/cards/collation'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  // The deck a write names is checked with requireDeckInCallerScope, which is a workspace gate.
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.delete', 'content.edit', 'content.read'],
+} as const
 
 const CARD_FORMATS = [
   'basic',
@@ -85,6 +95,26 @@ function tooManyIds(): ApiError {
   )
 }
 
+/**
+ * The list's cursor: the sort key of the last card a page returned, as `created_at|id`. The id breaks
+ * ties between cards written in the same millisecond, so the next page continues after the last row
+ * instead of counting rows past it (#2815). Plain text, not encoded: this handler is runtime-neutral
+ * and has no Buffer.
+ */
+function encodeCursor(row: { createdAt: string; id: number }): string {
+  return `${row.createdAt}|${row.id}`
+}
+
+function parseCursor(raw: string | null): { createdAt: string; id: number } | null {
+  if (!raw) return null
+  const at = raw.lastIndexOf('|')
+  if (at <= 0) return null
+  const createdAt = raw.slice(0, at)
+  const id = Number(raw.slice(at + 1))
+  if (!Number.isInteger(id) || id <= 0 || Number.isNaN(Date.parse(createdAt))) return null
+  return { createdAt, id }
+}
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
@@ -114,8 +144,12 @@ export const GET = withRoute(async (req: Request) => {
   // that holds ids but not their page (the palace builder's attached cards) labelled the missing
   // ones with a stand-in. `limit` and `offset` page the ordinary filtered list, never a named one.
   const named = ids.length > 0
+  // A cursor continues after the last row of the previous page (#2815). It names the same thing an
+  // offset does, but a card written while the reader is paging shifts an offset and not a cursor, so
+  // a cursor wins when a caller sends both. A named-id read is already the whole page.
+  const cursor = named ? null : parseCursor(url.searchParams.get('cursor'))
+  const pageOffset = named || cursor ? 0 : offset
   const pageLimit = named ? ids.length : limit
-  const pageOffset = named ? 0 : offset
 
   const filters: SQL[] = []
   if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
@@ -136,6 +170,23 @@ export const GET = withRoute(async (req: Request) => {
     }
   }
 
+  // The whole filtered set's size, which is what lets a screen say how many of how many it shows. It
+  // counts the filters without the cursor: a page's total is the list's total, not its remainder.
+  const [countRow] = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(cards)
+    .where(filters.length ? and(...filters) : undefined)
+    .all()
+  const total = Number(countRow?.n ?? 0)
+
+  // The cursor narrows the read to the rows after the last one served, in the created order only: the
+  // text order is computed in memory over the whole filtered set and pages by offset.
+  if (cursor && sortKey === 'created') {
+    filters.push(
+      sql`(${cards.createdAt} < ${cursor.createdAt} OR (${cards.createdAt} = ${cursor.createdAt} AND ${cards.id} < ${cursor.id}))`,
+    )
+  }
+
   // A text order has to see the whole filtered set before it can page it, so it reads up to
   // the row guard's ceiling and says when it hit it; the created order keeps the small read.
   const readLimit =
@@ -147,8 +198,7 @@ export const GET = withRoute(async (req: Request) => {
     .orderBy(desc(cards.createdAt))
     .limit(readLimit)
 
-  const total = rows.length
-  const truncated = sortKey === 'text' && total >= MAX_ROW_LIMIT
+  const truncated = sortKey === 'text' && rows.length >= MAX_ROW_LIMIT
 
   if (sortKey === 'text') {
     const ordered = sortCardsByText(
@@ -160,30 +210,54 @@ export const GET = withRoute(async (req: Request) => {
     rows = rows.slice(pageOffset, pageOffset + pageLimit)
   }
 
-  return Response.json({ cards: rows, sort: { key: sortKey, dir: direction }, total, truncated })
+  // Where the next page starts, or null when this page ends the list. The text order has none: it
+  // pages by offset.
+  const nextCursor =
+    sortKey === 'created' && rows.length > 0 && pageOffset + rows.length < total
+      ? encodeCursor(rows[rows.length - 1]!)
+      : null
+
+  return Response.json({
+    cards: rows,
+    sort: { key: sortKey, dir: direction },
+    total,
+    nextCursor,
+    truncated,
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, createCardSchema)
   const validated = validateCardContent(body.type, body.content)
   if (!validated.ok) {
     return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
   }
 
+  // The deck the body names has to be the caller's before anything is written (#2421). A card takes
+  // its workspace from its deck, so an unchecked id filed the card in another workspace's deck and
+  // labelled the card with that workspace - a cross-tenant write that looked legitimate in the
+  // tenancy data. This is the same guard the bulk path below uses, so both paths answer
+  // `deck_not_in_workspace` rather than one refusing and the other writing.
+  requireDeckInCallerScope(body.deckId, principal)
   // The deck must exist before the insert. `cards.deck_id` does carry a foreign key
   // (schema.ts:258-260 references decks.id with onDelete cascade, and schema-ddl emits inline
   // references), so an unknown id is refused rather than written -- but it is the insert that
   // refuses it, and `withRoute` turns that into `{"error":"Internal error"}` with a 500
   // (lib/api.ts:263). Check here so the caller gets the same coded 404 as the bulk path below
   // instead of a server error.
-  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  const deck = db
+    .select({ id: decks.id, workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, body.deckId))
+    .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
 
   const [card] = await db
     .insert(cards)
     .values({
       deckId: body.deckId,
+      workspaceId: deck.workspaceId,
       type: body.type,
       content: validated.data,
       tags: body.tags ?? [],
@@ -231,16 +305,24 @@ export function deckRefusal(err: unknown): ApiError | null {
 
 /** Bulk create (paste import) — PUT /api/cards?bulk=1 with { deckId, items: [...] }. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const url = new URL(req.url)
   if (url.searchParams.get('bulk') !== '1') {
     throw new ApiError(400, 'unsupported')
   }
   const body = await readJson(req, bulkSchema)
+  // The deck the body names has to be the caller's before the transaction opens (#2421): a paste
+  // into another workspace's deck wrote every item into that workspace, with the cards labelled
+  // from the deck so nothing downstream looked wrong.
+  requireDeckInCallerScope(body.deckId, principal)
   // The deck is checked before the transaction. `bulkSchema` only says the id is a positive
   // integer, so without this the first check is the insert's foreign key, which threw out of the
   // transaction and surfaced as `{"error":"Internal error"}` with a 500 (#2215).
-  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  const deck = db
+    .select({ id: decks.id, workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, body.deckId))
+    .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   const created: number[] = []
   const rejected: { index: number; issues: string[] }[] = []
@@ -260,6 +342,7 @@ export const PUT = withRoute(async (req: Request) => {
           .insert(cards)
           .values({
             deckId: body.deckId,
+            workspaceId: deck.workspaceId,
             type: item.type ?? 'basic',
             content: validated.data,
             tags: item.tags ?? [],
@@ -311,15 +394,24 @@ export const PUT = withRoute(async (req: Request) => {
  * `missing` say which ids went and which named nothing.
  */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const ids = parseIdList(new URL(req.url).searchParams.get('ids'))
   if (ids.length === 0) throw new ApiError(400, 'ids required')
   if (ids.length > MAX_CARD_ID_LIST) throw tooManyIds()
+  // The ids come from the query, so `content.delete` says nothing about these cards (#7855). Without
+  // the scope predicate this deleted every card any workspace named by id, and the tombstones below
+  // then carried those deletions to every synced device. An id in another workspace now matches no
+  // row, so it lands in `missing` rather than being removed.
+  const scope = writeScope(principal)
   // RETURNING is what makes the count honest and what the tombstone needs: the key is computed from
   // what the row was, and after the delete there is nothing left to read it from. The clear and the
   // delete share one transaction, so a failure leaves neither half done.
   const removed = withTransaction((tx) => {
-    const rows = tx.delete(cards).where(inArray(cards.id, ids)).returning().all()
+    const rows = tx
+      .delete(cards)
+      .where(and(inArray(cards.id, ids), inCallerWorkspace(cards.workspaceId, scope.workspaceId)))
+      .returning()
+      .all()
     if (rows.length > 0)
       clearNoteBulletCardLinksForCards(
         tx,

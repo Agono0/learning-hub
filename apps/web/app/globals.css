@@ -134,6 +134,10 @@
   --color-cyan-300: var(--status-info-text);
   --color-cyan-400: var(--status-info-text);
   --color-cyan-500: var(--status-info-strong);
+  /* purple-500 is deliberately NOT aliased. All four uses are ICONS (Compass, GitBranch,
+     CheckCircle2), where WCAG 1.4.11 asks 3:1, and the raw step measures 3.88:1 on --n-50 and 4.12:1
+     on white. As text it would miss 4.5:1, so if a text use ever appears, alias it then - not now,
+     because aliasing it would darken four icons for no accessibility gain. Measured 2026-12-07. */
 
   /* Motion tokens (values on :root below). Use the arbitrary-var syntax —
      `duration-(--duration-base)` / `ease-(--ease-enter)` — or the named
@@ -857,6 +861,58 @@ html.theme-e-ink .panel-solid {
   outline-offset: var(--focus-ring-offset);
 }
 
+/* This rule is UNLAYERED, and unlayered CSS wins over every @layer - including Tailwind's utility
+   layer. So `outline-none` / `focus-visible:outline-none` on an element does nothing against it, and a
+   `ring-*` utility that changes the same control's colour will sit invisibly underneath this outline.
+   If a control needs a different focus treatment, override it with a selector at least as specific as
+   this one, not with a utility class. */
+
+/* The palette's content surface.
+
+   The lens is clear on purpose, which is right for the meniscus - the padding ring where the bend
+   plays - and wrong for the place the words are. Over a page of text the page's own words, and its
+   accent ring, come through the glass under the header, the field and the rows. So everything that
+   carries text sits on one surface; the padding ring stays bare glass.
+
+   The alpha is the trade: the lightest surface that still clears 4.5:1 on the worst row label and
+   mutes the accent ring behind the header. Measured over /access, see the commit. */
+.palette-surface {
+  background-color: color-mix(
+    in oklab,
+    var(--bg-subtle) var(--palette-surface-alpha, 8%),
+    transparent
+  );
+}
+
+/* The palette's search field: the one control that does not take the standard ring.
+
+   Why it differs: the field sits inside the glass pane, where a 2px stroke in the accent reads as a
+   brown line drawn on the material - a stray ring on a page that is meant to be one surface. The
+   field is now the material itself: a faint fill, a bright hairline along its top edge and a soft
+   inner glow, so it reads as glass catching light rather than as a border.
+
+   Specificity is the point: `.palette-search:focus-visible` is (0,2,0), one class above the
+   `:where(...)` standard at (0,1,0). That is what makes this a scoped substitution rather than an
+   exception carved into the global rule, which stays exactly as it is for every other control.
+
+   Measured from rendered pixels on the palette over /access, 4x capture: the 2px ring reads
+   5.73:1 against the field's own fill in light and 9.31:1 in dark, and 5.31:1 / 10.41:1 against the
+   lens outside the field. The white insets this replaces measured 1.39:1 and 1.15:1 - a glow, not an
+   indicator. */
+
+.palette-search {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.palette-search:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px var(--text-strong),
+    inset 0 2px 7px -2px color-mix(in oklab, var(--text-strong) 42%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 18px -2px rgb(255 255 255 / 0.3);
+}
+
 /* celebration animation (tiny habits / streak milestones) */
 @keyframes pop-in {
   0% {
@@ -1530,17 +1586,86 @@ html.theme-e-ink .glass-field {
    The Aceternity LiquidGlass surface does the optics (rim, displacement, aberration, fallbacks);
    this keeps the app's hairline and shadow so a pane still reads as a pane in every mode,
    including the frosted fallback and the opaque reduce-transparency surface. */
-.glass-panel {
-  /* The edge is what makes a pane read as a sheet with thickness. Three parts, in this order:
-     a hairline at low alpha (the pane's own boundary), a 1px inner highlight on the top and left
-     (light catching the near edge), and a 1px inner shadow on the bottom and right (the far edge
-     falling away). Without them a translucent rectangle reads as a tint, which is what the owner
-     rejected. The drop shadow stays underneath so the pane still sits on the page. */
-  border: 1px solid color-mix(in oklab, var(--glass-border) 72%, transparent);
+.glass-sheen {
+  /* The reflection lives here, not on `.glass-surface`, and that placement is the whole point: the
+     surface carries `backdrop-filter`, and anything animating *inside* a filtered element makes the
+     pane repaint, which re-runs the displacement map every frame. Measured: one pane with the sheen
+     inside it costs 8.5ms/frame on a page that is otherwise at the 16.7ms idle floor; with the sheen
+     paused the same pane costs nothing at all, because a filter whose input has not changed is
+     cached. The sheen is a highlight on the surface, not something behind the glass, so it belongs
+     above it - as a sibling that is clipped to the same rounded rect, painted over the surface and
+     under the content. */
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glass-sheen::before {
+  /* A reflection that is never absent: a soft radial pool of light that drifts very slowly across the
+     surface, so the pane is lit even at rest. It moves by transform on an oversized pseudo-element
+     rather than by animating custom properties, because only transforms and opacity stay on the
+     compositor - a full-page animated gradient on Android is not free. */
+  content: '';
+  position: absolute;
+  inset: -60%;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(255 255 255 / 0.16) 0%,
+    rgb(255 255 255 / 0.07) 28%,
+    rgb(255 255 255 / 0) 58%
+  );
+  pointer-events: none;
+  /* Driven by interaction, not by a clock. A `backdrop-filter` pane re-runs its displacement map
+     whenever anything animating overlaps it (measured: 8.5ms/frame on an otherwise idle page, zero
+     when the animation stops), so a reflection on a timer makes every pane pay all the time. The
+     sheen instead follows the pointer and the scroll, set by GlassPanel on `--sheen-x/--sheen-y`,
+     and settles to a static lit reflection at rest - which is the state the pane is in whenever
+     nobody is looking at a frame budget. */
+  transform: translate3d(var(--sheen-x, -8%), var(--sheen-y, -4%), 0);
+  transition: transform var(--duration-base) ease-out;
+}
+
+.dark .glass-sheen::before {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(255 255 255 / 0.1) 0%,
+    rgb(255 255 255 / 0.04) 30%,
+    rgb(255 255 255 / 0) 60%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-sheen::before {
+    transition: none;
+    transform: translate3d(-4%, -2%, 0);
+  }
+}
+
+/* The pane's edge and lift, from the Aceternity demo's own className rather than drawn by us:
+   `shadow-[0_12px_40px_rgb(0_0_0/0.25),inset_0_1px_0_rgb(255_255_255/0.5)]`. The inset white line at
+   the top is the edge built from light - it is one highlight on the near edge, not a stroke all the
+   way round, and there is no dark stop anywhere. The 12/40/25% drop is what makes the pane sit above
+   the page instead of being pasted onto it. Our conic sweep and its chromatic fringe are gone: their
+   component draws no rim, and a dark stop at 180deg reads as a drawn border. */
+.glass-surface {
   box-shadow:
-    inset 1px 1px 0 var(--glass-edge-lit),
-    inset -1px -1px 0 var(--glass-edge-shade),
-    var(--glass-shadow);
+    0 12px 40px rgb(0 0 0 / 0.25),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.glass-panel {
+  /* The glass surface is a child layer at z-index 0 (not -1: a negative-z-index child gets an empty
+     backdrop in Chromium, so the filter refracts nothing). z-index 0 paints above in-flow content,
+     so the panel's own children are raised above the surface here rather than in markup, which keeps
+     cards that are themselves grid or flex containers from needing a wrapper element. */
+  & > :not(.glass-surface):not(.glass-sheen) {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 /* Liquid glass: the glass tokens, plus the two things a flat fill cannot do — it blurs and
@@ -1562,12 +1687,7 @@ html.theme-e-ink .glass-field {
   content: '';
   position: absolute;
   inset: -40%;
-  background: linear-gradient(
-    105deg,
-    transparent 38%,
-    var(--glass-highlight) 50%,
-    transparent 62%
-  );
+  background: linear-gradient(105deg, transparent 38%, var(--glass-highlight) 50%, transparent 62%);
   opacity: 0;
   transform: translateX(-55%);
   /* Tokens, not literals (MO-3): the longest non-loop duration in the scale, on the standard
@@ -2611,4 +2731,101 @@ html[data-lh-reduced-motion='reduce'] .lh-star-border,
 html[data-lh-tier='off'] .lh-star-border {
   animation: none;
   transform: rotate(0.55turn);
+}
+
+/* ---------------------------------------------------------------------------
+ * Ambient mesh: the background worth refracting.
+ *
+ * A pane can only bend what is behind it, and a flat wash refracts to a flat wash. This is a slow
+ * gradient mesh in the palette's own tokens with a fine grain over it, so a card edge crosses real
+ * colour boundaries and the lens has something to pull. Every colour is a token, so a palette switch
+ * re-tints it with the rest of the UI.
+ *
+ * Cost discipline: the drift is a transform on an oversized pseudo-element (compositor only), the
+ * grain is a static data-URI image at low opacity, and nothing here repaints per frame.
+ * ------------------------------------------------------------------------- */
+.ambient-mesh {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ambient-mesh::before {
+  content: '';
+  position: absolute;
+  inset: -35%;
+  background:
+    radial-gradient(
+      38% 44% at 22% 18%,
+      color-mix(in oklab, var(--aura-1) 88%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      34% 38% at 78% 26%,
+      color-mix(in oklab, var(--aura-2) 76%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      46% 42% at 62% 78%,
+      color-mix(in oklab, var(--aura-3) 58%, transparent) 0%,
+      transparent 74%
+    ),
+    radial-gradient(
+      30% 34% at 12% 84%,
+      color-mix(in oklab, var(--aura-2) 62%, transparent) 0%,
+      transparent 70%
+    );
+  filter: blur(18px) saturate(1.15);
+  will-change: transform;
+  animation: ambient-mesh-drift 44s ease-in-out infinite alternate;
+}
+
+.ambient-mesh::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@keyframes ambient-mesh-drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 3%, 0) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-mesh::before {
+    animation: none;
+  }
+}
+
+/* The rim light is white light. On a dark pane the same alpha is a bigger perceptual step than on a
+   light one - measured 0.51 luminance against a 0.04 body, where the light theme measures 0.64 against
+   0.26 - so the dark theme scales the whole rim down. Set on the root so any surface picks it up. */
+.dark {
+  --glass-rim-strength: 0.5;
+}
+
+/* TemporalInput (src/components/ui/temporal-input.tsx): in Arabic, an empty native date/time control
+   that is not focused hides the browser's Latin pattern and shows the Arabic prompt beside it. Only
+   Chromium and Safari expose the pattern text as ::-webkit-datetime-edit; where that does not
+   exist the native text stays and the prompt stays hidden, so the two never overlap. */
+.temporal-hint {
+  display: none;
+}
+@supports selector(::-webkit-datetime-edit) {
+  input[data-temporal-idle]::-webkit-datetime-edit {
+    color: transparent;
+  }
+  input[data-temporal-idle] ~ .temporal-hint {
+    display: flex;
+  }
 }

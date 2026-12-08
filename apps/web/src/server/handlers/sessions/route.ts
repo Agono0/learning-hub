@@ -13,6 +13,16 @@
  * The payload carries the fixed field set only (rule 5): window titles,
  * app names and keystrokes were never collected, so there is nothing
  * private to leak.
+ *
+ * Whose records these are (#5493). Every method here scopes its read and its write to the caller's
+ * workspace: a session record belongs to the workspace that recorded it, and `null` is the install's
+ * own records (a single-device install holds no workspace row). Before this, `GET` answered with
+ * every workspace's log and the range delete removed rows from every workspace, because the routes
+ * had no way to say whose a record was. Who may call these routes is unchanged: the owner and an
+ * API key, with a member session still refused at `requirePrincipal` before any scoping runs, so
+ * this narrows reach and does not widen it. Whether a member should reach the session
+ * routes at all is a product question and not part of this fix. The scope comes from `writeScope`,
+ * the same rule the column's writer uses, so a request reads back exactly what it wrote.
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
@@ -22,13 +32,17 @@ import {
   insertSessionRecord,
   listSessionRecordsBetween,
   listSessionRecordsInRange,
+  SessionRangeError,
 } from '@learning-hub/db/repos/sessions'
 import { dayKey } from '@learning-hub/core/streaks'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'session.manage' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'session.manage' })
+  const principal = requirePrincipal(req, { capability: 'session.manage' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
@@ -43,7 +57,7 @@ export const GET = withRoute(async (req: Request) => {
   // filtering in memory made this request slower every week the app was used.
   const fromDay = from && calendarDay.safeParse(from).success ? from : null
   const toDay = to && calendarDay.safeParse(to).success ? to : null
-  let rows = listSessionRecordsBetween(fromDay, toDay)
+  let rows = listSessionRecordsBetween(fromDay, toDay, writeScope(principal).workspaceId)
   if (taskId) rows = rows.filter((r) => r.taskId === taskId)
   if (task) rows = rows.filter((r) => r.taskLabel?.toLowerCase() === task.toLowerCase())
   rows.sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1))
@@ -110,11 +124,12 @@ const postSessionSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'session.manage' })
+  const principal = requirePrincipal(req, { capability: 'session.manage' })
   const body = await readJson(req, postSessionSchema)
   const tz = tzOffsetFromQuery(req)
   const localDate = body.localDate ?? dayKey(new Date(body.segments[0].startedAt), tz)
   const record = insertSessionRecord({
+    workspaceId: writeScope(principal).workspaceId,
     segments: body.segments,
     plannedMinutes: body.plannedMinutes,
     breaks: body.breaks ?? 0,
@@ -135,7 +150,9 @@ export const POST = withRoute(async (req: Request) => {
     habitId: body.habitId,
   })
   if (record && body.sessionNoteIds?.length) {
-    attachNotesToSession(body.sessionNoteIds, record.id)
+    // The notes have to be the caller's too: a note written before the column existed carries the
+    // install's own scope and stays out of a workspace's reach (#5493).
+    attachNotesToSession(body.sessionNoteIds, record.id, record.workspaceId)
   }
   if (!record) {
     // Under 60 focused seconds: discarded by rule 3, nothing to store.
@@ -150,10 +167,13 @@ export const POST = withRoute(async (req: Request) => {
  * the range holds (the number the confirmation names). With `count` it
  * deletes, but only when that number still matches and is at most 500.
  * Permanent from the user's side; scenes, packs and habits are not
- * touched.
+ * touched. The range is the caller's: a count and a delete never reach
+ * another workspace's records, so the number a person confirms is the
+ * number their own range holds.
  */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'session.manage' })
+  const principal = requirePrincipal(req, { capability: 'session.manage' })
+  const workspaceId = writeScope(principal).workspaceId
   const url = new URL(req.url)
   const from = url.searchParams.get('from') ?? ''
   const to = url.searchParams.get('to') ?? ''
@@ -162,12 +182,15 @@ export const DELETE = withRoute(async (req: Request) => {
   }
   const countParam = url.searchParams.get('count')
   if (countParam === null) {
-    return Response.json({ count: listSessionRecordsInRange(from, to).length })
+    return Response.json({ count: listSessionRecordsInRange(from, to, workspaceId).length })
   }
   try {
-    const deleted = deleteSessionRecordsInRange(from, to, Number(countParam))
+    const deleted = deleteSessionRecordsInRange(from, to, Number(countParam), workspaceId)
     return Response.json({ deleted })
   } catch (err) {
-    return Response.json({ error: (err as Error).message }, { status: 400 })
+    // The stated count not matching the range is the caller's error; anything else is a fault.
+    if (err instanceof SessionRangeError)
+      return Response.json({ error: err.message }, { status: 400 })
+    throw err
   }
 })

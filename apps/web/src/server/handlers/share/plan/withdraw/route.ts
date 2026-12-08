@@ -10,6 +10,8 @@ import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { withdrawPlanShare } from '@learning-hub/db/repos/plan-shares'
 
+export const access = { public: false, scope: 'actor', capability: 'sharing.publish' } as const
+
 const bodySchema = z.object({ shareId: z.string().min(1).max(120) })
 
 export const POST = withRoute(async (req: Request) => {

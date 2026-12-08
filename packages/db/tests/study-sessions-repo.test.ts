@@ -147,11 +147,17 @@ describe('727 the break rhythm a session was run at', () => {
 
   it('keeps the rhythm the session started with after the setting changes', () => {
     const first = decideStart({ breakMinutes: 12 })
-    const a = repo.startSession((first as { plan: ReturnType<typeof plan> }).plan, { db, now: at(8) })
+    const a = repo.startSession((first as { plan: ReturnType<typeof plan> }).plan, {
+      db,
+      now: at(8),
+    })
     expect(a.breakMinutes).toBe(12)
     // The setting changes: a later session runs at 5 minutes.
     const second = decideStart({ breakMinutes: 5 })
-    const b = repo.startSession((second as { plan: ReturnType<typeof plan> }).plan, { db, now: at(10) })
+    const b = repo.startSession((second as { plan: ReturnType<typeof plan> }).plan, {
+      db,
+      now: at(10),
+    })
     expect(b.breakMinutes).toBe(5)
     // Ending, correcting and re-reading the first row never rewrite what it was run at.
     repo.endSession(a.id, { workMinutes: 25, cardsDone: 3, intervalCount: 1 }, { db, now: at(9) })

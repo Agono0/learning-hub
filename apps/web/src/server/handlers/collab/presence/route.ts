@@ -31,6 +31,12 @@ import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { pageAction, pageScope, requirePageAccess } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 /**
  * Without this a caller is a read-only viewer: counted, never shown as editing. The id comes from
  * the catalog (`ROUTE_CAPABILITIES`) so the roles screen and this gate name the same power; an
@@ -111,8 +117,11 @@ function snapshot(pageId: string, selfId: string) {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // LH-AUTH: presence is a page read; a member's own page role admits them, checked in `scoped`. The edit capability
-  // below still decides whether their state is shown as editing, which a member never is.
+  // LH-AUTH: presence is a page read; a member's own page role admits them, checked in `scoped`. The edit
+  // capability below still decides whether their state is shown as editing. That is not "never for a member":
+  // the capability comes from the seat the session is pinned to, so a member seated as admin (or on a role
+  // that copies it) holds `collab.edit` and is shown as editing. A seat without it is clamped, which is the
+  // common case and the one this comment used to describe.
   const query = readQuery(req, readQuerySchema)
   return pageAction(() => {
     scoped(req, principal, query.pageId)
@@ -122,8 +131,11 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // LH-AUTH: presence is a page read; a member's own page role admits them, checked in `scoped`. The edit capability
-  // below still decides whether their state is shown as editing, which a member never is.
+  // LH-AUTH: presence is a page read; a member's own page role admits them, checked in `scoped`. The edit
+  // capability below still decides whether their state is shown as editing. That is not "never for a member":
+  // the capability comes from the seat the session is pinned to, so a member seated as admin (or on a role
+  // that copies it) holds `collab.edit` and is shown as editing. A seat without it is clamped, which is the
+  // common case and the one this comment used to describe.
   readQuery(req, postQuerySchema)
   const body = await readJson(req, heartbeatSchema)
   return pageAction(() => {
@@ -145,8 +157,8 @@ export const POST = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // LH-AUTH: presence is a page read; a member's own page role admits them, checked in `scoped`. The edit capability
-  // below still decides whether their state is shown as editing, which a member never is.
+  // LH-AUTH: presence is a page read; a member's own page role admits them, checked in `scoped`. Closing a tab
+  // is the caller's own row, so no capability decides it.
   const query = readQuery(req, closeQuerySchema)
   return pageAction(() => {
     scoped(req, principal, query.pageId)

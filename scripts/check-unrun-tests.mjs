@@ -62,10 +62,65 @@ const TEST_FILE = /\.test\.(?:mjs|cjs|js|ts)$/
  * fact that a reader can check, not a waiver: when the file starts being run, delete its entry, and
  * the gate fails if an entry names a file that no longer exists.
  */
-export const REASONS = {
-  'scripts/check-hub-registry.test.mjs':
-    'a vitest file (describe/it/expect from vitest) in a directory no vitest project includes, so ' +
-    'no runner can collect it; it needs converting to node:test or a vitest project over scripts/',
+export const REASONS = {}
+
+/**
+ * A file that asks vitest for its cases cannot be started by `node --test`. Anchored to the start of
+ * a line so a fixture string that writes a vitest import into a scratch file is not mistaken for
+ * the file asking for vitest itself.
+ */
+const IMPORTS_VITEST = /^import[^\n]*from ['"]vitest['"]/m
+
+/**
+ * Every `include:` glob in every vitest config in the repo, as absolute paths. A waiver is only
+ * worth the paper it is written on when the config agrees the file can never be collected, so the
+ * gate reads the config instead of trusting the list.
+ */
+function vitestIncludes(root) {
+  const configs = ['vitest.config.ts', 'vitest.config.mjs', 'vitest.e2e.config.mjs'].map((n) =>
+    join(root, n),
+  )
+  for (const group of ['apps', 'packages']) {
+    let entries
+    try {
+      entries = readdirSync(join(root, group), { withFileTypes: true })
+    } catch {
+      continue
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue
+      let names
+      try {
+        names = readdirSync(join(root, group, entry.name))
+      } catch {
+        continue
+      }
+      for (const name of names)
+        if (/^vitest\..*config\.(?:ts|mjs|js)$/.test(name))
+          configs.push(join(root, group, entry.name, name))
+    }
+  }
+  const out = []
+  for (const config of configs) {
+    let text
+    try {
+      text = readFileSync(config, 'utf8')
+    } catch {
+      continue
+    }
+    for (const block of text.matchAll(/include:\s*\[([^\]]*)\]/g))
+      for (const glob of block[1].matchAll(/['"]([^'"]+)['"]/g))
+        out.push(join(dirname(config), glob[1]))
+  }
+  return out
+}
+
+/** Whether a project's include glob reaches this file: the text before the first wildcard decides. */
+function collected(includes, file) {
+  return includes.some((glob) => {
+    const fixed = glob.split('*')[0]
+    return file.startsWith(fixed)
+  })
 }
 
 function walk(dir, out = []) {
@@ -144,6 +199,7 @@ export function findUnrun(root = ROOT) {
   const workflows = workflowLines(root).join('\n')
   const scripts = rootScripts(root)
   const workspaceValues = workspaceScriptValues(root)
+  const includes = vitestIncludes(root)
   const names = (value, rel, base) => value.includes(rel) || value.includes(base)
   const invokes = (name) => {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -152,12 +208,21 @@ export function findUnrun(root = ROOT) {
 
   const unrun = []
   const uncalled = []
+  const uncollectable = []
   const reasoned = []
   const reasonedByScript = []
 
   for (const file of files.sort()) {
     const rel = relative(root, file).split('\\').join('/')
     const base = rel.slice(rel.lastIndexOf('/') + 1)
+
+    // A file that asks vitest for its cases cannot be started by any runner here, whatever a script
+    // says about it: no vitest project includes scripts/, so a reason would only restate that
+    // nothing collects it. The config decides this, not a hand-written list.
+    if (IMPORTS_VITEST.test(readFileSync(file, 'utf8')) && !collected(includes, file)) {
+      uncollectable.push(rel)
+      continue
+    }
 
     // Path 2, direct: a workflow step names the file.
     if (names(workflows, rel, base)) continue
@@ -186,12 +251,21 @@ export function findUnrun(root = ROOT) {
   }
 
   const stale = Object.keys(REASONS).filter((rel) => !files.some((f) => relative(root, f) === rel))
-  return { files: files.length, unrun, uncalled, reasoned, reasonedByScript, stale }
+  return {
+    files: files.length,
+    unrun,
+    uncalled,
+    uncollectable,
+    reasoned,
+    reasonedByScript,
+    stale,
+  }
 }
 
 function main(argv) {
   const root = resolve(argv[2] ?? ROOT)
-  const { files, unrun, uncalled, reasoned, reasonedByScript, stale } = findUnrun(root)
+  const { files, unrun, uncalled, uncollectable, reasoned, reasonedByScript, stale } =
+    findUnrun(root)
 
   for (const [rel, reason] of reasoned) console.log(`KNOWN ${rel}\n      ${reason}`)
   for (const [rel, stated, reason] of reasonedByScript)
@@ -205,6 +279,11 @@ function main(argv) {
     failures.push(
       `found ${files} test file(s) under scripts/, below the floor of ${FLOOR}: this gate measured ` +
         'nothing, which is not a pass',
+    )
+  for (const rel of uncollectable)
+    failures.push(
+      `${rel} asks vitest for its cases and no vitest project includes scripts/, so no runner can ` +
+        'start it: convert it to node:test, as scripts/check-hub-registry.test.mjs was',
     )
   for (const rel of unrun)
     failures.push(
@@ -223,8 +302,8 @@ function main(argv) {
     for (const line of failures) console.log(`FAIL ${line}`)
     console.log(
       '\nA test file under scripts/ has to be named by a script the runner runs, by a workflow ' +
-        'step, by a script that states why it is not in the runner, or carry a reason in REASONS ' +
-        'in scripts/check-unrun-tests.mjs. A package.json script nothing calls is not a route.',
+        'step, or by a script that states why it is not in the runner. A package.json script ' +
+        'nothing calls is not a route, and a vitest file under scripts/ has no route at all.',
     )
     process.exit(1)
   }

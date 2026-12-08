@@ -35,6 +35,9 @@ import {
 } from '@learning-hub/db/repos/focus-lock'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { safeMessage } from '../../../errors'
+
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
 /** Failed PIN attempts allowed per session inside the window before 429. */
 const MAX_PIN_ATTEMPTS = 5
@@ -135,7 +138,7 @@ export const POST = withRoute(async (req: Request) => {
     // The repo's reflection-gate refusal is a conflict, not a malformed body.
     const isConflict = message.includes('cooldown') || message.includes('Invalid early exit state')
     return Response.json(
-      { ok: false, code: isConflict ? 'cooldown_active' : 'exit_rejected', error: message },
+      { ok: false, code: isConflict ? 'cooldown_active' : 'exit_rejected', error: safeMessage(err) },
       { status: isConflict ? 409 : 400 },
     )
   }

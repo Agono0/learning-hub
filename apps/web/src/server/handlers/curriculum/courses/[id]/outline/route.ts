@@ -24,13 +24,20 @@ import {
 } from '@learning-hub/core/courses'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
-import { requirePrincipal } from '@/lib/auth'
+import { courseActor } from '@/server/curriculum-identity'
+import { courseRoleOf } from '@/server/classroom'
+import { writeScope } from '@/server/write-scope'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // `courseActor` is the member door (#5163); the capability is not course-scoped, so the course in
+  // the path decides whether the caller is on it before the syllabus is built.
+  const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
+  if (id) courseRoleOf(actor, id)
   // The overview is per learner: its locked and certified flags are the caller's, not the course's.
-  const overview = id ? getCourseOverview(id, principal.actorId) : null
+  const overview = id ? getCourseOverview(writeScope(actor.principal), id, actor.actorId) : null
   if (!overview) return notFound('course')
 
   const outline = buildCourseOutline({
@@ -87,7 +94,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
     })
   }
   // Where this learner was placed, so the plan can start there. The syllabus itself keeps course order.
-  const placed = id ? latestPlacement(principal.actorId, id)?.placedUnit : null
+  const placed = id ? latestPlacement(actor.actorId, id)?.placedUnit : null
   return Response.json({
     outline,
     placement: placed ? { placedModuleId: placed.id, title: placed.title } : null,

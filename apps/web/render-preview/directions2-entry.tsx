@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Badge, Button, Callout, Panel, StatCard, Tabs } from '@/ui'
+import { Badge, Button, Callout, Panel, StatCard } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { MotionItem, MotionSurface } from '@/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import SplitText from '@/components/reactbits/SplitText/SplitText'

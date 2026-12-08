@@ -22,6 +22,8 @@ import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { automationRunsUsed } from '@/server/automation-usage'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 function validTimeZone(tz: string): boolean {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: tz })

@@ -9,9 +9,10 @@
  */
 import { eq, isNull } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
-import { decks } from '@learning-hub/db/schema/01-content'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError } from '@/lib/api'
-import { requireSeat, type Principal } from '@/lib/auth'
+import { requireSeat, requireWorkspaceMember, type Principal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 /**
  * The decks that belong to the caller's workspace, for a lookup by name or for "the first deck".
@@ -22,6 +23,21 @@ export function sameDeckWorkspace(workspaceId: string | null) {
   return workspaceId === null ? isNull(decks.workspaceId) : eq(decks.workspaceId, workspaceId)
 }
 
+/**
+ * The same null-safe workspace predicate as {@link sameDeckWorkspace}, over another table's column.
+ *
+ * Cards and review rows carry their own workspace column, and a route that reads them across tables
+ * needs the same rule for each. A null workspace is the install's own content, so it matches null
+ * rather than matching nothing: `eq(column, null)` compiles and never matches, which is the quiet way
+ * to lose a row.
+ */
+export function inCallerWorkspace(
+  column: Parameters<typeof isNull>[0],
+  workspaceId: string | null,
+) {
+  return workspaceId === null ? isNull(column) : eq(column, workspaceId)
+}
+
 export function requireDeckInWorkspace(deckId: number, workspaceId: string | null): void {
   const deck = db
     .select({ workspaceId: decks.workspaceId })
@@ -30,7 +46,12 @@ export function requireDeckInWorkspace(deckId: number, workspaceId: string | nul
     .get()
   if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   if (deck.workspaceId !== workspaceId)
-    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
 }
 
 /**
@@ -46,6 +67,12 @@ export function requireDeckRowInCallerWorkspace(
   principal: Principal,
   workspaceId: string | null,
 ): void {
+  // The null arm keeps asking the PIN, because its question is different: a caller whose session or
+  // key names a workspace must not reach install-level content. The set arm asks the scope the write
+  // would use, because that is what puts a workspace on a deck: an owner who created a workspace
+  // holds a seat in it while their session is not pinned to it, and comparing against the pin
+  // refused them their own workspace's decks (#7089).
+  const caller = writeScope(principal).workspaceId
   if (workspaceId === null) {
     if (principal.workspaceId !== null)
       throw new ApiError(
@@ -59,7 +86,151 @@ export function requireDeckRowInCallerWorkspace(
   // The route answers `deck_not_in_workspace` for a deck in another workspace, which is the
   // contract `tests/deck-scope-api.test.ts` pins for the whole deck family. Answering `wrong_workspace`
   // here would make reset-settings the one deck route with a different refusal for the same fact.
-  if (workspaceId !== principal.workspaceId)
-    throw new ApiError(403, 'That deck is not in this workspace', undefined, 'deck_not_in_workspace')
+  if (workspaceId !== caller)
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
   requireSeat(principal, workspaceId)
+}
+
+/**
+ * A deck named by its own id, checked against the caller's SCOPE rather than their workspace label.
+ *
+ * `requireDeckInWorkspace(deckId, principal.workspaceId)` compares the deck's workspace to the label
+ * the session was minted with. That refuses an API key pinned elsewhere, which is most of the
+ * traffic, and it does not ask for a seat: a session whose workspace label outlived the member row
+ * that made it a seat still matched its own label and reached the deck (#7625). This reads the
+ * deck's workspace and hands it to {@link requireDeckRowInCallerWorkspace}, which compares against
+ * `writeScope(principal).workspaceId` and then calls `requireSeat` - so the answer is the seat's.
+ *
+ * The refusal codes are the ones the deck family already answers: `deck_not_found` for an id that
+ * names no deck, and `deck_not_in_workspace` (from the helper) for a deck in another workspace.
+ */
+export function requireDeckInCallerScope(deckId: number, principal: Principal): void {
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+  requireDeckRowInCallerWorkspace(principal, deck.workspaceId)
+}
+
+/**
+ * A deck named by a request whose workspace is resolved as a string rather than as the principal's
+ * own workspace - the reading family, where the install's own content is `local` and every read
+ * and write names it explicitly.
+ *
+ * A deck in another named workspace is refused. A deck that predates workspaces carries `null` and
+ * belongs to the install, which every workspace on the install already has, so it is admitted: the
+ * cards created into it are shared content, not a leak.
+ */
+export function requireDeckInReadingWorkspace(deckId: number, workspaceId: string): void {
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+  if (deck.workspaceId !== null && deck.workspaceId !== workspaceId)
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
+}
+
+/**
+ * A card id in a request body is checked the same way, through the deck the card belongs to.
+ *
+ * A card in another workspace and a card that is not there answer alike: 404 `card_not_found`. A
+ * 403 for the first and a 404 for the second would tell a stranger which ids are real, so the
+ * refusal here is deliberately the same answer for both.
+ */
+export function requireCardInWorkspace(cardId: number, workspaceId: string | null): void {
+  const row = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(cards)
+    .innerJoin(decks, eq(cards.deckId, decks.id))
+    .where(eq(cards.id, cardId))
+    .get()
+  if (!row || row.workspaceId !== workspaceId)
+    throw new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
+}
+
+/**
+ * A deck named by a request whose workspace is a string rather than the principal's own workspace -
+ * the exam family, where the workspace is the sitting's. An install deck (`null`) is content every
+ * workspace on the install already has, so it is admitted; another named workspace's deck is not.
+ * This is the same admission rule as `requireDeckInReadingWorkspace`, kept as its own name because
+ * the exam routes resolve their workspace through `examWorkspace` rather than through `sourcesWorkspace`.
+ */
+export function requireDeckInNamedWorkspace(deckId: number, workspaceId: string): void {
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+  if (deck.workspaceId !== null && deck.workspaceId !== workspaceId)
+    throw new ApiError(
+      403,
+      'That deck is not in this workspace',
+      undefined,
+      'deck_not_in_workspace',
+    )
+}
+
+/**
+ * The same check for a card in a string workspace. A card in another workspace and a card that is
+ * not there answer alike, 404 `card_not_found`, so the answer does not say which ids are real.
+ */
+export function requireCardInNamedWorkspace(cardId: number, workspaceId: string): void {
+  const row = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(cards)
+    .innerJoin(decks, eq(cards.deckId, decks.id))
+    .where(eq(cards.id, cardId))
+    .get()
+  if (!row || (row.workspaceId !== null && row.workspaceId !== workspaceId))
+    throw new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
+}
+
+/**
+ * A card addressed by its own id in the path: the row's workspace has to be one the caller can
+ * reach, and the capability check cannot answer that (#7089).
+ *
+ * A capability says the caller may act in a workspace; the id in the address says nothing about
+ * which workspace the row is in. So the row is read first and the workspace it names is the scope of
+ * the rest of the request. A card in another workspace and a card that is not there answer the same
+ * 404, the way every id-addressed resource here does, so an id cannot be walked from one upward.
+ *
+ * A card that predates workspaces takes its workspace from its deck and carries `null` when the deck
+ * does: that is the install's own content, which every workspace on the install already has. The one
+ * caller that may not touch it is a key pinned to a tenant workspace, because the pin is the whole of
+ * a key's reach.
+ */
+export function requireCardReachable(principal: Principal, cardId: number): void {
+  const row = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(cards)
+    .innerJoin(decks, eq(cards.deckId, decks.id))
+    .where(eq(cards.id, cardId))
+    .get()
+  const missing = () => new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
+  if (!row) throw missing()
+  if (row.workspaceId === null) {
+    if (principal.workspaceId !== null) throw missing()
+    return
+  }
+  if (principal.via === 'api_key' && principal.workspaceId !== row.workspaceId) throw missing()
+  try {
+    requireWorkspaceMember(principal, row.workspaceId)
+  } catch {
+    throw missing()
+  }
 }

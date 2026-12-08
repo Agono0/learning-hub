@@ -4,15 +4,23 @@
  *
  * Reads the Next.js App Router build manifest the production build already writes,
  * sums the raw bytes of the chunks each route loads, prints the heaviest routes, and
- * exits non-zero when a route is over budget. Missing manifests (a target that does
- * not produce them, a partial checkout) exit 2 with a note: this is a budget gate,
- * never a build blocker of its own, and a skip is not a pass. Exit 2 is the repo's
- * "could not run" contract (`run-checks.mjs` `classify()` reads it as COULD-NOT-RUN),
- * which is why this is not 0: a green here used to mean "the build produced no
- * manifest" as often as it meant "every route fits".
+ * exits non-zero when a route is over budget.
+ *
+ * With no manifest there is nothing to measure, and a gate that reports a pass for a
+ * measurement that never happened is the defect this file was fixed for (#6290). So the two
+ * outcomes are different words and, under `--require-build`, different exit codes:
+ *
+ *   measured      -> "measured N route(s)" and a budget verdict
+ *   not measured  -> "NOT MEASURED", naming the manifest path and the step that writes it;
+ *                    exit 1 under `--require-build`, exit 0 otherwise
+ *
+ * `--require-build` is what the CI step after `next build` passes. The runner does not pass it:
+ * the runner has no build, which is why this check is in NOT_IN_RUNNER with that reason rather
+ * than in the members.
  *
  * Usage:
- *   node scripts/check-bundle-budget.mjs                     # default budget
+ *   node scripts/check-bundle-budget.mjs                       # default budget, tolerates no build
+ *   node scripts/check-bundle-budget.mjs --require-build       # no build is a failure
  *   BUNDLE_BUDGET_KB=900 node scripts/check-bundle-budget.mjs
  *   node scripts/check-bundle-budget.mjs --top 15 --json
  */
@@ -60,9 +68,17 @@ function main(argv) {
   const top = topIndex === -1 ? 10 : Number(argv[topIndex + 1]) || 10
   const asJson = argv.includes('--json')
   const budgetKb = Number(process.env.BUNDLE_BUDGET_KB ?? DEFAULT_BUDGET_KB)
+  const requireBuild = argv.includes('--require-build')
 
   if (!existsSync(manifestPath)) {
-    console.log(`bundle budget: could not run - ${manifestPath} is absent (build did not produce it)`)
+    const why = `no build to measure: ${manifestPath} is not there. The step that writes it is the production build (next build in apps/web, or the CI Build step that runs it).`
+    if (requireBuild) {
+      console.error(`bundle budget: NOT MEASURED - ${why}`)
+      return 1
+    }
+    console.log(
+      `bundle budget: could not run - ${manifestPath} is absent (build did not produce it)`,
+    )
     return 2
   }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
@@ -74,13 +90,23 @@ function main(argv) {
       return null
     }
   })
+  const unmeasured = rows.filter((r) => r.missing > 0)
+  if (unmeasured.length > 0) {
+    console.error(
+      `bundle budget: could not run - ${unmeasured.length} route(s) have chunk files that could not be stat'ed, so their size is unknown`,
+    )
+    for (const row of unmeasured)
+      console.error(`  - ${row.route}: ${row.missing} of ${row.chunks} chunk file(s) unreadable`)
+    console.error('  A route measured without them reads as small. Fix the tree, then re-run.')
+    return 2
+  }
   const over = overBudget(rows, budgetKb)
 
   if (asJson) {
     console.log(JSON.stringify({ budgetKb, over, rows }, null, 2))
   } else {
     const kb = (b) => `${(b / 1024).toFixed(0)} KB`
-    console.log(`bundle budget: ${budgetKb} KB per route, ${rows.length} routes`)
+    console.log(`bundle budget: measured ${rows.length} route(s) against ${budgetKb} KB per route`)
     for (const row of rows.slice(0, top)) {
       const mark = row.bytes > budgetKb * 1024 ? 'OVER' : ' ok '
       console.log(`  ${mark} ${kb(row.bytes).padStart(9)}  ${row.route}`)

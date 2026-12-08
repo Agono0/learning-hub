@@ -11,5 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "cognitive-prefs-S6-U": {
     "cognitive.prefs.forgiving.didYouMean": "Did you mean",
+    "cognitive.prefs.steps.hintMet": "This takes {budget} steps or fewer.",
+    "cognitive.prefs.steps.hintOver": "This is meant to take {budget} steps; it takes more here.",
   },
 })

@@ -77,8 +77,14 @@ describe('the page clears through the pad rather than around it', () => {
     expect(source).toContain('apiRef={pad}')
   })
 
-  it('never remounts the pad to clear it', () => {
-    expect(source).not.toContain('setPadKey')
-    expect(source).not.toContain('key={padKey}')
+  it('does not remount the pad to clear it', () => {
+    // Scoped to the clear itself. Restoring after a clear still remounts, because the pad reads its
+    // initial strokes on mount; what must not happen is the clear throwing the history away.
+    const clear = source.slice(
+      source.indexOf('const clearAll = () => {'),
+      source.indexOf('const undoClear'),
+    )
+    expect(clear).not.toContain('setPadKey')
+    expect(clear).toContain('pad.current?.clear()')
   })
 })

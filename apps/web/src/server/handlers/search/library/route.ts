@@ -41,6 +41,12 @@ import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 import { searchSources } from '@/server/search-sources'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 const MAX_QUERY = 400
 
 function parseKinds(params: URLSearchParams): UnifiedKind[] {

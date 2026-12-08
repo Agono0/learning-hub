@@ -13,7 +13,9 @@ import { Button } from '@/ui/Button'
 import { apiGet, apiSend } from '@/lib/transport'
 import { usePendingWrites } from '@/lib/offline-writes'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { LoadFailure } from '@/ui/LoadFailure'
+import '@/ui/lane-catalogs/subsets/src-components--s39-settings-states'
 
 interface OutboxRow {
   id: string
@@ -36,6 +38,38 @@ interface OutboxView {
   progress: string
 }
 
+/**
+ * The word a row paints for its state, resolved at render. A key chosen by a variable is invisible to
+ * `gen-surface-catalogs`, which collects the literals of a map whose binding name says KEY
+ * (`keyMapKeys` in scripts/gen-surface-catalogs.mjs) - so this map, not a ternary, is what puts both
+ * keys in the surface subset.
+ */
+const STATE_KEY: Record<OutboxRow['state'], string> = {
+  pending: 's39.offq.state.pending',
+  failed: 's39.offq.state.failed',
+}
+
+/**
+ * The words a refused row's reason paints (#7902). `reason` is a client code from
+ * `lib/capture-outbox-store.ts` - `too_large` and `rejected` from a 413 or another refusal, and
+ * `offline_or_server_error` when the send never reached the server - so the sentence around it was
+ * localized and the word inside it was the code. Named with KEY for the same reason as STATE_KEY:
+ * `gen-surface-catalogs` collects the literals of a map whose binding says KEY, and that is what puts
+ * these three in this chunk's subset. An unknown code still shows as itself, so a code added later
+ * reads as a code rather than vanishing.
+ */
+const REASON_KEY: Record<string, string> = {
+  too_large: 's39.offq.block.reason.too_large',
+  rejected: 's39.offq.block.reason.rejected',
+  offline_or_server_error: 's39.offq.block.reason.offline_or_server_error',
+}
+
+/** The localized word for a reason code, or the code itself when it has none. */
+function reasonWord(t: (key: string) => string, raw: string): string {
+  const key = REASON_KEY[raw]
+  return key ? t(key) : raw
+}
+
 function useOnline(): boolean {
   const [online, setOnline] = useState(true)
   useEffect(() => {
@@ -52,6 +86,7 @@ function useOnline(): boolean {
 }
 
 export function PlatformOutboxSection() {
+  const { t } = useAppTranslator()
   const online = useOnline()
   // The reader's own numerals, sent on both reads: the server writes the drain lines with a
   // translator, and without this the mount read answered in Latin digits whatever the reader chose
@@ -105,20 +140,26 @@ export function PlatformOutboxSection() {
     <article className="panel-inset p-4">
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold">Outbox on this device</h3>
+          <h3 className="text-sm font-semibold">{t('s39.offq.block.title')}</h3>
           <p className="mt-1 text-xs text-tertiary">
             {view
-              ? `${view.counts.pending} waiting, ${view.counts.failed} refused${view.staleIds.length > 0 ? `, ${view.staleIds.length} older than a month` : ''}`
-              : 'Reading the queue…'}
+              ? [
+                  t('s39.offq.block.waiting', { count: view.counts.pending }),
+                  t('s39.offq.block.refused', { count: view.counts.failed }),
+                  ...(view.staleIds.length > 0
+                    ? [t('s39.offq.block.stale', { count: view.staleIds.length })]
+                    : []),
+                ].join(t('s39.offq.part.join'))
+              : t('s39.offq.block.reading')}
           </p>
         </div>
         <Button
           size="sm"
           onClick={() => void sendNow()}
           disabled={sending || !view?.canDrain}
-          aria-label="Send the queued writes now"
+          aria-label={t('s39.offq.sendNow.aria')}
         >
-          {sending ? 'Sending…' : 'Send now'}
+          {sending ? t('s39.offq.sending') : t('s39.offq.sendNow')}
         </Button>
       </header>
 
@@ -131,10 +172,7 @@ export function PlatformOutboxSection() {
       ) : null}
 
       {view && view.rows.length === 0 ? (
-        <p className="text-sm text-tertiary">
-          Nothing is waiting. A write made while the connection is down appears here, with the
-          reason it failed if the server refuses it.
-        </p>
+        <p className="text-sm text-tertiary">{t('s39.offq.block.empty')}</p>
       ) : null}
 
       {view && view.rows.length > 0 ? (
@@ -148,12 +186,18 @@ export function PlatformOutboxSection() {
                 <p className="text-sm">{row.kind}</p>
                 <p className="text-xs text-tertiary">
                   {row.age}
-                  {row.reason ? ` · refused: ${row.reason}` : ''}
+                  {row.reason
+                    ? ` · ${t('s39.offq.block.refusedReason', { reason: reasonWord(t, row.reason) })}`
+                    : ''}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                {row.stale ? <Badge tone="neutral">older than a month</Badge> : null}
-                <Badge tone={row.state === 'failed' ? 'danger' : 'neutral'}>{row.state}</Badge>
+                {row.stale ? (
+                  <Badge tone="neutral">{t('s39.offq.block.staleBadge')}</Badge>
+                ) : null}
+                <Badge tone={row.state === 'failed' ? 'danger' : 'neutral'}>
+                  {t(STATE_KEY[row.state])}
+                </Badge>
               </div>
             </li>
           ))}

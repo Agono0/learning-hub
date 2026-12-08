@@ -87,9 +87,9 @@ export function ContrastingCasesStudio() {
   const [transferSubmitted, setTransferSubmitted] = useState<boolean>(false)
   const [fsrsDeck, setFsrsDeck] = useState<CalibratedContrastingDeck | null>(null)
 
-    // Resolve before moving state: a picker only offers ids from this list, but a stale or
-    // hand-edited one must not leave the selection naming one item while the panel shows the
-    // first. An id that names nothing leaves the selection where it was.
+  // Resolve before moving state: a picker only offers ids from this list, but a stale or
+  // hand-edited one must not leave the selection naming one item while the panel shows the
+  // first. An id that names nothing leaves the selection where it was.
   const handleSelectSet = (setId: string) => {
     const nextSet = CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId)
     if (!nextSet) return
@@ -409,7 +409,7 @@ export function ContrastingCasesStudio() {
             <h4 className="text-xs font-semibold text-strong flex items-center justify-between">
               <span>{t('s4m.contrastingcases.20')}</span>
               <span className="text-11 text-secondary">
-                Ranking Alignment: {evaluation.rankingAccuracy}%
+                {t('s4m.contrastingcases.rankingAlignment')} {evaluation.rankingAccuracy}%
               </span>
             </h4>
 
@@ -489,10 +489,10 @@ export function ContrastingCasesStudio() {
             {/* Formal Governing Equation */}
             <div className="rounded-lg border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                <span className="text-xs font-semibold text-status-success-text">
                   {activeSet.canonicalTelling.formalLawName}
                 </span>
-                <span className="font-mono text-xs font-bold text-emerald-800 dark:text-status-success-text">
+                <span className="font-mono text-xs font-bold text-status-success-text">
                   {activeSet.canonicalTelling.formalEquation}
                 </span>
               </div>
@@ -504,7 +504,7 @@ export function ContrastingCasesStudio() {
             {/* Why Intuitive Rules Fail vs How Theory Coordinates */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-lg border border-amber-200 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/20 p-3 space-y-1">
-                <h4 className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1">
+                <h4 className="text-xs font-semibold text-status-warning-text flex items-center gap-1">
                   <HelpCircle className="h-3.5 w-3.5" />
                   {t('s4m.contrastingcases.23')}
                 </h4>
@@ -539,7 +539,8 @@ export function ContrastingCasesStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-ac-text" />
-              Far Transfer Challenge: {activeSet.transferChallenge.scenarioTitle}
+              {t('s4m.contrastingcases.farTransferChallenge')}{' '}
+              {activeSet.transferChallenge.scenarioTitle}
             </h3>
             <p className="text-xs text-secondary leading-relaxed">
               {activeSet.transferChallenge.description}
@@ -569,7 +570,7 @@ export function ContrastingCasesStudio() {
                         : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:bg-surface-elevated text-secondary'
                     } ${
                       transferSubmitted && idx === activeSet.transferChallenge.correctOptionIndex
-                        ? 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-status-success-text'
+                        ? 'border-emerald-500 bg-emerald-500/15 text-status-success-text'
                         : ''
                     }`}
                   >
@@ -595,7 +596,8 @@ export function ContrastingCasesStudio() {
                 <div className="rounded border border-indigo-200 dark:border-indigo-900/40 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 text-xs space-y-1">
                   <span className="font-semibold text-indigo-900 dark:text-indigo-200 flex items-center gap-1">
                     <CheckCircle2 className="h-4 w-4 text-status-success-text" />
-                    Target Principle: {activeSet.transferChallenge.targetConcept}
+                    {t('s4m.contrastingcases.targetPrinciple')}{' '}
+                    {activeSet.transferChallenge.targetConcept}
                   </span>
                   <p className="text-secondary leading-relaxed">
                     {activeSet.transferChallenge.explanation}
@@ -624,7 +626,9 @@ export function ContrastingCasesStudio() {
             {fsrsDeck && (
               <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                 <div className="flex items-center justify-between text-xs text-secondary">
-                  <span>Deck: {fsrsDeck.setTitle}</span>
+                  <span>
+                    {t('s4m.contrastingcases.deck')} {fsrsDeck.setTitle}
+                  </span>
                   <span>{t('s4q.cc.calibrated', { n: fsrsDeck.cards.length })}</span>
                 </div>
 

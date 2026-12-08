@@ -122,10 +122,10 @@ export function deleteBreakpoint(
     layer.declarations = kept
   }
   for (const n of Object.values(next.nodes)) {
-    if (id in n.hidden) {
+    if (Object.hasOwn(n.hidden, id)) {
       const v = n.hidden[id]
       delete n.hidden[id]
-      if (mode === 'merge-into-previous' && !(target.id in n.hidden)) {
+      if (mode === 'merge-into-previous' && !Object.hasOwn(n.hidden, target.id)) {
         n.hidden[target.id] = v
         moved++
       } else dropped++

@@ -27,10 +27,21 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'study.state',
+} as const
+
 const WORKSPACE_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
 
 function scope(req: Request): string {
-  const principal = requirePrincipal(req)
+  // A reminder is the learner's own study state, so the seat is not the whole gate (#6115). A member
+  // session is admitted (#6794) because this route reads no row of the learner's: the offsets come
+  // from `itemStart` and the reconcile is a pure function over the queue the caller sends, so the
+  // only row behind it is the seat `requireWorkspaceMember` proves. What a member's role has to
+  // carry is the capability, and `editor` holds `study.state`.
+  const principal = requirePrincipal(req, { capability: 'study.state', allowMember: true })
   const workspaceId = new URL(req.url).searchParams.get('workspaceId') ?? ''
   if (!WORKSPACE_ID.test(workspaceId)) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, workspaceId)

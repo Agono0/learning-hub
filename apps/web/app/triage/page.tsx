@@ -146,10 +146,7 @@ export default function HighlightTriagePage() {
           {t('s4.el.triage.highlights')}
         </Link>
       </p>
-      <PageHeader
-        title={t('s4.page.triage.title')}
-        subtitle={t('s4.page.triage.subtitle')}
-      />
+      <PageHeader title={t('s4.page.triage.title')} subtitle={t('s4.page.triage.subtitle')} />
 
       {loading ? (
         <Skeleton className="mt-4 h-40" />

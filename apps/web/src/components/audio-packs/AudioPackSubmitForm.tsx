@@ -71,7 +71,8 @@ export function AudioPackSubmitForm({
       if (file.path.trim() === '' || file.path.includes('..'))
         next[`file.${i}.path`] = t('audioPacks.form.errPath')
       if (!(Number(file.bytes) > 0)) next[`file.${i}.bytes`] = t('audioPacks.form.errBytes')
-      if (!SHA256.test(file.sha256)) next[`file.${i}.sha256`] = t('audioPacks.form.errSha', { n: 64 })
+      if (!SHA256.test(file.sha256))
+        next[`file.${i}.sha256`] = t('audioPacks.form.errSha', { n: 64 })
     })
     if (license.trim() === '') next.license = t('audioPacks.form.errRequired')
     let parsed: Record<string, unknown> | null = null

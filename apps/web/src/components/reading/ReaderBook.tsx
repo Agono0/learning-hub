@@ -110,6 +110,7 @@ import { ReaderNavigator } from '@/components/reading/ReaderNavigator'
 import { ReaderShareDialog } from '@/components/reading/ReaderShareDialog'
 import { ReaderSelectionBar } from '@/components/reading/ReaderSelectionBar'
 import { ReaderLostMarks, type LostMark } from '@/components/reading/ReaderLostMarks'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { ReaderNotes } from '@/components/reading/ReaderNotes'
 import { ReaderResumeMarker } from '@/components/reading/ReaderResumeMarker'
 import { ReaderPaceLine } from '@/components/reading/ReaderPaceLine'
@@ -373,7 +374,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   )
 
   const savePosition = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading progress'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingProgress'),
     mutationFn: (stop: { ordinal: number; charOffset: number }) =>
       guest
         ? Promise.resolve(null)
@@ -384,7 +385,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   })
 
   const saveSettings = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading progress'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingProgress'),
     mutationFn: (change: Partial<ReaderSettings>) =>
       guest
         ? Promise.resolve(null)
@@ -395,7 +396,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   })
 
   const saveDirection = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading progress'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingProgress'),
     mutationFn: (preference: DirectionPreference) =>
       apiSend(`/api/reading/${sourceId}/book`, 'PATCH', { direction: preference }),
     onSuccess: () => void bookQuery.refetch(),
@@ -857,7 +858,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   }
 
   if (bookQuery.isPending) return <p role="status">{t('l6.reader.loading')}</p>
-  if (bookQuery.isError || !book) {
+  // A book whose contents tree is missing is not a book: the contents sheet maps that tree, so an
+  // answer without it used to throw inside the sheet and take the reader down.
+  if (bookQuery.isError || !book || !Array.isArray(book.toc)) {
     return (
       <GlassPanel as="div" radius={18} role="alert" className="p-4">
         <p>{t('l6.reader.notBook')}</p>
@@ -1273,22 +1276,33 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             </div>
           )}
 
-          <ReaderLostMarks
-            marks={anchoredQuery.data?.highlights ?? []}
-            chapters={(book?.chapters ?? []).map((entry) => ({
-              id: entry.id,
-              title: entry.title,
-              markdown: entry.markdown,
-            }))}
-            onJump={jumpTo}
-            labels={{
-              title: t('l6.reader.lostMarks'),
-              find: t('l6.reader.findMark'),
-              found: t('l6.reader.markFound'),
-              missing: t('l6.reader.markMissing'),
-              jump: t('l6.reader.jump'),
-            }}
-          />
+          {/* The panel below reports the marks whose anchor moved or did not survive a re-import.
+              An empty list draws nothing, which is right for a book whose marks all landed, so a
+              failed read drew nothing too and a lost mark went unreported. */}
+          {anchoredQuery.isError ? (
+            <LocalizedLoadFailure
+              error={anchoredQuery.error}
+              what={t('failure.what.readerMarks')}
+              onRetry={() => void anchoredQuery.refetch()}
+            />
+          ) : (
+            <ReaderLostMarks
+              marks={anchoredQuery.data?.highlights ?? []}
+              chapters={(book?.chapters ?? []).map((entry) => ({
+                id: entry.id,
+                title: entry.title,
+                markdown: entry.markdown,
+              }))}
+              onJump={jumpTo}
+              labels={{
+                title: t('l6.reader.lostMarks'),
+                find: t('l6.reader.findMark'),
+                found: t('l6.reader.markFound'),
+                missing: t('l6.reader.markMissing'),
+                jump: t('l6.reader.jump'),
+              }}
+            />
+          )}
 
           <ReaderNotes
             markdown={chapter?.markdown ?? ''}

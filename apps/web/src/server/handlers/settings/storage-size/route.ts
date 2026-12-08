@@ -18,6 +18,8 @@ import { databaseSizeReport, lowSpaceAdvice, type TableSize } from '@learning-hu
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
+
 /** How many tables the page names. The rest are counted in the file total, not listed. */
 const LARGEST_TABLES = 8
 
@@ -29,36 +31,35 @@ function pragmaNumber(raw: RawSqliteHandle, name: string): number {
   return Number(Object.values(first)[0] ?? 0)
 }
 
-function rowCount(raw: RawSqliteHandle, table: string): number {
-  try {
-    const row = raw.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get() as
-      { n: number } | undefined
-    return Number(row?.n ?? 0)
-  } catch {
-    return 0
-  }
+/** One table's row count, or a refusal: a count that could not be read is never reported as zero. */
+function countRows(raw: RawSqliteHandle, table: string): number {
+  const row = raw.prepare(`SELECT COUNT(*) AS n FROM "${table}"`).get() as { n: number } | undefined
+  if (!row) throw new Error(`no row count for ${table}`)
+  return Number(row.n)
 }
 
-/** The biggest tables by page bytes, or nothing at all when this build has no `dbstat`. */
+/**
+ * The biggest tables by page bytes, or nothing at all when this build has no `dbstat` or a table's
+ * row count cannot be read. Zero rows is a value a real table can have, so a failed count is not
+ * one: the page shows the file totals alone rather than a false zero beside a real byte size.
+ */
 function tableSizes(raw: RawSqliteHandle): TableSize[] {
-  let rows: { name: string; bytes: number }[]
   try {
-    rows = raw.prepare('SELECT name, SUM(pgsize) AS bytes FROM dbstat GROUP BY name').all() as {
-      name: string
-      bytes: number
-    }[]
+    const rows = raw
+      .prepare('SELECT name, SUM(pgsize) AS bytes FROM dbstat GROUP BY name')
+      .all() as { name: string; bytes: number }[]
+    return rows
+      .filter((row) => !row.name.startsWith('sqlite_'))
+      .sort((a, b) => Number(b.bytes) - Number(a.bytes) || a.name.localeCompare(b.name))
+      .slice(0, LARGEST_TABLES)
+      .map((row) => ({
+        table: row.name,
+        rows: countRows(raw, row.name),
+        bytes: Number(row.bytes),
+      }))
   } catch {
     return []
   }
-  return rows
-    .filter((row) => !row.name.startsWith('sqlite_'))
-    .sort((a, b) => Number(b.bytes) - Number(a.bytes) || a.name.localeCompare(b.name))
-    .slice(0, LARGEST_TABLES)
-    .map((row) => ({
-      table: row.name,
-      rows: rowCount(raw, row.name),
-      bytes: Number(row.bytes),
-    }))
 }
 
 export const GET = withRoute(async (req: Request) => {

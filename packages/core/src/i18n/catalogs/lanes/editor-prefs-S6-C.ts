@@ -54,11 +54,10 @@ export const en: Record<string, string> = {
     'Turns "## " at the start of a line into a heading as you type.',
   'editor.prefs.autoformat.list.hint':
     'Turns "- ", "* ", "+ ", "1. ", "1) " or "[ ] " at the start of a line into a list item as you type.',
-  'editor.prefs.autoformat.quote.hint': 'Turns "> " at the start of a line into a quote as you type.',
-  'editor.prefs.autoformat.callout.hint':
-    'Turns "> [!note]" into a callout box as you type.',
-  'editor.prefs.autoformat.code-fence.hint':
-    'Turns three backticks and Enter into a code block.',
+  'editor.prefs.autoformat.quote.hint':
+    'Turns "> " at the start of a line into a quote as you type.',
+  'editor.prefs.autoformat.callout.hint': 'Turns "> [!note]" into a callout box as you type.',
+  'editor.prefs.autoformat.code-fence.hint': 'Turns three backticks and Enter into a code block.',
   'editor.prefs.autoformat.divider.hint':
     'Turns three or more dashes, asterisks or underscores alone on a line into a divider.',
   'editor.prefs.autoformat.inline-marks.hint':

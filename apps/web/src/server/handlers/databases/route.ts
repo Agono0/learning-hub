@@ -4,6 +4,14 @@ import { DatabaseError } from '@learning-hub/core/databases/index'
 import { PageError } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['row.read', 'row.write'],
+} as const
+
 export const entityId = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/)
 export const name = z.string().trim().min(1).max(4096)
 export const propertyConfig = z
@@ -95,6 +103,7 @@ export const cell = z.union([
   z.null(),
 ])
 export type DatabaseContext = { params: Promise<{ id: string }> }
+
 /** Reads need `row.read`; anything that can change a database needs `row.write`. */
 function databaseCapability(method: string): 'row.read' | 'row.write' {
   const m = method.toUpperCase()
@@ -117,10 +126,22 @@ function databaseCapability(method: string): 'row.read' | 'row.write' {
  * A POST that only reads (`query`, `export`, `chart`, `calendar`, `timeline`) therefore needs a key
  * that may write. That is the safe direction on purpose: the method is the one fact a call site
  * cannot forget, and a route that reads through a POST is given its own argument the day one is
- * needed.
+ * needed. `query`, `chart` and `timeline` take it: each passes the capability it needs, because a
+ * query that arrives as a POST is still a read, and the override lives at the call site rather than
+ * in this function so the other handlers keep the rule that is right for them. `export-audit` passes
+ * `audit.read`, because what it reads is the audit log and one id for one thing.
  */
-export function databaseScope(req: Request): string {
-  const principal = requirePrincipal(req, { capability: databaseCapability(req.method) })
+export function databaseScope(req: Request, capability?: CapabilityId): string {
+  // `allowMember` is what makes the seat check below reachable for a member: without it
+  // `requirePrincipal` refuses a non-owner session at the member arm (`actor_not_owner`) before the
+  // workspace id is parsed, so `requireWorkspaceMember` never ran for a member on any route in this
+  // directory (#7567). The order is now the one the ruling asks for: the member arm admits, the
+  // seat check refuses a workspace the caller holds no seat in, and the capability decides what the
+  // seat may do - `row.read` for a read, `row.write` for anything that changes a table.
+  const principal = requirePrincipal(req, {
+    capability: capability ?? databaseCapability(req.method),
+    allowMember: true,
+  })
   const parsed = entityId.safeParse(new URL(req.url).searchParams.get('workspaceId'))
   if (!parsed.success) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, parsed.data)
@@ -130,7 +151,11 @@ export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
   try {
     return await fn()
   } catch (error) {
-    if (error instanceof DatabaseError || error instanceof PageError)
+    if (error instanceof DatabaseError || error instanceof PageError) {
+      // A refusal written for the person carries a catalog key beside its English message
+      // (`DatabaseError.messageKey`, #3391). The key travels with the code so the other end can put
+      // the sentence in the reader's language; a refusal with no key answers exactly as it did.
+      const messageKey = error instanceof DatabaseError ? error.messageKey : undefined
       throw new ApiError(
         error.code.endsWith('not_found') ||
           ['not_found', 'workspace_unavailable'].includes(error.code)
@@ -139,8 +164,9 @@ export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
             ? 409
             : 400,
         error.message,
-        { code: error.code },
+        { code: error.code, ...(messageKey ? { messageKey } : {}) },
       )
+    }
     throw error
   }
 }

@@ -226,10 +226,11 @@ function arrivedOnce(
   return { item: result.item, refusal: null, sourceApp, handoffId: id }
 }
 
+/** What the sheet knows before it can read the address: also what the server renders (#6641). */
+const EMPTY_ARRIVAL: Arrived = { item: null, refusal: null, sourceApp: null, handoffId: null }
+
 function readShareFromAddress(t: Translator['t']): Arrived {
-  if (typeof window === 'undefined') {
-    return { item: null, refusal: null, sourceApp: null, handoffId: null }
-  }
+  if (typeof window === 'undefined') return EMPTY_ARRIVAL
   const q = new URLSearchParams(window.location.search)
   // With a handoff id the item arrives after the meta is fetched; until then the sheet is empty.
   if (isHandoffId(q.get('handoff'))) {
@@ -245,14 +246,24 @@ export function ShareStudio() {
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const saveRef = useRef<HTMLDivElement | null>(null)
 
-  const [arrived, setArrived] = useState<Arrived>(() => readShareFromAddress(t))
+  // #6641: the address is client-only, so the first client render has to be the server's render.
+  // Reading it in a state initializer made the two pick different branches and React reported the
+  // mismatch. The sheet is empty for the first paint, then fills in from the address once.
+  const [arrived, setArrived] = useState<Arrived>(EMPTY_ARRIVAL)
   const item = arrived.item
-  const [text, setText] = useState(() =>
-    arrived.item !== null && arrived.item.kind !== 'link'
-      ? normaliseSharedText(arrived.item.body)
-      : '',
-  )
-  const [status, setStatus] = useState<string | null>(arrived.refusal)
+  const [text, setText] = useState('')
+  const [status, setStatus] = useState<string | null>(null)
+  const addressRead = useRef(false)
+  useEffect(() => {
+    if (addressRead.current) return
+    addressRead.current = true
+    const next = readShareFromAddress(t)
+    setArrived(next)
+    setStatus(next.refusal)
+    setText(
+      next.item !== null && next.item.kind !== 'link' ? normaliseSharedText(next.item.body) : '',
+    )
+  }, [t])
   const [dismissed, setDismissed] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [target, setTarget] = useState<DestinationChip | null>(null)
@@ -306,6 +317,16 @@ export function ShareStudio() {
   useEffect(() => {
     if (retryTick > 0) void localOutboxStore.list().then(setOutbox)
   }, [retryTick])
+
+  // The same store the share page's own "Waiting to send" panel lists. Subscribing means this
+  // sheet's counts move with every write, including the ones the page or the retry scheduler make,
+  // instead of showing the snapshot this component took when it mounted.
+  useEffect(() => {
+    void localOutboxStore.list().then(setOutbox)
+    return localOutboxStore.onChange(() => {
+      void localOutboxStore.list().then(setOutbox)
+    })
+  }, [])
 
   const refresh = useCallback(async () => {
     const rows = await localOutboxStore.list()
@@ -514,6 +535,21 @@ export function ShareStudio() {
     }
     const tap: SheetTap = 'save'
     const action = sheetAction(tap)
+    // What the store says is what happened (CRL-005, SHR-003). The sheet used to close itself and
+    // say "Saved" the moment `enqueueCapture` returned, so an offline save read "Saved. Open the
+    // inbox" over a row that was still on the device, while the share page's "Waiting to send"
+    // panel - a second reader of the same store - said "Nothing is waiting". The store is the
+    // truth: a row still in it is queued, a row the device refused is held, and neither reached the
+    // inbox. The held row prints both numbers and a Retry, and the sheet stays open so the text
+    // stays on screen with it.
+    const held = localOutboxStore.isHeld(clientId)
+    const stillQueued =
+      !held && (await localOutboxStore.list()).some((row) => row.clientId === clientId)
+    if (held || stillQueued) {
+      setStatus(held ? null : t('l6c.share.queued'))
+      await refresh()
+      return
+    }
     if (action.dismisses) setDismissed(true)
     const where =
       destination === null
@@ -598,10 +634,15 @@ export function ShareStudio() {
       ? null
       : keepPayload(retryEntry?.lastAttemptAt ?? firstFailure.queuedAt, Date.now())
   const slow = openMs === null ? null : slowOpen(openMs)
+  // Same class as the address read: localStorage is client-only, so the history the chips offer is
+  // empty on the server and on the first client render, and arrives in an effect (#6641).
+  const [destinationHistory, setDestinationHistory] = useState<DestinationHistoryEntry[]>([])
+  useEffect(() => {
+    setDestinationHistory(readJson<DestinationHistoryEntry[]>(HISTORY_KEY, []))
+  }, [])
   const rememberedTargetId =
-    readJson<DestinationHistoryEntry[]>(HISTORY_KEY, [])
-      .filter((entry) => entry.sourceApp === (arrived.sourceApp ?? ''))
-      .slice(-1)[0]?.targetId ?? null
+    destinationHistory.filter((entry) => entry.sourceApp === (arrived.sourceApp ?? '')).slice(-1)[0]
+      ?.targetId ?? null
   const summary = item === null ? null : previewLine(item)
   const trimmedTitle = cutSafely(item?.title ?? '', 300)
 
@@ -658,7 +699,9 @@ export function ShareStudio() {
               <p className="text-xs text-tertiary">{t('capture.i18n.share.mixesDirection')}</p>
             )}
             {trimmedTitle.truncated && (
-              <Callout tone="warning">{t('capture.i18n.share.titleCut', { characters: 300 })}</Callout>
+              <Callout tone="warning">
+                {t('capture.i18n.share.titleCut', { characters: 300 })}
+              </Callout>
             )}
           </>
         )}

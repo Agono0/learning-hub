@@ -92,8 +92,13 @@ async function sendNote(
 const MEMBER = 'actor-authoring-member'
 
 /** A session for a member, the way the app issues one: a real row and a real token. */
-function memberHeaders(actorId: string): Record<string, string> {
-  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+function memberHeaders(actorId: string, workspaceId: string | null): Record<string, string> {
+  const session = createVerifiedSession({
+    actorId,
+    kind: 'browser',
+    deviceLabel: 'test',
+    workspaceId,
+  })
   return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
 }
 
@@ -441,7 +446,7 @@ it('lists the courses the caller authors when no course is named', async () => {
 
 it('lets a member take the learner actions, and only those', async () => {
   const workspaceId = await workspace('Authoring members')
-  const member = memberHeaders(MEMBER)
+  const member = memberHeaders(MEMBER, workspaceId)
   seatMemberIn(workspaceId, MEMBER)
 
   // The learner's side of the route: a note on a unit, and the outcomes they have not been told.
@@ -544,7 +549,7 @@ it('lets a member take the learner actions, and only those', async () => {
 
 it('refuses a member with no seat here, even for a learner action', async () => {
   const workspaceId = await workspace('Authoring outsiders')
-  const outsider = memberHeaders('actor-authoring-outsider')
+  const outsider = memberHeaders('actor-authoring-outsider', null)
   const refused = await H.authoring.POST(
     req(
       path(workspaceId, ''),

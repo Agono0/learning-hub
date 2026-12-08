@@ -89,20 +89,20 @@ export function CoveragePaceCard({ courseId }: { courseId: number }) {
         <p className="font-medium text-strong">{countdown(r.exam.countdown)}</p>
         {p.kind === 'review-only' && <p className="text-secondary">{t('l6.pace.reviewOnly')}</p>}
         {p.kind === 'no-days' && (
-          <p className="text-secondary">{t('l6.pace.noDays', { min: p.remainingMinutes })}</p>
+          <p className="text-secondary">{t('l6.pace.noDays', { min: p.remainingMinutes ?? 0 })}</p>
         )}
         {p.kind === 'pace' && (
           <>
             <p className="text-secondary">
-              {t('l6.pace.perDay', { min: p.perDayMinutes, days: p.studyDays })}
+              {t('l6.pace.perDay', { min: p.perDayMinutes ?? 0, days: p.studyDays ?? 0 })}
             </p>
             <p
               className={
-                p.deficitPerDay > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-secondary'
+                p.deficitPerDay > 0 ? 'text-status-warning-text' : 'text-secondary'
               }
             >
               {p.deficitPerDay > 0
-                ? t('l6.pace.over', { min: p.deficitPerDay, pct: p.percentOver })
+                ? t('l6.pace.over', { min: p.deficitPerDay ?? 0, pct: p.percentOver })
                 : t('l6.pace.fits')}
             </p>
             {p.estimatedLessons > 0 && (

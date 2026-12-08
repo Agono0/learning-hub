@@ -13,10 +13,13 @@ import {
   type QueueItem,
 } from '@learning-hub/core/teaching/marking-queue'
 import { ApiError, withRoute } from '@/lib/api'
-import { classroomCaller, classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
+import { classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
+import { courseActor } from '@/server/curriculum-identity'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  await classroomCaller(req)
+  await courseActor(req, 'content.read')
   const courseId = readCourseId(req)
   const { actor } = await classroomStaff(req, courseId, 'draft-grade')
   const afterRaw = new URL(req.url).searchParams.get('after')

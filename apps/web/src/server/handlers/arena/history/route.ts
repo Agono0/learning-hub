@@ -22,8 +22,11 @@ import { decks } from '@learning-hub/db/schema/01-content'
 import { paceStats } from '@learning-hub/core/arena/progression'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 // ─── Weekly trial ───────────────────────────────────────────────────────────
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 /** Monday 00:00 UTC of the week containing `now`, plus its YYYY-Www key. */
 function weekStart(now: Date): { start: Date; weekKey: string } {
@@ -133,12 +136,17 @@ function accuracyInsight(recent: ArenaRunRow[]): {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // Every read below asks for the caller's own runs. The write path has always keyed a run to
+  // `worldUserId(principal)` (arena/route.ts:317), and these reads omitted it, so the repo fell back to
+  // its `'default'` owner: the install owner saw their own history by accident, and a member saw the
+  // owner's and none of their own (#7720).
+  const userId = worldUserId(principal)
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 10, 50)
-  const perDeck = getArenaStatsByDeck()
+  const perDeck = getArenaStatsByDeck({ userId })
   // The trend reads left-to-right oldest → newest over the latest runs.
-  const trendRows = listArenaRuns({ limit: 10 }).reverse()
+  const trendRows = listArenaRuns({ userId, limit: 10 }).reverse()
   const deckIds = perDeck.map((d) => d.deckId)
   const deckRows = deckIds.length
     ? await db
@@ -149,24 +157,24 @@ export const GET = withRoute(async (req: Request) => {
   const deckById = new Map(deckRows.map((d) => [d.id, d]))
   // The rival ghost: your highest-scoring run (ties go to the newest), so
   // the fight HUD can pace you against your own best.
-  const bestRun = listArenaRuns({ limit: 100 }).reduce<
+  const bestRun = listArenaRuns({ userId, limit: 100 }).reduce<
     ReturnType<typeof listArenaRuns>[number] | null
   >((best, r) => (best === null || r.score > best.score ? r : best), null)
-  const insight = accuracyInsight(listArenaRuns({ limit: 10 }))
-  const trial = weeklyTrial(new Date(), listArenaRuns({ limit: 100 }))
+  const insight = accuracyInsight(listArenaRuns({ userId, limit: 10 }))
+  const trial = weeklyTrial(new Date(), listArenaRuns({ userId, limit: 100 }))
   return Response.json({
     ok: true,
-    stats: getArenaStats(),
-    runs: listArenaRuns({ limit }),
+    stats: getArenaStats({ userId }),
+    runs: listArenaRuns({ userId, limit }),
     perDeck: perDeck.map((d) => ({
       ...d,
       name: deckById.get(d.deckId)?.name ?? 'Deleted deck',
       emoji: deckById.get(d.deckId)?.emoji ?? null,
     })),
     bestRunId: bestRun?.id ?? null,
-    perGuardian: getArenaStatsByGuardian(),
+    perGuardian: getArenaStatsByGuardian({ userId }),
     trial,
-    pace: paceStats(listArenaRunsForExport({ limit: 50 })),
+    pace: paceStats(listArenaRunsForExport({ userId, limit: 50 })),
     trend: trendRows.map((r) => ({
       runId: r.referenceId,
       accuracy: r.rounds === 0 ? 0 : r.correct / r.rounds,

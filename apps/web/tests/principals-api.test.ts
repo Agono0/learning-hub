@@ -299,6 +299,7 @@ function asMember(method: string, url: string, body?: unknown) {
     actorId: MEMBER_ACTOR,
     kind: 'browser',
     deviceLabel: `spec-${MEMBER_ACTOR}`,
+    workspaceId: WS,
   })
   return new Request(url, {
     method,

@@ -29,6 +29,12 @@ import { cachedGraphCompute } from '../_compute'
 import { graphFacts } from '../insights/route'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req, 'content.read')

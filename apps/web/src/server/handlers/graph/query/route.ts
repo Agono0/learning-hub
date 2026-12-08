@@ -25,6 +25,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 const bodySchema = z
   .object({
     filter: z.unknown(),

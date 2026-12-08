@@ -66,15 +66,14 @@ import { readerTodayKey } from '@/lib/reader-day'
 import {
   Button,
   IconButton,
-  LeitnerProgression,
   Menu,
   PageHeader,
   SelectField,
   Skeleton,
   Toggle,
   EmptyState,
-  type LeitnerBoxData,
 } from '@/ui'
+import { LeitnerProgression, type LeitnerBoxData } from '@/ui/LeitnerBox'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { queryKeys } from '@/lib/query-keys'
@@ -97,6 +96,7 @@ import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { trackEvent } from '@/lib/analytics'
 import './decks-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /**
  * The body of a pause request.
@@ -184,10 +184,10 @@ const FORMATS: CardFormat[] = [
 
 const BOX_TONE = [
   'bg-neutral-300 text-neutral-700 dark:bg-(--hub-border) dark:text-faint',
-  'bg-amber-500/20 text-status-warning-text dark:text-status-warning-text',
-  'bg-amber-500/30 text-status-warning-text dark:text-status-warning-text',
-  'bg-emerald-500/20 text-status-success-text dark:text-status-success-text',
-  'bg-emerald-500/40 text-emerald-800 dark:text-emerald-200',
+  'bg-amber-500/20 text-status-warning-text',
+  'bg-amber-500/30 text-status-warning-text',
+  'bg-emerald-500/20 text-status-success-text',
+  'bg-emerald-500/40 text-status-success-text',
 ] as const
 
 /** Leitner box chip: the box number, tinted by maturity. */
@@ -808,7 +808,7 @@ export default function DecksPage() {
                   })
                 }
               >
-                Reset weights
+                {t('l7.decks.resetWeights')}
               </Button>
             )}
             <Button
@@ -1067,7 +1067,7 @@ export default function DecksPage() {
               >
                 <CalendarDays className="h-4 w-4" aria-hidden />
               </button>
-              <input
+              <TemporalInput
                 ref={pauseUntilPickerRef}
                 type="date"
                 aria-hidden
@@ -1237,16 +1237,20 @@ function CardEditorModal({
         source: source || null,
       }
       return existing
-        ? apiSend<{ ok?: boolean; error?: string; code?: string; issues?: string[]; lint?: LintResult[] }>(
-            `/api/cards/${existing.id}`,
-            'PATCH',
-            payload,
-          )
-        : apiSend<{ ok?: boolean; error?: string; code?: string; issues?: string[]; lint?: LintResult[] }>(
-            '/api/cards',
-            'POST',
-            payload,
-          )
+        ? apiSend<{
+            ok?: boolean
+            error?: string
+            code?: string
+            issues?: string[]
+            lint?: LintResult[]
+          }>(`/api/cards/${existing.id}`, 'PATCH', payload)
+        : apiSend<{
+            ok?: boolean
+            error?: string
+            code?: string
+            issues?: string[]
+            lint?: LintResult[]
+          }>('/api/cards', 'POST', payload)
     },
     onSuccess: (data) => {
       if (data.ok) {
@@ -1761,15 +1765,16 @@ function OcclusionEditor({
         error?: string
         code?: string
         limitMb?: number
-      }>(
-        '/api/images',
-        form,
-      )
+      }>('/api/images', form)
       if (data.ok && data.id) {
         setDraft({ occlusion: { imageId: data.id, rects: [] } })
       } else {
         const key = refusalKeyForCode(data.code, DECK_REFUSAL_KEYS)
-        setUploadError(key ? t(key, data.limitMb === undefined ? {} : { limitMb: data.limitMb }) : t('l7.decks.error.upload'))
+        setUploadError(
+          key
+            ? t(key, data.limitMb === undefined ? {} : { limitMb: data.limitMb })
+            : t('l7.decks.error.upload'),
+        )
       }
     } catch (e) {
       // The refusal the server named ("that image is larger than 8 MB") is worth more than a
@@ -1940,10 +1945,7 @@ function BasicImageAttach({
         error?: string
         code?: string
         limitMb?: number
-      }>(
-        '/api/images',
-        form,
-      )
+      }>('/api/images', form)
       if (data.ok && data.id) onChange(data.id)
       else {
         const key = refusalKeyForCode(data.code, DECK_REFUSAL_KEYS)
@@ -2180,14 +2182,16 @@ function AiGenerateModal({
 
   const generate = useMutation({
     mutationFn: () =>
-      apiSend<{ ok?: boolean; cards?: number[]; error?: string; code?: string; needsSetup?: boolean }>(
-        '/api/ai/generate',
-        'POST',
-        {
-          kind: 'cloze',
-          payload: { text, deckId },
-        },
-      ),
+      apiSend<{
+        ok?: boolean
+        cards?: number[]
+        error?: string
+        code?: string
+        needsSetup?: boolean
+      }>('/api/ai/generate', 'POST', {
+        kind: 'cloze',
+        payload: { text, deckId },
+      }),
     onSuccess: (data) => {
       setLimitError(null)
       if (data.ok && data.cards) {

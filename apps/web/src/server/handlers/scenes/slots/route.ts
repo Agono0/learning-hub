@@ -16,6 +16,7 @@ import {
   type SlotBoundaries,
 } from '@learning-hub/core/ambient/scene-catalog'
 import {
+  sceneWorkspaceId,
   listSceneSlotBoundaries,
   listSceneSlots,
   listScenes,
@@ -24,6 +25,12 @@ import {
 } from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const putSchema = z.object({
   slot: z.enum(SCENE_SLOTS),
@@ -42,10 +49,13 @@ const patchSchema = z.object({
 
 /** GET /api/scenes/slots — the bindings and the scene that would open right now. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const slots = listSceneSlots()
-  const installed = listScenes().map((row) => row.id)
-  const boundaries = listSceneSlotBoundaries()
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = sceneWorkspaceId(principal.workspaceId)
+  // Slots and boundaries are one workspace's since 771 (#7052): the key is `(workspace_id, slot)`,
+  // so reading without the workspace would mix every workspace's bindings together.
+  const slots = listSceneSlots(workspaceId)
+  const installed = listScenes(workspaceId).map((row) => row.id)
+  const boundaries = listSceneSlotBoundaries(workspaceId)
   const now = new Date()
   const minute = now.getHours() * 60 + now.getMinutes()
   const resolved = resolveSceneForSlotAtMinute(
@@ -67,13 +77,14 @@ export const GET = withRoute(async (req: Request) => {
 
 /** PUT /api/scenes/slots — bind one scene to a slot, or clear it. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, putSchema)
-  if (body.sceneId && !listScenes().some((row) => row.id === body.sceneId)) {
+  const workspaceId = sceneWorkspaceId(principal.workspaceId)
+  if (body.sceneId && !listScenes(workspaceId).some((row) => row.id === body.sceneId)) {
     return Response.json({ ok: false, error: 'unknown-scene' }, { status: 404 })
   }
-  setSceneSlot(body.slot, body.sceneId)
-  return Response.json({ ok: true, slots: listSceneSlots() })
+  setSceneSlot(body.slot, body.sceneId, workspaceId)
+  return Response.json({ ok: true, slots: listSceneSlots(workspaceId) })
 })
 
 /**
@@ -86,12 +97,13 @@ export const PUT = withRoute(async (req: Request) => {
  * session or plays audio (rule 5).
  */
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = sceneWorkspaceId(principal.workspaceId)
   const body = await readJson(req, patchSchema)
   const boundaries = body.boundaries as SlotBoundaries
   if (!slotBoundariesValid(boundaries)) {
     return Response.json({ ok: false, error: 'invalid-boundaries' }, { status: 400 })
   }
-  for (const slot of SCENE_SLOTS) setSceneSlotBoundary(slot, boundaries[slot])
-  return Response.json({ ok: true, boundaries: listSceneSlotBoundaries() })
+  for (const slot of SCENE_SLOTS) setSceneSlotBoundary(slot, boundaries[slot], workspaceId)
+  return Response.json({ ok: true, boundaries: listSceneSlotBoundaries(workspaceId) })
 })

@@ -14,7 +14,7 @@ const t0: Translate = (key) => key
 const TONE: Record<'info' | 'warning', string> = {
   info: 'border-neutral-200/70 bg-white/70 text-neutral-700 dark:border-neutral-700/60 dark:bg-neutral-900/60 dark:text-neutral-200',
   warning:
-    'border-amber-300/70 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200',
+    'border-amber-300/70 bg-amber-50 text-status-warning-text dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200',
 }
 
 /**

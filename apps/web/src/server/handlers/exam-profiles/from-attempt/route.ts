@@ -16,7 +16,10 @@ import { z } from 'zod'
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
 import { createAppTranslator } from '@/lib/app-translator'
-import { examRequest } from '../_shared'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { examWorkspace } from '../_shared'
+
+export const access = { public: false, scope: 'actor', capability: 'exam.sit' } as const
 
 const fromAttemptSchema = z.object({ attemptId: z.number().int().positive() })
 
@@ -40,7 +43,7 @@ function namePrefix(locale: 'en' | 'ar', attemptId: number): string {
 
 /** POST /api/exam-profiles/from-attempt. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requireSessionOnly(req, { capability: 'exam.sit' }))
   const { attemptId } = await readJson(req, fromAttemptSchema)
   const { t } = createAppTranslator(localeFor(req), 'latn')
   const result = examProfilesRepo.createExamProfileFromAttempt(attemptId, {

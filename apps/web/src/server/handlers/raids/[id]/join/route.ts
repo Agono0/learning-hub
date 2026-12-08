@@ -15,6 +15,12 @@ import { getPartyRaidWorkspace, joinPartyRaid } from '@learning-hub/db/repos/par
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
+
 const bodySchema = z.object({ alias: z.string().min(1).max(40).optional() })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {

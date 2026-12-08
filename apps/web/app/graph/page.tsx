@@ -84,10 +84,17 @@ interface RemedialResponse {
     blocked: boolean
     conceptId: string
     remedialConceptId: string | null
-    reason: string
+    blockedBy?:
+      | {
+          code: 'masteryBelowBar'
+          prerequisiteTitle: string
+          masteryPercent: number
+          requiredPercent: number
+        }
+      | { code: 'lapseSpike'; prerequisiteTitle: string; lapses: number }
   } | null
   prereqs: { name: string; masteryPct: number | null; attempts: number }[]
-  message?: string
+  messageCode?: 'noPrerequisites' | 'noMasteryData'
 }
 
 /**
@@ -98,6 +105,7 @@ interface RemedialResponse {
  * practice; blocked ones name the prereq to refresh.
  */
 function RemedialCheckPanel({ targets }: { targets: string[] }) {
+  const { t } = useAppTranslator()
   const router = useRouter()
   const [concept, setConcept] = useState('')
   // A question, not a change: asking whether a concept is blocked reported a failed dependency
@@ -112,28 +120,50 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
     enabled: false,
   })
   const r = check.data
+  // The verdict arrives as a code and its numbers, never as a sentence (#7903): the line below the
+  // verdict is composed here, in the reader's language.
+  const block = r?.result?.blockedBy
+  const blockSentence =
+    block === undefined
+      ? null
+      : block.code === 'masteryBelowBar'
+        ? t('l6.graph.remedial.belowBar', {
+            title: block.prerequisiteTitle,
+            mastery: block.masteryPercent,
+            required: block.requiredPercent,
+          })
+        : t('l6.graph.remedial.lapses', {
+            title: block.prerequisiteTitle,
+            count: block.lapses,
+          })
+  // The two "cannot judge yet" answers are codes too (#7903): the route names the case, the panel
+  // says it in the reader's language.
+  const messageSentence =
+    r?.messageCode === undefined
+      ? null
+      : r.messageCode === 'noPrerequisites'
+        ? t('l6.graph.remedial.noPrereqs')
+        : t('l6.graph.remedial.noMastery')
 
   return (
     <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 space-y-3">
       <div className="flex items-center gap-2 text-sm font-semibold text-ac-text">
         <Sparkles className="h-4 w-4" />
-        Remedial check
+        {t('l6.graph.remedial.title')}
       </div>
-      <p className="text-xs text-faint">
-        Below 70% mastery on a prerequisite blocks the target until you refresh the foundation.
-      </p>
+      <p className="text-xs text-faint">{t('l6.graph.remedial.blurb')}</p>
       {targets.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
           <select
             className="input h-9 max-w-xs text-xs"
             value={concept}
             onChange={(e) => setConcept(e.target.value)}
-            aria-label="Concept to check"
+            aria-label={t('l6.graph.concept.aria')}
           >
-            <option value="">Pick a concept…</option>
-            {targets.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            <option value="">{t('l6.graph.remedial.pick')}</option>
+            {targets.map((target) => (
+              <option key={target} value={target}>
+                {target}
               </option>
             ))}
           </select>
@@ -143,21 +173,19 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             disabled={!concept || check.isFetching}
             onClick={() => void check.refetch()}
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Check
+            <RefreshCw className="h-3.5 w-3.5" /> {t('l6.graph.remedial.check')}
           </button>
         </div>
       ) : (
-        <p className="text-xs text-tertiary">
-          No prerequisite chains registered yet — add dependencies above to enable remedial checks.
-        </p>
+        <p className="text-xs text-tertiary">{t('l6.graph.remedial.noChains')}</p>
       )}
-      {check.isFetching && <p className="text-xs text-tertiary">Checking prerequisites…</p>}
+      {check.isFetching && <p className="text-xs text-tertiary">{t('l6.graph.remedial.checking')}</p>}
       {check.error !== null && (
         <p role="alert" className="text-xs text-danger-text">
-          The check could not answer, so nothing was changed. Try again.
+          {t('l6.graph.remedial.failed')}
         </p>
       )}
-      {r?.message && <p className="text-xs text-tertiary">{r.message}</p>}
+      {messageSentence !== null && <p className="text-xs text-tertiary">{messageSentence}</p>}
       {r?.result && (
         <div
           className={`flex items-start gap-2 rounded-lg p-2.5 text-xs ${
@@ -169,23 +197,25 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
           <AlertTriangle
             className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${r.result.blocked ? 'text-status-warning-text' : 'text-status-success-text'}`}
           />
-          <span className="min-w-0 flex-1">{r.result.reason}</span>
+          <span className="min-w-0 flex-1">{blockSentence}</span>
           <button
             type="button"
             onClick={() => router.push(r.result!.blocked ? '/review' : '/courses')}
             className="btn-ghost shrink-0 text-xs"
           >
-            {r.result.blocked ? 'Refresh foundation' : 'Open courses'}
+            {r.result.blocked
+              ? t('l6.graph.remedial.refresh')
+              : t('l6.graph.remedial.openCourses')}
           </button>
         </div>
       )}
       {r?.prereqs && r.prereqs.length > 0 && (
         <p className="text-xs text-tertiary">
-          Prerequisites:{' '}
+          {t('l6.graph.remedial.prereqs')}{' '}
           {r.prereqs
             .map((p) =>
               p.masteryPct == null
-                ? `${p.name} (no data)`
+                ? t('l6.graph.remedial.noData', { name: p.name })
                 : `${p.name} ${formatAppPercent(p.masteryPct)}`,
             )
             .join(' · ')}

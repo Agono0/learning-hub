@@ -11,7 +11,8 @@ import { eq } from 'drizzle-orm'
 import { getDb } from '@learning-hub/db/client'
 import { listAssignments, type AssignmentView } from '@learning-hub/db/repos/assignments'
 import { teacherRoleOf } from '@learning-hub/db/repos/course-teachers'
-import { listCourseEnrolments } from '@learning-hub/db/repos/enrollments'
+import { isCourseStaffOn } from '@learning-hub/db/repos/course-staff-grants'
+import { enrolmentOf, listCourseEnrolments } from '@learning-hub/db/repos/enrollments'
 import { markView } from '@learning-hub/db/repos/marks'
 import { listAssignmentSubmissions, type SubmissionView } from '@learning-hub/db/repos/submissions'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
@@ -19,7 +20,11 @@ import { can, type Power, type Role } from '@learning-hub/core/teaching/roles'
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { requireKeyHolds } from '@/lib/auth'
 import { ApiError } from '@/lib/api'
-import { COURSE_STAFF_CAPABILITY, courseActor, type CourseActor } from '@/server/curriculum-identity'
+import {
+  COURSE_STAFF_CAPABILITY,
+  courseActor,
+  type CourseActor,
+} from '@/server/curriculum-identity'
 
 const ROLE_OF_ROSTER = {
   owner: 'owner',
@@ -30,11 +35,10 @@ const ROLE_OF_ROSTER = {
 /**
  * Settle who is asking before any request parameter is read. A route that parses first answers an
  * anonymous caller with a 400 about a parameter it has no business learning the shape of; the
- * refusal has to be an authorization decision, not a validation one.
+ * refusal has to be an authorization decision, not a validation one. The classroom routes say so
+ * with `courseActor(req, 'content.read')` at the top of the handler (#2848: one gate, not an alias
+ * per route family).
  */
-export async function classroomCaller(req: Request): Promise<CourseActor> {
-  return courseActor(req, 'content.read')
-}
 
 export function readCourseId(req: Request): number {
   const raw = new URL(req.url).searchParams.get('courseId')
@@ -61,14 +65,12 @@ export async function classroomStaff(
   // a rostered teacher would otherwise inherit that role without holding the staff capability.
   requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const rostered = teacherRoleOf(courseId, actor.actorId)
-  // Below a roster row the caller acts as the owner of every course, because the staff capability
-  // is what lets anyone manage a course at all. That branch used to be unreachable by a member:
-  // `courseActor` passed no `allowMember`, so no non-owner session ever arrived here. It admits a
-  // member session now (#5163), so the capability has to carry the branch it was always meant to.
-  // A member without `courses.staff` who is not on this course's roster is refused here; mapping
-  // them to `owner` would hand a learner the gradebook. A key was already held to the same
-  // capability by `requireKeyHolds` above.
-  if (!rostered && !hasCapability(actor.principal, COURSE_STAFF_CAPABILITY)) {
+  // #7580: a staff seat names the courses it covers, so the question here is whether this account
+  // holds a live grant on THIS course - not whether it holds `courses.staff` somewhere. Before the
+  // grant table, the capability answered for every course in the install, which is how a member
+  // whose seat carried it could reach another course's gradebook.
+  const staffed = isCourseStaffOn(courseId, actor.actorId)
+  if (!rostered && !staffed) {
     throw new ApiError(
       403,
       "You are not on this course's teaching roster",
@@ -81,6 +83,90 @@ export async function classroomStaff(
     throw new ApiError(403, 'Your role on this course does not allow this', undefined, 'role_power')
   }
   return { actor, role }
+}
+
+/** The two roles a course's own content is read or written by, once the caller is on the course. */
+type CourseMemberRole = 'teacher' | 'learner'
+
+/**
+ * Is this actor staff of THIS course - the install owner, a teacher on its roster, or an account
+ * holding a live staff grant on it (#7580)?
+ *
+ * The boolean twin of {@link courseRoleOf}'s teacher answer, for a route that wants to keep its own
+ * refusal code instead of the course's `not_on_course`. `actor.role === 'publisher'` was the old
+ * question and it was the wrong one: it asked whether the capability was held anywhere, not whether
+ * this person holds this course.
+ */
+export function isCourseStaff(
+  actor: Pick<CourseActor, 'principal' | 'actorId'>,
+  courseId: number,
+): boolean {
+  if (actor.principal.isOwner) return true
+  if (teacherRoleOf(courseId, actor.actorId) !== null) return true
+  return isCourseStaffOn(courseId, actor.actorId)
+}
+
+/**
+ * Does this actor hold the course-staff capability anywhere in the install?
+ *
+ * Only for an action that names no course at all - a recertification run that covers every course,
+ * deciding a review that carries a review id and no course. Where a course is named, ask
+ * {@link isCourseStaff} with it; a capability that answers for every course is the bug #7580 is
+ * about, not a shortcut.
+ */
+export function isCourseStaffForAnyCourse(actor: Pick<CourseActor, 'principal'>): boolean {
+  return actor.principal.isOwner || hasCapability(actor.principal, COURSE_STAFF_CAPABILITY)
+}
+
+/**
+ * The caller's role on one course, resolved from the course rather than from a capability.
+ *
+ * `courseActor` proves the caller holds the capability somewhere, and capabilities such as
+ * `study.state` and `content.read` are not workspace-scoped: one says what a person may do, never
+ * which course they may do it on. So a route that opens a member door and stops at the capability
+ * has not scoped anything to the course. This is the missing half. A roster row on the course makes
+ * the caller a teacher, and so does a live staff grant on it (`course_staff_grants`, #7684) - the
+ * capability alone does not, because since #7580 a staff seat names the courses it covers rather
+ * than answering for every course in the install. An active enrolment makes them a learner. Anyone
+ * else is refused here, by code, so the answer is the course's and not the caller's to claim.
+ */
+export function courseRoleOf(
+  actor: Pick<CourseActor, 'principal' | 'actorId'>,
+  courseId: number,
+): CourseMemberRole {
+  const rostered = teacherRoleOf(courseId, actor.actorId)
+  // #7580: the staff seat names the courses it covers. The capability alone used to answer here,
+  // which made every holder a teacher of every course in the install.
+  if (rostered || isCourseStaffOn(courseId, actor.actorId)) return 'teacher'
+  if (enrolmentOf(courseId, actor.actorId)?.state === 'active') return 'learner'
+  throw new ApiError(403, 'You are not on this course', undefined, 'not_on_course')
+}
+
+/**
+ * The course role for a WRITE, where the course decides and a capability does not.
+ *
+ * A read that is too wide leaks; a write that is too wide corrupts. A write resolves the role from
+ * the course itself - a roster row, a live staff grant on it, an active enrolment - plus the install
+ * owner, and never from the capability on its own.
+ *
+ * This used to differ from `courseRoleOf` for a reason that no longer holds: before #7684 the
+ * capability answered for every course in the install, so a write could not have used
+ * `courseRoleOf`. Now that a staff seat names its courses, the two differ only in the owner arm,
+ * which `courseRoleOf` does not have. Whether a write should keep that arm is a decision about who
+ * may write to a course they are not on, not a cleanup, so it is unchanged here.
+ */
+export function courseRoleForWrite(
+  actor: Pick<CourseActor, 'principal' | 'actorId'>,
+  courseId: number,
+): CourseMemberRole {
+  if (
+    teacherRoleOf(courseId, actor.actorId) ||
+    isCourseStaffOn(courseId, actor.actorId) ||
+    actor.principal.isOwner
+  )
+    return 'teacher'
+  if (enrolmentOf(courseId, actor.actorId)?.state === 'active') return 'learner'
+  throw new ApiError(403, 'You are not on this course', undefined, 'not_on_course')
 }
 
 export function courseTitle(courseId: number): string {

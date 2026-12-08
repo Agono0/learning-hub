@@ -70,7 +70,7 @@ export function ConditionRows({ t, conditions, onChange }: ConditionRowsProps) {
             aria-label={t('graph.filter.field')}
             value={c.field}
             onChange={(e) => update(i, { field: e.target.value as FilterField })}
-            className="rounded border border-gray-300 px-1 py-0.5 text-sm dark:border-gray-700"
+            className="rounded border border-neutral-300 px-1 py-0.5 text-sm dark:border-neutral-700"
           >
             {FIELDS.map((f) => (
               <option key={f} value={f}>
@@ -82,7 +82,7 @@ export function ConditionRows({ t, conditions, onChange }: ConditionRowsProps) {
             aria-label={t('graph.filter.operator')}
             value={c.operator}
             onChange={(e) => update(i, { operator: e.target.value as FilterOperator })}
-            className="rounded border border-gray-300 px-1 py-0.5 text-sm dark:border-gray-700"
+            className="rounded border border-neutral-300 px-1 py-0.5 text-sm dark:border-neutral-700"
           >
             {operatorsFor(c.field).map((op) => (
               <option key={op} value={op}>
@@ -96,7 +96,7 @@ export function ConditionRows({ t, conditions, onChange }: ConditionRowsProps) {
               value={c.propertyKey ?? ''}
               onChange={(e) => update(i, { propertyKey: e.target.value })}
               placeholder={t('graph.filter.property-key')}
-              className="w-24 rounded border border-gray-300 px-1 py-0.5 text-sm dark:border-gray-700"
+              className="w-24 rounded border border-neutral-300 px-1 py-0.5 text-sm dark:border-neutral-700"
             />
           )}
           <input
@@ -108,13 +108,13 @@ export function ConditionRows({ t, conditions, onChange }: ConditionRowsProps) {
                 ? t('graph.filter.value-duration')
                 : t('graph.filter.value')
             }
-            className="w-32 rounded border border-gray-300 px-1 py-0.5 text-sm dark:border-gray-700"
+            className="w-32 rounded border border-neutral-300 px-1 py-0.5 text-sm dark:border-neutral-700"
           />
           <button
             type="button"
             onClick={() => onChange(conditions.filter((_, j) => j !== i))}
             aria-label={t('graph.filter.remove-condition')}
-            className="px-1 text-sm text-gray-500"
+            className="px-1 text-sm text-neutral-500"
           >
             ×
           </button>
@@ -124,12 +124,12 @@ export function ConditionRows({ t, conditions, onChange }: ConditionRowsProps) {
         type="button"
         disabled={conditions.length >= FILTER_CONDITION_CAP}
         onClick={() => onChange([...conditions, defaultCondition()])}
-        className="mt-1 rounded border border-gray-300 px-2 py-0.5 text-sm disabled:opacity-50 dark:border-gray-700"
+        className="mt-1 rounded border border-neutral-300 px-2 py-0.5 text-sm disabled:opacity-50 dark:border-neutral-700"
       >
         {t('graph.filter.add-condition')}
       </button>
       {conditions.length >= FILTER_CONDITION_CAP && (
-        <span className="ms-2 text-xs text-gray-500">
+        <span className="ms-2 text-xs text-neutral-500">
           {t('graph.filter.cap', { cap: FILTER_CONDITION_CAP })}
         </span>
       )}
@@ -167,7 +167,7 @@ export function FilterPanel({
           onChange={(e) =>
             onChange({ ...filter, combine: e.target.value as 'all' | 'any' }, showEdgesToHidden)
           }
-          className="rounded border border-gray-300 px-1 py-0.5 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-1 py-0.5 dark:border-neutral-700"
         >
           <option value="all">{t('graph.filter.combine.all')}</option>
           <option value="any">{t('graph.filter.combine.any')}</option>
@@ -187,10 +187,10 @@ export function FilterPanel({
         onChange={(conditions) => onChange({ ...filter, conditions }, showEdgesToHidden)}
       />
       {filter.conditions.length === 0 && (
-        <p className="mt-1 text-xs text-gray-500">{t('graph.filter.empty-draws-all')}</p>
+        <p className="mt-1 text-xs text-neutral-500">{t('graph.filter.empty-draws-all')}</p>
       )}
       {matchedNothing && (
-        <p className="mt-1 text-xs text-amber-600" role="status">
+        <p className="mt-1 text-xs text-status-warning-text" role="status">
           {t('graph.filter.matched-nothing', {
             count: filter.conditions.length,
           })}

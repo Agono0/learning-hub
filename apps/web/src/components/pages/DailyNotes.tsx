@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import type { Translate } from './SuggestionPanel'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** Local calendar date as YYYY-MM-DD (never UTC, so late evenings open the right day). */
 export function localDateString(d: Date): string {
@@ -107,7 +108,7 @@ export function DailyNotes({
         >
           {t('pagesWs.daily.today')}
         </button>
-        <input
+        <TemporalInput
           type="date"
           aria-label={t('pagesWs.daily.date')}
           className={classes}

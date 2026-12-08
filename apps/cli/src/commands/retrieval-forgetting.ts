@@ -115,6 +115,7 @@ export async function retrievalForgettingCommand(args: string[]): Promise<void> 
   if (sub === 'dismiss' || sub === 'restore') {
     const id = Number(pos[0])
     if (!Number.isInteger(id) || id < 1) return fail(USAGE)
+    // Single-user surface: one local workspace, no per-request principal (#7810).
     const ok = sub === 'dismiss' ? dismissRifCard(id, flag(rest, '--reason')) : restoreRifCard(id)
     if (asJson) return void console.log(JSON.stringify({ ok }))
     if (!ok)

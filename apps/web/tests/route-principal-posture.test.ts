@@ -24,10 +24,10 @@ const ESTABLISHES = [
   /from '@\/server\/authority'/,
   /\brequirePrincipal\(/,
   /\bresolvePrincipal\(/,
-  // The study surfaces (chunks, resurface) ask through requireLearner, which is requirePrincipal
-  // with the member seat allowed and the study-state capability checked. The helper was always a
-  // real principal check; this list simply did not name its module, so three guarded routes read
-  // as unguarded.
+  // The study surfaces (chunks, resurface) import from study-state for the state read and write,
+  // and since #2848 they call `requirePrincipal` themselves at the top of the handler; that call is
+  // credited by the `requirePrincipal(` entry above. The module import stays credited because the
+  // read/write helpers there are what the route is built on, not because it resolves a caller.
   /from '@\/server\/study-state'/,
   // requireWorkspaceOwner is a call, not an import worth trusting: pages/route exports a dozen
   // helpers and only this one resolves the caller, so the call itself is the evidence.

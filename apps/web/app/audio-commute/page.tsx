@@ -17,7 +17,12 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { CheckCircle2, Headphones, Mic, Pause, Play, RotateCcw, Volume2 } from 'lucide-react'
 import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core/circadian'
 import { apiGet, apiSend } from '@/lib/transport'
-import { partialRoundBody } from '@/lib/commute-round'
+import {
+  newRequestId,
+  partialRoundBody,
+  unsavedInputs,
+  type PartialRoundBody,
+} from '@/lib/commute-round'
 import { AudioCommuteStudio } from '@/components/AudioCommuteStudio'
 import { Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
 import { AudioDigestCard } from '@/components/AudioDigestCard'
@@ -124,10 +129,16 @@ export default function AudioCommutePage() {
   /** How many grades the last successful POST carried; anything past it is still owed. */
   const sentCountRef = useRef(0)
   const flushingRef = useRef(false)
+  // The body a partial flush failed to deliver, kept so the retry resends it rather than building a
+  // new one: the id belongs to the grades the body carries, not to the attempt to send them (#2953).
+  const pendingPartialRef = useRef<{ round: number; body: PartialRoundBody<GradedInput> } | null>(
+    null,
+  )
   // Bumped by newRound so a flush that settles after its round was cleared knows it is orphaned (#2953).
   const roundRef = useRef(0)
   /** One POST per round: both engines end in `finishSession`, so a round cannot post twice. */
   const postedRef = useRef(false)
+  const finishRequestIdRef = useRef<string | null>(null)
   const [studioPlaying, setStudioPlaying] = useState(false)
 
   // The queue is a snapshot for the whole session: it does not depend on the beat
@@ -154,6 +165,9 @@ export default function AudioCommutePage() {
           : 0,
         binauralMode,
         handsFreeInputs: graded,
+        // One id for the round's POST, kept until it succeeds, so the retry button resends the same
+        // request and the server grades it once even if the first answer was lost (#2953).
+        requestId: (finishRequestIdRef.current ??= newRequestId()),
       }),
   })
 
@@ -297,15 +311,30 @@ export default function AudioCommutePage() {
   /** Post the round once, whichever engine ended it. */
   const finishSession = useCallback(() => {
     if (postedRef.current) return
-    const graded = inputsRef.current
-    if (graded.length === 0) return
+    const all = inputsRef.current
+    if (all.length === 0) return
     postedRef.current = true
+    // Only the grades no POST has carried. A flush that landed while the tab was hidden already
+    // graded everything before `sentCountRef`, and this POST mints an id of its own, so the server's
+    // request-id claim cannot recognise those cards: sending them here grades them a second time
+    // (#2953). The tail is disjoint from the flush for the same reason it is disjoint in
+    // `flushPartial`, and the id discipline is unchanged - one id per body, kept until it lands.
+    const held = pendingPartialRef.current
+    const heldHere = held !== null && held.round === roundRef.current
+    const graded = unsavedInputs(all, sentCountRef.current)
+    if (graded.length === 0) {
+      // A hidden tab already saved the round. A flush that failed still owes its grades, so its held
+      // body goes once more, id included, rather than being dropped with the round it belonged to.
+      if (heldHere) void apiSend('/api/audio/circadian/commute', 'POST', held.body).catch(() => {})
+      return
+    }
     // The round POST holds the shared gate until it settles: `sentCountRef` only advances on
     // success, so without this a pagehide during the save flushes the same cards again (#2953).
     flushingRef.current = true
     saveSession.mutate(graded, {
       onSuccess: () => {
-        sentCountRef.current = graded.length
+        sentCountRef.current = all.length
+        finishRequestIdRef.current = null
       },
       onError: () => {
         // Let the retry button post the same round again.
@@ -342,29 +371,42 @@ export default function AudioCommutePage() {
     // its onSuccess, so a flush taken now would send the same cards a second time. The phone
     // locking on the last card is enough to reach this (#2953, item 2).
     if (flushingRef.current || saveSession.isPending) return
-    const durationSeconds = sessionStartRef.current
-      ? (Date.now() - sessionStartRef.current) / 1000
-      : 0
-    const body = partialRoundBody(
-      inputsRef.current,
-      sentCountRef.current,
-      durationSeconds,
-      binauralMode,
-    )
-    if (!body) return
-    flushingRef.current = true
-    sentCountRef.current = inputsRef.current.length
     const round = roundRef.current
+    // A flush that failed still owes its grades. It is resent exactly as it was, id included, because
+    // the server grades one request id once: rebuilding the body would mint a new id for cards the
+    // first POST may already have graded (#2953). A body held for a different round is stale - the
+    // grades it carries belong to a round that is gone - so it is dropped rather than resent.
+    const held = pendingPartialRef.current
+    const heldHere = held !== null && held.round === round
+    const body = heldHere
+      ? held.body
+      : partialRoundBody(
+          inputsRef.current,
+          sentCountRef.current,
+          sessionStartRef.current ? (Date.now() - sessionStartRef.current) / 1000 : 0,
+          binauralMode,
+        )
+    if (!body) return
+    if (!heldHere) {
+      // Claim the grades this body carries, so a later flush sends only what comes after them.
+      sentCountRef.current = inputsRef.current.length
+    }
+    pendingPartialRef.current = { round, body }
+    flushingRef.current = true
     void apiSend('/api/audio/circadian/commute', 'POST', body)
+      .then(() => {
+        if (pendingPartialRef.current?.body === body) pendingPartialRef.current = null
+      })
       .catch(() => {
         if (round === roundRef.current) {
-          // Hand the grades back, so a later flush (or a return to the page) can try again.
-          sentCountRef.current -= body.cardsReviewed
-        } else {
-          // The round was cleared while this was in flight, so there is nothing to hand back to.
-          // Send these grades once more rather than lose them, and never touch the new round's count.
-          void apiSend('/api/audio/circadian/commute', 'POST', body).catch(() => {})
+          // Keep the body held: the grades are still owed, and the next flush resends this request
+          // instead of minting a new id for them.
+          return
         }
+        // The round was cleared while this was in flight, so nothing in the new round can carry these
+        // grades. Send the same body once more rather than lose them, then let it go.
+        void apiSend('/api/audio/circadian/commute', 'POST', body).catch(() => {})
+        if (pendingPartialRef.current?.body === body) pendingPartialRef.current = null
       })
       .finally(() => {
         flushingRef.current = false
@@ -439,8 +481,10 @@ export default function AudioCommutePage() {
     }
     roundRef.current += 1
     sentCountRef.current = 0
+    pendingPartialRef.current = null
     inputsRef.current = []
     postedRef.current = false
+    finishRequestIdRef.current = null
     studioCardRef.current = null
     setStudioPlaying(false)
     setCurrentIndex(0)
@@ -628,7 +672,7 @@ export default function AudioCommutePage() {
                   </div>
                   <p className="max-w-md text-sm font-medium">{current?.promptText}</p>
                   {phase === 'answer' || phase === 'grading' ? (
-                    <p className="max-w-md rounded-lg bg-emerald-600/10 px-3 py-1.5 text-sm text-status-success-text dark:text-status-success-text">
+                    <p className="max-w-md rounded-lg bg-emerald-600/10 px-3 py-1.5 text-sm text-status-success-text">
                       {current?.answerText}
                     </p>
                   ) : null}

@@ -10,6 +10,19 @@ export const ar: Record<string, string> = {
   'suggestions.panel.adds': 'يضيف',
   'suggestions.panel.removes': 'يحذف',
   'suggestions.panel.stale': 'قديم، يحتاج إعادة تأسيس',
+  'reviewreq.panel.title': 'طلبات المراجعة',
+  'reviewreq.panel.empty': 'مفيش طلبات مراجعة على الصفحة دي.',
+  'reviewreq.panel.loading': 'لحظة، بنحمّل طلبات المراجعة',
+  'reviewreq.panel.failed': 'مقدرناش نحمّل طلبات المراجعة.',
+  'reviewreq.panel.assignee': 'مين هيراجع الصفحة دي؟',
+  'reviewreq.panel.send': 'اطلب مراجعة',
+  'reviewreq.panel.send-failed': 'الطلب ما اتعملش.',
+  'reviewreq.panel.self': 'مينفعش تطلب من نفسك مراجعة. اكتب حد تاني.',
+  'reviewreq.panel.need-assignee': 'اكتب مين هيراجع الصفحة دي.',
+  'reviewreq.state.requested': 'مستني الرد',
+  'reviewreq.state.accepted': 'اتقبل',
+  'reviewreq.state.done': 'خلص',
+  'reviewreq.state.declined': 'اترفض',
   'threads.panel.title': 'تعليقات على النص',
   'approvals.not-reviewer': 'لا يمكن الموافقة إلا من مراجع محدَّد لهذه الصفحة',
   'approvals.self': 'موافقتك على عملك لا تُحتسب في هذه الصفحة',
@@ -71,7 +84,8 @@ export const ar: Record<string, string> = {
   'backup.plan.weekly': 'أسبوعيا',
   'backup.plan.monthly': 'شهريا',
   'backup.plan.keep': 'عدد النسخ المحفوظة',
-  'backup.plan.keep-range': 'احفظ بين {min} و{max} نسخة.',
+  'backup.plan.keep-range':
+    'احفظ بين {min} و{max, plural, zero {# نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخة} other {# نسخة}}.',
   'backup.plan.destination': 'مكان الملف',
   'backup.plan.destination-problem': 'هذا المكان لا يصلح للنسخ الاحتياطي.',
   'backup.plan.next-run': 'النسخة القادمة',
@@ -82,13 +96,15 @@ export const ar: Record<string, string> = {
   'backup.run.action': 'انسخ الآن',
   'backup.run.running': 'جارٍ كتابة النسخة',
   'backup.run.needs-destination': 'حدد مكان الحفظ أولًا.',
-  'backup.run.verified': 'تم التحقق: {files} ملفًا، {pages} صفحة.',
+  'backup.run.verified':
+    'تم التحقق: {files, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}، {pages, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   'backup.run.failed': 'فشل التحقق: {missing} مفقود، {corrupt} تالف.',
   'backup.run.parts': 'كُتبت في {parts} جزء.',
   'backup.run.error': 'لم تُنشأ النسخة.',
   'backup.restore.title': 'خطة الاستعادة',
   'backup.restore.plan': 'خطط للاستعادة',
-  'backup.restore.summary': '{pages} صفحة، {renamed} بمعرف جديد، {dead} رابط ميت.',
+  'backup.restore.summary':
+    '{pages, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}، {renamed} بمعرف جديد، {dead, plural, zero {لا روابط ميتة} one {رابط ميت واحد} two {رابطان ميتان} few {# روابط ميتة} many {# رابطًا ميتًا} other {# رابط ميت}}.',
   'backup.restore.same': 'النسخة تطابق إصدار التطبيق.',
   'backup.restore.migrate': 'النسخة أقدم: {steps} خطوة ترحيل.',
   'backup.restore.refuse-newer': 'النسخة أحدث من التطبيق ولا يمكن استعادتها.',
@@ -106,7 +122,8 @@ export const ar: Record<string, string> = {
   'graph.path.type': 'نوع الرابط: {type}',
   'graph.path.same-page': 'الطرفان الصفحة نفسها.',
   'graph.path.not-connected': '{from} و{to} غير متصلتين.',
-  'graph.path.too-far': '{from} و{to} تفصلهما أكثر من {limit, plural, zero {صفر خطوة} one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}}.',
+  'graph.path.too-far':
+    '{from} و{to} تفصلهما أكثر من {limit, plural, zero {صفر خطوة} one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}}.',
   'graph.path.nearest-common': 'أقرب صفحة تشير إليها كلتاهما هي {title}.',
   'graph.path.failed': 'تعذر إيجاد المسار.',
   'graph.path.empty': 'اختر صفحتين لترى كيف تتصلان.',
@@ -129,7 +146,7 @@ export const ar: Record<string, string> = {
   'graph.common.bridges.title': 'صفحات قد تربطهما',
   'graph.common.bridges.empty': 'لا صفحة تربطهما الآن.',
   'graph.common.bridges.row':
-    '{title} يشير إلى {side} ويصل بالفعل إلى {shared} صفحة من الجانب الآخر.',
+    '{title} يشير إلى {side} ويصل بالفعل إلى {shared, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} من الجانب الآخر.',
   'graph.common.bridges.accept': 'أضف الرابط الناقص',
   'graph.common.bridges.accepted': 'أُضيف الرابط من {title}.',
   'graph.common.bridges.failed': 'تعذر إضافة الرابط.',
@@ -152,7 +169,8 @@ export const ar: Record<string, string> = {
   'synthesis.failed': 'تعذر قراءة الاقتراحات.',
   'synthesis.failed-write': 'تعذر تغيير ذلك الزوج.',
   'graph.insights.title': 'رؤى الرسم',
-  'graph.insights.min-pages': 'تبدأ بطاقات الرؤى عند {min, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
+  'graph.insights.min-pages':
+    'تبدأ بطاقات الرؤى عند {min, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   'graph.insights.quiet': 'الوضع الهادئ',
   'graph.insights.quiet-on': 'البطاقات متوقفة في الوضع الهادئ.',
   'graph.insights.empty': 'لا توجد بطاقات رؤى لهذا الرسم الآن.',
@@ -162,13 +180,16 @@ export const ar: Record<string, string> = {
   'graph.insights.export-failed': 'تعذر كتابة التصدير.',
   'graph.insights.dismissed': 'مخفية مؤقتًا',
   'insight.bridge-page': '{title} يربط أجزاء من الرسم.',
-  'insight.bridge-page.number': '{in} رابط وارد، {out} رابط صادر',
+  'insight.bridge-page.number':
+    '{in, plural, zero {لا روابط واردة} one {رابط وارد واحد} two {رابطان واردان} few {# روابط واردة} many {# رابطًا واردًا} other {# رابط وارد}}، {out, plural, zero {لا روابط صادرة} one {رابط صادر واحد} two {رابطان صادران} few {# روابط صادرة} many {# رابطًا صادرًا} other {# رابط صادر}}',
   'insight.cluster-growth': 'نمت مجموعة.',
-  'insight.cluster-growth.number': '{number} صفحة',
+  'insight.cluster-growth.number':
+    '{number, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'insight.pair-to-connect': 'صفحتان تشتركان في جيران دون رابط بينهما.',
   'insight.pair-to-connect.number': '{number} جار مشترك',
   'insight.page-with-no-links': '{title} بلا روابط في أي اتجاه.',
-  'insight.page-with-no-links.number': '{number} رابط',
+  'insight.page-with-no-links.number':
+    '{number, plural, zero {لا روابط} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}}',
   'insight.broken-link': '{title} يشير إلى صفحات غير موجودة.',
   'insight.broken-link.number': '{number} رابط مكسور',
   'insight.action.open-report': 'افتح التقرير',
@@ -195,7 +216,8 @@ export const ar: Record<string, string> = {
   'path.forbidden': 'هذه الصفحة ليست في مساحة العمل.',
   'path.failed': 'تعذر قراءة مسار التعلّم.',
   'path.bottlenecks': 'الاختناقات',
-  'path.bottleneck-row': '{title} يعيق {blocked} صفحة',
+  'path.bottleneck-row':
+    '{title} يعيق {blocked, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'path.bottleneck-split': '{mastered} متقن، {unmastered} مفتوح، {unknown} غير معروف قبله',
   'path.bottleneck-depth': 'عمق السلسلة {depth}',
   'path.bottleneck-none': 'لا صفحة تعيق أكثر من {threshold} غيرها.',
@@ -209,7 +231,8 @@ export const ar: Record<string, string> = {
   'guest.panel.failed-send': 'لم ترسل الدعوة.',
   'guest.panel.failed-remove': 'لم يزل الضيف.',
   'path.accept': 'أضف إلى خطتي',
-  'path.accepted': 'أضيفت {added} خطوة إلى الخطة',
+  'path.accepted':
+    'أضيفت {added, plural, zero {# خطوة} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}} إلى الخطة',
   'path.accept-nothing': 'هذه الخطوات في الخطة بالفعل.',
   'path.accept-locked': 'الخطة مقفلة: {reason}',
   'path.accept-failed': 'تعذر إضافة المسار إلى الخطة.',
@@ -279,7 +302,8 @@ export const ar: Record<string, string> = {
   'metrics.title': 'مقاييس الرسم',
   'metrics.pages':
     '{count, plural, zero {لا صفحات، {linked} منها بروابط} one {صفحة واحدة، {linked} منها بروابط} two {صفحتان، {linked} منهما بروابط} few {# صفحات، {linked} منها بروابط} many {# صفحة، {linked} منها بروابط} other {# صفحة، {linked} منها بروابط}}',
-  'metrics.connections': '{connections} اتصالًا عبر {links} رابطًا',
+  'metrics.connections':
+    '{connections, plural, zero {لا اتصالات} one {اتصال واحد} two {اتصالان} few {# اتصالات} many {# اتصالًا} other {# اتصال}} عبر {links, plural, zero {لا روابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}}',
   'metrics.density': 'الكثافة {density}',
   'metrics.clustering': 'التجميع {value}',
   'metrics.components':
@@ -293,7 +317,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا صفحات وحدها} one {صفحة واحدة وحدها} two {صفحتان وحدهما} few {# صفحات وحدها} many {# صفحة وحدها} other {# صفحة وحدها}}',
   'metrics.bridges': 'صفحات تربط الرسم ببعضه',
   'metrics.bridges-definition': 'صفحة الجسر هي التي تؤدي إزالتها إلى تقسيم الرسم إلى مجموعات أكثر.',
-  'metrics.bridges-too-small': 'تحتاج صفحات الجسر إلى {min} صفحة على الأقل في الرسم.',
+  'metrics.bridges-too-small':
+    'تحتاج صفحات الجسر إلى {min, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} على الأقل في الرسم.',
   'metrics.bottlenecks': 'صفحات تمر بها معظم المسارات',
   'metrics.bottlenecks-definition':
     'مرتبة بحصة المسارات القصيرة بين الصفحات الأخرى التي تمر بها الصفحة.',
@@ -313,7 +338,8 @@ export const ar: Record<string, string> = {
   'report.broken-links': 'روابط مكسورة',
   'report.empty': 'لا شيء في هذا التقرير.',
   'report.capped': 'تظهر الأولى {shown} من {total}.',
-  'report.too-small': 'يحتاج هذا التقرير إلى {min} صفحة على الأقل.',
+  'report.too-small':
+    'يحتاج هذا التقرير إلى {min, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} على الأقل.',
   'report.close': 'أغلق التقرير',
   'report.failed': 'تعذر قراءة التقرير.',
   'report.pair':
@@ -386,7 +412,8 @@ export const ar: Record<string, string> = {
   'links.type.all': 'كل الأنواع',
   'links.type.untyped': 'افتراضي',
   'links.type.change': 'نوع الرابط',
-  'links.type.related-count': '{count} مرتبطة',
+  'links.type.related-count':
+    '{count, plural, zero {لا روابط مرتبطة} one {رابط واحد مرتبط} two {رابطان مرتبطان} few {# روابط مرتبطة} many {# رابطًا مرتبطًا} other {# رابط مرتبط}}',
   'links.type.failed': 'تعذر تحميل أنواع الروابط.',
   'links.type.save-failed': 'لم يُحفظ نوع الرابط.',
   'links.context.label': 'سبب الربط',
@@ -395,11 +422,13 @@ export const ar: Record<string, string> = {
   'links.context.saved': 'حُفظ السياق.',
   'links.context.failed': 'لم يُحفظ السياق.',
   'links.context.empty': 'لا سياق بعد.',
-  'links.context.limit': 'حتى {max} حرفًا.',
+  'links.context.limit':
+    'حتى {max, plural, zero {# حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'identity.title': 'مظهر الصفحة',
   'identity.icon': 'الأيقونة',
   'identity.icon.none': 'بلا أيقونة',
-  'identity.icon.hint': 'رمز واحد، حتى {max} حرفًا.',
+  'identity.icon.hint':
+    'رمز واحد، حتى {max, plural, zero {# حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'identity.cover': 'الغلاف',
   'identity.cover.none': 'بلا غلاف',
   'identity.cover.image': 'عنوان الصورة',
@@ -411,14 +440,18 @@ export const ar: Record<string, string> = {
   'identity.invalid-icon': 'هذه الأيقونة ليست حرفًا واحدًا.',
   'index.build.progress':
     '{total, plural, zero {{done} من # صفحة} one {{done} من # صفحة واحدة} two {{done} من صفحتين} few {{done} من # صفحات} many {{done} من # صفحة} other {{done} من # صفحة}}',
-  'index.build.done': 'بُنيت {done} صفحة',
-  'index.build.summary': '{changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows} صفًا',
+  'index.build.done':
+    'بُنيت {done, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}',
+  'index.build.summary':
+    '{changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}',
   'index.build.stalled': 'توقف البناء عند {pageId}',
-  'index.build.estimate': 'نحو {seconds} ثانية لـ {pages} صفحة و{rows} صفًا',
+  'index.build.estimate':
+    'نحو {seconds} ثانية لـ {pages, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} و{rows, plural, zero {# صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}',
   'diagnostics.rebuild': 'أعد بناء الفهرس',
-  'diagnostics.rebuild-progress': '{done} من {total} صفحة',
+  'diagnostics.rebuild-progress':
+    '{done} من {total, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'diagnostics.rebuild-done':
-    'بُنيت {done} صفحة: {changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows} صفًا.',
+    'بُنيت {done, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}: {changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows, plural, zero {# صف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}.',
   'diagnostics.rebuild-failed': 'لم يكتمل إعادة البناء.',
   'history.day': '{date} ({count})',
   'history.load-more': 'حمّل المزيد',
@@ -430,7 +463,8 @@ export const ar: Record<string, string> = {
   'backup.workspace.hint': 'ملف مضغوط فيه بيان وملف ماركداون لكل صفحة وبنية الصفحات.',
   'backup.workspace.verify': 'افحص ملف نسخة احتياطية',
   'backup.workspace.verifying': 'جارٍ فحص الملف',
-  'backup.workspace.verified': 'تم التحقق: {ok} ملفًا يطابق البيان.',
+  'backup.workspace.verified':
+    'تم التحقق: {ok, plural, zero {لا ملفات تطابق البيان} one {ملف واحد يطابق البيان} two {ملفان يطابقان البيان} few {# ملفات تطابق البيان} many {# ملفًا يطابق البيان} other {# ملف يطابق البيان}}.',
   'backup.workspace.failed': '{missing} مفقود، {corrupt} تالف.',
   'backup.workspace.no-manifest': 'هذا الملف بلا بيان، فليس نسخة احتياطية.',
   'backup.workspace.error': 'تعذر قراءة الملف.',
@@ -494,7 +528,8 @@ export const ar: Record<string, string> = {
   'diagnostics.resolution-card-id': 'ببطاقة: {count}',
   'diagnostics.repair': 'إصلاحات أبلغ عنها إعادة البناء',
   'diagnostics.repair-alias-removed': 'الاسم البديل {alias} لم يبق موجودًا، فالرابط إليه غير محلول.',
-  'diagnostics.stale': 'تغيرت {pages} صفحة منذ آخر بناء كامل، وأقدمها قبل {seconds} ثانية.',
+  'diagnostics.stale':
+    'تغيرت {pages, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}} منذ آخر بناء كامل، وأقدمها قبل {seconds} ثانية.',
   'diagnostics.stale-now': 'الفهرس مطابق للصفحات.',
   'diagnostics.corruption': 'صفوف فهرس تالفة',
   'diagnostics.corruption-none': 'صفوف الفهرس متسقة.',
@@ -509,7 +544,8 @@ export const ar: Record<string, string> = {
   'diagnostics.corruption-foreign-key':
     '{count, plural, zero {لا صفوف تفشل في مفتاح خارجي} one {صف واحد يفشل في مفتاح خارجي} two {صفان يفشلان في مفتاح خارجي} few {# صفوف تفشل في مفتاح خارجي} many {# صفًا يفشل في مفتاح خارجي} other {# صف يفشل في مفتاح خارجي}}',
   'diagnostics.repair-index': 'أصلح الصفحات المتأثرة',
-  'diagnostics.repair-done': 'أُصلحت {pages} صفحة، والمحتوى لم يُمس.',
+  'diagnostics.repair-done':
+    'أُصلحت {pages, plural, zero {# صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}، والمحتوى لم يُمس.',
   'diagnostics.repair-full': 'التلف غير محدد المكان، فأُعيد بناء الفهرس كله.',
   'diagnostics.repair-none': 'لا شيء لإصلاحه.',
   'diagnostics.repair-failed': 'لم يكتمل الإصلاح.',
@@ -618,7 +654,8 @@ export const ar: Record<string, string> = {
   'approvals.ui.retry': 'حاول مرة أخرى',
   'approvals.ui.error': 'لم يُحفظ ذلك. حاول مرة أخرى.',
   'approvals.ui.satisfied': 'تمت الموافقة',
-  'approvals.ui.waiting': '{have} من {need} موافقات',
+  'approvals.ui.waiting':
+    '{have} من {need, plural, zero {# موافقة} one {موافقة واحدة} two {موافقتين} few {# موافقات} many {# موافقة} other {# موافقة}}',
   'approvals.ui.addRule': 'اشتراط الموافقة',
   'approvals.ui.editRule': 'تعديل القاعدة',
   'approvals.ui.noRule': 'لا تلزم موافقة لنشر هذه الصفحة.',
@@ -669,4 +706,5 @@ export const ar: Record<string, string> = {
   'split.weights': 'يجب أن تكون الأنصبة صفرًا أو أكثر، وأن يزيد مجموعها على صفر.',
   assignment_closed: 'أُغلق هذا الواجب ولم يعد يقبل التسليم.',
   submission_too_large: 'هذه الصفحة أكبر من أن تُسلَّم. قسّمها إلى صفحات أصغر وحاول مرة أخرى.',
+  'l2.share.dialog.aria': 'شارك هذه الصفحة',
 }

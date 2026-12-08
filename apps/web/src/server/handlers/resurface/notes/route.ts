@@ -13,7 +13,7 @@
  */
 import { z } from 'zod'
 import { getStudyState, putStudyState } from '@learning-hub/db/repos/learner-study-state'
-import { resurfaceNoteCandidates } from '@learning-hub/db/repos/resurface-notes'
+import { openResurfacePicks, resurfaceNoteCandidates } from '@learning-hub/db/repos/resurface-notes'
 import {
   RESURFACE_DAILY_MAX,
   RESURFACE_DAILY_MIN,
@@ -28,8 +28,15 @@ import {
   type ResurfaceNotesState,
 } from '@learning-hub/core/study-sync/resurface-notes-state'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requireLearner } from '@/server/study-state'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { pageScope } from '../../pages/route'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read', 'study.state'],
+} as const
 
 const SURFACE = 'resurface-notes'
 
@@ -59,7 +66,8 @@ function excludedNotes(state: ResurfaceNotesState, now: number): string[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requireLearner(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)
   const workspaceId = pageScope(req, 'content.read')
   const now = Date.now()
   const day = resurfaceDayKey(now)
@@ -75,7 +83,11 @@ export const GET = withRoute(async (req: Request) => {
   let state = current.state
   let revision = current.revision
   if (state.day !== day) {
-    const candidates = resurfaceNoteCandidates(workspaceId, state.answers, now)
+    // The reader is passed down: a pick is a title on someone's screen, and the candidates the
+    // pick rules rank are only the pages this person may open.
+    const candidates = resurfaceNoteCandidates(workspaceId, state.answers, now, {
+      readerId: principal.actorId,
+    })
     const picks = pickResurface({ candidates, now, count, history: state.shown })
     const next = { ...state, day, picks }
     const result = putStudyState(principal.actorId, SURFACE, JSON.stringify(next), revision)
@@ -89,18 +101,23 @@ export const GET = withRoute(async (req: Request) => {
       revision = after.revision
     }
   }
+  // The day's list is fixed, so it can name a page that has since been trashed or that the reader
+  // can no longer open: the stored record keeps the day, and the answer hands out only the picks
+  // whose page is open to this person now.
+  const picks = openResurfacePicks(workspaceId, state.picks, principal.actorId)
   return Response.json({
     learnerId: principal.actorId,
     day: state.day,
-    picks: state.picks,
+    picks,
     excluded: excludedNotes(state, now),
-    state,
+    state: { ...state, picks },
     revision,
   })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const principal = requireLearner(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, ROUTE_CAPABILITIES.studyState)
   pageScope(req, 'content.edit')
   const input = await readJson(req, putBody)
   const now = Date.now()

@@ -152,7 +152,7 @@ export function AuditLogPanel({
   if (failed)
     return (
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="text-xs text-danger-text">
           {translate('audit.failed')}
         </p>
         <Button variant="secondary" onClick={() => void load()}>

@@ -23,6 +23,7 @@ import {
   skipCourse,
   trackCourses,
   trackSummary,
+  trackWorkspaceId,
   unretireCourse,
 } from '@learning-hub/db/repos/lifecycle'
 import {
@@ -32,15 +33,15 @@ import {
   trackLanguageLine,
 } from '@learning-hub/core/courses'
 import { ApiError, withRoute } from '@/lib/api'
+import { isCourseStaff, isCourseStaffForAnyCourse } from '@/server/classroom'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
+import { writeScope } from '@/server/write-scope'
 import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = {
-  visibility: 'workspace' as const,
-  capability: 'courses.staff',
-}
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -83,6 +84,26 @@ const bodySchema = z.discriminatedUnion('action', [
   }),
 ])
 
+/**
+ * The learner a read or a write is about. A request may name itself; naming somebody else needs course
+ * staff. There is no default id: an unnamed learner is the caller, never a magic string. Shared by the
+ * GET and the `skip` write, because a skip is a learner's own record in exactly the way a read is.
+ */
+function learnerIdFor(
+  actor: Awaited<ReturnType<typeof courseActor>>,
+  requested: string | null,
+): string {
+  const asked = requested?.trim() ?? ''
+  if (asked === '' || asked === actor.actorId) return actor.actorId
+  // Install-level staff, and install-level on purpose (#7580). This names a learner and no course - the
+  // same learner's record across every course they are on - so there is no course to scope it to. A
+  // course-scoped version would be a request that names the course as well.
+  if (!isCourseStaffForAnyCourse(actor)) {
+    throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
+  }
+  return asked
+}
+
 const STATUS: Record<string, number> = {
   not_found: 404,
   slug_taken: 409,
@@ -103,18 +124,6 @@ export const GET = withRoute(async (req: Request) => {
   // caller with no credential could name any learner and read their extension and certificate
   // state. `learnerIdFor` is the other half: naming somebody else is a staff read.
   const actor = await courseActor(req, 'content.read')
-  /**
-   * The learner a read is about. A request may name itself; naming somebody else needs course
-   * staff. There is no default id: an unnamed learner is the caller, never a magic string.
-   */
-  const learnerIdFor = (requested: string | null): string => {
-    const asked = requested?.trim() ?? ''
-    if (asked === '' || asked === actor.actorId) return actor.actorId
-    if (actor.role !== 'publisher') {
-      throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
-    }
-    return asked
-  }
   // The management reads (limits, the workspace list with learner counts, a course's record counts)
   // belong to the same privileged surface as the changes, so they refuse the same way.
   const managementRead =
@@ -128,11 +137,20 @@ export const GET = withRoute(async (req: Request) => {
   }
   const slug = params.get('slug')
   if (slug !== null) {
-    return Response.json({ ok: true, importTarget: importTargetFor(slug) })
+    // #8266: a slug is unique inside its workspace, so the import target is resolved there. Asked
+    // install-wide, this answered with a course in another workspace - the wrong answer, not a leak
+    // on top of a right one.
+    return Response.json({ ok: true, importTarget: importTargetFor(slug, writeScope(actor.principal)) })
   }
   const trackId = Number(params.get('trackId'))
   if (Number.isInteger(trackId) && trackId > 0) {
-    const userId = learnerIdFor(params.get('userId'))
+    // A track belongs to a workspace the way a course does (#7089): another named workspace's track
+    // is not this caller's to read, and it answers the same not_found as a track that is not there.
+    const trackOwner = trackWorkspaceId(trackId)
+    if (trackOwner !== null && trackOwner !== writeScope(actor.principal).workspaceId) {
+      return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    }
+    const userId = learnerIdFor(actor, params.get('userId'))
     return Response.json({
       ok: true,
       courses: trackCourses(trackId, userId),
@@ -142,7 +160,11 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
   if (params.get('workspace') === '1') {
-    const rows = teacherCourseList()
+    // #8259: `teacherCourseList` has taken a scope since the curriculum tenancy step, and this call
+    // passed none - `requireContentScope` refuses undefined, so the teacher's course list threw and
+    // the panel that reads it had nothing to show. The list is the courses of the workspace the
+    // caller works in, which is the same scope every other read on this route resolves.
+    const rows = teacherCourseList(writeScope(actor.principal))
     const groups = teacherGroups(rows)
     return Response.json({
       ok: true,
@@ -152,6 +174,7 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
   const courseId = Number(params.get('courseId'))
+  if (Number.isInteger(courseId) && courseId > 0) requireCourseStanding(actor, courseId)
   if (Number.isInteger(courseId) && courseId > 0 && params.get('records') === '1') {
     return Response.json({ ok: true, records: courseRecords(courseId) })
   }
@@ -159,7 +182,7 @@ export const GET = withRoute(async (req: Request) => {
     const lifecycle = lifecycleOf(courseId)
     if (!lifecycle) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     const requested = params.get('userId')
-    const userId = learnerIdFor(requested)
+    const userId = learnerIdFor(actor, requested)
     const base = {
       ok: true,
       lifecycle,
@@ -171,13 +194,20 @@ export const GET = withRoute(async (req: Request) => {
     if (requested === null) return Response.json(base)
     return Response.json({ ...base, learner: learnerRetirement(courseId, userId) })
   }
-  return Response.json({ ok: true, discovery: discoverableCourses(null) })
+  // `null` is not a scope - `requireContentScope` refuses it - so this branch answered 500 instead of
+  // the catalogue. The caller's own scope is what it meant, resolved the way this family already
+  // resolves it for the catalogue it lists (see listEnrolableCourses in the enrolments route).
+  return Response.json({
+    ok: true,
+    discovery: discoverableCourses(writeScope(actor.principal)),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readCourseJson(req, bodySchema, 'content.read')
   const refusal = callerRefusal(req)
   if (refusal) return refusal
+  requireCourseStanding(await courseActor(req, 'content.read'), body.courseId)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
@@ -205,11 +235,15 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
     }
     case 'copy': {
-      // A course is install-level curriculum (no workspace column yet), so the deck its copy creates
-      // is install-level too until the curriculum family lands its own tenancy step (#2421).
-      const res = copyCourse({ workspaceId: null }, body.courseId, {
+      // #8259: the copy is the caller's own and lands in the workspace they work in. This passed
+      // `{ workspaceId: null }` with a comment saying courses had no workspace column yet, which was
+      // stale: `copyCourse` refuses a source whose workspace is not the scope's, so copying any course
+      // that belongs to a workspace answered `not_found`, and a copy of an install-level course was
+      // created at install level even when the caller worked in a workspace.
+      const copier = await courseActor(req, 'content.read')
+      const res = copyCourse(writeScope(copier.principal), body.courseId, {
         by: body.by,
-        actorId: (await courseActor(req, 'content.read')).actorId,
+        actorId: copier.actorId,
       })
       return 'ok' in res && res.ok ? Response.json({ ...res, ok: true }) : fail(res as never)
     }
@@ -228,10 +262,14 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({ ...res, ok: true })
     }
     case 'skip': {
+      // #8259: a skip is the learner's own record, so the body's `userId` is a target and not an
+      // actor. It went to `skipCourse` unchecked, so any caller with standing on the course could
+      // record a skip on another learner's track - the write half of the rule the GET's
+      // `learnerIdFor` has always made for the read half.
       const res = skipCourse({
         trackId: body.trackId,
         courseId: body.courseId,
-        userId: body.userId,
+        userId: learnerIdFor(await courseActor(req, 'content.read'), body.userId),
       })
       return res.ok ? Response.json({ ok: true }) : fail(res)
     }
@@ -244,5 +282,15 @@ export const POST = withRoute(async (req: Request) => {
  */
 export const DELETE = withRoute(async (req: Request) => {
   const courseId = Number(new URL(req.url).searchParams.get('courseId') ?? Number.NaN)
+  // #7784: this path had no gate of its own, so `courseDeleteResponse`'s `callerRefusal` - which
+  // asks only for the install-wide capability - was the whole of it. Ask the course first; a
+  // courseId that names nothing still reaches the shared 400 below.
+  const actor = await courseActor(req, 'content.read')
+  if (Number.isInteger(courseId) && courseId > 0) {
+    requireCourseStanding(actor, courseId)
+    if (!isCourseStaff(actor, courseId)) {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
+    }
+  }
   return courseDeleteResponse(req, courseId)
 })

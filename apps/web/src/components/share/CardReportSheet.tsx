@@ -107,7 +107,9 @@ export function CardReportSheet({
         <p className="text-sm text-status-warning-text">{t('l11b.report.rateLimited')}</p>
       )}
       {message === 'failed' && (
-        <p role="alert" className="text-sm text-danger-text">{t('l11b.report.failed')}</p>
+        <p role="alert" className="text-sm text-danger-text">
+          {t('l11b.report.failed')}
+        </p>
       )}
 
       <div className="flex justify-end gap-2">

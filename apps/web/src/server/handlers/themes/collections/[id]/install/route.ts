@@ -9,6 +9,8 @@ import { installFromCollection } from '@learning-hub/db/repos/theme-collections'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+
 const bodySchema = z.object({ themeId: z.string().min(1) })
 
 const STATUS: Record<string, number> = {

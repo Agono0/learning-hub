@@ -8,6 +8,7 @@
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
 import type { InvoiceLanguage } from '@learning-hub/core/billing/invoice-language'
 import type { DocumentSource } from '@learning-hub/core/billing/invoice-document'
+import { deriveInvoicePayState } from '@learning-hub/core/billing/pay-state'
 import {
   getInvoiceWithLines,
   listInvoicesForWorkspace,
@@ -24,10 +25,13 @@ function settingValue(rows: { key: string; value: unknown }[], key: string): unk
 
 /** The pay state of a stored row, from the facts on it (the same reading `recordPayState` makes). */
 function payStateOf(row: InvoiceRow): DocumentSource['record']['payState'] {
-  if (row.status === 'void') return 'void'
-  if (row.paidAt !== null) return 'paid'
-  if (row.status === 'hand-settled') return 'hand-settled'
-  return 'unpaid'
+  return deriveInvoicePayState({
+    kind: row.kind,
+    status: row.status,
+    paidAt: row.paidAt,
+    totalMinor: row.totalMinor,
+    creditAppliedMinor: row.creditAppliedMinor,
+  })
 }
 
 export interface WorkspaceDocumentFacts {
@@ -37,7 +41,7 @@ export interface WorkspaceDocumentFacts {
 }
 
 /** The seller block, the buyer block and the billing zone for one workspace. */
-export function workspaceDocumentFacts(workspaceId: string): WorkspaceDocumentFacts {
+function workspaceDocumentFacts(workspaceId: string): WorkspaceDocumentFacts {
   const settings = getWorkspaceSettings(workspaceId)
   const owner = listMembers(workspaceId).find((member) => member.role === 'owner')
   return {
@@ -56,7 +60,7 @@ export function workspaceDocumentFacts(workspaceId: string): WorkspaceDocumentFa
 }
 
 /** One stored row and its lines as the document module reads them. */
-export function documentSourceFor(
+function documentSourceFor(
   row: InvoiceRow,
   lines: readonly InvoiceLineRow[],
   facts: WorkspaceDocumentFacts,

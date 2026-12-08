@@ -39,7 +39,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
   })
 
   const pin = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your pinned quote'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.pinnedQuote'),
     mutationFn: (quoteId: number) => apiSend(`/api/goals/${goalId}/quotes`, 'POST', { quoteId }),
     onSuccess: () => {
       setChoice('')
@@ -48,7 +48,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
     },
   })
   const unpin = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your pinned quote'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.pinnedQuote'),
     mutationFn: (quoteId: number) => apiSend(`/api/goals/${goalId}/quotes`, 'DELETE', { quoteId }),
     onSettled: () => void qc.invalidateQueries({ queryKey: pinsKey }),
   })
@@ -73,7 +73,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
           </p>
           <button
             type="button"
-            aria-label={`Unpin quote by ${q.author}`}
+            aria-label={t('l6x.excerpts.unpinQuoteAria', { author: q.author })}
             className="shrink-0 text-faint hover:text-body [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
             disabled={unpin.isPending}
             onClick={() => unpin.mutate(q.id)}
@@ -98,7 +98,17 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
       ) : null}
 
       {picking ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="space-y-2">
+          {/* The picker's options are the library read. A failed read left the placeholder saying
+              "Choose a quote" over an empty list, so it read as a library with nothing in it. */}
+          {library.isError ? (
+            <LocalizedLoadFailure
+              error={library.error}
+              what={t('failure.what.pinnedQuotes')}
+              onRetry={() => void library.refetch()}
+            />
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
           <select
             className="input min-w-0 flex-1"
             aria-label={t('l6x.excerpts.pinPickerLabel')}
@@ -123,6 +133,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
           <button type="button" className="btn-ghost text-xs" onClick={() => setPicking(false)}>
             Cancel
           </button>
+          </div>
         </div>
       ) : (
         <button type="button" className="btn-ghost text-xs" onClick={() => setPicking(true)}>

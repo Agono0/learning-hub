@@ -16,7 +16,16 @@
  * derived from text), and the expression reaches nothing: its keys stay unreferenced. There is no
  * prefix fallback and no list of exceptions, because a prefix reaches keys the code cannot produce.
  */
-import ts from 'typescript'
+import { loadTypeScript } from './typescript-tool.mjs'
+
+/**
+ * The compiler API, loaded through the one door that explains a missing `typescript` in a sentence
+ * and exits 2 ("could not run") instead of throwing a module-load stack out of whichever gate
+ * imported this file first. Four gates read this module - check:i18n-parity, check:i18n-keys-used,
+ * check:i18n-duplicate-keys and check:i18n-key-families - and a static import here made all four
+ * fail while node was linking the graph, before any of them printed a line.
+ */
+const ts = await loadTypeScript()
 
 /** The head of a key expression: a dotted identifier, at least one dot, starting lowercase. */
 const KEY_HEAD = /^[a-z][A-Za-z0-9]*\.[A-Za-z0-9_.-]*$/
@@ -305,12 +314,13 @@ export function reachesTranslator(node, sf) {
       n = parent
       continue
     }
-    if (
-      ts.isCallExpression(parent) &&
-      parent.arguments.some((arg) => unwrap(arg) === n)
-    )
+    if (ts.isCallExpression(parent) && parent.arguments.some((arg) => unwrap(arg) === n))
       return isTranslatorCall(parent) || takesTranslator(parent)
-    if (ts.isVariableDeclaration(parent) && parent.initializer === n && ts.isIdentifier(parent.name))
+    if (
+      ts.isVariableDeclaration(parent) &&
+      parent.initializer === n &&
+      ts.isIdentifier(parent.name)
+    )
       return namePassedToTranslator(sf, parent.name.text)
     if (ts.isReturnStatement(parent) || ts.isArrowFunction(parent)) {
       const name = enclosingFunctionName(parent)
@@ -350,7 +360,10 @@ function keyParts(node) {
  * `{ keys, unresolved }` for one source file: the catalog keys its key expressions provably reach,
  * and each key expression that reaches nothing, with the reason. `isCatalogKey` says what a key is;
  * `isKeyHead` says whether an expression's literal head could start a catalog key at all, so a
- * dotted template that is not a key (a property path, a URL) is not reported.
+ * dotted template that is not a key (a property path, a URL) is not reported. That test answers
+ * only for a string nothing translates: an expression whose result is handed to a translator is a
+ * key use whatever its head looks like, and it is reported as an unresolved key rather than
+ * dropped (#7404).
  */
 export function dynamicKeysFromSource(text, fileName, isCatalogKey, isKeyHead = () => true) {
   const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true)
@@ -360,7 +373,13 @@ export function dynamicKeysFromSource(text, fileName, isCatalogKey, isKeyHead = 
   const seen = new Set()
   const visit = (node) => {
     const parts = keyParts(node)
-    if (parts && isKeyHead(parts[0].lit) && !seen.has(node.pos)) {
+    // Two questions decide whether an expression is a key use, and the head test is only one of
+    // them. A head that names no catalog family used to end the matter, so an expression handed to
+    // a translator was dropped unread: a key a screen paints and no catalog defines was reported
+    // nowhere (#7404). The translator question is asked first, once, and answers on its own when
+    // the head cannot.
+    const translates = parts ? reachesTranslator(node, sf) : false
+    if (parts && (translates || isKeyHead(parts[0].lit)) && !seen.has(node.pos)) {
       // The outermost expression owns its parts; a nested `+` chain is not read again.
       node.forEachChild?.(function mark(c) {
         seen.add(c.pos)
@@ -368,7 +387,7 @@ export function dynamicKeysFromSource(text, fileName, isCatalogKey, isKeyHead = 
       })
       const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
       const shown = node.getText(sf).replace(/\s+/g, ' ').slice(0, 100)
-      if (!reachesTranslator(node, sf)) {
+      if (!translates) {
         notTranslator.push({ line, text: shown })
         return
       }

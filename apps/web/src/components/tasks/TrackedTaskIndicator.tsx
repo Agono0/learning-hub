@@ -28,12 +28,20 @@ export interface TrackedTaskIndicatorProps {
   timeSpentOnDay: Record<string, number>
   /** Client `today` day-key. */
   today: string
+  /**
+   * The chip's already-localized words (#7698). The row passes
+   * `t('taskspanels.row-tracking', { minutes })` so the chip is a sentence in the reader's language
+   * and numerals; left out, the chip falls back to the original English, which is what the
+   * indicator's own test pins.
+   */
+  label?: string
 }
 
 export function TrackedTaskIndicator({
   tracking,
   timeSpentOnDay,
   today,
+  label,
 }: TrackedTaskIndicatorProps) {
   if (!tracking) return null
   const minutes = wholeMinutes(spentTodayMs(timeSpentOnDay, today))
@@ -43,7 +51,7 @@ export function TrackedTaskIndicator({
         className="inline-block size-1.5 rounded-full bg-emerald-400 animate-pulse"
         aria-hidden
       />
-      tracking {minutes}m
+      {label ?? `tracking ${minutes}m`}
     </Badge>
   )
 }

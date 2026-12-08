@@ -45,7 +45,8 @@ export const ar: Record<string, string> = {
   'l9.notes.declinedDone': 'رُفضت.',
   'l9.notes.tutorBlind': 'وصلت هذه. لن ترى ما إذا قُبلت.',
   'l9.notes.err.empty': 'الملاحظة تحتاج كلمات.',
-  'l9.notes.err.tooLong': 'الملاحظة حتى {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
+  'l9.notes.err.tooLong':
+    'الملاحظة حتى {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'l9.notes.err.badTitle': 'المهمة التالية تحتاج عنوانًا قصيرًا.',
   'l9.notes.err.tooMany': 'ثلاث مهام تالية هو أقصى ما تحمله الجلسة.',
   'l9.notes.err.decided': 'أُجيب على هذه المهمة من قبل.',

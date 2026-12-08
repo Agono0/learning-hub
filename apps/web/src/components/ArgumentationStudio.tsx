@@ -25,7 +25,8 @@ import {
   generateCERFSRSDeck,
 } from '@learning-hub/core/argumentation'
 import { apiSend } from '@/lib/transport'
-import { Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { ArgumentationHUD } from '@/ui/ArgumentationHUD'
 import { FileCheck, Flame, Layers, RotateCcw, Scale, Sparkles, Swords, Target } from 'lucide-react'
 import { MotionSurface } from '@/motion'
@@ -124,9 +125,9 @@ export function ArgumentationStudio() {
   }, [currentDebate, selectedClaimId])
 
   // Handle Debate Switch
-    // Resolve before moving state: a picker only offers ids from this list, but a stale or
-    // hand-edited one must not leave the selection naming one item while the panel shows the
-    // first. An id that names nothing leaves the selection where it was.
+  // Resolve before moving state: a picker only offers ids from this list, but a stale or
+  // hand-edited one must not leave the selection naming one item while the panel shows the
+  // first. An id that names nothing leaves the selection where it was.
   const handleDebateChange = (newDebateId: string) => {
     const newDebate = debates.find((d) => d.id === newDebateId)
     if (!newDebate) return
@@ -255,8 +256,8 @@ export function ArgumentationStudio() {
                 <div className="min-w-0 sm:flex-1 sm:basis-2/3">
                   <h3 className="text-base font-semibold text-strong">{currentDebate.title}</h3>
                   <p className="text-xs text-secondary capitalize">
-                    Domain: {currentDebate.domain.replace('_', ' ')} • Difficulty:{' '}
-                    {currentDebate.difficulty}
+                    {t('s4m.argumentation.domain')} {currentDebate.domain.replace('_', ' ')} •{' '}
+                    {t('s4m.argumentation.difficulty')} {currentDebate.difficulty}
                   </p>
                 </div>
 
@@ -323,7 +324,9 @@ export function ArgumentationStudio() {
                       >
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-strong">{claim.theorist}</span>
-                          {isSelected && <Badge tone="accent">Selected</Badge>}
+                          {isSelected && (
+                            <Badge tone="accent">{t('s4m.argumentation.selected')}</Badge>
+                          )}
                         </div>
                         <p className="text-xs text-strong leading-snug">"{claim.claim}"</p>
                         <p className="text-11 text-secondary">{claim.summary}</p>
@@ -425,12 +428,12 @@ export function ArgumentationStudio() {
                           {ev.type.replace('_', ' ')}
                         </Badge>
                         <span className="font-mono text-11 text-secondary">
-                          Reliability: {ev.reliabilityScore}%
+                          {t('s4m.argumentation.reliability')} {ev.reliabilityScore}%
                         </span>
                       </div>
                       <p className="text-xs text-strong leading-snug">{ev.description}</p>
                       <p className="text-11 text-secondary italic">
-                        Methodology: {ev.methodologicalNote}
+                        {t('s4m.argumentation.methodology')} {ev.methodologicalNote}
                       </p>
                     </div>
 
@@ -438,7 +441,7 @@ export function ArgumentationStudio() {
                       <span
                         className={
                           ev.isGenuine
-                            ? 'text-status-success-text dark:text-status-success-text'
+                            ? 'text-status-success-text'
                             : 'text-danger-text font-medium'
                         }
                       >
@@ -522,7 +525,9 @@ export function ArgumentationStudio() {
                       </div>
                       <p className="text-xs text-secondary font-mono">{pr.domainAxiom}</p>
                       <p className="text-11 text-secondary">
-                        <span className="font-medium text-strong">Mechanism: </span>
+                        <span className="font-medium text-strong">
+                          {t('s4m.argumentation.mechanism')}{' '}
+                        </span>
                         {pr.connectsMechanism}
                       </p>
                     </div>
@@ -574,7 +579,7 @@ export function ArgumentationStudio() {
             {/* Socratic Counter-Argument Crucible (TAP Level 4/5) */}
             <div className="rounded-lg border border-amber-200 dark:border-amber-800/40 bg-amber-50/30 dark:bg-amber-950/20 p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <Swords className="h-4 w-4 text-status-warning-text dark:text-status-warning-text" />
+                <Swords className="h-4 w-4 text-status-warning-text" />
                 <h4 className="text-xs sm:text-sm font-semibold text-strong">
                   {t('s4m.argumentation.20')}
                 </h4>
@@ -582,7 +587,7 @@ export function ArgumentationStudio() {
 
               <div className="text-xs text-secondary space-y-1">
                 <p className="font-medium text-strong">
-                  Opposing Position ({counterArg.counterTheorist}):
+                  {t('s4m.argumentation.opposingPosition')} ({counterArg.counterTheorist}):
                 </p>
                 <p className="italic bg-white/80 dark:bg-(--hub-panel)/80 p-2.5 rounded border border-neutral-200 dark:border-(--hub-border)">
                   "{counterArg.rebuttalChallenge}"

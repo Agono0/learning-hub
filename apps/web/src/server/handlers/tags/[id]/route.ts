@@ -11,13 +11,24 @@
  *           with 409 { code: 'has_children', children } until ?force=1, which
  *           rehomes the children to the deleted tag's own parent (rule 3).
  *
- * No caller-supplied identity is read or trusted; the workspace principal
- * contract slots into withRoute once with the security lane.
+ * The registry is install-wide - `tags` carries no workspace column - so a key, which is pinned to
+ * one workspace, has no seat to answer for here: every method asks `requireSessionOnly` and a key
+ * answers 403 `session_required` whatever it was minted for.
  */
 import { z } from 'zod'
 import * as tagsRepo from '@learning-hub/db/repos/tags'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.delete', 'content.edit', 'content.read'],
+} as const
+
+/** Why a key is refused here, in the caller's words. The code is always `session_required`. */
+const INSTALL_WIDE =
+  'The tag registry belongs to this install, not to a workspace. Use a signed-in session.'
 
 type IdContext = { params: Promise<{ id: string }> }
 
@@ -31,7 +42,7 @@ const patchSchema = z
   })
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requireSessionOnly(req, { capability: 'content.read', message: INSTALL_WIDE })
   const id = (await ctx.params).id
   const tag = tagsRepo.getTag(id)
   if (!tag) return Response.json({ ok: false, error: { code: 'not_found' } }, { status: 404 })
@@ -43,7 +54,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  requireSessionOnly(req, { capability: 'content.edit', message: INSTALL_WIDE })
   const id = (await ctx.params).id
   const body = await readJson(req, patchSchema)
   const result = body.rename_to
@@ -57,7 +68,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  requireSessionOnly(req, { capability: 'content.delete', message: INSTALL_WIDE })
   const id = (await ctx.params).id
   const force = new URL(req.url).searchParams.get('force') === '1'
   const result = tagsRepo.deleteTag(id, { force })

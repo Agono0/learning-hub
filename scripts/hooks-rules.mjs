@@ -69,3 +69,117 @@ export function describe(key) {
   const [path, rule, message] = key.split('|')
   return { path, rule: rule.replace('lint/correctness/', ''), message }
 }
+
+/** The path an identity names. A finding's file, the only part of the key scoping may reason about. */
+export function pathOf(key) {
+  return key.split('|')[0]
+}
+
+/**
+ * The baseline entries a run that read `paths` can speak for, or the whole baseline when it read the
+ * whole tree.
+ *
+ * A scoped run knows nothing about a file it did not read, so an entry for one of those is neither a
+ * regression nor stale: it is the base's claim and the base still makes it. Dropping those entries
+ * is what keeps `staleEntries` from reading "not in this report" as "not in the tree" - the one way
+ * scoping could fail a landing on a file it never opened.
+ */
+export function entriesForPaths(baseline, paths) {
+  if (!paths) return baseline
+  const read = paths instanceof Set ? paths : new Set(paths)
+  return Object.fromEntries(Object.entries(baseline).filter(([key]) => read.has(pathOf(key))))
+}
+
+/**
+ * Above this many changed files the run is the whole tree.
+ *
+ * A cap, not a measurement: the fallbacks below already cover every way a landing can change what
+ * the whole tree reports, and this is the one left over - a landing so wide that reading its own
+ * files is no longer obviously cheaper than reading everything. A landing that touches more than
+ * 250 linted files is not the shape this gate is on the path for.
+ */
+export const SCOPED_FILE_LIMIT = 250
+
+/**
+ * Files whose content decides what the whole tree reports, not only their own findings.
+ *
+ * biome.json is the rule set and the include list. package.json and the lockfiles decide which
+ * Biome binary runs. A landing that edits one of these can change the verdict on a file it never
+ * opened, which is exactly the case a scoped run cannot see.
+ */
+export const WHOLE_TREE_PATHS = new Set([
+  'biome.json',
+  'package.json',
+  'bun.lock',
+  'package-lock.json',
+  'pnpm-lock.yaml',
+])
+
+/**
+ * Whether this landing's own files are enough to read the hooks ratchet on, and why.
+ *
+ * The two rules are per-file: `useHookAtTopLevel` and `useExhaustiveDependencies` read one file at a
+ * time and never another, so the findings in an untouched file are the same findings it had at the
+ * base. A run over the landing's own files therefore sees every finding that can differ from the
+ * base - with four exceptions, and each one falls back to the whole tree rather than being argued
+ * away:
+ *
+ *   - the gate's own scripts, the baseline, the allowlist or the rule set changed: the whole tree's
+ *     answer is what changed, not one file's;
+ *   - a file was deleted: a baseline entry can only go stale by disappearing;
+ *   - a baseline entry names a file the tree no longer has, which is the same thing seen from the
+ *     other side;
+ *   - the landing is so wide the cap applies.
+ *
+ * Returning `scoped: false` is always safe and is the default. Nothing here proves scoping exact;
+ * it only names the cases where it cannot be, so the caller can be generous about them.
+ */
+export function scopeDecision({
+  changed = [],
+  deleted = [],
+  baseline = {},
+  exists = () => true,
+} = {}) {
+  const underScripts = [...changed, ...deleted].find(
+    (file) => file === 'scripts' || file.startsWith('scripts/'),
+  )
+  if (underScripts) {
+    return {
+      scoped: false,
+      reason: `${underScripts} is one of the gate's own scripts, a baseline or the rule set, so the whole tree is read`,
+    }
+  }
+  const config = changed.find((file) => WHOLE_TREE_PATHS.has(file))
+  if (config) {
+    return {
+      scoped: false,
+      reason: `${config} decides what the whole tree reports, so the whole tree is read`,
+    }
+  }
+  if (deleted.length) {
+    const named = deleted.slice(0, 3).join(', ')
+    return {
+      scoped: false,
+      reason: `this landing deletes ${named}${deleted.length > 3 ? ` and ${deleted.length - 3} more` : ''}, and a baseline entry can only go stale by disappearing`,
+    }
+  }
+  const missing = Object.keys(baseline)
+    .map(pathOf)
+    .find((path) => !exists(path))
+  if (missing) {
+    return {
+      scoped: false,
+      reason: `the baseline names ${missing}, which is not in the tree, so the whole tree is read`,
+    }
+  }
+  if (changed.length > SCOPED_FILE_LIMIT) {
+    return {
+      scoped: false,
+      reason: `this landing changes ${changed.length} file(s), over the ${SCOPED_FILE_LIMIT}-file cap for a scoped run`,
+    }
+  }
+  return {
+    scoped: true,
+    reason: `scoped to the ${changed.length} file(s) this landing changes`,
+  }
+}

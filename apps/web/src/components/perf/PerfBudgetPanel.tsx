@@ -120,7 +120,7 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
         >
           {t('l8e.perf.thisPage.heading')}
         </h2>
-        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-4">
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-(--glass-bg) p-4">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <code className="break-all text-xs text-faint" dir="ltr">
               {route.path}
@@ -243,7 +243,7 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
               return (
                 <li
                   key={`${finding.pkg}-${finding.kind}`}
-                  className="rounded-lg border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-3"
+                  className="rounded-lg border border-neutral-200 dark:border-hub-border bg-(--glass-bg) p-3"
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <code className="text-sm" dir="ltr">

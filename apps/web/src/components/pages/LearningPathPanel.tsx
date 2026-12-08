@@ -9,6 +9,7 @@ import type {
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 const FALLBACK: Record<string, string> = {
   'path.title': 'Learning path',
@@ -25,7 +26,7 @@ const FALLBACK: Record<string, string> = {
   'path.forbidden': 'That page is not in this workspace.',
   'path.failed': 'The learning path could not be read.',
   'path.bottlenecks': 'Bottlenecks',
-  'path.bottleneck-row': '{title} blocks {blocked} pages',
+  'path.bottleneck-row': '{title} blocks {blocked, plural, one {# page} other {# pages}}',
   'path.bottleneck-split': '{mastered} mastered, {unmastered} open, {unknown} unknown before it',
   'path.bottleneck-depth': 'chain depth {depth}',
   'path.bottleneck-none': 'No page blocks more than {threshold} others.',
@@ -33,7 +34,7 @@ const FALLBACK: Record<string, string> = {
   'path.bottleneck-structural': 'No mastery recorded yet, so this is the structure only.',
   'path.bottleneck-cycles': 'In a prerequisite cycle: {count}',
   'path.accept': 'Add to my plan',
-  'path.accepted': '{added} steps added to the plan',
+  'path.accepted': '{added, plural, one {# step} other {# steps}} added to the plan',
   'path.accept-nothing': 'Those steps are already in the plan.',
   'path.accept-locked': 'The plan is locked: {reason}',
   'path.accept-failed': 'The path could not be added to the plan.',
@@ -45,11 +46,9 @@ const FALLBACK: Record<string, string> = {
 
 const t0: Translate = (key, params) => {
   const text = FALLBACK[key] ?? key
-  if (!params) return text
-  return Object.entries(params).reduce(
-    (acc, [name, value]) => acc.replace(`{${name}}`, String(value)),
-    text,
-  )
+  // The fallback copy carries the same plural blocks as the catalog, so it renders through the
+  // same formatter: a naive placeholder replace would print the block instead of choosing a form.
+  return params ? formatMessage(text, params, 'en') : text
 }
 
 export interface PathTarget {
@@ -117,11 +116,11 @@ export function LearningPathPanelView({
       </select>
 
       {result === null ? null : result.status === 'forbidden' ? (
-        <p role="alert" className="mt-3 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-3 text-xs text-danger-text">
           {t('path.forbidden')}
         </p>
       ) : result.status === 'cycle' ? (
-        <p role="alert" className="mt-3 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-3 text-xs text-danger-text">
           {t('path.cycle', { titles: result.cycle.join(' > ') })}
         </p>
       ) : (
@@ -139,10 +138,10 @@ export function LearningPathPanelView({
                   <span className="ms-2 text-xs text-neutral-500 dark:text-neutral-400">
                     {step.effortMinutes === null
                       ? t('path.effort-unknown')
-                      : t('path.effort', { minutes: step.effortMinutes })}
+                      : t('path.effort', { minutes: step.effortMinutes ?? 0 })}
                   </span>
                   {step.prerequisitesSatisfied ? null : (
-                    <span className="ms-2 text-xs text-amber-700 dark:text-amber-400">
+                    <span className="ms-2 text-xs text-status-warning-text">
                       {t('path.prereq-unsatisfied')}
                     </span>
                   )}
@@ -190,11 +189,11 @@ export function LearningPathPanelView({
             ) : null}
           </div>
           {accepted === null ? null : accepted.status === 'created' ? (
-            <p role="status" className="mt-2 text-xs text-emerald-700 dark:text-emerald-400">
+            <p role="status" className="mt-2 text-xs text-status-success-text">
               {t('path.accepted', { added: accepted.added })}
             </p>
           ) : accepted.status === 'locked' ? (
-            <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+            <p role="alert" className="mt-2 text-xs text-danger-text">
               {t('path.accept-locked', { reason: accepted.params.reason })}
             </p>
           ) : (
@@ -346,7 +345,7 @@ export function LearningPathPanel({
   return (
     <>
       {failed ? (
-        <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
+        <p role="alert" className="mt-4 text-xs text-danger-text">
           {translate('path.failed')}
         </p>
       ) : null}

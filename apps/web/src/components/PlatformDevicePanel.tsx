@@ -92,10 +92,7 @@ function storedChannel(): 'stable' | 'nightly' {
  * still counts a visit; the settings screen passes false and counts the visit itself, because it
  * re-reads the device when the language changes and a re-read is not a visit.
  */
-export async function readDevice(
-  locale: string,
-  countVisit = true,
-): Promise<DeviceSnapshot> {
+export async function readDevice(locale: string, countVisit = true): Promise<DeviceSnapshot> {
   const base = defaultDeviceSnapshot()
   // One computation for the whole shell: the banner and this report both read their state from
   // `observeConnection`, and this reader only hands it the signals. `navigator.onLine` is the one

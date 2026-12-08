@@ -5,7 +5,8 @@
  * The bands are progress against the course's own due dates (a learner has done as many
  * published assignments as have fallen due, or more), never a comparison between learners, so the
  * response has no rank, no grade sort and no podium. A cohort under five hides the bands. The
- * caller must be on the course's teaching roster or hold the staff capability.
+ * caller must be staff of the course - the install owner, a teacher on its roster, or a live staff
+ * grant on it - and a key must also carry the course-staff capability, which `classroomStaff` asks.
  */
 import {
   SMALL_COHORT,
@@ -14,10 +15,13 @@ import {
   type LearnerProgress,
 } from '@learning-hub/core/teaching'
 import { withRoute } from '@/lib/api'
-import { classroomCaller, classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
+import { classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
+import { courseActor } from '@/server/curriculum-identity'
+
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
-  await classroomCaller(req)
+  await courseActor(req, 'content.read')
   const courseId = readCourseId(req)
   await classroomStaff(req, courseId, 'draft-grade')
   const now = Date.now()

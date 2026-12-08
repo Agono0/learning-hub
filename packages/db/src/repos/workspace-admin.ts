@@ -493,7 +493,10 @@ export function listWorkspacesForAdmin(
     .all()
 }
 
-/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */ export function listMembers(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+) {
   const db = opts.db ?? getDb()
   const members = db
     .select()
@@ -1188,8 +1191,15 @@ export function setWorkspaceSetting(
  * The rows are read in this file rather than through `workspace-rules.ts`, which imports this file.
  * SUS-002 rule 5 keeps the authority reference out of the message: the operator's view carries it,
  * the owner's does not.
+ *
+ * One of the two states that block a delete cannot happen in this tree yet: nothing writes a hold
+ * row, so the hold half of `canStartDeletion` is unreachable in production and the suspension half
+ * is the only one that can fire. `LEGAL_HOLD_HAS_WRITER` in `core/workspace/suspension` is where
+ * that fact is written down; the guards keep the hold arm because a row seeded by a test must still
+ * be refused with the state it is in.
+ *
+ * The two rows are read in one place so every refusal that needs them asks the same question.
  */
-/** The two rows SUS-001 rule 7 and SUS-002 ask about, read in one place for every refusal that needs them. */
 function readSuspensionState(
   tx: LearningHubDB,
   workspaceId: string,
@@ -1736,13 +1746,18 @@ export function resendInvite(
       .get()
     if (!invite) throw new ValidationError(`no invite ${input.inviteId}`)
     const dayStart = now.slice(0, 10)
+    // The workspace cap counts RESENDS, not sends. Creation stamps `lastSentAt`, so counting the
+    // invites sent today counted every invite created today as a resend: twenty invites made this
+    // morning blocked every resend until tomorrow, with a refusal that said the workspace had
+    // resent twenty (#7822). The audit log is where a resend is recorded, one row per resend.
     const resentToday = tx
-      .select({ id: workspaceInvites.id })
-      .from(workspaceInvites)
+      .select({ id: workspaceAuditLog.id })
+      .from(workspaceAuditLog)
       .where(
         and(
-          eq(workspaceInvites.workspaceId, input.workspaceId),
-          gt(workspaceInvites.lastSentAt, dayStart),
+          eq(workspaceAuditLog.workspaceId, input.workspaceId),
+          eq(workspaceAuditLog.action, 'invite.resent'),
+          gt(workspaceAuditLog.at, dayStart),
         ),
       )
       .all().length
@@ -1830,7 +1845,12 @@ export function revokeInvite(
 export function acceptInvite(
   input: {
     token: string
-    signedInEmail: string | null
+    /**
+     * Ignored. Older clients still send the address they are signed in as, and the shipped screen
+     * sent null. A session carries an account and no address, so there is nothing to compare the
+     * invite's address to, and the acceptance is judged on the account (#7820, #7844).
+     */
+    signedInEmail?: string | null
     /**
      * Ignored. Older clients still send a free string here (the shipped screen sent 'self'); who
      * accepted is now what the server knows: the verified account and the member row (#3934).
@@ -1886,12 +1906,15 @@ export function acceptInvite(
         expiresAt: invite.expiresAt,
         acceptedAt: invite.acceptedAt,
         acceptedBy: invite.acceptedBy,
+        acceptedByActorId: invite.acceptedByActorId,
         revokedAt: invite.revokedAt,
         inviterName: inviter?.displayName ?? 'the inviter',
         workspaceName: ws?.name ?? 'this workspace',
         workspaceDeleted: !ws || !!ws.deletedAt,
       },
-      signedInEmail: input.signedInEmail,
+      // The account is the whole of what the server knows about the caller: it is what a repeat
+      // acceptance is judged on (#7844) and what the seat is bound to.
+      callerActorId: input.actorId ?? null,
       now,
       alreadyMemberUnderAnotherAddress: !!already,
     })
@@ -1990,7 +2013,9 @@ export function acceptInvite(
         acceptedBy: invite.email,
         acceptedByActorId: acceptedActorId,
         acceptedMemberId: memberId,
-        acceptedBySource: 'verified',
+        // The address recorded above is the invite's, and what the acceptance proved is control of
+        // the link: a session carries no address to verify it against (#7820).
+        acceptedBySource: 'token',
       })
       .where(eq(workspaceInvites.id, invite.id))
       .run()
@@ -2067,7 +2092,10 @@ export function ensureMemberWithHandle(
       .select({ id: workspaceMembers.id })
       .from(workspaceMembers)
       .where(
-        and(eq(workspaceMembers.workspaceId, input.workspaceId), eq(workspaceMembers.handle, handle)),
+        and(
+          eq(workspaceMembers.workspaceId, input.workspaceId),
+          eq(workspaceMembers.handle, handle),
+        ),
       )
       .all()
     if (taken.some((row) => row.id !== existing?.id)) throw new HandleTakenError(handle)
@@ -2234,7 +2262,7 @@ export function setDomainJoinEnabled(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return withTransaction((tx) => {
-    requireCapability(
+    const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
@@ -2257,6 +2285,37 @@ export function setDomainJoinEnabled(
       defaultRole: input.defaultRole,
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    // PRM-107: the role this switch hands every verified-domain joiner is a grant, so the
+    // ceiling bounds it like any other. decideJoinSwitch refuses owner and stops there, which
+    // left the rest of the ladder open: an actor holding settings.domains could park the join
+    // role at admin while sitting at editor, and every joiner would land above the setter.
+    // Checked only when the role actually changes, so re-saving the switch is not a new grant.
+    if (input.defaultRole && input.defaultRole !== row.defaultRole) {
+      const ceiling = checkGrantCeiling({
+        actorRole: actor.role as never,
+        actorCapabilities: resolveRoleCapabilities({ baseRole: actor.role as never }) as string[],
+        actorIsServiceToken: false,
+        targetRole: input.defaultRole as never,
+        existingRole: (row.defaultRole as never) ?? null,
+      })
+      if (!ceiling.ok) {
+        writeAudit(tx as unknown as LearningHubDB, {
+          workspaceId: input.workspaceId,
+          actor: input.actorId,
+          action: 'grant.refused',
+          target: input.domainId,
+          newValue: { reason: ceiling.reason, role: input.defaultRole },
+          at: now,
+        })
+        throw new ValidationError(
+          ceiling.reason === 'grant_ceiling'
+            ? `you can grant up to ${actor.role}, not ${input.defaultRole}`
+            : ceiling.reason === 'owner_not_grantable'
+              ? 'ownership moves by transfer, not by a domain join'
+              : 'your role cannot set the join role',
+        )
+      }
+    }
     tx.update(workspaceDomains)
       .set({ joinEnabled: input.enable, defaultRole: input.defaultRole ?? row.defaultRole })
       .where(eq(workspaceDomains.id, input.domainId))
@@ -2436,7 +2495,10 @@ export function ensurePlanShareGuestRole(
     .select({ id: workspaceRoles.id })
     .from(workspaceRoles)
     .where(
-      and(eq(workspaceRoles.workspaceId, workspaceId), eq(workspaceRoles.name, PLAN_SHARE_GUEST_ROLE)),
+      and(
+        eq(workspaceRoles.workspaceId, workspaceId),
+        eq(workspaceRoles.name, PLAN_SHARE_GUEST_ROLE),
+      ),
     )
     .get()
   if (existing) return existing.id

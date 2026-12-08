@@ -83,9 +83,9 @@ export function TelemetryPolicyNote({ locale }: { locale?: string }) {
 
           <Callout tone="neutral" title={t('telemetry.sample.title')}>
             {t('telemetry.sample.body', {
-              traces: body.sample.traces,
-              crashes: body.sample.crashReports,
-              events: body.sample.analyticsEvents,
+              traces: body.sample.traces ?? 0,
+              crashes: body.sample.crashReports ?? 0,
+              events: body.sample.analyticsEvents ?? 0,
             })}
           </Callout>
         </>

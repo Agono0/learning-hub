@@ -57,14 +57,14 @@ export function GrowthStats({ t, points, onExportCsv }: GrowthStatsProps) {
           type="button"
           onClick={() => setTable((v) => !v)}
           aria-pressed={table}
-          className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
         >
           {table ? t('graph.stats.chart') : t('graph.stats.table')}
         </button>
         <button
           type="button"
           onClick={onExportCsv}
-          className="rounded border border-gray-300 px-2 py-0.5 dark:border-gray-700"
+          className="rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700"
         >
           {t('graph.stats.export-csv')}
         </button>
@@ -99,7 +99,7 @@ export function GrowthStats({ t, points, onExportCsv }: GrowthStatsProps) {
       ) : (
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="mt-2 w-full max-w-xl rounded border border-gray-200 dark:border-gray-800"
+          className="mt-2 w-full max-w-xl rounded border border-neutral-200 dark:border-neutral-800"
           role="img"
           aria-label={t('graph.stats.title')}
         >
@@ -135,7 +135,7 @@ export function GrowthStats({ t, points, onExportCsv }: GrowthStatsProps) {
           })}
         </svg>
       )}
-      <p className="mt-1 text-xs text-gray-500" role="note">
+      <p className="mt-1 text-xs text-neutral-500" role="note">
         {t('graph.stats.legend')}
       </p>
     </section>

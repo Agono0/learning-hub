@@ -96,9 +96,11 @@ test('dotted prose and versions are not keys', () => {
   assert.equal(result.status, 0, result.stderr)
 })
 
-test('an empty tree fails instead of passing on nothing', () => {
+test('an empty tree is a could-not-run instead of a pass on nothing', () => {
+  // An export that produced no pages measured nothing. Exit 2 is the repo's could-not-run code,
+  // which `run-checks.mjs:567` reports as COULD-NOT-RUN rather than FAIL (#7560, #7998).
   const result = run({})
-  assert.equal(result.status, 1)
+  assert.equal(result.status, 2)
   assert.match(result.stderr, /nothing to scan/)
 })
 

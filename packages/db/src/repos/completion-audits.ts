@@ -25,6 +25,9 @@ import {
   lessons,
   units,
 } from '../schema'
+import { appendAuditEvent } from './workspace-audit-trail'
+import { courseWorkspaceId } from './curriculum'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 export interface RuleInput {
   minLessonCompletion: number
@@ -77,7 +80,12 @@ function courseLessons(courseId: number, db: LearningHubDB) {
     })
     .from(lessons)
     .innerJoin(units, eq(lessons.unitId, units.id))
-    .where(eq(units.courseId, courseId))
+    .where(
+      and(
+        eq(units.courseId, courseId),
+        inCurriculumWorkspace(units.workspaceId, courseWorkspaceId(courseId, db)),
+      ),
+    )
     .orderBy(asc(lessons.id))
     .all()
 }
@@ -135,7 +143,12 @@ export function setCompletionRule(
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
 ): { ok: true; rule: CompletionRule } | { ok: false; error: AuditFailure } {
-  if (!db.select({ id: courses.id }).from(courses).where(eq(courses.id, courseId)).all()[0]) {
+  const course = db
+    .select({ title: courses.title })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .all()[0]
+  if (!course) {
     return { ok: false, error: { code: 'unknown_course' } }
   }
   if (!fraction(input.minLessonCompletion)) {
@@ -145,7 +158,8 @@ export function setCompletionRule(
     return { ok: false, error: { code: 'bad_rule', field: 'examPassScore' } }
   }
   const run = db.$client.transaction(() => {
-    const version = (getRule(courseId, db)?.version ?? 0) + 1
+    const before = getRule(courseId, db)
+    const version = (before?.version ?? 0) + 1
     const values = {
       version,
       minLessonCompletion: input.minLessonCompletion,
@@ -167,6 +181,21 @@ export function setCompletionRule(
       courseId,
       ruleVersion: version,
       summary: { ...input },
+    })
+    // The rule decides who a course will call complete, and it belongs to the course rather than to
+    // a workspace, so the chain row is keyed to the course. The whole rule is on both sides: a rule
+    // is four numbers that only mean something together, and a version beside half of them is a
+    // question nobody can answer later.
+    appendAuditEvent(db, {
+      scope: 'content',
+      scopeKey: String(courseId),
+      workspaceId: null,
+      actor: actor.id,
+      action: 'course.completion_rule.changed',
+      target: String(courseId),
+      targetTitle: course.title,
+      oldValue: before,
+      newValue: { version, ...input },
     })
     return version
   }).immediate
@@ -214,6 +243,7 @@ export function runAudit(
         .where(
           and(
             eq(lessonProgress.userId, actor.id),
+            inCurriculumWorkspace(lessonProgress.workspaceId, courseWorkspaceId(courseId, db)),
             inArray(
               lessonProgress.lessonId,
               lessonRows.map((l) => l.id),
@@ -226,7 +256,12 @@ export function runAudit(
   const stages = db
     .select()
     .from(courseProjectStages)
-    .where(eq(courseProjectStages.courseId, courseId))
+    .where(
+      and(
+        eq(courseProjectStages.courseId, courseId),
+        inCurriculumWorkspace(courseProjectStages.workspaceId, courseWorkspaceId(courseId, db)),
+      ),
+    )
     .all()
   // Scoped to the runner, like the completed lessons above: the audit is a statement about one
   // learner, and course-wide attempts beside actor-scoped progress would let one learner's pass
@@ -242,6 +277,7 @@ export function runAudit(
         eq(courseExamAttempts.courseId, courseId),
         eq(courseExamAttempts.learnerId, actor.id),
         isNull(courseExamAttempts.deletedAt),
+        inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
       ),
     )
     .all()

@@ -1,6 +1,13 @@
 export const ar: Record<string, string> = {
   'planner.day.coveragePace': 'وتيرة التغطية',
   'planner.day.target': 'الهدف اليومي',
+  'planner.day.targetRest': 'يوم راحة: لا شيء مخطط ولا شيء مستحق.',
+  'planner.day.targetTitle': 'اليوم: {total} دقيقة من {capacity}',
+  'planner.day.targetLessons': 'الدروس {minutes} دقيقة',
+  'planner.day.targetReview': 'المراجعة {minutes} دقيقة',
+  'planner.day.targetReviewFills': 'المراجعات تملأ {minutes} دقيقة اليوم، لذا الدروس متوقفة.',
+  'planner.day.targetTrimmed': 'قُصّرت الدروس لتناسب {minutes} دقيقة يوميًا.',
+  'planner.day.targetAria': '{lessons} دروس، {review} مراجعة',
   'planner.day.energyTitle': 'ملاءمة الطاقة',
   'planner.day.energyDefault': 'منحنى افتراضي. هو افتراض منّا، وليس قراءة لك.',
   'planner.day.energyFitted': 'مضبوط على آخر {sessions} جلسة قيّمتها.',
@@ -13,7 +20,7 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا حاجة إلى تقييم جلسات أخرى.} one {قيّم جلسة أخرى واحدة ليبدأ المنحنى بضبط نفسه.} two {قيّم جلستين أخريين ليبدأ المنحنى بضبط نفسه.} few {قيّم # جلسات أخرى ليبدأ المنحنى بضبط نفسه.} many {قيّم # جلسة أخرى ليبدأ المنحنى بضبط نفسه.} other {قيّم # جلسة أخرى ليبدأ المنحنى بضبط نفسه.}}',
   'planner.day.energyPeak': 'أعلى تركيز حوالي {time}',
   'planner.day.energyDip': 'أدنى تركيز حوالي {time}',
-  'planner.day.energyChanged': 'الساعة {hour}:00 تحركت {delta} نقطة، من {ratings} تقييمًا',
+  'planner.day.energyChanged': 'الساعة {hour}:00 تحركت {delta} نقطة، من {ratings, plural, zero {لا تقييم} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}',
   'planner.day.energyUnplaced':
     '{count, plural, zero {لا عناصر بلا مكان في الدقائق الحرة اليوم} one {عنصر واحد لم يجد مكانًا في الدقائق الحرة اليوم} two {عنصران لم يجدا مكانًا في الدقائق الحرة اليوم} few {# عناصر لم تجد مكانًا في الدقائق الحرة اليوم} many {# عنصرًا لم تجد مكانًا في الدقائق الحرة اليوم} other {# عنصر لم تجد مكانًا في الدقائق الحرة اليوم}}',
   'planner.day.closeTitle': 'إغلاق اليوم',
@@ -39,7 +46,8 @@ export const ar: Record<string, string> = {
   'planner.day.guardStart': 'ابدأ على أي حال',
   'planner.day.guardTomorrow': 'جدولها للغد',
   'planner.day.guardOff': 'أوقف التنبيه',
-  'planner.day.guardMoved': 'انتقلت إلى الغد في {time}. وأُغلق الليل. وتبقى هناك حتى يُعاد توليد الخطة لهذا النطاق.',
+  'planner.day.guardMoved':
+    'انتقلت إلى الغد في {time}. وأُغلق الليل. وتبقى هناك حتى يُعاد توليد الخطة لهذا النطاق.',
   'planner.day.guardNoRoom': 'لا وقت فراغ غدًا يتّسع لها، فلم تنتقل.',
   'planner.day.conflictBanner':
     '{count, plural, zero {لا كتل انتقلت بعيدًا عن وقت مشغول} one {كتلة واحدة انتقلت بعيدًا عن وقت مشغول} two {كتلتان انتقلتا بعيدًا عن وقت مشغول} few {# كتل انتقلت بعيدًا عن وقت مشغول} many {# كتلة انتقلت بعيدًا عن وقت مشغول} other {# كتلة انتقلت بعيدًا عن وقت مشغول}}',

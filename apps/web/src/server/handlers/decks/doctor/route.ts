@@ -12,9 +12,15 @@ import { db } from '@learning-hub/db/client'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/db/sync'
 import { withTransaction } from '@learning-hub/db/transaction'
-import { readJson, readQuery, withRoute } from '@/lib/api'
+import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireDeckInCallerScope } from '@/server/deck-scope'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.create', 'content.read'],
+} as const
 
 const QuerySchema = z.object({
   deckId: z.coerce.number().int().positive(),
@@ -54,7 +60,7 @@ const BodySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const { deckId } = readQuery(req, QuerySchema)
-  requireDeckInWorkspace(deckId, principal.workspaceId)
+  requireDeckInCallerScope(deckId, principal)
 
   const [deck] = await db
     .select({
@@ -115,7 +121,22 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, BodySchema)
-  requireDeckInWorkspace(body.deckId, principal.workspaceId)
+  requireDeckInCallerScope(body.deckId, principal)
+  // A rename action carries a `deckId` of its own - it is what the diagnosis reports and what the
+  // core's `actionToOp` reads - and this route applies the rename to `body.deckId`. When the two
+  // disagree the request is answered rather than resolved: the rename used to land on the body's
+  // deck while the response reported it applied, so a client asking to rename deck B got deck A
+  // renamed and a success line.
+  const renameElsewhere = body.actions.find(
+    (action) => action.kind === 'rename-deck' && action.deckId !== body.deckId,
+  )
+  if (renameElsewhere)
+    throw new ApiError(
+      400,
+      'A rename action must name the deck it is applied to',
+      undefined,
+      'rename_deck_mismatch',
+    )
 
   const [deck] = await db.select().from(decks).where(eq(decks.id, body.deckId)).limit(1)
 

@@ -19,12 +19,21 @@
  *   These two conventions differ today; unifying them is a deliberate,
  *   separately-tested behavior change — never a side effect of refactoring.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import { applyReviewToMastery } from '@learning-hub/core/curriculum/pedagogy'
 import { eloUpdate } from '@learning-hub/core/elo'
+import { inCurriculumWorkspace } from './repos/curriculum-scope'
 import { mastery, eloEvents } from './schema'
 import type { Transaction } from './transaction'
 
+/**
+ * The ONE write path for `mastery` rows (#7072).
+ *
+ * `mastery.learner_id` and `revlog.actor_id` (migration 774, #6794) name the same identity: the
+ * person who sat the review or the exam. They are spelled differently because each row says
+ * something different about them - mastery is what a person knows, revlog is who acted - and a reader
+ * that joins the two is joining one person, not two.
+ */
 export interface SkillResponseInput {
   /** Target skill (mastery.skill_id FK). */
   skillId: number
@@ -40,6 +49,21 @@ export interface SkillResponseInput {
   learnerAttempts?: number
   /** Wall-clock ms for the elo_events row; defaults to schema now(). */
   atMs?: number
+  /**
+   * The workspace the mastery row belongs to (#7072, #7073).
+   *
+   * Omitted, the row keeps the install's own scope: `mastery.workspace_id` stays null, which is what
+   * every row written before the column existed carries, and what `inCurriculumWorkspace` reads as
+   * the install's curriculum. A caller that knows the workspace has to say so, or the row it grades
+   * is invisible to every scoped read of the same table.
+   */
+  workspaceId?: string | null
+  /**
+   * Whose mastery this row is (#7072). Omitted or null, the row is the blended one that predates the
+   * learner column: one value for the whole install, or for the workspace once it has one. A caller
+   * that knows the learner has to say so, or the row it grades belongs to nobody in particular.
+   */
+  learnerId?: string | null
 }
 
 export interface SkillResponseResult {
@@ -60,7 +84,27 @@ export function applySkillResponse(
   tx: Transaction,
   input: SkillResponseInput,
 ): SkillResponseResult {
-  const row = tx.select().from(mastery).where(eq(mastery.skillId, input.skillId)).limit(1).get()
+  // A select on `skill_id` alone finds whichever workspace wrote first and then updates that row
+  // (#7072). When the caller names a workspace the row is that workspace's row - the key that makes
+  // two rows possible is `mastery_skill_install_uq` / `mastery_skill_scope_uq` (migration 774).
+  const scope =
+    input.workspaceId === undefined
+      ? undefined
+      : inCurriculumWorkspace(mastery.workspaceId, input.workspaceId)
+  // The learner is part of the key now (#7072): a row that names one is that person's, and a row
+  // that names none is the blended value that predates the column. Reading without this filter
+  // finds whichever row was written first, which is the defect the column exists to end.
+  const owner = input.learnerId ? eq(mastery.learnerId, input.learnerId) : isNull(mastery.learnerId)
+  const row = tx
+    .select()
+    .from(mastery)
+    .where(
+      scope
+        ? and(eq(mastery.skillId, input.skillId), owner, scope)
+        : and(eq(mastery.skillId, input.skillId), owner),
+    )
+    .limit(1)
+    .get()
 
   const before = row ?? { pKnown: 0.1, attempts: 0, correct: 0 }
   const after = applyReviewToMastery(before, input.correct)
@@ -98,6 +142,8 @@ export function applySkillResponse(
         correct: after.correct,
         elo: eloCalc.ratingAfter,
         ...(nowIso !== undefined ? { updatedAt: nowIso } : {}),
+        ...(input.workspaceId !== undefined ? { workspaceId: input.workspaceId } : {}),
+        ...(input.learnerId ? { learnerId: input.learnerId } : {}),
       })
       .onConflictDoNothing()
       .run()

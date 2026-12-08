@@ -93,7 +93,14 @@ import { type Grade } from '@learning-hub/core/types'
 import { previewGrades } from '@learning-hub/core/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { worldUserId } from '@/server/handlers/world/owner'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const DAY_MS = 86_400_000
 
@@ -199,7 +206,7 @@ export const GET = withRoute(async function GET(req: Request) {
         limit,
         config: applyArenaModifier(
           modifier,
-          guardianConfig(guardianForRun(getArenaStats().runs), ARENA_DEFAULTS),
+          guardianConfig(guardianForRun(getArenaStats({ userId: ownerId }).runs), ARENA_DEFAULTS),
         ),
         guardian: null,
         drillEmpty: true,
@@ -298,7 +305,7 @@ export const GET = withRoute(async function GET(req: Request) {
 
   // The guardian rotates deterministically over the player's run count, so
   // the client and the settlement recompute always agree on the tuning.
-  const runNumber = getArenaStats().runs
+  const runNumber = getArenaStats({ userId: ownerId }).runs
   const archetype = guardianForRun(runNumber)
   const boss = cardsWithPreviews.length >= BOSS_CHALLENGE_THRESHOLD
   const tunedConfig = applyArenaModifier(modifier, guardianConfig(archetype, ARENA_DEFAULTS))
@@ -497,7 +504,10 @@ export const POST = withRoute(async (req: Request) => {
 
       // Achievements derive from the run row, so they evaluate inside the
       // same transaction — and can only ever unlock once per run.
-      const achievements = evaluateAndUnlockAchievements({ db: tx }).newlyUnlocked
+      const achievements = evaluateAndUnlockAchievements({
+        db: tx,
+        workspaceId: writeScope(principal).workspaceId,
+      }).newlyUnlocked
 
       // Per-card schedule recap: what FSRS actually did with each graded
       // card — the results screen renders this so the player sees the real

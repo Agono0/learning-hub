@@ -108,13 +108,16 @@ describe('exam anchors', () => {
       .values({ title: 'Midterm', date: '2026-11-20', courseId: 3 })
       .returning()
       .get()
-    expect(listReadinessExams().map((e) => e.title)).toEqual(['Midterm', 'Final'])
+    expect(listReadinessExams({ workspaceId: null }).map((e) => e.title)).toEqual([
+      'Midterm',
+      'Final',
+    ])
     expect(getReadinessExam(early.id)).toMatchObject({ title: 'Midterm', courseId: 3 })
     expect(getReadinessExam(late.id)!.date).toBe('2026-12-20')
     expect(getReadinessExam(9999)).toBeNull()
   })
 
   it('returns an empty list when there are no anchors', () => {
-    expect(listReadinessExams()).toEqual([])
+    expect(listReadinessExams({ workspaceId: null })).toEqual([])
   })
 })

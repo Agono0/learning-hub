@@ -88,8 +88,10 @@ body read, `sanitizeText`, `sanitizeCrashReport`, `redactUrlCredentials`, `compu
 - `apps/web/src/server/route-timing.ts` — a 100-entry ring of slow (>=750ms) and failed routes,
   scrubbed paths, `console.warn` on each, `slowRoutes()` to read it. Per-process, lost on restart,
   and its own header says it "is not a metrics system".
-- `apps/web/instrumentation.ts` — `register()` for the Node runtime, currently used to start the
-  deletion sweep.
+- `apps/web/src/instrumentation.ts` — `register()` for the Node runtime; the Node half
+  (`instrumentation-node.ts`) registers the pinned transports, installs process crash capture and
+  starts the ticks the web host owns. A root-level `apps/web/instrumentation.ts` used to sit beside
+  it, and Next never loaded it once the app had a `src` directory.
 - `apps/server/src/index.ts` — the headless REST server (native http, no framework), its own
   `dispatch`, its own guard.
 - **No logging framework, no metrics counters, no traces.** `console.*` appears in 38 files under
@@ -254,7 +256,7 @@ captures by itself.
 | Point | Where | Why there |
 | --- | --- | --- |
 | every API handler | `apps/web/src/lib/api.ts:351` (`withRoute` catch) | this is the only place 1,084 handlers' errors pass through before becoming a JSON 500 |
-| process | `apps/web/instrumentation.ts` (`register()`) | uncaught exceptions and unhandled rejections outside any request |
+| process | `apps/web/src/instrumentation-node.ts` (`registerNodeRuntime()`, from `src/instrumentation.ts`) | uncaught exceptions and unhandled rejections outside any request |
 | headless server | `apps/server/src/index.ts` (`dispatch`) | the REST server's own 500s |
 | worker sink | `apps/worker/src/telemetry.ts` | already receives the seam's payload; it becomes the forwarder |
 

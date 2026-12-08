@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import type { NextConfig } from 'next'
-import { EMBED_PROVIDERS, type EmbedProvider } from '@learning-hub/core/embeds/hosts'
+import { EMBED_FRAME_SRC_DIRECTIVE } from '@learning-hub/core/blocks/embeds'
 
 /**
  * App version baked into the bundle for Settings > Updates (O1-14). Read from
@@ -131,38 +131,22 @@ const browserAliases: Record<string, { browser: string }> = {
 }
 
 /**
- * The `frame-src` the app sends: `'self'` plus one origin per embed provider host, read from the
- * same EMBED_PROVIDERS list `decideEmbed` uses. One source for both, so a provider cannot be
- * frameable in the editor and blocked by the header, or the reverse.
- *
- * A `*.host` pattern stays a wildcard: CSP matches subdomains for it but NOT the bare host, which is
- * why every provider lists both. Pure and exported so a test can read the exact string the server
- * would emit, since `next build` cannot run on these boxes.
- */
-export function frameSrcDirective(providers: readonly EmbedProvider[] = EMBED_PROVIDERS): string {
-  const origins: string[] = []
-  for (const provider of providers) {
-    for (const host of provider.hosts) {
-      const origin = `https://${host}`
-      if (!origins.includes(origin)) origins.push(origin)
-    }
-  }
-  return ["'self'", ...origins].join(' ')
-}
-
-/**
  * Response headers for the Node web target (`next build`; a static export has no
  * server to send them). The CSP here is frame-ancestors and frame-src ONLY, so it
  * blocks clickjacking and restricts what the app may frame without restricting
  * scripts, styles or connections: the app's inline hydration scripts, sqlite-wasm
  * workers and user-chosen AI endpoints are untouched.
+ *
+ * The `frame-src` is `EMBED_FRAME_SRC_DIRECTIVE`, built in core from the same provider list
+ * `decideEmbed` reads, so the header and the assertion on it are one string instead of two
+ * derivations that can drift.
  */
 export const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
   {
     key: 'Content-Security-Policy',
-    value: `frame-ancestors 'none'; frame-src ${frameSrcDirective()}`,
+    value: `frame-ancestors 'none'; ${EMBED_FRAME_SRC_DIRECTIVE}`,
   },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'geolocation=(), payment=(), usb=()' },
@@ -197,6 +181,10 @@ const legacyRouteRedirects = [
     destination: '/community/raid/detail?id=:id',
     permanent: false,
   },
+  // The private vault is the secrets page now. The old path is kept here on purpose: every
+  // bookmark, exported link and note that names /private-vault has to keep working, and a later
+  // sweep that deletes this entry breaks them silently.
+  { source: '/private-vault', destination: '/secrets', permanent: false },
 ]
 
 const nextConfig: NextConfig = {

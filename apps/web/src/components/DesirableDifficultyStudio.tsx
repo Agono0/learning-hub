@@ -518,7 +518,7 @@ export function DesirableDifficultyStudio({
                     <span className="text-10 text-tertiary block">
                       {t('s4m.desirabledifficulty.11')}
                     </span>
-                    <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
+                    <span className="font-mono font-bold text-status-success-text">
                       +{sessionState.lastTelemetry.storageDelta} SS
                     </span>
                   </div>
@@ -625,12 +625,12 @@ export function DesirableDifficultyStudio({
                   <div className="absolute inset-y-0 start-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
 
                   {/* Quadrant Backdrops */}
-                  <div className="absolute top-2 start-3 text-9 font-semibold text-status-success-text/70 dark:text-status-success-text/70">
+                  <div className="absolute top-2 start-3 text-9 font-semibold text-status-success-text/70">
                     {t('s4m.desirabledifficulty.23')}
                     <br />
                     {t('s4q.dd.q1')}
                   </div>
-                  <div className="absolute top-2 end-3 text-end text-9 font-semibold text-status-info-text/70 dark:text-status-info-text/70">
+                  <div className="absolute top-2 end-3 text-end text-9 font-semibold text-status-info-text/70">
                     {t('s4m.desirabledifficulty.24')}
                     <br />
                     {t('s4q.dd.q2')}
@@ -640,7 +640,7 @@ export function DesirableDifficultyStudio({
                     <br />
                     {t('s4q.dd.q3')}
                   </div>
-                  <div className="absolute bottom-4 end-3 text-end text-9 font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
+                  <div className="absolute bottom-4 end-3 text-end text-9 font-semibold text-status-warning-text/70">
                     {t('s4m.desirabledifficulty.26')}
                     <br />
                     {t('s4q.dd.q4')}
@@ -664,7 +664,7 @@ export function DesirableDifficultyStudio({
                         role="button"
                         tabIndex={0}
                         key={id}
-                        aria-label={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
+                        aria-label={`${item.title} (SS: ${mem.storageStrength}, RS: ${formatAppPercent(decayedRS)})`}
                         className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out"
                         style={{
                           left: `${Math.max(6, Math.min(94, decayedRS * 100))}%`,
@@ -676,7 +676,7 @@ export function DesirableDifficultyStudio({
                           e.preventDefault()
                           handleChallengeSelect(id)
                         }}
-                        title={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
+                        title={`${item.title} (SS: ${mem.storageStrength}, RS: ${formatAppPercent(decayedRS)})`}
                       >
                         <div className="group relative flex items-center justify-center">
                           <span
@@ -728,9 +728,9 @@ export function DesirableDifficultyStudio({
                 <p className="text-11 text-tertiary mt-1">
                   {t('s4m.desirabledifficulty.33')} <em>{t('s4m.desirabledifficulty.34')}</em>{' '}
                   {t('s4m.desirabledifficulty.35')} <em>{t('s4m.desirabledifficulty.36')}</em>{' '}
-                  remains durable. This decay creates the{' '}
-                  <strong>{t('s4m.desirabledifficulty.37')}</strong> opportunity for high-yield
-                  retrieval practice!
+                  {t('s4m.desirabledifficulty.remainsDurable')}{' '}
+                  <strong>{t('s4m.desirabledifficulty.37')}</strong>{' '}
+                  {t('s4m.desirabledifficulty.opportunity')}
                 </p>
               </div>
             </Panel>
@@ -753,7 +753,7 @@ export function DesirableDifficultyStudio({
                 </div>
 
                 <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2.5">
-                  <div className="font-mono font-semibold text-status-success-text dark:text-status-success-text text-11">
+                  <div className="font-mono font-semibold text-status-success-text text-11">
                     {t('s4m.desirabledifficulty.41')}
                   </div>
                   <div className="text-10 text-tertiary mt-1">
@@ -811,7 +811,7 @@ export function DesirableDifficultyStudio({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-tertiary">{t('s4m.desirabledifficulty.49')}</span>
-                    <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
+                    <span className="font-mono font-bold text-status-success-text">
                       +{currentMemory.projectedStorageDelta} SS
                     </span>
                   </div>
@@ -907,10 +907,10 @@ export function DesirableDifficultyStudio({
                 {/* Generative Retrieval (ST) */}
                 <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
+                    <span className="font-semibold text-status-success-text flex items-center gap-1.5">
                       <Sparkles className="h-4 w-4" /> {t('s4m.desirabledifficulty.54')}
                     </span>
-                    <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
+                    <span className="font-mono font-bold text-status-success-text">
                       {crucibleIntervalDays < 0.1
                         ? '76%'
                         : crucibleIntervalDays <= 2
@@ -1018,7 +1018,7 @@ export function DesirableDifficultyStudio({
             </div>
 
             {copyStatus && (
-              <div className="mt-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2 text-xs font-semibold text-status-success-text dark:text-status-success-text">
+              <div className="mt-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2 text-xs font-semibold text-status-success-text">
                 {copyStatus}
               </div>
             )}
@@ -1055,8 +1055,9 @@ export function DesirableDifficultyStudio({
                         <Badge tone="violet">
                           Tier {card.metadata.tier.replace('_', ' ').toUpperCase()}
                         </Badge>
-                        <span className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text">
-                          Initial S: {card.suggestedInitialStability}d
+                        <span className="font-mono text-xs font-bold text-status-success-text">
+                          {t('s4m.desirabledifficulty.initialStability')}{' '}
+                          {card.suggestedInitialStability}d
                         </span>
                       </div>
 

@@ -20,7 +20,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { Trash2, Upload } from 'lucide-react'
-import { fallbackMixerForPackRemoval, packStorageSummary, type InstalledPackRecord } from '@learning-hub/core/audio/packs'
+import {
+  fallbackMixerForPackRemoval,
+  packStorageSummary,
+  type InstalledPackRecord,
+} from '@learning-hub/core/audio/packs'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { type PackImportReport } from '@learning-hub/core/audio/pack-import'
 import { type Scene } from '@learning-hub/core/ambient/scene'
@@ -284,7 +288,7 @@ export default function StorageSettingsPage() {
         <div
           className={`panel space-y-1 p-4 text-sm ${
             report.ok
-              ? 'border-green-300 dark:border-green-800'
+              ? 'border-status-success-text'
               : 'border-rose-300 dark:border-rose-800'
           }`}
           role="status"
@@ -303,7 +307,7 @@ export default function StorageSettingsPage() {
             </>
           ) : (
             <>
-              <p role="alert" className="font-medium text-rose-600 dark:text-rose-400">
+              <p role="alert" className="font-medium text-danger-text">
                 {t('settings.packs.importFailed')}
               </p>
               <ul className="list-disc ps-5 text-xs text-tertiary">
@@ -378,8 +382,9 @@ export default function StorageSettingsPage() {
       )}
 
       {confirmRemove && (
-        <div
-          className="panel space-y-3 border-rose-300 p-4 dark:border-rose-800"
+        <GlassPanel
+          radius={18}
+          className="space-y-3 border-rose-300 p-4 dark:border-rose-800"
           role="alertdialog"
           aria-label={t('settings.packs.remove')}
         >
@@ -408,7 +413,7 @@ export default function StorageSettingsPage() {
               {t('settings.packs.cancel')}
             </button>
           </div>
-        </div>
+        </GlassPanel>
       )}
 
       <p className="text-xs text-tertiary">

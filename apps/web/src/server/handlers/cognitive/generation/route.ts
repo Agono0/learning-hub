@@ -5,11 +5,21 @@
  * POST → Create a tiered ladder or evaluate a learner's generation trial.
  */
 import { z } from 'zod'
-import { createGenerationLadder, evaluateGenerationTrial, generationTrialInputSchema } from '@learning-hub/core/generation'
+import {
+  createGenerationLadder,
+  evaluateGenerationTrial,
+  generationTrialInputSchema,
+} from '@learning-hub/core/generation'
 import { generationTierEnum } from '@learning-hub/core/generation/shared'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { INVALID_BODY_MESSAGE } from '@learning-hub/core/platform-server/http'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.read', 'study.state'],
+} as const
 
 const createLadderInputSchema = z.object({
   concept: z.string().min(1),

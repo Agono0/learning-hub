@@ -19,6 +19,12 @@ type Translate = (key: string, params?: Record<string, string | number>) => stri
 export interface CardTimelinePayload {
   cardId: number
   front: string
+  /**
+   * The picture an occlusion card's front is, or null (#7690). The timeline draws no front of its
+   * own, so nothing here renders it yet; it is on the payload because the route answers the card's
+   * front the same way the nemesis list does.
+   */
+  imageId: number | null
   attempts: Array<{
     run: number
     attempt: number

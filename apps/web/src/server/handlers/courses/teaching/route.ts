@@ -34,13 +34,12 @@ import {
 } from '@learning-hub/db/repos/teaching-systems'
 import { readJson, withRoute } from '@/lib/api'
 import { authorityRefusal } from '@/server/authority'
+import { isCourseStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
+import { requireCourseStanding } from '@/server/course-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = {
-  visibility: 'workspace' as const,
-  capability: 'courses.staff',
-}
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const patchSchema = z.record(z.string(), z.unknown())
 
@@ -102,16 +101,29 @@ export const GET = withRoute(async (req: Request) => {
     if (hasDeck) return Response.json({ ok: true, courseId: null, resolved: null })
     return Response.json({ ok: false, error: 'pass courseId or deckId' }, { status: 400 })
   }
+  // The course's teaching system and its overrides are course content, and the id came from the
+  // request: a course the caller is not on answers the same refusal as any other course read
+  // (#7089). A deck id resolves to its course first, so naming a deck reaches the same guard.
+  requireCourseStanding(actor, courseId)
   const state = view(courseId, actor.actorId)
   return Response.json({
     ok: true,
     courseId,
     ...state,
-    // Changing the course's system is the course staff capability, derived from the principal.
-    canManage: actor.role === 'publisher',
+    // Changing the course's system is course staff work on THIS course (#7580): the install owner,
+    // a teacher on its roster, or a live staff grant on it.
+    canManage: isCourseStaff(actor, courseId),
     systems: TEACHING_SYSTEMS,
     rejected: REJECTED_APPROACHES,
-    profiles: TEACHING_PROFILES,
+    // The profiles' cited reasoning (`mechanisms`, `notYet`) stays in core as the note for
+    // whoever gives the panel something to teach with. It used to cross the wire here to a client
+    // that declared it and never rendered it (#5937); the payload carries only what the panel paints.
+    profiles: TEACHING_PROFILES.map(({ id, label, blurb, teaching }) => ({
+      id,
+      label,
+      blurb,
+      teaching,
+    })),
     default: DEFAULT_TEACHING_CONFIG,
   })
 })
@@ -119,7 +131,12 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
-  const staff = actor.role === 'publisher'
+  // Every action here names one course, so every action asks the same question first: is this the
+  // caller's course (#7089). The adaptation row is the caller's own, and it still belongs to a
+  // course they are on.
+  requireCourseStanding(actor, body.courseId)
+  // #7580: the question is this course, not whether the capability is held somewhere.
+  const staff = isCourseStaff(actor, body.courseId)
 
   if (body.action === 'course') {
     if (!staff) return authorityRefusal('Changing how this course teaches')

@@ -19,19 +19,48 @@ import { z, ZodError } from 'zod'
 // whole 2.6 MB catalog (ar + every Arabic lane) in the worker's boot payload. It moved to
 // `src/server/register-catalogs.ts`, which the Node server loads from `instrumentation.ts`; the
 // worker loads the same chunk on demand instead (see hub/worker.ts).
+import { redactText, redactValue } from '@learning-hub/core/permissions/redact'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   TZ_OFFSET_DEFAULT,
+  TZ_OFFSET_MAX,
+  TZ_OFFSET_MIN,
   tzOffsetQueryValueSchema,
-  tzOffsetValueSchema,
+  validateUtcOffsetQueryText,
 } from '@learning-hub/core/platform-api-envelope'
-import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invites'
+import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invite-errors'
 import {
   EmailTakenError,
   HandleTakenError,
   MergeRefusedError,
-} from '@learning-hub/db/repos/principals'
-import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-service'
+} from '@learning-hub/db/repos/principal-errors'
+import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-errors'
+import { RepoError, repoErrorStatus } from '@learning-hub/db/repo-error'
+import { PageError } from '@learning-hub/core/pages/index'
+import { SiteError } from '@learning-hub/core/sites'
+import { HistoryError } from '@learning-hub/core/history/index'
+import { WebhookError } from '@learning-hub/core/webhooks'
+import { ApiKeyError } from '@learning-hub/core/publicapi'
+import { AdminExportError } from '@learning-hub/core/admin-export'
+import { MindmapImportError } from '@learning-hub/db/repos/visual'
+import { DatabaseError } from '@learning-hub/core/databases/index'
+import { TaskDomainError } from '@learning-hub/core/tasks/shared'
+import { BlockOpError } from '@learning-hub/core/blocks/tree'
+import { BlockLimitError } from '@learning-hub/db/repos/blocks'
+import { TemplateStoreError } from '@learning-hub/db/repos/template-builder'
+import { TemplateUpdateError } from '@learning-hub/db/repos/template-updates'
+import { PresetError } from '@learning-hub/db/repos/graph-presets'
+import { MarketplaceGateError, MarketplaceStateError } from '@learning-hub/db/repos/marketplace'
+import { DesignConflictError, DesignLimitError } from '@learning-hub/db/repos/designs'
+import { ContextLimitError, ContextValidationError } from '@learning-hub/db/repos/context-variability'
+import { InterferenceLimitError, InterferenceValidationError } from '@learning-hub/db/repos/interference'
+import { PackConflictError } from '@learning-hub/db/repos/template-packs'
+import { LayoutConflictError } from '@learning-hub/db/repos/designer-layouts'
+import { ReportConflictError } from '@learning-hub/db/repos/marketplace-trust'
+import { CanvasViewError } from '@learning-hub/db/repos/canvas-views'
+import { AccessRefusal } from '@learning-hub/db/repos/access-grants'
+import { UndoConflictError } from '@learning-hub/db/repos/fsrs'
+import { ItemNotPurchasableError } from '@learning-hub/db/repos/world'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -41,6 +70,7 @@ import {
   INVALID_JSON_MESSAGE,
   INVALID_QUERY_CODE,
   INVALID_QUERY_MESSAGE,
+  JsonBodySchema,
 } from '@learning-hub/core/platform-server/http'
 import { wasCapabilityChecked } from './key-scope-mark'
 
@@ -50,7 +80,13 @@ import { wasCapabilityChecked } from './key-scope-mark'
  * (negative east of UTC, e.g. -120 for UTC+2). Optional in bodies with 0 =
  * the UTC default; day-bucketing routes pass it straight to `dayKey`.
  */
-export const tzOffsetSchema = tzOffsetValueSchema.optional().default(TZ_OFFSET_DEFAULT)
+export const tzOffsetSchema = z
+  .number()
+  .int()
+  .min(TZ_OFFSET_MIN)
+  .max(TZ_OFFSET_MAX)
+  .optional()
+  .default(TZ_OFFSET_DEFAULT)
 
 /**
  * Read `tzOffset` from the query string of a GET request (same semantics as
@@ -62,6 +98,27 @@ export function tzOffsetFromQuery(req: Request, param = 'tzOffset'): number {
   if (raw === null || raw === '') return 0
   const parsed = tzOffsetQueryValueSchema.safeParse(raw)
   return parsed.success ? parsed.data : 0
+}
+
+/**
+ * Read an east-positive offset (`UTC_OFFSET_MIN..MAX`) from the query string, or `undefined` when
+ * the parameter is absent - the caller decides what no offset means for it. The value is narrowed
+ * by the core validator rather than by a schema field, so the window and the decimal-digits rule
+ * stay in one module (#6934).
+ */
+export function utcOffsetFromQuery(req: Request, param = 'tz'): number | undefined {
+  const raw = new URL(req.url).searchParams.get(param)
+  if (raw === null) return undefined
+  const result = validateUtcOffsetQueryText(raw)
+  if ('issues' in result) {
+    throw new ApiError(
+      400,
+      INVALID_QUERY_MESSAGE,
+      result.issues.map((issue) => ({ path: issue.path.map(String).join('.'), message: issue.message })),
+      INVALID_QUERY_CODE,
+    )
+  }
+  return result.data
 }
 
 /**
@@ -87,6 +144,36 @@ export function aiErrorResponse(err: unknown): Response {
     { ok: false, error: 'AI request failed', detail: err instanceof Error ? err.name : 'unknown' },
     { status: 502 },
   )
+}
+
+/**
+ * The status and code of a refusal class the table names, or null (#6601).
+ *
+ * Each of these carries a machine `code` its own handlers already turn into a status; the table
+ * holds the same answers so a route that never wrote a map cannot answer 500 for a refusal. A code
+ * the table does not name returns null and the caller's 500 path keeps it - `invalid` and `cycle`
+ * are left out on purpose because two classes mean different things by them.
+ */
+function codedRefusal(err: unknown): { status: number; code: string } | null {
+  if (
+    !(
+      err instanceof SiteError ||
+      err instanceof HistoryError ||
+      err instanceof WebhookError ||
+      err instanceof ApiKeyError ||
+      err instanceof AdminExportError ||
+      err instanceof MindmapImportError ||
+      err instanceof DatabaseError ||
+      err instanceof TaskDomainError ||
+      err instanceof BlockOpError ||
+      err instanceof BlockLimitError ||
+      err instanceof TemplateStoreError ||
+      err instanceof TemplateUpdateError
+    )
+  )
+    return null
+  const status = repoErrorStatus(err.code)
+  return status === null ? null : { status, code: err.code }
 }
 
 /**
@@ -183,19 +270,7 @@ function holdKeyToItsWorkspace(req: Request, input: unknown): void {
  * Throws ApiError(400) with flattened issues as `detail` on a malformed or invalid body, and
  * ApiError(413) when the body is over `maxBytes` (default {@link DEFAULT_JSON_BODY_BYTES}).
  */
-/**
- * The only part of a schema `readJson` uses. A zod schema satisfies it structurally, and so does a
- * hand-written validator that returns `{ data }` or `{ issues }` - so a body schema can stop being
- * zod without the caller changing.
- */
-export interface JsonBodySchema<T> {
-  safeParse(raw: unknown):
-    | { success: true; data: T }
-    | {
-        success: false
-        error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] }
-      }
-}
+export type { JsonBodySchema }
 
 export async function readJson<T>(
   req: Request,
@@ -254,7 +329,16 @@ export function readQuery<T>(req: Request, schema: z.ZodType<T>): T {
   return parsed.data
 }
 
-/** JSON error response with a consistent `{ error, detail?, code? }` shape. */
+/**
+ * JSON error response with a consistent `{ error, detail?, code? }` shape.
+ *
+ * The message and the detail are redacted here, once, for the same reason
+ * `server/handlers/errors.ts` redacts: a caught error's message is written by whatever threw it - a
+ * driver, a fetch, a parser - and can carry a token, a session id or a passphrase to the client
+ * (PRM-078 rule 2). Doing it in the helper rather than at 51 call sites means a new caller inherits
+ * it, and a caller that already passed `safeMessage(err)` is unaffected because redacting redacted
+ * text changes nothing.
+ */
 export function jsonError(
   status: number,
   message: string,
@@ -263,8 +347,8 @@ export function jsonError(
 ): Response {
   return Response.json(
     {
-      error: message,
-      ...(detail !== undefined ? { detail } : {}),
+      error: redactText(message),
+      ...(detail !== undefined ? { detail: redactValue(detail) } : {}),
       ...(code !== undefined ? { code } : {}),
     },
     { status },
@@ -421,6 +505,79 @@ export function withRoute<C = unknown>(
     } catch (err) {
       if (err instanceof ApiError)
         return finish(jsonError(err.status, err.message, err.detail, err.code))
+      // A repo that names its cause carries the status with it (#6601). The headless server has
+      // answered these from the code since #7886, but this boundary only ever knew classes, so the
+      // same refusal was a 404 there and a 500 in the app and a converted family landed on one
+      // surface. A code the table does not name is a bug in the repo rather than the caller's
+      // mistake, so it falls through to the 500 path below and is logged with everything else.
+      if (err instanceof RepoError) {
+        const status = repoErrorStatus(err.code)
+        if (status !== null) return finish(jsonError(status, err.message, undefined, err.code))
+      }
+      // The page family has carried a code since before #6601 and nothing mapped it, so every page
+      // refusal answered 500 and two handlers worked around it by hand (#7941). Same rule as the
+      // repos: a code the table does not name - `slug_exhausted` today - is a fault, not the
+      // caller's mistake, so it falls through to the 500 path and is logged there.
+      if (err instanceof PageError) {
+        const status = repoErrorStatus(err.code)
+        if (status !== null) return finish(jsonError(status, err.message, undefined, err.code))
+      }
+      // The next coded families (#6601), one check because they share the shape: a class with a
+      // stable `code` and a table entry, whose handlers already map it by hand. The table carries
+      // the answer those handlers give, so this changes only the routes that had no map at all.
+      const coded = codedRefusal(err)
+      if (coded !== null)
+        return finish(
+          jsonError(coded.status, (err as Error).message, undefined, coded.code),
+        )
+      // A graph preset names its refusal in `problem` rather than `code` (#6601). Same rule as the
+      // rest of the table: absent, forbidden, taken and capped answer a status, and a problem the
+      // table does not name keeps the 500 path.
+      if (err instanceof PresetError) {
+        const status = repoErrorStatus(err.problem)
+        if (status !== null) return finish(jsonError(status, err.message, undefined, err.problem))
+      }
+      // Four classes carry their answer without a table (#6601). A marketplace refusal states its own
+      // status; a gate refusal is 422 and a design conflict or limit is 409, which is what the
+      // marketplace and designs handlers already answer. No code goes in the envelope because none of
+      // these classes has one to give.
+      if (err instanceof MarketplaceStateError) return finish(jsonError(err.status, err.message))
+      if (err instanceof MarketplaceGateError) return finish(jsonError(422, err.message))
+      if (err instanceof DesignConflictError || err instanceof DesignLimitError)
+        return finish(jsonError(409, err.message))
+      // Two more pairs whose answer is uniform (#6601): the validation refusal is 400 and the cap is
+      // 409, exactly as the context and interference handlers answer them. Neither carries a machine
+      // code, and one invented here would have no consumer - a screen keys off the message today.
+      if (err instanceof ContextValidationError || err instanceof InterferenceValidationError)
+        return finish(jsonError(400, err.message))
+      if (err instanceof ContextLimitError || err instanceof InterferenceLimitError)
+        return finish(jsonError(409, err.message))
+      // Seven classes that carry their own answer (#6601): a `status` on the error, or a problem whose
+      // status the one handler that maps it already fixes. Each branch copies that handler, including
+      // the words it chooses - an access refusal says only "Not allowed" there, so it says only that
+      // here too, and the reason travels as the code the surface already keys off.
+      if (
+        err instanceof PackConflictError ||
+        err instanceof LayoutConflictError ||
+        err instanceof ReportConflictError
+      )
+        return finish(jsonError(err.status, err.message))
+      if (err instanceof AccessRefusal)
+        return finish(jsonError(err.status, 'Not allowed', undefined, err.reason))
+      if (err instanceof UndoConflictError) return finish(jsonError(409, err.message))
+      if (err instanceof ItemNotPurchasableError)
+        return finish(
+          jsonError(
+            409,
+            'That item cannot be purchased.',
+            { itemId: err.itemId, reason: err.reason },
+            'not_purchasable',
+          ),
+        )
+      if (err instanceof CanvasViewError) {
+        const status = err.problem === 'cap' || err.problem === 'name-taken' ? 409 : 400
+        return finish(jsonError(status, err.message, undefined, err.problem))
+      }
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
       // always did, and the two refusals a members screen has to explain now carry one.

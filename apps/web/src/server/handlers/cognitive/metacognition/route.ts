@@ -32,9 +32,16 @@ import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
 import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 import { isCorrectGrade } from '@learning-hub/core/grades'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['cognitive.metacognition', 'content.read', 'study.state'],
+} as const
 
 const metacognitionInputSchema = z.object({
   trials: z.array(judgmentOfLearningSchema),
@@ -45,11 +52,11 @@ const METACOGNITION_CAPABILITY = 'cognitive.metacognition'
 
 /** GET /api/cognitive/metacognition — real calibration profile from revlog. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   requirePrincipal(req, { capability: METACOGNITION_CAPABILITY })
   // Shared repo query: undone reviews excluded, so every host derives the
   // same trials from the same effective history (packages/db repos/cognitive-trials).
-  const rows = getRevlogTrialRows({ limit: 1000 })
+  const rows = getRevlogTrialRows({ limit: 1000, scope: writeScope(principal) })
 
   const records = toTrialMetacognitiveRecords(rows)
   const profile = evaluateMetacognitiveCalibrationProfile(records)

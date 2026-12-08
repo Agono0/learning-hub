@@ -13,6 +13,8 @@ import { listQuotes } from '@learning-hub/db/repos/quotes'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+
 export const MILESTONE_KINDS = ['level-up', 'streak', 'achievement', 'comeback'] as const
 
 const querySchema = z.object({ kind: z.enum(MILESTONE_KINDS) })

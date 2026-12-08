@@ -32,13 +32,27 @@
  */
 
 import { z } from 'zod'
-import { CALIBRATED_CURIOSITY_MYSTERIES, calculateLoewensteinEpistemicTension, calculateMemoryFacilitationMultiplier, evaluateEpistemicDriveStatus, InformationGapSession, type CuriosityGapMystery, type CuriosityMetrics } from '@learning-hub/core/curiosity/information-gap-engine'
+import {
+  CALIBRATED_CURIOSITY_MYSTERIES,
+  calculateLoewensteinEpistemicTension,
+  calculateMemoryFacilitationMultiplier,
+  evaluateEpistemicDriveStatus,
+  InformationGapSession,
+  type CuriosityGapMystery,
+  type CuriosityMetrics,
+} from '@learning-hub/core/curiosity/information-gap-engine'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 // -----------------------------------------------------------------------------
 // Boundary schemas (zod at every boundary)
 // -----------------------------------------------------------------------------
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const postCuriosityBodySchema = z.discriminatedUnion('action', [
   z.object({

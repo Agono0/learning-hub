@@ -13,12 +13,17 @@ import { z } from 'zod'
 import * as captureIntakeRepo from '@learning-hub/db/repos/capture-intake'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { captureOwnerGuard } from '../../owner-guard'
+
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
 const schema = z.object({ itemId: z.number().int().positive() })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const { itemId } = await readJson(req, schema)
+  const refusal = captureOwnerGuard(principal, itemId)
+  if (refusal !== null) return refusal
   const result = captureIntakeRepo.undoAutoMerge({ itemId })
   if (!result.ok)
     return Response.json({ ok: false, error: result.error }, { status: result.status })

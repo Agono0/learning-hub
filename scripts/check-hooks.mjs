@@ -32,6 +32,16 @@
  *   node scripts/check-hooks.mjs            check (exit 1 on a new violation or a stale entry)
  *   node scripts/check-hooks.mjs --update   rewrite the baseline from this tree
  *
+ * The whole tree is what `check:members` runs and what `--update` writes, and it is the default.
+ * `--changed-since <ref>` reads only the files the landing changed, because both rules are per-file:
+ * a file nobody edited reports the findings it already reported at the base. That is a 121s gate on
+ * the door and 0.03s per changed file, and it is the difference between a landing waiting on hooks
+ * and not. Everything that could make the tree's answer depend on a file the landing did not open -
+ * the baseline, the allowlist, the rules, biome.json, the lockfiles, the gate's own scripts, a
+ * deletion, a baseline entry whose file is gone, or a landing wide enough to hit the cap - falls
+ * back to the whole tree, and says so on the line it prints. `scripts/hooks-rules.mjs` names the
+ * cases; this file only does the git call that feeds them.
+ *
  * What it cannot see, so a pass is not read as more than it is:
  *   - a plain function whose name starts with `use` is a hook to Biome, so a non-React file that
  *     calls a helper named `useSomething()` is reported as a hook called from a non-hook. Seven of the
@@ -49,49 +59,122 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, findingsFrom, regressions, staleEntries } from './hooks-rules.mjs'
+import {
+  describe,
+  entriesForPaths,
+  findingsFrom,
+  regressions,
+  scopeDecision,
+  staleEntries,
+} from './hooks-rules.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'hooks-baseline.json')
 const ALLOWLIST = join(root, 'scripts', 'hooks-allowlist.json')
 const BIN = join(root, 'node_modules', '.bin', 'biome')
 
-/** Run Biome over the tree and return its diagnostics. Biome exits 1 when it has findings, so the
- * exit code is not the result here: the JSON report is. */
-function lintTree() {
+/** Run Biome over the tree, or over `paths` when a landing is being read, and return its
+ * diagnostics. Biome exits 1 when it has findings, so the exit code is not the result here: the JSON
+ * report is. Biome applies biome.json's own include list to paths handed to it on the command line,
+ * so a path the tree run would ignore is ignored here too rather than being linted twice under two
+ * different rules. */
+function lintTree(paths = null) {
   if (!existsSync(BIN)) {
     console.error(
       `hooks: ${BIN} is missing. Run the install (bun install) before this check; it is a step of check:members, which needs the tree's dev dependencies.`,
     )
     process.exit(1)
   }
+  if (paths && paths.length === 0) return []
   const run = spawnSync(
     BIN,
-    ['lint', '.', '--reporter=json', '--max-diagnostics=100000', '--no-errors-on-unmatched'],
+    [
+      'lint',
+      ...(paths ?? ['.']),
+      '--reporter=json',
+      '--max-diagnostics=100000',
+      '--no-errors-on-unmatched',
+    ],
     { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   )
   if (run.error) {
-    console.error(`hooks: could not run ${BIN}: ${run.error.message}`)
-    process.exit(1)
+    console.error(`hooks: could not run ${BIN}: ${run.error.message} - nothing was measured (exit 2)`)
+    process.exit(2)
   }
   const text = run.stdout?.trim()
   if (!text) {
     console.error(
-      `hooks: Biome printed no report (exit ${run.status}). ${run.stderr?.trim() ?? ''}`,
+      `hooks: Biome printed no report (exit ${run.status}). ${run.stderr?.trim() ?? ''} - nothing was measured (exit 2)`,
     )
-    process.exit(1)
+    process.exit(2)
   }
   try {
     return JSON.parse(text).diagnostics ?? []
   } catch {
-    console.error(`hooks: Biome's report was not JSON: ${text.slice(0, 300)}`)
-    process.exit(1)
+    console.error(
+      `hooks: Biome's report was not JSON: ${text.slice(0, 300)} - nothing was measured (exit 2)`,
+    )
+    process.exit(2)
   }
 }
 
-const current = findingsFrom(lintTree())
+/** The paths one `git diff --name-only` names, or null when git could not answer. */
+function gitPaths(args) {
+  const run = spawnSync('git', args, { cwd: root, encoding: 'utf8' })
+  if (run.error || run.status !== 0) return null
+  return (run.stdout ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
+
+const flagValue = (name) => {
+  const index = process.argv.indexOf(name)
+  return index >= 0 ? (process.argv[index + 1] ?? null) : null
+}
+
 const allowlist = requireBaseline(ALLOWLIST, 'allowlist')
 const baseline = requireBaseline(BASELINE, 'baseline')
+
+/**
+ * The files this run reads: the whole tree, or the landing's own. A scope that cannot be established
+ * - no ref given, or git refusing to diff it - is the whole tree, never an empty list: "nothing was
+ * read" and "nothing is wrong" must not print the same line.
+ */
+function scopeForRun() {
+  // `--update` rewrites the baseline from what this run read, so it is whole-tree by definition:
+  // a baseline written from a landing's own files would delete every entry for the rest of the tree.
+  if (process.argv.includes('--update')) {
+    return { scoped: false, reason: 'the whole tree (--update writes the baseline from it)' }
+  }
+  const changedSince = flagValue('--changed-since')
+  if (!changedSince) return { scoped: false, reason: 'the whole tree (no --changed-since given)' }
+  const changed = gitPaths(['diff', '--name-only', '--diff-filter=ACMR', changedSince])
+  const deleted = gitPaths(['diff', '--name-only', '--diff-filter=D', changedSince])
+  // A file a lane has written but not committed is not in the diff, and reading the landing's own
+  // files without it would report ok on a tree that has a violation in a file it never opened. The
+  // door's worktree is a clean checkout and has none; a lane running this by hand does.
+  const untracked = gitPaths(['ls-files', '--others', '--exclude-standard'])
+  if (!changed || !deleted || !untracked) {
+    return { scoped: false, reason: `the whole tree (git could not diff ${changedSince})` }
+  }
+  const decision = scopeDecision({
+    changed: [...new Set([...changed, ...untracked])],
+    deleted,
+    baseline,
+    exists: (path) => existsSync(join(root, path)),
+  })
+  if (!decision.scoped) return decision
+  const paths = [...new Set([...changed, ...untracked])].filter((path) =>
+    existsSync(join(root, path)),
+  )
+  return { ...decision, paths }
+}
+
+const scope = scopeForRun()
+const current = findingsFrom(lintTree(scope.scoped ? scope.paths : null))
+/** The baseline entries this run can speak for: the whole baseline when it read the whole tree. */
+const baselineForRun = entriesForPaths(baseline, scope.scoped ? scope.paths : null)
 
 if (process.argv.includes('--update')) {
   const next = Object.fromEntries(
@@ -103,13 +186,13 @@ if (process.argv.includes('--update')) {
   writeFileSync(BASELINE, JSON.stringify(next, null, 2) + '\n')
   const total = Object.values(next).reduce((a, b) => a + b, 0)
   console.log(
-    `hooks baseline written: ${total} findings in ${Object.keys(next).length} entries (${Object.keys(allowlist).length} allowlisted)`,
+    `hooks baseline written: ${total} findings in ${Object.keys(next).length} entries (${Object.keys(allowlist).length} allowlisted) - ${scope.reason}`,
   )
   process.exit(0)
 }
 
-const bad = regressions(current, baseline, allowlist)
-const stale = staleEntries(current, baseline, allowlist)
+const bad = regressions(current, baselineForRun, allowlist)
+const stale = staleEntries(current, baselineForRun, allowlist)
 const total = Object.values(current).reduce((a, b) => a + b, 0)
 
 if (bad.length) {
@@ -136,10 +219,10 @@ if (stale.length) {
 
 if (bad.length || stale.length) process.exit(1)
 
-const baselined = Object.values(baseline).reduce((a, b) => a + b, 0)
+const baselined = Object.values(baselineForRun).reduce((a, b) => a + b, 0)
 const allowed = Object.keys(allowlist).reduce((a, key) => a + (current[key] ?? 0), 0)
 console.log(
-  `hooks: ok (${baselined} baselined in ${Object.keys(baseline).length} entries, ${allowed} allowlisted, ${total} findings in all, none new or stale)`,
+  `hooks: ok (${baselined} baselined in ${Object.keys(baselineForRun).length} entries, ${allowed} allowlisted, ${total} findings in the file(s) read, none new or stale) - ${scope.reason}`,
 )
 
 /**
@@ -150,8 +233,10 @@ console.log(
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-hooks: no ${what} at ${file} - refusing to report "no findings" against nothing`)
-    process.exit(1)
+    console.error(
+      `check-hooks: no ${what} at ${file} - refusing to report "no findings" against nothing, which is a could-not-run (exit 2)`,
+    )
+    process.exit(2)
   }
   return JSON.parse(readFileSync(file, 'utf8'))
 }

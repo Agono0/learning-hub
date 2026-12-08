@@ -42,6 +42,8 @@ registerLaneCatalogs({
     "capture.scan.cards.saved": "{n, plural, one {# card saved} other {# cards saved}}",
     "capture.scan.cards.savedStatus": "Saved to the deck.",
     "capture.scan.cards.title": "Scan to cards",
+    "capture.scan.cards.type.basic": "Basic",
+    "capture.scan.cards.type.cloze": "Cloze",
     "capture.scan.code.input": "Type or paste the code",
     "capture.scan.code.queueFull": "The queue on this device is full. Nothing was saved.",
     "capture.scan.code.save": "Save this scan",

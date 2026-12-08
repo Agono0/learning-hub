@@ -102,7 +102,9 @@ import {
 } from '@learning-hub/core/platform-server/probes'
 import { appRouteTable } from '@/server/platform/app-route-table'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 /**
  * A webhook as this screen may print it: scheme and host only.
@@ -172,7 +174,10 @@ function sampleRequests(host: string): Array<{ label: string; request: GuardRequ
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requireSessionOnly(req, {
+    capability: 'settings.read',
+    message: "The diagnostics screens report this install's own state. Use a signed-in session.",
+  })
   const env = process.env
 
   // The probe inputs. Each default answers a real question without the reader typing anything:

@@ -31,6 +31,7 @@ import {
   rebuildEstimate,
   removeMember,
   replyDecision,
+  restrictionState,
   requestReadReport,
   restrictThread,
   rotateForLostDevice,
@@ -86,6 +87,19 @@ describe('inbox: membership and the inbox key', () => {
     expect(result.statement).toEqual({ key: 'vault.inbox.memberReadsHistory' })
     expect(canDecrypt(result.state, 'dee', message.threadId)).toBe(true)
     expect(canDecrypt(result.state, 'dee', 'th-old')).toBe(true)
+  })
+
+  it('refuses a thread it holds no entry for when the state does not say the set is complete', () => {
+    const state = inbox()
+    // The marker is what separates "no restriction exists" from "the restriction did not arrive".
+    // Without it, a missing entry is missing information, and the answer is no (#7995).
+    const partial: InboxState = { ...state, restrictionsComplete: undefined }
+    expect(canDecrypt(partial, 'ana', 'th-old')).toBe(false)
+    expect(restrictionState(partial, 'th-old')).toBe('unknown')
+
+    // The same state, saying it holds the whole set, is the ordinary case: nobody restricted it.
+    expect(canDecrypt(state, 'ana', 'th-old')).toBe(true)
+    expect(restrictionState(state, 'th-old')).toBe('open')
   })
 
   it('drops a departing member and says what that does not reach', () => {

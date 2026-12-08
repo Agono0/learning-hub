@@ -1,4 +1,3 @@
-import { z } from 'zod'
 /**
  * Threshold Concepts & Liminal Space Navigation Engine
  *
@@ -44,6 +43,22 @@ export interface ThresholdCriteriaScore {
 
 export interface ThresholdConcept {
   id: string
+  /** Catalog key for the title, resolved by the surface that renders it. */
+  titleKey: string
+  /** Catalog key for the short name a sentence uses ("Memory Indirection", not the full title). */
+  shortTitleKey: string
+  /** Catalog key for the discipline. */
+  disciplineKey: string
+  /** Catalog key for the portal description. */
+  portalKey: string
+  /** Catalog key for the troublesome nature. */
+  natureKey: string
+  /** Catalog key for the troublesome-type label, so a sentence never carries the enum token. */
+  troublesomeTypeKey: string
+  /** Catalog keys for the prerequisite names, in order. */
+  prerequisiteKeys: string[]
+  /** Catalog keys for the unlocked downstream names, in order. */
+  downstreamKeys: string[]
   title: string
   discipline: string
   portalDescription: string
@@ -99,7 +114,20 @@ export interface ThresholdDiagnosticResult {
   oscillationStability: number // 0 to 100% (100 = settled)
   diagnosedTroublesomeKnowledge: TroublesomeKnowledgeType
   prescribedRemediation: string
+  prescribedRemediationKey: string
   canCrossPortal: boolean
+}
+
+/** One line of bridge reasoning as data: a label key, plus the value the panel renders. */
+export type ThresholdReasoningValue =
+  | { kind: 'phase'; phaseKey: string; phase: LiminalPhase; fluencyScore: number }
+  | { kind: 'multiplier'; multiplier: number }
+  | { kind: 'unlocks'; count: number; conceptKeys: string[] }
+  | { kind: 'text' }
+
+export interface ThresholdReasoningRow {
+  labelKey: string
+  value?: ThresholdReasoningValue
 }
 
 export interface ThresholdCurriculumBridge {
@@ -109,7 +137,7 @@ export interface ThresholdCurriculumBridge {
   gatewayMultiplier: number
   modulatedMastery: number
   unlockedConceptsCount: number
-  reasoningNotes: string[]
+  reasoningRows: ThresholdReasoningRow[]
 }
 
 // ── Standard Benchmark Threshold Concepts ────────────────────────────
@@ -118,6 +146,23 @@ export function getStandardThresholdConcepts(): ThresholdConcept[] {
   return [
     {
       id: 'tc_pointers_memory',
+      titleKey: 's4m.threshold.concept.tc_pointers_memory.title',
+      shortTitleKey: 's4m.threshold.concept.tc_pointers_memory.shortTitle',
+      disciplineKey: 's4m.threshold.concept.tc_pointers_memory.discipline',
+      portalKey: 's4m.threshold.concept.tc_pointers_memory.portal',
+      natureKey: 's4m.threshold.concept.tc_pointers_memory.nature',
+      troublesomeTypeKey: 's4m.threshold.type.CONCEPTUALLY_DIFFICULT',
+      prerequisiteKeys: [
+        's4m.threshold.concept.tc_pointers_memory.prerequisite.1',
+        's4m.threshold.concept.tc_pointers_memory.prerequisite.2',
+        's4m.threshold.concept.tc_pointers_memory.prerequisite.3',
+      ],
+      downstreamKeys: [
+        's4m.threshold.concept.tc_pointers_memory.downstream.1',
+        's4m.threshold.concept.tc_pointers_memory.downstream.2',
+        's4m.threshold.concept.tc_pointers_memory.downstream.3',
+        's4m.threshold.concept.tc_pointers_memory.downstream.4',
+      ],
       title: 'Memory Indirection & Pointer Semantics',
       discipline: 'Computer Systems & Software Engineering',
       portalDescription:
@@ -142,6 +187,23 @@ export function getStandardThresholdConcepts(): ThresholdConcept[] {
     },
     {
       id: 'tc_opportunity_cost',
+      titleKey: 's4m.threshold.concept.tc_opportunity_cost.title',
+      shortTitleKey: 's4m.threshold.concept.tc_opportunity_cost.shortTitle',
+      disciplineKey: 's4m.threshold.concept.tc_opportunity_cost.discipline',
+      portalKey: 's4m.threshold.concept.tc_opportunity_cost.portal',
+      natureKey: 's4m.threshold.concept.tc_opportunity_cost.nature',
+      troublesomeTypeKey: 's4m.threshold.type.ALIEN_KNOWLEDGE',
+      prerequisiteKeys: [
+        's4m.threshold.concept.tc_opportunity_cost.prerequisite.1',
+        's4m.threshold.concept.tc_opportunity_cost.prerequisite.2',
+        's4m.threshold.concept.tc_opportunity_cost.prerequisite.3',
+      ],
+      downstreamKeys: [
+        's4m.threshold.concept.tc_opportunity_cost.downstream.1',
+        's4m.threshold.concept.tc_opportunity_cost.downstream.2',
+        's4m.threshold.concept.tc_opportunity_cost.downstream.3',
+        's4m.threshold.concept.tc_opportunity_cost.downstream.4',
+      ],
       title: 'Opportunity Cost & Marginal Trade-Offs',
       discipline: 'Economics & Decision Science',
       portalDescription:
@@ -166,6 +228,23 @@ export function getStandardThresholdConcepts(): ThresholdConcept[] {
     },
     {
       id: 'tc_limits_calculus',
+      titleKey: 's4m.threshold.concept.tc_limits_calculus.title',
+      shortTitleKey: 's4m.threshold.concept.tc_limits_calculus.shortTitle',
+      disciplineKey: 's4m.threshold.concept.tc_limits_calculus.discipline',
+      portalKey: 's4m.threshold.concept.tc_limits_calculus.portal',
+      natureKey: 's4m.threshold.concept.tc_limits_calculus.nature',
+      troublesomeTypeKey: 's4m.threshold.type.CONCEPTUALLY_DIFFICULT',
+      prerequisiteKeys: [
+        's4m.threshold.concept.tc_limits_calculus.prerequisite.1',
+        's4m.threshold.concept.tc_limits_calculus.prerequisite.2',
+        's4m.threshold.concept.tc_limits_calculus.prerequisite.3',
+      ],
+      downstreamKeys: [
+        's4m.threshold.concept.tc_limits_calculus.downstream.1',
+        's4m.threshold.concept.tc_limits_calculus.downstream.2',
+        's4m.threshold.concept.tc_limits_calculus.downstream.3',
+        's4m.threshold.concept.tc_limits_calculus.downstream.4',
+      ],
       title: 'Limit & Infinitesimal Approximation',
       discipline: 'Mathematics & Analysis',
       portalDescription:
@@ -190,6 +269,23 @@ export function getStandardThresholdConcepts(): ThresholdConcept[] {
     },
     {
       id: 'tc_entropy_irreversibility',
+      titleKey: 's4m.threshold.concept.tc_entropy_irreversibility.title',
+      shortTitleKey: 's4m.threshold.concept.tc_entropy_irreversibility.shortTitle',
+      disciplineKey: 's4m.threshold.concept.tc_entropy_irreversibility.discipline',
+      portalKey: 's4m.threshold.concept.tc_entropy_irreversibility.portal',
+      natureKey: 's4m.threshold.concept.tc_entropy_irreversibility.nature',
+      troublesomeTypeKey: 's4m.threshold.type.ALIEN_KNOWLEDGE',
+      prerequisiteKeys: [
+        's4m.threshold.concept.tc_entropy_irreversibility.prerequisite.1',
+        's4m.threshold.concept.tc_entropy_irreversibility.prerequisite.2',
+        's4m.threshold.concept.tc_entropy_irreversibility.prerequisite.3',
+      ],
+      downstreamKeys: [
+        's4m.threshold.concept.tc_entropy_irreversibility.downstream.1',
+        's4m.threshold.concept.tc_entropy_irreversibility.downstream.2',
+        's4m.threshold.concept.tc_entropy_irreversibility.downstream.3',
+        's4m.threshold.concept.tc_entropy_irreversibility.downstream.4',
+      ],
       title: 'Entropy & Statistical Emergence of Time',
       discipline: 'Physics & Thermodynamics',
       portalDescription:
@@ -418,13 +514,16 @@ export function evaluateLiminalTrajectory(
 
   let prescribedRemediation =
     'Study prerequisite foundation concepts before tackling the threshold gateway.'
+  let prescribedRemediationKey = 's4m.threshold.remediation.preLiminal'
 
   if (phase === 'POST_LIMINAL_TRANSFORMED') {
     prescribedRemediation =
       'Threshold portal successfully traversed. Cognitive integration is irreversible and robust against boundary perturbations.'
+    prescribedRemediationKey = 's4m.threshold.remediation.postLiminal'
   } else if (phase === 'LIMINAL_OSCILLATING') {
     prescribedRemediation =
       'Learner is in the Liminal Space experiencing mimicry or oscillation. Deconstruct surface formulas and engage in boundary refutation exercises.'
+    prescribedRemediationKey = 's4m.threshold.remediation.oscillating'
   }
 
   return {
@@ -435,6 +534,7 @@ export function evaluateLiminalTrajectory(
     oscillationStability,
     diagnosedTroublesomeKnowledge: concept.troublesomeType,
     prescribedRemediation,
+    prescribedRemediationKey,
     canCrossPortal,
   }
 }
@@ -467,16 +567,32 @@ export function bridgeThresholdToCurriculum(
       Math.min(1.0, originalMastery * gatewayMultiplier * (0.8 + normalizedFluency * 0.2)) * 100,
     ) / 100
 
-  const reasoningNotes: string[] = [
-    `Liminal Phase: ${phase} (Fluency: ${fluencyScore}%)`,
-    `Threshold Gateway Multiplier: ${gatewayMultiplier}x applied to downstream conceptual cluster.`,
-    `Unlocks ${unlockedCount} high-order competencies: [${concept.unlockedDownstreamConcepts.join(', ')}].`,
+  const phaseKeyByPhase: Record<LiminalPhase, string> = {
+    PRE_LIMINAL: 's4m.threshold.phase.PRE_LIMINAL',
+    LIMINAL_OSCILLATING: 's4m.threshold.phase.LIMINAL_OSCILLATING',
+    POST_LIMINAL_TRANSFORMED: 's4m.threshold.phase.POST_LIMINAL_TRANSFORMED',
+  }
+
+  const reasoningRows: ThresholdReasoningRow[] = [
+    {
+      labelKey: 's4m.threshold.note.phase',
+      value: { kind: 'phase', phaseKey: phaseKeyByPhase[phase], phase, fluencyScore },
+    },
+    {
+      labelKey: 's4m.threshold.note.gateway',
+      value: { kind: 'multiplier', multiplier: gatewayMultiplier },
+    },
+    {
+      labelKey: 's4m.threshold.note.unlocks',
+      value: { kind: 'unlocks', count: unlockedCount, conceptKeys: concept.downstreamKeys },
+    },
   ]
 
   if (phase === 'POST_LIMINAL_TRANSFORMED') {
-    reasoningNotes.push(
-      'Permanent irreversible transformation: Troublesome knowledge internalized without mimicry.',
-    )
+    reasoningRows.push({
+      labelKey: 's4m.threshold.note.transformation',
+      value: { kind: 'text' },
+    })
   }
 
   return {
@@ -486,15 +602,91 @@ export function bridgeThresholdToCurriculum(
     gatewayMultiplier,
     modulatedMastery,
     unlockedConceptsCount: unlockedCount,
-    reasoningNotes,
+    reasoningRows,
   }
 }
 
 // ── Route-level input schemas (TD-02) ──────────────────────────────────────
 
-export const liminalEvaluateInputSchema = z.object({
-  conceptId: z.string().default('tc_pointers_memory'),
-  probeResponses: z.record(z.string(), z.string()),
-  baseMastery: z.number().min(0).max(1),
-})
-export type LiminalEvaluateInput = z.infer<typeof liminalEvaluateInputSchema>
+/** One validation problem: the field, and what is wrong with it. */
+export interface LiminalIssue {
+  path: (string | number)[]
+  message: string
+}
+
+export type LiminalParseResult<T> =
+  { success: true; data: T } | { success: false; error: { issues: LiminalIssue[] } }
+
+/** What a host may send to evaluate one liminal transition. */
+export interface LiminalEvaluateInput {
+  /** Defaults to the pointer-concept id when the field is absent. */
+  conceptId: string
+  /** Probe id to the learner's answer; every answer is a string. */
+  probeResponses: Record<string, string>
+  /** Mastery of the concept before this evaluation, 0..1. */
+  baseMastery: number
+}
+
+const CONCEPT_ID_DEFAULT = 'tc_pointers_memory'
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+function validateLiminalEvaluateInput(raw: unknown): LiminalParseResult<LiminalEvaluateInput> {
+  if (!isPlainObject(raw)) {
+    return { success: false, error: { issues: [{ path: [], message: 'Expected an object' }] } }
+  }
+  const issues: LiminalIssue[] = []
+  const conceptId = raw.conceptId === undefined ? CONCEPT_ID_DEFAULT : raw.conceptId
+  if (typeof conceptId !== 'string') {
+    issues.push({ path: ['conceptId'], message: 'Expected a string' })
+  }
+  const responses: Record<string, string> = {}
+  if (!isPlainObject(raw.probeResponses)) {
+    issues.push({ path: ['probeResponses'], message: 'Expected an object' })
+  } else {
+    for (const [key, value] of Object.entries(raw.probeResponses)) {
+      if (typeof value !== 'string') {
+        issues.push({ path: ['probeResponses', key], message: 'Expected a string' })
+      } else {
+        responses[key] = value
+      }
+    }
+  }
+  const mastery = raw.baseMastery
+  if (typeof mastery !== 'number' || !Number.isFinite(mastery)) {
+    issues.push({ path: ['baseMastery'], message: 'Expected a finite number' })
+  } else if (mastery < 0) {
+    issues.push({ path: ['baseMastery'], message: 'Number must be greater than or equal to 0' })
+  } else if (mastery > 1) {
+    issues.push({ path: ['baseMastery'], message: 'Number must be less than or equal to 1' })
+  }
+  if (issues.length > 0) return { success: false, error: { issues } }
+  return {
+    success: true,
+    data: {
+      conceptId: conceptId as string,
+      probeResponses: responses,
+      baseMastery: mastery as number,
+    },
+  }
+}
+
+/**
+ * The route-level input, kept as the same exported name with the same pair of methods: `parse`
+ * returns the value and throws on a refusal, `safeParse` returns the value or its issues.
+ */
+export const liminalEvaluateInputSchema = {
+  parse(raw: unknown): LiminalEvaluateInput {
+    const result = validateLiminalEvaluateInput(raw)
+    if (!result.success) {
+      const detail = result.error.issues
+        .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+        .join('; ')
+      throw new Error(detail)
+    }
+    return result.data
+  },
+  safeParse: validateLiminalEvaluateInput,
+}

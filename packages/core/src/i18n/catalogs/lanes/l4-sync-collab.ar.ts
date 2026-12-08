@@ -71,7 +71,7 @@ export const ar: Record<string, string> = {
   'nearby.pair.expiresIn':
     'ينتهي خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'nearby.pair.expired': 'انتهت صلاحية الرمز. ابدأ اقترانًا جديدًا.',
-    'nearby.pair.mismatch':
+  'nearby.pair.mismatch':
     'الرمز غير صحيح. بقيت {n, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}.',
   'nearby.pair.enter.title': 'أدخل الرمز من الجهاز الآخر',
   'nearby.pair.enter.code': 'الرمز',
@@ -129,7 +129,7 @@ export const ar: Record<string, string> = {
   'nearby.session.sent': 'أُرسل {bytes}',
   'nearby.session.cancel': 'إلغاء المزامنة',
   'nearby.session.cancelled': 'أُلغيت المزامنة مع {name}.',
-  'nearby.session.done': 'اكتملت المزامنة مع {name} خلال {duration}. دُمجت {changes} تغييرات.',
+  'nearby.session.done': 'اكتملت المزامنة مع {name} خلال {duration}. دُمجت {changes, plural, zero {صفر تغييرات} one {تغيير واحد} two {تغييرين} few {# تغييرات} many {# تغييرًا} other {# تغيير}}.',
   'nearby.session.duration':
     '{seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'nearby.session.stage.connect': 'الاتصال',
@@ -151,13 +151,13 @@ export const ar: Record<string, string> = {
   'nearby.hosting.line': 'يخدم {name} على المنفذ {port}.',
   'nearby.hosting.stop': 'إيقاف الاستضافة',
   'nearby.history.title': 'مزامنات حديثة',
-    'nearby.history.done':
+  'nearby.history.done':
     '{count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {# تغييرات} many {# تغييرًا} other {# تغيير}}',
   'nearby.history.failed': 'لم تكتمل',
-    'nearby.devices.lastResult':
+  'nearby.devices.lastResult':
     '{count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {# تغييرات} many {# تغييرًا} other {# تغيير}} في آخر مزامنة',
   'nearby.sync.done': 'تمت المزامنة: {inserted} مضاف، {updated} محدّث.',
-    'nearby.sync.resumed':
+  'nearby.sync.resumed':
     'أُكملت من حيث توقفت: {count, plural, zero {لا أجزاء معاد استخدامها} one {جزء واحد معاد استخدامه} two {جزآن معاد استخدامهما} few {# أجزاء معاد استخدامها} many {# جزءًا معاد استخدامه} other {# جزء معاد استخدامه}}، {inserted} مضاف، {updated} محدّث.',
   'nearby.sync.failed': 'لم تكتمل المزامنة. حاول مرة أخرى.',
   'nearby.sync.noKey': 'يجب إعادة اقتران هذا الجهاز قبل المزامنة.',

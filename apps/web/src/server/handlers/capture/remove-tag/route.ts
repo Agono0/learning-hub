@@ -7,12 +7,17 @@ import { z } from 'zod'
 import * as captureAutoTagsRepo from '@learning-hub/db/repos/capture-auto-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { captureOwnerGuard } from '../owner-guard'
+
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
 const schema = z.object({ captureId: z.number().int().positive(), tag: z.string().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize' })
+  const principal = requirePrincipal(req, { capability: 'capture.organize' })
   const body = await readJson(req, schema)
+  const refusal = captureOwnerGuard(principal, body.captureId, { error: 'not-found', code: 'not-found' })
+  if (refusal !== null) return refusal
   if (!captureAutoTagsRepo.removeTagFromCapture(body.captureId, body.tag)) {
     return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
   }

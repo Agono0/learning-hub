@@ -19,6 +19,12 @@ import { pageScope } from '../../pages/_collab'
 import { BACKUP_APP_VERSION, SCHEMA_VERSION, appDataDir } from '../../../backup-shared'
 import { collectEntries, runBackup, totalBytes } from '../../../backup-run'
 
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'settings.workspace',
+} as const
+
 const querySchema = z
   .object({ workspaceId: z.string().optional(), destination: z.string() })
   .strict()

@@ -1,0 +1,1201 @@
+{
+  "memberServingRoutes": [
+    "/api/admin/audit",
+    "/api/admin/audit/retention",
+    "/api/admin/storage",
+    "/api/ai/ask",
+    "/api/assignments/[id]/submissions",
+    "/api/auth/seat",
+    "/api/billing/invoices",
+    "/api/billing/invoices/[id]/document",
+    "/api/billing/invoices/archive",
+    "/api/billing/quotes",
+    "/api/billing/summary",
+    "/api/billing/tax-exemption",
+    "/api/bookmarks",
+    "/api/bookmarks/[id]",
+    "/api/bookmarks/groups",
+    "/api/bookmarks/groups/[id]",
+    "/api/chunks",
+    "/api/collab/ops",
+    "/api/collab/presence",
+    "/api/collab/seed",
+    "/api/comments/[id]",
+    "/api/comments/[id]/hide",
+    "/api/comments/[id]/reactions",
+    "/api/comments/[id]/report",
+    "/api/comments/inbox",
+    "/api/comments/inbox/read",
+    "/api/comments/orphans/candidates",
+    "/api/course-authoring",
+    "/api/courses/shared/[token]/enrol",
+    "/api/curriculum/announcements",
+    "/api/curriculum/courses",
+    "/api/curriculum/courses/[id]/slug",
+    "/api/curriculum/courses/catalogue",
+    "/api/curriculum/discussion/search",
+    "/api/curriculum/enrolments",
+    "/api/curriculum/learner-export",
+    "/api/curriculum/learner-record",
+    "/api/curriculum/my-certificates",
+    "/api/curriculum/practice",
+    "/api/curriculum/prompt",
+    "/api/curriculum/result",
+    "/api/databases/[id]/calendar",
+    "/api/databases/[id]/cells",
+    "/api/databases/[id]/chart",
+    "/api/databases/[id]/import",
+    "/api/databases/[id]/import/markdown",
+    "/api/databases/[id]/lock",
+    "/api/databases/[id]/merge",
+    "/api/databases/[id]/properties",
+    "/api/databases/[id]/properties/convert",
+    "/api/databases/[id]/query",
+    "/api/databases/[id]/timeline",
+    "/api/databases/[id]/views",
+    "/api/decks",
+    "/api/graph/filters",
+    "/api/graph/filters/[id]",
+    "/api/graph/history/at",
+    "/api/graph/history/clusters",
+    "/api/graph/history/stats",
+    "/api/graph/local",
+    "/api/graph/presets",
+    "/api/graph/presets/[id]",
+    "/api/graph/presets/[id]/copy",
+    "/api/graph/presets/[id]/default",
+    "/api/graph/presets/[id]/scope",
+    "/api/graph/query",
+    "/api/home",
+    "/api/home/landing",
+    "/api/home/layout",
+    "/api/home/note",
+    "/api/invites/accept",
+    "/api/links/ambiguous",
+    "/api/links/ambiguous/resolve",
+    "/api/links/backlinks",
+    "/api/links/common",
+    "/api/links/health",
+    "/api/links/query",
+    "/api/links/stats",
+    "/api/links/stats/vault",
+    "/api/me",
+    "/api/me/audit",
+    "/api/me/handle-available",
+    "/api/me/reads",
+    "/api/me/workspaces",
+    "/api/mentions/ignore",
+    "/api/nav/pins",
+    "/api/note-properties",
+    "/api/note-properties/[id]",
+    "/api/note-search",
+    "/api/note-templates",
+    "/api/notes",
+    "/api/notifications/digest",
+    "/api/notifications/digest/settings",
+    "/api/notifications/routes",
+    "/api/online/raids",
+    "/api/pages",
+    "/api/pages/[id]",
+    "/api/pages/[id]/access-requests",
+    "/api/pages/[id]/access-requests/[requestId]/decide",
+    "/api/pages/[id]/aliases",
+    "/api/pages/[id]/anchors",
+    "/api/pages/[id]/apply-template",
+    "/api/pages/[id]/blocks",
+    "/api/pages/[id]/changes",
+    "/api/pages/[id]/comments",
+    "/api/pages/[id]/external-links",
+    "/api/pages/[id]/graph",
+    "/api/pages/[id]/guests",
+    "/api/pages/[id]/guests/[guestId]",
+    "/api/pages/[id]/heading-anchors",
+    "/api/pages/[id]/link-access/revoke",
+    "/api/pages/[id]/link-annotations",
+    "/api/pages/[id]/links",
+    "/api/pages/[id]/mentions",
+    "/api/pages/[id]/mentions/link-all",
+    "/api/pages/[id]/mentions/scan",
+    "/api/pages/[id]/relations-view",
+    "/api/pages/[id]/seen",
+    "/api/pages/[id]/suggestions",
+    "/api/pages/[id]/suggestions/[suggestionId]/accept",
+    "/api/pages/[id]/suggestions/[suggestionId]/reject",
+    "/api/pages/[id]/threads",
+    "/api/pages/[id]/threads/[threadId]/reopen",
+    "/api/pages/[id]/threads/[threadId]/resolve",
+    "/api/pages/[id]/unread",
+    "/api/pages/bulk",
+    "/api/pages/daily",
+    "/api/pages/daily/template",
+    "/api/pages/dead-ends",
+    "/api/pages/graph",
+    "/api/pages/graph/bridges",
+    "/api/pages/graph/broken-links",
+    "/api/pages/graph/common",
+    "/api/pages/graph/insights",
+    "/api/pages/graph/metrics",
+    "/api/pages/graph/orphans",
+    "/api/pages/graph/pairs",
+    "/api/pages/graph/path",
+    "/api/pages/graph/syntheses",
+    "/api/pages/human-id",
+    "/api/pages/learning-path",
+    "/api/pages/learning-path/bottlenecks",
+    "/api/pages/trash",
+    "/api/periodic-notes/template",
+    "/api/practice-studio/sessions",
+    "/api/preferences",
+    "/api/raids/[id]",
+    "/api/raids/[id]/join",
+    "/api/raids/[id]/leave",
+    "/api/raids/[id]/result",
+    "/api/reader/documents/[id]/bookmarks",
+    "/api/reader/documents/[id]/export",
+    "/api/reader/documents/[id]/outline",
+    "/api/reader/documents/[id]/pages",
+    "/api/reader/documents/[id]/pages/[page]/order",
+    "/api/reader/documents/[id]/position",
+    "/api/reader/documents/[id]/search",
+    "/api/reader/documents/[id]/text-layers",
+    "/api/reader/highlights",
+    "/api/reading/[id]",
+    "/api/reading/[id]/literature-note",
+    "/api/reading/notes/[noteId]/quotes",
+    "/api/resurface",
+    "/api/resurface/notes",
+    "/api/review",
+    "/api/review/attempt-image",
+    "/api/review/search-session",
+    "/api/review/undo",
+    "/api/reviews/approvals",
+    "/api/search/result-link",
+    "/api/security/quarantine",
+    "/api/share-channels",
+    "/api/share/bulk",
+    "/api/share/plan/copy",
+    "/api/share/plan/invite/accept",
+    "/api/sites/[id]/languages",
+    "/api/sites/[id]/pages/[pageId]/verify",
+    "/api/skill-graph",
+    "/api/srl/sessions",
+    "/api/submissions/[id]/withdraw",
+    "/api/threads/[id]/reopen",
+    "/api/threads/[id]/resolve",
+    "/api/tutor/voice-session",
+    "/api/vault/epoch",
+    "/api/vault/export",
+    "/api/workspace-welcome",
+    "/api/workspace/region",
+    "/api/workspaces/session-summary",
+    "/api/workspaces/session-summary/end"
+  ],
+  "routeRows": {
+    "/api/admin/audit": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "audit.read"
+      ]
+    },
+    "/api/admin/audit/retention": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "audit.read",
+        "settings.workspace"
+      ]
+    },
+    "/api/admin/storage": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "members.read"
+      ]
+    },
+    "/api/ai/ask": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.edit",
+        "ai:invoke"
+      ],
+      "case": "pending"
+    },
+    "/api/assignments/[id]/submissions": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/auth/seat": {
+      "serves": "builtinMember",
+      "case": "pending"
+    },
+    "/api/billing/invoices": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "billing.view"
+      ]
+    },
+    "/api/billing/invoices/[id]/document": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "billing.view"
+      ]
+    },
+    "/api/billing/invoices/archive": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "billing.view",
+        "content.export"
+      ]
+    },
+    "/api/billing/quotes": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "billing.view",
+        "billing.manage"
+      ]
+    },
+    "/api/billing/summary": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "billing.view"
+      ]
+    },
+    "/api/billing/tax-exemption": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "billing.view",
+        "billing.manage"
+      ]
+    },
+    "/api/bookmarks": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/bookmarks/[id]": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/bookmarks/groups": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/bookmarks/groups/[id]": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/chunks": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/collab/ops": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/collab/presence": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/collab/seed": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/comments/[id]": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/comments/[id]/hide": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/comments/[id]/reactions": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/comments/[id]/report": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/comments/inbox": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/comments/inbox/read": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/comments/orphans/candidates": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/course-authoring": {
+      "serves": "handlerChecked",
+      "check": "requireWorkspaceMember"
+    },
+    "/api/courses/shared/[token]/enrol": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "study.state",
+        "content.read"
+      ]
+    },
+    "/api/curriculum/announcements": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/curriculum/courses": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/curriculum/courses/[id]/slug": {
+      "serves": "handlerChecked",
+      "check": "courseActor"
+    },
+    "/api/curriculum/courses/catalogue": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/curriculum/discussion/search": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/curriculum/enrolments": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/curriculum/learner-export": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/curriculum/learner-record": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/curriculum/my-certificates": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/curriculum/practice": {
+      "serves": "handlerChecked",
+      "check": "seatActor"
+    },
+    "/api/curriculum/prompt": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/curriculum/result": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/databases/[id]/calendar": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/cells": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/chart": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/import": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/import/markdown": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/lock": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/merge": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/properties": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/properties/convert": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/query": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/timeline": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/databases/[id]/views": {
+      "serves": "handlerChecked",
+      "check": "databaseScope"
+    },
+    "/api/decks": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read",
+        "content.create"
+      ],
+      "case": "pending"
+    },
+    "/api/graph/filters": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/filters/[id]": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/history/at": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/history/clusters": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/history/stats": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/local": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/presets": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/presets/[id]": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/presets/[id]/copy": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/presets/[id]/default": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/presets/[id]/scope": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/graph/query": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/home": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/home/landing": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/home/layout": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/home/note": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/invites/accept": {
+      "serves": "handlerChecked",
+      "check": "memberSeat"
+    },
+    "/api/links/ambiguous": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/links/ambiguous/resolve": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/links/backlinks": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/links/common": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/links/health": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/links/query": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/links/stats": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/links/stats/vault": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/me": {
+      "serves": "handlerChecked",
+      "check": "requireWorkspaceMember"
+    },
+    "/api/me/audit": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/me/handle-available": {
+      "serves": "handlerChecked",
+      "check": "memberSeat"
+    },
+    "/api/me/reads": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/me/workspaces": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/mentions/ignore": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/nav/pins": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/note-properties": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/note-properties/[id]": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/note-search": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/note-templates": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/notes": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read",
+        "content.create"
+      ],
+      "case": "pending"
+    },
+    "/api/notifications/digest": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/notifications/digest/settings": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/notifications/routes": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/online/raids": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.edit"
+      ],
+      "case": "pending"
+    },
+    "/api/pages": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/access-requests": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/access-requests/[requestId]/decide": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/aliases": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/anchors": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/apply-template": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.edit"
+      ],
+      "case": "pending"
+    },
+    "/api/pages/[id]/blocks": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/changes": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/comments": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/external-links": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/graph": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/guests": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/guests/[guestId]": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/heading-anchors": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/link-access/revoke": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/link-annotations": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/links": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/mentions": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/mentions/link-all": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/mentions/scan": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/relations-view": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/seen": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/suggestions": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/suggestions/[suggestionId]/accept": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/suggestions/[suggestionId]/reject": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/threads": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/threads/[threadId]/reopen": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/threads/[threadId]/resolve": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/[id]/unread": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/bulk": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/daily": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/daily/template": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/dead-ends": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph/bridges": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph/broken-links": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph/common": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph/insights": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph/metrics": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph/orphans": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph/pairs": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph/path": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/graph/syntheses": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/human-id": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/learning-path": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/learning-path/bottlenecks": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/pages/trash": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/periodic-notes/template": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/practice-studio/sessions": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read",
+        "content.edit"
+      ],
+      "case": "pending"
+    },
+    "/api/preferences": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/raids/[id]": {
+      "serves": "handlerChecked",
+      "check": "requireRaidSeat"
+    },
+    "/api/raids/[id]/join": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.edit"
+      ],
+      "case": "pending"
+    },
+    "/api/raids/[id]/leave": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.edit"
+      ],
+      "case": "pending"
+    },
+    "/api/raids/[id]/result": {
+      "serves": "handlerChecked",
+      "check": "requireRaidSeat"
+    },
+    "/api/reader/documents/[id]/bookmarks": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/reader/documents/[id]/export": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "reading.read",
+        "content.export"
+      ]
+    },
+    "/api/reader/documents/[id]/outline": {
+      "serves": "builtinMember",
+      "capability": [
+        "reading.read",
+        "reading.write"
+      ],
+      "case": "pending"
+    },
+    "/api/reader/documents/[id]/pages": {
+      "serves": "builtinMember",
+      "capability": [
+        "reading.read",
+        "reading.write"
+      ],
+      "case": "pending"
+    },
+    "/api/reader/documents/[id]/pages/[page]/order": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read",
+        "content.edit"
+      ],
+      "case": "pending"
+    },
+    "/api/reader/documents/[id]/position": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/reader/documents/[id]/search": {
+      "serves": "builtinMember",
+      "capability": [
+        "reading.read"
+      ],
+      "case": "pending"
+    },
+    "/api/reader/documents/[id]/text-layers": {
+      "serves": "builtinMember",
+      "capability": [
+        "reading.write"
+      ],
+      "case": "pending"
+    },
+    "/api/reader/highlights": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read",
+        "content.edit",
+        "content.delete"
+      ],
+      "case": "pending"
+    },
+    "/api/reading/[id]": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read",
+        "content.edit",
+        "content.delete"
+      ],
+      "case": "pending"
+    },
+    "/api/reading/[id]/literature-note": {
+      "serves": "builtinMember",
+      "capability": [
+        "reading.read"
+      ],
+      "case": "pending"
+    },
+    "/api/reading/notes/[noteId]/quotes": {
+      "serves": "builtinMember",
+      "capability": [
+        "reading.write"
+      ],
+      "case": "pending"
+    },
+    "/api/resurface": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/resurface/notes": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/review": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "content.read",
+        "study.state"
+      ]
+    },
+    "/api/review/attempt-image": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "content.read",
+        "study.state"
+      ]
+    },
+    "/api/review/search-session": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "study.state"
+      ]
+    },
+    "/api/review/undo": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "study.state"
+      ]
+    },
+    "/api/reviews/approvals": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/search/result-link": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/security/quarantine": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "security.staff"
+      ]
+    },
+    "/api/share-channels": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read"
+      ],
+      "case": "pending"
+    },
+    "/api/share/bulk": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/share/plan/copy": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "sharing.publish"
+      ]
+    },
+    "/api/share/plan/invite/accept": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/sites/[id]/languages": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/sites/[id]/pages/[pageId]/verify": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/skill-graph": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read",
+        "content.edit"
+      ],
+      "case": "pending"
+    },
+    "/api/srl/sessions": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.read",
+        "content.edit"
+      ],
+      "case": "pending"
+    },
+    "/api/submissions/[id]/withdraw": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/threads/[id]/reopen": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.comment"
+      ],
+      "case": "pending"
+    },
+    "/api/threads/[id]/resolve": {
+      "serves": "builtinMember",
+      "capability": [
+        "content.comment"
+      ],
+      "case": "pending"
+    },
+    "/api/tutor/voice-session": {
+      "serves": "builtinMember",
+      "capability": [
+        "ai:invoke"
+      ],
+      "case": "pending"
+    },
+    "/api/vault/epoch": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/vault/export": {
+      "serves": "handlerChecked",
+      "check": "pageScope"
+    },
+    "/api/workspace-welcome": {
+      "serves": "handlerChecked",
+      "check": "self"
+    },
+    "/api/workspace/region": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "settings.workspace"
+      ]
+    },
+    "/api/workspaces/session-summary": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "members.read"
+      ]
+    },
+    "/api/workspaces/session-summary/end": {
+      "serves": "customRoleOnly",
+      "capability": [
+        "session.manage"
+      ]
+    }
+  },
+  "navMismatches": {
+    "/": "not every endpoint behind it serves a member by guard; see #6794",
+    "/courses": "not every endpoint behind it serves a member by guard; see #6794",
+    "/decks": "not every endpoint behind it serves a member by guard; see #6794",
+    "/planner": "not every endpoint behind it serves a member by guard; see #6794",
+    "/boards": "not every endpoint behind it serves a member by guard; see #6794",
+    "/worklog": "not every endpoint behind it serves a member by guard; see #6794",
+    "/metrics": "not every endpoint behind it serves a member by guard; see #6794",
+    "/weakness": "not every endpoint behind it serves a member by guard; see #6794",
+    "/tutor": "not every endpoint behind it serves a member by guard; see #6794",
+    "/voice-tutor": "not every endpoint behind it serves a member by guard; see #6794",
+    "/exam-sim": "not every endpoint behind it serves a member by guard; see #6794",
+    "/exam-sim/board": "not every endpoint behind it serves a member by guard; see #6794",
+    "/feynman": "not every endpoint behind it serves a member by guard; see #6794",
+    "/audio-commute": "not every endpoint behind it serves a member by guard; see #6794",
+    "/sleep-tmr": "not every endpoint behind it serves a member by guard; see #6794",
+    "/exam-profiles": "not every endpoint behind it serves a member by guard; see #6794",
+    "/study-session/timer": "not every endpoint behind it serves a member by guard; see #6794",
+    "/elaborative-interrogation": "not every endpoint behind it serves a member by guard; see #6794",
+    "/free-recall": "not every endpoint behind it serves a member by guard; see #6794",
+    "/dual-coding": "not every endpoint behind it serves a member by guard; see #6794",
+    "/self-explanation": "not every endpoint behind it serves a member by guard; see #6794",
+    "/retrieval-forgetting": "not every endpoint behind it serves a member by guard; see #6794",
+    "/interference": "not every endpoint behind it serves a member by guard; see #6794",
+    "/context-variability": "not every endpoint behind it serves a member by guard; see #6794",
+    "/search": "not every endpoint behind it serves a member by guard; see #6794",
+    "/notes": "not every endpoint behind it serves a member by guard; see #6794",
+    "/inbox": "not every endpoint behind it serves a member by guard; see #6794",
+    "/inbox/rules": "not every endpoint behind it serves a member by guard; see #6794",
+    "/inbox/organize": "not every endpoint behind it serves a member by guard; see #6794",
+    "/inbox/digest": "not every endpoint behind it serves a member by guard; see #6794",
+    "/sources": "not every endpoint behind it serves a member by guard; see #6794",
+    "/capture/share": "not every endpoint behind it serves a member by guard; see #6794",
+    "/inbox/automation": "not every endpoint behind it serves a member by guard; see #6794",
+    "/triage": "not every endpoint behind it serves a member by guard; see #6794",
+    "/graph": "not every endpoint behind it serves a member by guard; see #6794",
+    "/canvas": "not every endpoint behind it serves a member by guard; see #6794",
+    "/palace": "not every endpoint behind it serves a member by guard; see #6794",
+    "/constellation": "not every endpoint behind it serves a member by guard; see #6794",
+    "/debate": "not every endpoint behind it serves a member by guard; see #6794",
+    "/arena-3d": "not every endpoint behind it serves a member by guard; see #6794",
+    "/pretest": "not every endpoint behind it serves a member by guard; see #6794",
+    "/games": "not every endpoint behind it serves a member by guard; see #6794",
+    "/world": "not every endpoint behind it serves a member by guard; see #6794",
+    "/diagnostics": "not every endpoint behind it serves a member by guard; see #6794",
+    "/focus": "not every endpoint behind it serves a member by guard; see #6794",
+    "/tasks/import": "not every endpoint behind it serves a member by guard; see #6794",
+    "/tasks/projects": "not every endpoint behind it serves a member by guard; see #6794",
+    "/tasks/tags": "not every endpoint behind it serves a member by guard; see #6794",
+    "/habits": "not every endpoint behind it serves a member by guard; see #6794",
+    "/motivation": "not every endpoint behind it serves a member by guard; see #6794",
+    "/journal": "not every endpoint behind it serves a member by guard; see #6794",
+    "/weekly": "not every endpoint behind it serves a member by guard; see #6794",
+    "/physiology": "not every endpoint behind it serves a member by guard; see #6794",
+    "/mindmap": "not every endpoint behind it serves a member by guard; see #6794",
+    "/difficulty": "not every endpoint behind it serves a member by guard; see #6794",
+    "/ideas": "not every endpoint behind it serves a member by guard; see #6794",
+    "/quotes": "not every endpoint behind it serves a member by guard; see #6794",
+    "/analytics": "not every endpoint behind it serves a member by guard; see #6794",
+    "/backup": "not every endpoint behind it serves a member by guard; see #6794",
+    "/backup/safety": "not every endpoint behind it serves a member by guard; see #6794",
+    "/backup/legacy-scan": "not every endpoint behind it serves a member by guard; see #6794",
+    "/access": "not every endpoint behind it serves a member by guard; see #6794",
+    "/settings": "not every endpoint behind it serves a member by guard; see #6794",
+    "/settings/account-deletion": "not every endpoint behind it serves a member by guard; see #6794",
+    "/settings/sub-processors": "not every endpoint behind it serves a member by guard; see #6794",
+    "/themes/collections": "not every endpoint behind it serves a member by guard; see #6794",
+    "/themes/harness": "not every endpoint behind it serves a member by guard; see #6794",
+    "/review": "not every endpoint behind it serves a member by guard; see #6794",
+    "/palace-3d": "not every endpoint behind it serves a member by guard; see #6794",
+    "/reading": "not every endpoint behind it serves a member by guard; see #6794",
+    "/curriculum": "not every endpoint behind it serves a member by guard; see #6794",
+    "/ink": "not every endpoint behind it serves a member by guard; see #6794",
+    "/online": "not every endpoint behind it serves a member by guard; see #6794",
+    "/leagues": "not every endpoint behind it serves a member by guard; see #6794",
+    "/tasks": "not every endpoint behind it serves a member by guard; see #6794",
+    "/schedule": "not every endpoint behind it serves a member by guard; see #6794"
+  },
+  "note": "Baseline for scripts/check-seat-surface.mjs. Generated from the tree, not from a run of the app. Every member-serving route has a row in routeRows that says how it serves a member: builtinMember (every capability its guard names is held by a built-in member role, so an editor, commenter or viewer reaches it), customRoleOnly (its guard names a capability no built-in member role holds, so only a custom role that was granted it reaches the route), or handlerChecked (its guard names no capability and the handler checks a seat itself - pageScope, databaseScope, courseActor, seatActor, requireRaidSeat, requireWorkspaceMember, memberActions, hasCapability, seatRead - or reaches only the caller's own rows, keyed on principal.actorId, which is what `self` means). A two-member case is required for builtinMember only: see docs/design/member-seats.md.",
+  "generatedAt": "2026-12-08",
+  "unverifiedEndpoints": [
+    "GET /api/bookmarks",
+    "POST /api/bookmarks/groups",
+    "GET /api/comments/orphans",
+    "GET /api/comments/orphans/candidates",
+    "GET /api/vault/epoch",
+    "GET /api/vault/history",
+    "GET /api/vault/history/body",
+    "POST /api/vault/history/delete",
+    "POST /api/vault/history/limit",
+    "POST /api/vault/history/pin",
+    "POST /api/vault/history/sync"
+  ]
+}

@@ -4,6 +4,9 @@ export const ar: Record<string, string> = {
   't5.edges.find.idle':
     '{count, plural, zero {لا صفوف في التقرير} one {صف واحد في التقرير} two {صفان في التقرير} few {# صفوف في التقرير} many {# صفًا في التقرير} other {# صف في التقرير}}',
   't5.edges.fact.shell': 'الغلاف: {value}',
+  't5.edges.tone.ok': 'سليم',
+  't5.edges.tone.note': 'يستحق الانتباه',
+  't5.edges.tone.limit': 'عند الحد',
   'platform.device.section.connection.title': 'الاتصال',
   'platform.device.section.connection.subtitle':
     'ما يستطيع الغلاف قوله عن الرابط الآن، وأي جزء من ذلك يقوم على قياس.',
@@ -22,7 +25,7 @@ export const ar: Record<string, string> = {
   'platform.device.row.windowsFloor': 'أقدم ويندوز مدعوم',
   'platform.device.row.partialInstall': 'تثبيت متوقف',
   'platform.device.row.downgrade': 'الرجوع لنسخة أقدم',
-  'platform.device.row.integrity': 'حزمة معدَّلة',
+  'platform.device.row.integrity': 'عبوة معدَّلة',
   'platform.device.row.loopback': 'مقبس الاقتران',
   'platform.device.row.loopbackConnections': 'اتصالات الاقتران',
   'platform.device.row.pairingToken': 'مقارنة رمز الاقتران',

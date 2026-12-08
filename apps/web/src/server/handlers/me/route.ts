@@ -22,6 +22,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
+export const access = { public: false, scope: 'workspace-member' } as const
+
 const bodySchema = z
   .object({
     workspaceId: z.string().trim().min(1).max(200),
@@ -82,7 +84,17 @@ export const GET = withRoute(async (req: Request) => {
     )
     if (row) self = { handle: row.handle ?? '', email: row.email }
   }
-  return Response.json({ memberships, principal: self })
+  // The seat, so a screen can decide what it is before it asks for anything (#7701). A boolean
+  // about the caller's own session, which is why it is answered to a member as well.
+  // The caller's own account id, so a client surface can tag the offline capture outbox with the
+  // account it is running under (CAP-007). Their own id, on their own request: nothing here
+  // names anybody else.
+  return Response.json({
+    memberships,
+    principal: self,
+    isOwner: principal.isOwner,
+    accountId: principal.actorId,
+  })
 })
 
 export const PATCH = withRoute(async (req: Request) => {

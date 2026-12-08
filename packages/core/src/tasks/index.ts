@@ -101,7 +101,7 @@ export function createTask(input: CreateTaskInput, now: string): TaskItem {
     deadline: v.deadline ?? null,
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     repeatCfgId: v.repeatCfgId ?? null,
     order: v.order ?? 0,
     createdAt: now,
@@ -135,7 +135,7 @@ export function updateTask(task: TaskItem, patch: UpdateTaskInput, now: string):
  * it). Throws {@link TaskDomainError} (`wontdo-cannot-complete`).
  */
 export function completeTask(task: TaskItem, now: string): TaskItem {
-  if (task.wonthado) {
+  if (task.wontDo) {
     throw new TaskDomainError(
       'wontdo-cannot-complete',
       'This task is marked as "won\u2019t do" — unmark it before completing.',
@@ -150,8 +150,8 @@ export function completeTask(task: TaskItem, now: string): TaskItem {
  * done timestamp. Open tasks pass through unchanged.
  */
 export function reopenTask(task: TaskItem, now: string): TaskItem {
-  if (!task.isDone && !task.wonthado) return task
-  return { ...task, isDone: false, doneAt: null, wonthado: false, updatedAt: now }
+  if (!task.isDone && !task.wontDo) return task
+  return { ...task, isDone: false, doneAt: null, wontDo: false, updatedAt: now }
 }
 
 /**
@@ -173,7 +173,7 @@ export function duplicateTask(
     title: (v.title ?? `${task.title} (copy)`).slice(0, 500),
     isDone: false,
     doneAt: null,
-    wonthado: false,
+    wontDo: false,
     timeSpentOnDay: {},
     order: v.order ?? task.order + 1,
     createdAt: now,
@@ -197,17 +197,28 @@ export const bulkOpSchema = z.discriminatedUnion('op', [
 /** The parsed {@link bulkOpSchema} shape. */
 export type BulkOp = z.infer<typeof bulkOpSchema>
 
+/**
+ * Why the bulk op left a task out, as a code (#7903): the page that reports the skips composes the
+ * sentence in the reader's language. `domain` carries the domain's own stable code rather than its
+ * English message, so the vocabulary stays the domain's to define.
+ */
+export type BulkSkipReason =
+  | { code: 'notFound' }
+  | { code: 'doneCannotWontDo' }
+  | { code: 'domain'; domainCode: string }
+  | { code: 'failed' }
+
 /** One task the bulk op could not apply, with the reason. */
 export interface BulkSkip {
   id: number
-  reason: string
+  reason: BulkSkipReason
 }
 
 /** Result of {@link bulkApply}. */
 export interface BulkResult {
   /** Successfully transformed tasks (immutable copies, in input order). */
   applied: TaskItem[]
-  /** Tasks skipped, with the human-readable reason. */
+  /** Tasks skipped, each with the reason code its caller turns into words. */
   skipped: BulkSkip[]
 }
 
@@ -217,8 +228,8 @@ export interface BulkResult {
  * this, then persist each resulting row transactionally).
  *
  * Per-task failures (e.g. completing a won't-do) never abort the batch:
- * they land in `skipped` with the reason. Unknown task ids in the selection
- * are skipped as `not found`.
+ * they land in `skipped` with a reason code. Unknown task ids in the selection
+ * are skipped as `notFound`.
  */
 export function bulkApply(
   selection: Array<TaskItem | undefined>,
@@ -229,7 +240,7 @@ export function bulkApply(
   const skipped: BulkSkip[] = []
   for (const task of selection) {
     if (!task) {
-      skipped.push({ id: 0, reason: 'not found' })
+      skipped.push({ id: 0, reason: { code: 'notFound' } })
       continue
     }
     try {
@@ -244,11 +255,11 @@ export function bulkApply(
           if (task.isDone) {
             skipped.push({
               id: task.id,
-              reason: 'done tasks cannot be marked won\u2019t do',
+              reason: { code: 'doneCannotWontDo' },
             })
             break
           }
-          applied.push({ ...task, wonthado: !task.wonthado, updatedAt: now })
+          applied.push({ ...task, wontDo: !task.wontDo, updatedAt: now })
           break
         case 'setPriority':
           applied.push(updateTask(task, { priority: op.priority }, now))
@@ -270,7 +281,10 @@ export function bulkApply(
     } catch (err) {
       skipped.push({
         id: task.id,
-        reason: err instanceof TaskDomainError ? err.message : 'operation failed',
+        reason:
+          err instanceof TaskDomainError
+            ? { code: 'domain', domainCode: err.code }
+            : { code: 'failed' },
       })
     }
   }
@@ -327,7 +341,7 @@ export function validateTask(task: TaskItem): TaskValidation {
     warnings.push('The deadline is earlier than the due date.')
   }
 
-  if (task.isDone && task.wonthado) {
+  if (task.isDone && task.wontDo) {
     warnings.push('Task is both done and won\u2019t do — reopen it to fix the state.')
   }
 

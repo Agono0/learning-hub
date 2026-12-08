@@ -99,7 +99,7 @@ export function reverseUpdateOp(
 ): Partial<TaskItem> | null {
   const patch: Record<string, unknown> = {}
   for (const [key, after] of Object.entries(undo.next)) {
-    if (!(key in current)) return null // the model dropped this field — stale undo
+    if (!Object.hasOwn(current, key)) return null // the model dropped this field — stale undo
     const now = current[key as keyof TaskItem]
     if (JSON.stringify(now) !== JSON.stringify(after)) return null
     patch[key] = undo.prev[key]

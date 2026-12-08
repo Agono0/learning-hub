@@ -7,7 +7,10 @@ import { getHabitPlan, habitContextFor, listHabitEntries } from '@learning-hub/d
 import { getHabit } from '@learning-hub/db/repos/habits'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireRowInCallerScope } from '@/server/row-workspace'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
+
+export const access = { public: false, scope: 'actor', capability: 'habits.read' } as const
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -19,11 +22,12 @@ type Params = { params: Promise<{ id: string }> }
  * used right now. All rules come from the core habit module.
  */
 export const GET = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsRead })
+  const principal = requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsRead })
   const habitId = Number.parseInt((await params).id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const habit = getHabit(habitId)
   if (!habit) return Response.json({ error: 'Habit not found' }, { status: 404 })
+  requireRowInCallerScope(habit.workspaceId, principal)
 
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)

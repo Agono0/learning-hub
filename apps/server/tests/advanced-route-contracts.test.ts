@@ -67,9 +67,17 @@ describe('POST /cognitive/skills/run', () => {
  * one part of a backdoor analysis that is the caller's decision.
  *
  * These cases pin the field through the real route table: a set that includes a descendant of the
- * treatment is refused as inadmissible, the same call conditioning on Aptitude is not, an omitted
- * set is reported in `defaultsApplied` rather than applied silently, and an id the graph does not
- * contain is a 400 instead of being conditioned on as if it were a node.
+ * treatment is refused as inadmissible, the same call conditioning on Aptitude is not, an id the
+ * graph does not contain is a 400 instead of being conditioned on as if it were a node, and a body
+ * that names no set is refused with the field named.
+ *
+ * The contract here is `adjustmentSet`, required. #6346 had the route default the set to
+ * `['Aptitude']` and report the default in `defaultsApplied`; that is the case these tests now
+ * refuse, because the adjustment set is the analytic input rather than a formatting choice. A route
+ * that picks it is answering a question the caller did not ask, and saying which default it applied
+ * leaves the caller reading an answer to someone else's question. `conditioningSet` is still
+ * accepted, defaulted and reported, but only as the label the web host handler sends: it is never
+ * the set the admissibility answer is computed from.
  */
 describe('POST /cognitive/causal/counterfactual', () => {
   const base = {
@@ -81,27 +89,57 @@ describe('POST /cognitive/causal/counterfactual', () => {
     prototypeExemplarRouteJson('POST', '/cognitive/causal/counterfactual', { ...base, ...extra })
 
   it('lets the caller choose the adjustment set', async () => {
-    const onAptitude = await ask({ conditioningSet: ['Aptitude'] })
-    const onOutcome = await ask({ conditioningSet: ['ExamScore'] })
+    const onAptitude = await ask({ adjustmentSet: ['Aptitude'] })
+    const onOutcome = await ask({ adjustmentSet: ['ExamScore'] })
     expect(onAptitude.status).toBe(200)
     expect(onOutcome.status).toBe(200)
     expect(onAptitude.data.isBackdoorAdmissible).toBe(true)
     expect(onOutcome.data.isBackdoorAdmissible).toBe(false)
   })
 
-  it('reports the default it applied instead of inventing it', async () => {
+  it('refuses a body that names no adjustment set, and names the field', async () => {
     const omitted = await ask({})
-    expect(omitted.status).toBe(200)
-    expect(omitted.data.defaultsApplied).toEqual(['conditioningSet=[Aptitude]'])
-    expect(omitted.data.conditioningSet).toEqual(['Aptitude'])
-    const supplied = await ask({ conditioningSet: ['SleepRest'] })
+    expect(omitted.status).toBe(400)
+    expect(JSON.stringify(omitted.data)).toContain('adjustmentSet')
+    // A label is not the question: sending `conditioningSet` alone does not stand in for the set the
+    // answer is computed from, so it is refused the same way.
+    const labelled = await ask({ conditioningSet: ['Aptitude'] })
+    expect(labelled.status).toBe(400)
+    expect(JSON.stringify(labelled.data)).toContain('adjustmentSet')
+  })
+
+  it('reports the label it defaulted instead of inventing it', async () => {
+    const defaulted = await ask({ adjustmentSet: ['SleepRest'] })
+    expect(defaulted.status).toBe(200)
+    expect(defaulted.data.defaultsApplied).toEqual(['conditioningSet=[Aptitude]'])
+    expect(defaulted.data.conditioningSet).toEqual(['Aptitude'])
+    expect(defaulted.data.adjustmentSet).toEqual(['SleepRest'])
+    const supplied = await ask({ adjustmentSet: ['SleepRest'], conditioningSet: ['SleepRest'] })
     expect(supplied.data.defaultsApplied).toEqual([])
     expect(supplied.data.conditioningSet).toEqual(['SleepRest'])
   })
 
+  it('accepts an empty adjustment set as the caller choosing none', async () => {
+    const none = await ask({ adjustmentSet: [] })
+    expect(none.status).toBe(200)
+    expect(none.data.adjustmentSet).toEqual([])
+  })
+
   it('refuses a conditioning variable the graph does not contain', async () => {
-    const unknown = await ask({ conditioningSet: ['no-such-variable'] })
+    const unknown = await ask({ adjustmentSet: ['Aptitude'], conditioningSet: ['no-such-variable'] })
     expect(unknown.status).toBe(400)
     expect(JSON.stringify(unknown.data)).toContain('no-such-variable')
+  })
+
+  it('refuses a prototype name, which is not a variable in the graph either', async () => {
+    // `id in model.variables` walks the prototype chain, so `constructor`, `toString`, `valueOf`,
+    // `hasOwnProperty` and `__proto__` all passed the membership check. The route then conditioned on
+    // a variable that does not exist and answered with an admissibility verdict about a graph the
+    // caller never named.
+    for (const id of ['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__']) {
+      const res = await ask({ adjustmentSet: ['Aptitude'], conditioningSet: [id] })
+      expect(res.status, `${id} was accepted as a conditioning variable`).toBe(400)
+      expect(JSON.stringify(res.data)).toContain(id)
+    }
   })
 })

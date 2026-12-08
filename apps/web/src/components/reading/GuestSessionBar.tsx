@@ -14,6 +14,7 @@ import { guestCaptureCount, sharedDeviceNotice } from '@learning-hub/core/captur
 import { currentSession, enterGuest, signOutGuest } from '@/lib/reading-guest'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+import { announceCaptureSessionChange } from '@/lib/outbox-scope'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './reading-lane-catalogs'
 
@@ -52,6 +53,9 @@ export function GuestSessionBar({ onChange }: { onChange?: (guest: boolean) => v
           onClick={() => {
             void signOutGuest().then((report) => {
               setGuest(false)
+              // Signing out ends the session the outbox rows were tagged with: the capture
+              // surfaces re-read it rather than keeping a guest scope on an account page.
+              announceCaptureSessionChange()
               // How many captures left with the session, named as a count, not just a total of keys
               // (CAP-34: "sign-out removes the items and says how many").
               const captures = guestCaptureCount(report.cleared)
@@ -76,6 +80,7 @@ export function GuestSessionBar({ onChange }: { onChange?: (guest: boolean) => v
           onClick={() => {
             enterGuest()
             setGuest(true)
+            announceCaptureSessionChange()
             setNote(null)
             onChange?.(true)
           }}

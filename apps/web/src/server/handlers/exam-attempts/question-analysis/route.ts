@@ -17,7 +17,10 @@ import { z } from 'zod'
 import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { analyseQuestion, totalAnswered } from '@learning-hub/core/teaching/analysis'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { examRequest } from '../../exam-profiles/_shared'
+import { requirePrincipal } from '@/lib/auth'
+import { examWorkspace } from '../../exam-profiles/_shared'
+
+export const access = { public: false, scope: 'actor', capability: 'exam.read' } as const
 
 const query = z.object({ profileId: z.coerce.number().int().positive() })
 
@@ -30,7 +33,7 @@ interface Collected {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const workspaceId = examWorkspace(requirePrincipal(req, { capability: 'exam.read' }))
   const { profileId } = readQuery(req, query)
   const profile = examProfilesRepo.getExamProfile(profileId, { workspaceId })
   if (!profile) {

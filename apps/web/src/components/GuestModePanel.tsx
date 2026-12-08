@@ -21,7 +21,7 @@ interface WorkspaceList {
   workspaces: { id: string; guestSessionsEnabled?: boolean }[]
 }
 
-export const GUEST_MODE_KEYS = {
+const GUEST_MODE_KEYS = {
   workspaces: ['guest-mode', 'workspaces'] as const,
 }
 
@@ -38,7 +38,7 @@ export function GuestModePanel({ locale }: { locale?: string }) {
   // of throwing on `[0]`.
   const workspaceId = workspaces.data?.workspaces?.[0]?.id ?? null
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that guest-mode change'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.guestModeChange'),
     mutationFn: (value: boolean) =>
       apiSend<unknown>(`/api/workspaces/${workspaceId}`, 'PATCH', { guestSessions: value }),
     onSuccess: () => {

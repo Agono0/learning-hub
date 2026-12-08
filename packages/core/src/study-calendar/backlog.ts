@@ -60,8 +60,8 @@ export interface BacklogMove {
   toDay: string
   /** The ISO instant to write as the task's due value. */
   due: string
-  /** The wall-clock `HH:MM` it keeps (rule 4). */
-  time: string
+  /** The wall minute it keeps (rule 4), printed by `formatAppClock` wherever it is shown. */
+  timeMinute: number
 }
 
 export interface BacklogPlan {
@@ -124,7 +124,7 @@ export function planBacklog(input: BacklogInput): BacklogPlan {
       const fits = session.minutes === 0 ? free > 0 : free >= session.minutes
       if (!fits) continue
       const move = moveSessionToDay(session, day, input.zone, dayStartHour)
-      moves.push({ session, toDay: move.day, due: move.due, time: move.time })
+      moves.push({ session, toDay: move.day, due: move.due, timeMinute: move.timeMinute })
       const list = booked.get(day) ?? []
       list.push(session)
       booked.set(day, list) // rule 3

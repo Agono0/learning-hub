@@ -16,8 +16,10 @@
 import { SPEC_HONESTY_BASELINE } from '@learning-hub/core/observability/spec-honesty.baseline'
 import type { SpecHonestyArtifact } from '@learning-hub/core/observability/spec-honesty'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
+
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 /**
  * Written by packages/core/tests/spec-honesty-ratchet.test.ts with UPDATE_SPEC_HONESTY=1, until that
@@ -65,7 +67,10 @@ export async function readArtifact(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requireSessionOnly(req, {
+    capability: 'settings.read',
+    message: "The diagnostics screens report this install's own state. Use a signed-in session.",
+  })
   const artifact = await readFirstArtifact()
   if (artifact) {
     return Response.json({

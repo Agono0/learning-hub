@@ -2,7 +2,7 @@
  * What can go silently wrong in a learner's own data: the reads, and the repairs that are ours
  * (spec 22.9 REL-1001).
  *
- * Six checks read tables whose leftover rows nothing cleans, plus one that is reported and repaired
+ * Six checks read tables whose leftover rows nothing cleans, plus two that are reported and repaired
  * elsewhere. Every read is bounded, every count comes from SQL rather than from the rows that
  * happened to fit, and every repair acts only on ids this scan produced and re-reads afterwards.
  *
@@ -23,6 +23,10 @@
  *   `updateStoredDatabaseCell` so the cell gets the same validation, page-side title effects and
  *   history record the grid gets. It is not on main yet, so this module reports the ids a caller
  *   would hand it and writes no relation cell itself.
+ * - Link index rows that disagree with their page: reported only. The repair is `rebuildLinkIndex`,
+ *   which re-parses a page and replaces that page's rows together, so a row this check calls stale
+ *   and a row a rebuild would drop cannot disagree. Deleting a row here would move the disagreement
+ *   to the other side instead of closing it.
  */
 import { and, count, eq, inArray, isNotNull, isNull, notInArray, or, sql } from 'drizzle-orm'
 import {
@@ -33,6 +37,8 @@ import {
   type IntegrityCheckId,
   type DataIntegrityReport,
 } from '@learning-hub/core/integrity'
+import { checkLinkIndex } from '@learning-hub/core/links/integrity'
+import { extractPageLinks, type Page, type PageAlias } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../client'
 import {
   databaseProperties,
@@ -43,13 +49,24 @@ import {
   noteLinks,
   notes,
   pageSearchIndex,
+  workspacePageAliases,
   workspacePages,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { listWorkspaceLinkRows } from './link-index'
 import { findOrphanBlobs, reclaimOrphanBlobs } from './orphan-blobs'
+import { readStoredPageBlocks } from './page-body'
 
 /** How many rows one table read may return before a count is the only thing left that is exact. */
 const READ_LIMIT = 20_000
+
+/**
+ * Pages one workspace's link-index check reads before it stops (#4859). Every page costs a body read
+ * and a block read, so the bound is what keeps a diagnostics GET a read rather than a sweep; the
+ * pages it did not reach are counted in the check's reasons instead of being left to read as
+ * consistent.
+ */
+const LINK_SCAN_PAGES = 200
 
 /**
  * Embedding kind to its source table. Mirrors `tableFor` in `power-tools.ts`, written out because
@@ -246,6 +263,100 @@ function readBrokenRelationCells(database: LearningHubDB): IntegrityCheckFinding
   return finding('broken-relation-cell', total, ids, [{ reason: 'target-gone', count: total }])
 }
 
+/**
+ * Link index rows that disagree with the page they index (#4859): a row for a link the page no longer
+ * names, and a link the page names with no row. Reported only, for the reason in the header.
+ *
+ * The two sides are compared like for like. The page's side is the raw target `extractPageLinks`
+ * produces, which is what the index parser writes into `typedTarget`, so a link that resolves through
+ * an alias or a heading is compared by the words the person typed rather than by what it resolved to.
+ * The page's plain text is not used: this app stores a link as a run ref, and `toPlainText` renders it
+ * as the target's title, so a wiki-link parser reading that text would find nothing and call every
+ * stored row stale.
+ *
+ * A page whose index was never built reports every link it names as missing, which is the honest
+ * answer: the index does not carry them yet, and the repair is a rebuild.
+ */
+function readStaleLinkIndex(database: LearningHubDB): IntegrityCheckFinding {
+  const workspaces = database
+    .select({ id: workspacePages.workspaceId })
+    .from(workspacePages)
+    .groupBy(workspacePages.workspaceId)
+    .limit(READ_LIMIT)
+    .all()
+  const now = Date.now()
+  const ids: string[] = []
+  let missingRows = 0
+  let staleRows = 0
+  let uncheckedPages = 0
+  for (const workspace of workspaces) {
+    // One more than the cap, so a workspace that has exactly the cap is not called truncated.
+    const pages = database
+      .select()
+      .from(workspacePages)
+      .where(eq(workspacePages.workspaceId, workspace.id))
+      .limit(LINK_SCAN_PAGES + 1)
+      .all()
+    const scanned = pages.length > LINK_SCAN_PAGES ? pages.slice(0, LINK_SCAN_PAGES) : pages
+    if (scanned.length < pages.length) {
+      const total =
+        database
+          .select({ n: count() })
+          .from(workspacePages)
+          .where(eq(workspacePages.workspaceId, workspace.id))
+          .get()?.n ?? 0
+      uncheckedPages += Math.max(0, total - scanned.length)
+    }
+    // Every page of the workspace, not only the scanned ones: a link resolves against the whole
+    // workspace, and a partial map would only affect what a target resolved to, which this check
+    // does not compare.
+    const byId = new Map<string, Page>(scanned.map((page) => [page.id, page]))
+    const aliases: PageAlias[] = database
+      .select()
+      .from(workspacePageAliases)
+      .where(eq(workspacePageAliases.workspaceId, workspace.id))
+      .all()
+    const rows = listWorkspaceLinkRows(workspace.id, { db: database, limit: READ_LIMIT })
+    const report = checkLinkIndex({
+      pages: scanned
+        .filter((page) => page.deletedAt === null)
+        .map((page) => ({
+          id: page.id,
+          // Nothing reads the text when the page carries its targets, and an empty string says that
+          // rather than carrying a body this check would not use.
+          text: '',
+          editedAt: page.updatedAt,
+          targets: [
+            ...new Set(
+              extractPageLinks(
+                readStoredPageBlocks(database, page.id),
+                byId,
+                page.id,
+                workspace.id,
+                aliases,
+              ).map((link) => link.rawTarget),
+            ),
+          ],
+        })),
+      indexRows: rows.map((row) => ({
+        pageId: row.pageId,
+        target: row.typedTarget ?? row.targetId,
+      })),
+      now,
+    })
+    missingRows += report.counts.missing
+    staleRows += report.counts.stale
+    for (const found of report.missing) ids.push(`${found.pageId}:${found.target}`)
+    for (const found of report.stale) ids.push(`${found.pageId}:${found.target}`)
+  }
+  const reasons: IntegrityCheckFinding['reasons'] = [
+    { reason: 'missing-link-row', count: missingRows },
+    { reason: 'stale-link-row', count: staleRows },
+  ]
+  if (uncheckedPages > 0) reasons.push({ reason: 'pages-not-checked', count: uncheckedPages })
+  return finding('stale-link-index', missingRows + staleRows, ids, reasons)
+}
+
 /** Every check, in the order the screen shows them. */
 export function findDataIntegrityProblems(database: LearningHubDB = getDb()): DataIntegrityReport {
   const files = readFileBytes(database)
@@ -258,6 +369,7 @@ export function findDataIntegrityProblems(database: LearningHubDB = getDb()): Da
       readOrphanBullets(database),
       readDanglingNoteLinks(database),
       readBrokenRelationCells(database),
+      readStaleLinkIndex(database),
     ],
     // Only the attachment check depends on a read that could hide something still in use, so only it
     // is refused when that read was truncated. The others act on ids they saw, and a short sample

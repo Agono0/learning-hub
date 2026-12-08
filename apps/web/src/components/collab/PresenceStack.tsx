@@ -31,7 +31,6 @@ export interface PresencePerson {
 
 const t0: Translate = (key) => key
 
-
 /**
  * The colour a person's mark is drawn in (COL-1114). A colour that does not reach 3 to 1 against the
  * page is replaced by the palette colour for that slot, because a mark nobody can see is not a mark;
@@ -165,7 +164,7 @@ export function PresencePanelView({
           </div>
         </div>
         {error ? (
-          <p dir="auto" role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+          <p dir="auto" role="alert" className="mt-3 text-sm text-danger-text">
             {error}
           </p>
         ) : null}

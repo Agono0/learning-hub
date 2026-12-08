@@ -19,5 +19,4 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
-registerLaneCatalogs({
-})
+registerLaneCatalogs({})

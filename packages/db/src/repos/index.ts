@@ -283,6 +283,7 @@ export * as vaultKeysRepo from './vault-keys'
 export * as vaultAtRestRepo from './vault-at-rest'
 export * as workspaceVaultRepo from './workspace-vault-epochs'
 export * from './invoices'
+export * from './billing-quotes'
 export * from './invoice-settlements'
 export * from './tax-exemption-claims'
 // ==== lane A9 / spec 15 additions ================================================
@@ -393,6 +394,8 @@ export * as captureOrganizeRepo from './capture-organize'
 export * as captureIntakeRepo from './capture-intake'
 export * as captureMailRepo from './capture-mail'
 export * as savedSearchScopeRepo from './saved-search-scope'
+export * as savedSearchRunsRepo from './saved-search-runs'
+export * as savedSearchQuotaRepo from './saved-search-quota'
 export * as pageNoCopyRepo from './page-no-copy'
 // ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================
 export * from './card-history'
@@ -422,6 +425,7 @@ export * from './data-integrity'
 // ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
 export * from './duplicates'
 export * as accessOverviewRepo from './access-overview'
+export * as accessReviewRepo from './access-review'
 // ==== lane A9 / spec 15 deactivation ============================================
 export * from './member-deactivation'
 // ==== end lane A9 / spec 15 deactivation ========================================

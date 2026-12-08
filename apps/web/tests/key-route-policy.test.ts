@@ -20,7 +20,11 @@
 import { describe, expect, it } from 'vitest'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildKeyRoutePolicy } from '../../../scripts/gen-key-route-policy.mjs'
+import {
+  buildKeyRoutePolicy,
+  policyOfBody,
+  rowBounds,
+} from '../../../scripts/gen-key-route-policy.mjs'
 import policy from '@/lib/key-route-policy.json'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -56,10 +60,12 @@ describe('the generated key-route policy is current', () => {
     for (const [path, methods] of Object.entries(fresh.routes)) {
       expect(path.startsWith('/'), path).toBe(true)
       expect(Object.keys(methods).length, path).toBeGreaterThan(0)
-      for (const verdict of Object.values(methods)) {
-        expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'none']).toContain(
-          verdict.split(':')[0],
-        )
+      for (const row of Object.values(methods)) {
+        for (const verdict of rowBounds(row)) {
+          expect(['capability', 'scopes', 'seat', 'refuse', 'public', 'unrecognised']).toContain(
+            verdict.split(':')[0],
+          )
+        }
       }
     }
   })
@@ -130,9 +136,16 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/billing/invoices', 'GET')).toBe('capability:billing.view')
     // A wrapper that reaches `requireKeyHolds` one level down is the same check.
     expect(verdict('/api/admin/restore-points', 'GET')).toBe('capability:audit.read')
-    // A capability passed as a constant is followed to its name: `classroomStaff` asks for
-    // `COURSE_STAFF_CAPABILITY`, which is `ROUTE_CAPABILITIES.coursesStaff`, which is `courses.staff`.
-    expect(verdict('/api/curriculum/classroom/overview', 'GET')).toBe('capability:courses.staff')
+    // A route that names its capability at the identity call and then goes through a helper that
+    // names another requires both, so the row names both, in the order the handler asks them. The
+    // classroom routes open with `courseActor(req, 'content.read')` and then hold the caller to
+    // `courses.staff` through `classroomStaff`, whose own body asks `requireKeyHolds` for it: a key
+    // holding `content.read` alone is refused on the roster check, and one string could not say so.
+    expect(verdict('/api/curriculum/classroom/overview', 'GET')).toEqual([
+      'capability:content.read',
+      'capability:courses.staff',
+    ])
+    expect(verdict('/api/curriculum/assignments', 'POST')).toBe('capability:courses.staff')
     expect(verdict('/api/chunks', 'PUT')).toBe('capability:study.state')
   })
 
@@ -149,14 +162,49 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/databases', 'GET')).toBe('seat:databaseScope')
   })
 
-  it('leaves no `refuse`, and the last control was public by design all along', () => {
-    // `/api/focus`, then `/api/ambient/presets`, then `/api/settings/at-rest`, then the reader's
-    // page-order route were this control until their handlers named a capability at the identity
-    // call. The last one, the public form submit, was never a hole: it refuses an API key outright
-    // (`key_route_ungated`) before it reads the body, and `PUBLIC_ROUTES` in core already lists the
-    // route, so the table calls it `public` and the seed carries the reason. Nothing is left: no
-    // route-method in this tree answers a key on identity alone.
-    expect(committed.counts.refuse).toBe(0)
+  it('names the methods that answer a key on identity alone, and leaves none unmeasured', () => {
+    // `refuse` alone is the word for a method that resolves an identity and reads nothing of the
+    // key's scopes: the key is admitted on identity alone. `refuse:key-refused` is its opposite, the
+    // method that throws for every key (#5530), and the two are counted separately below.
+    //
+    // 78 methods read `refuse` here, and they are the finding of this change rather than a
+    // regression: the doors it adds (bindCaller and its two wrappers, examRequest, courseActor,
+    // readCourseJson, callerRefusal) turned them from `unrecognised` - unmeasured - into the answer
+    // they always were. Before the doors, the table could not tell them apart from a route that
+    // resolves nobody. The three that left this count since are methods that gate through the
+    // authority helper, which the generator now resolves from `AUTHORITY_HELPERS`.
+    //
+    // The nearby surface joined `refuse:key-refused` as 15 methods and not as a new count of
+    // `refuse`: `requireOwnerPrincipal` refuses a key inside `requireSessionOnly` before it reads
+    // the capability its call site names, so the rows that read `scopes:requireOwnerPrincipal`
+    // described a scope check no key ever reached. This number was 11 while the table held 10 -
+    // `POST /api/auth/sessions/revoke-others` left the bucket for `capability:session.manage` in
+    // 82ae6a8d6 and the count was not brought along - so it is measured here rather than trusted.
+    const identityOnly = Object.entries(committed.routes).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(([, row]) => row === 'refuse')
+        .map(([method]) => `${method} ${path}`),
+    )
+    const refusedEveryKey = Object.entries(committed.routes).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(([, row]) => row === 'refuse:key-refused')
+        .map(([method]) => `${method} ${path}`),
+    )
+    const unmeasured = Object.entries(committed.routes).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(([, row]) => row === 'none' || row === 'unrecognised')
+        .map(([method]) => `${method} ${path}`),
+    )
+    expect(identityOnly.length).toBe(42)
+    expect(refusedEveryKey.length).toBe(25)
+    expect(committed.counts.refuse).toBe(identityOnly.length + refusedEveryKey.length)
+    // 48, not 49: the backup export and restore gate through requireSessionOnly, which the
+    // generator reads as a scopes row rather than an unmeasured one (#3196).
+    expect(unmeasured.length).toBe(48)
+    expect(committed.counts.unrecognised).toBe(unmeasured.length)
+    // The last control: the public form submit was never a hole. It refuses an API key outright
+    // (`key_route_ungated`) before it reads the body, and `PUBLIC_ROUTES` in core lists the route,
+    // so the table calls it `public` and the seed carries the reason.
     expect(verdict('/api/f/[publicId]/submit', 'POST')).toBe('public')
     expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
       'capability:content.read',
@@ -218,5 +266,76 @@ describe('a page bound says what a key must hold, not only that something reads 
     )
     expect(gated.length).toBeGreaterThan(0)
     for (const key of gated) expect(committed.bounds[key], key).toBeTruthy()
+  })
+})
+
+describe('the credential test is read, not matched', () => {
+  // `if (principal.via === 'api_key') throw` and
+  // `if (principal.via === 'api_key' && principal.workspaceId !== workspaceId) throw` share a
+  // substring and are opposite answers: the first refuses every key, the second admits a key that
+  // is inside its pin and lets the seat decide. A substring test recorded both as the second, which
+  // reads as an admission of every key that reached the route (#5530). What separates them is the
+  // statement the test guards and the conjuncts its condition adds, so the cases below feed the
+  // generator a body of each shape and read back the word it records.
+  const policy = (body: string) => policyOfBody(body)
+
+  it('records a body that throws for every key as `refuse:key-refused`', () => {
+    expect(
+      policy(`export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  if (principal.via === 'api_key') {
+    throw new ApiError(403, 'Not allowed', undefined, 'session_required')
+  }
+  return Response.json({ ok: true })
+})`),
+    ).toBe('refuse:key-refused')
+  })
+
+  it('records a workspace pin as a seat check, because a key inside its pin passes', () => {
+    expect(
+      policy(`export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const q = readQuery(req, querySchema)
+  if (principal.via === 'api_key' && principal.workspaceId !== q.workspaceId) {
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  }
+  return Response.json({ ok: true })
+})`),
+    ).toBe('seat:key-pin-check')
+  })
+
+  it('keeps `refuse` for a body that asks nothing at all, so the two answers stay apart', () => {
+    expect(
+      policy(`export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  return Response.json({ ok: true })
+})`),
+    ).toBe('refuse')
+  })
+
+  it('reads the capability the credential test guards, and names it', () => {
+    expect(
+      policy(`export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  if (principal.via === 'api_key' && !hasCapability(principal, 'audit.read')) {
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  }
+  return Response.json({ ok: true })
+})`),
+    ).toBe('capability:audit.read')
+  })
+
+  it('still reads a capability the body asks for after its own pin check', () => {
+    // `admin/audit` writes the two checks as two statements, and the capability is still the
+    // route's bound: the reader takes the call from the guarded condition when there is one and
+    // from the body when the capability is asked for on its own line.
+    expect(
+      policy(`export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  if (principal.via === 'api_key' && principal.workspaceId !== q.workspaceId) throw new ApiError(403)
+  if (!hasCapability(principal, 'audit.read')) throw new ApiError(403)
+  return Response.json({ ok: true })
+})`),
+    ).toBe('capability:audit.read')
   })
 })

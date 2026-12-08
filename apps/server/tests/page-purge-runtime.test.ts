@@ -1,5 +1,6 @@
 /**
- * The server page purge sweep (#3844, PGS-004 rule 5).
+ * The page purge sweep (#3844, PGS-004 rule 5), which now lives in `packages/db` so both hosts can
+ * start it, and is re-exported here for the headless server's call sites.
  *
  * The purge used to run only when someone opened the trash screen. These tests pin the sweep that
  * makes it a schedule: every workspace each interval, one workspace's failure not stopping the rest,
@@ -12,6 +13,9 @@ import { PAGE_PURGE_INTERVAL_MS, setupPagePurges } from '../src/page-purge-runti
 
 const source = (relative: string) =>
   readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8')
+
+/** The module itself, in the package both hosts depend on. */
+const SWEEP = '../../../packages/db/src/page-purge-runtime.ts'
 
 describe('the server page purge sweep', () => {
   it('purges every workspace on its interval, and stops when told to', async () => {
@@ -57,15 +61,22 @@ describe('the server page purge sweep', () => {
 
   it('is hourly by default and does not keep the process alive', () => {
     expect(PAGE_PURGE_INTERVAL_MS).toBe(3_600_000)
-    expect(source('../src/page-purge-runtime.ts')).toContain('timer.unref?.()')
+    expect(source(SWEEP)).toContain('timer.unref?.()')
   })
 
   it('calls the purge the database package already has instead of a second copy', () => {
-    const runtime = source('../src/page-purge-runtime.ts')
+    const runtime = source(SWEEP)
     expect(runtime).toContain('purgeExpiredStoredPageTrash')
-    // The module that declares it, not the barrel: `check:server-barrel-imports` refuses a bare
-    // `@learning-hub/db` import anywhere under apps/server/src, because the barrel is what kept this
-    // layer from typechecking at all on a 2 GB box.
-    expect(runtime).toContain("from '@learning-hub/db/repos/pages'")
+    // The module that declares it, not the barrel: inside the package it is a sibling import, and
+    // `check:server-barrel-imports` still refuses a bare `@learning-hub/db` import anywhere under
+    // apps/server/src, because the barrel is what kept that layer from typechecking at all on a
+    // 2 GB box.
+    expect(runtime).toContain("from './repos/pages'")
+  })
+
+  it("keeps the headless server's import path, which is a re-export of that module", () => {
+    expect(source('../src/page-purge-runtime.ts')).toContain(
+      "export * from '@learning-hub/db/page-purge-runtime'",
+    )
   })
 })

@@ -169,7 +169,10 @@ const RESURFACE_CASES: unknown[] = [
   { rows: [], queue: null },
   { rows: [ROW], queue: null },
   { rows: [ROW], queue: { day: '2026-01-01', items: [] } },
-  { rows: [], queue: { day: '2026-01-01', items: [{ id: 1, text: 't', sourceId: 2, weight: 1.5 }] } },
+  {
+    rows: [],
+    queue: { day: '2026-01-01', items: [{ id: 1, text: 't', sourceId: 2, weight: 1.5 }] },
+  },
   { rows: [], queue: { day: '2026-1-1', items: [] } },
   { rows: [], queue: { items: [] } },
   { rows: [], queue: 'later' },
@@ -225,15 +228,18 @@ const label = (v: unknown) => {
 }
 
 describe('study-sync parse conversion', () => {
-  it.each(CHUNK_CASES.map((v) => [label(v), v] as const))('chunk plan agrees on %s', (_l, input) => {
-    const mergeable = input !== null && typeof input === 'object' && !Array.isArray(input)
-    const oracle = mergeable
-      ? chunkPlanSchemaOracle.safeParse({ ...EMPTY_CHUNK_PLAN, ...(input as object) })
-      : { success: false as const }
-    const ours = parseChunkPlan(input)
-    expect(ours === null).toBe(!oracle.success)
-    if (oracle.success) expect(ours).toEqual(oracle.data as ChunkPlanState)
-  })
+  it.each(CHUNK_CASES.map((v) => [label(v), v] as const))(
+    'chunk plan agrees on %s',
+    (_l, input) => {
+      const mergeable = input !== null && typeof input === 'object' && !Array.isArray(input)
+      const oracle = mergeable
+        ? chunkPlanSchemaOracle.safeParse({ ...EMPTY_CHUNK_PLAN, ...(input as object) })
+        : { success: false as const }
+      const ours = parseChunkPlan(input)
+      expect(ours === null).toBe(!oracle.success)
+      if (oracle.success) expect(ours).toEqual(oracle.data as ChunkPlanState)
+    },
+  )
 
   it.each(RESURFACE_CASES.map((v) => [label(v), v] as const))(
     'resurface state agrees on %s',
@@ -262,8 +268,8 @@ describe('study-sync parse conversion', () => {
     const ours = parseChunkPlan({ ...PLAN, unknownKey: 'dropped' })
     expect(ours).not.toBeNull()
     expect(ours).not.toHaveProperty('unknownKey')
-    expect(chunkPlanSchemaOracle.parse({ ...EMPTY_CHUNK_PLAN, ...PLAN, unknownKey: 'dropped' })).toEqual(
-      ours,
-    )
+    expect(
+      chunkPlanSchemaOracle.parse({ ...EMPTY_CHUNK_PLAN, ...PLAN, unknownKey: 'dropped' }),
+    ).toEqual(ours)
   })
 })

@@ -19,7 +19,7 @@ import { formatBytes } from '@learning-hub/core/integrity'
 import { apiGet, apiSend } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Badge, Button, Callout, PageHeader, Skeleton } from '@/ui'
+import { Badge, Button, Callout, PageHeader, Skeleton, TextField } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -33,6 +33,7 @@ type CheckId =
   | 'orphan-bullets'
   | 'dangling-note-links'
   | 'broken-relation-cell'
+  | 'stale-link-index'
 
 interface PublicCheck {
   id: CheckId
@@ -79,6 +80,31 @@ interface RepairResponse {
   before: IntegritySummary
   after: IntegritySummary
   report: PublicReport
+  /** REL-1004 rules 3, 4 and 8: one record per planned repair, and the kinds that came back. */
+  records: RepairRecordLine[]
+  recurrences: Record<string, number>
+}
+
+/** What `recordRepair` writes: who repaired what, why, and the count on both sides of it. */
+interface RepairRecordLine {
+  kind: RepairKind
+  actor: string
+  reason: string
+  beforeCount: number
+  afterCount: number
+  createdAt: string
+}
+
+type RepairKind = 'orphan' | 'count-mismatch' | 'duplicate'
+
+/** The shortest reason the route accepts (REL-1004 rule 3); the control refuses to send less. */
+const MIN_REASON_LENGTH = 10
+
+/** Catalog segment per repair kind, so a record names its action in the reader's language. */
+const KIND_KEY: Record<RepairKind, string> = {
+  orphan: 'orphan',
+  'count-mismatch': 'countMismatch',
+  duplicate: 'duplicate',
 }
 
 /** Key segment per check, so the catalog can name and explain each one. */
@@ -90,6 +116,7 @@ const CHECK_KEY: Record<CheckId, string> = {
   'orphan-bullets': 'orphanBullets',
   'dangling-note-links': 'danglingNoteLinks',
   'broken-relation-cell': 'brokenRelationCell',
+  'stale-link-index': 'staleLinkIndex',
 }
 
 const REASON_KEY: Record<string, string> = {
@@ -101,6 +128,9 @@ const REASON_KEY: Record<string, string> = {
   'row-gone': 'rowGone',
   'note-gone': 'noteGone',
   'target-gone': 'targetGone',
+  'missing-link-row': 'missingLinkRow',
+  'stale-link-row': 'staleLinkRow',
+  'pages-not-checked': 'pagesNotChecked',
 }
 
 export default function DataIntegrityPage() {
@@ -108,6 +138,9 @@ export default function DataIntegrityPage() {
   const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [done, setDone] = useState<RepairResponse | null>(null)
+  /** REL-1004 rule 3: why this repair is being run, written by the person running it. */
+  const [reason, setReason] = useState('')
+  const reasonReady = reason.trim().length >= MIN_REASON_LENGTH
   const { ask, confirmDialog } = useConfirm()
 
   const report = useQuery({
@@ -119,10 +152,19 @@ export default function DataIntegrityPage() {
     // A new run starts with no receipt, so the last result is not shown as if it were this one.
     onMutate: () => setDone(null),
     onError: (err) => reportWriteFailure(err, 'failure.what.integrityCheck'),
-    mutationFn: (check: CheckId | 'all') =>
-      apiSend<RepairResponse>('/api/diagnostics/data-integrity', 'POST', { confirm: true, check }),
+    mutationFn: (input: { check: CheckId | 'all'; confirmedRowCount: number }) =>
+      apiSend<RepairResponse>('/api/diagnostics/data-integrity', 'POST', {
+        confirm: true,
+        check: input.check,
+        // Rule 3: the person and the reason. The person comes from the session on the server; the
+        // reason is the one thing this screen can add, so a repair is never sent without one.
+        reason: reason.trim(),
+        // Rule 5: the count the person was shown, confirmed a second time.
+        confirmedRowCount: input.confirmedRowCount,
+      }),
     onSuccess: (result) => {
       setDone(result)
+      setReason('')
       void queryClient.invalidateQueries({ queryKey: ['diagnostics', 'data-integrity'] })
     },
   })
@@ -146,7 +188,12 @@ export default function DataIntegrityPage() {
     const ok = await confirmRepair(
       t('diagnostics.integrity.confirm.all', { checks: repairable.length }),
     )
-    if (ok) repair.mutate('all')
+    // Rule 5: one confirmation covers the rows the screen named, summed across the checks it runs.
+    if (ok)
+      repair.mutate({
+        check: 'all',
+        confirmedRowCount: repairable.reduce((sum, check) => sum + check.count, 0),
+      })
   }
 
   const onRepairCheck = async (check: ReportResponse['report']['checks'][number]) => {
@@ -156,7 +203,7 @@ export default function DataIntegrityPage() {
         check: t(`diagnostics.integrity.check.${CHECK_KEY[check.id]}.title`),
       }),
     )
-    if (ok) repair.mutate(check.id)
+    if (ok) repair.mutate({ check: check.id, confirmedRowCount: check.count })
   }
   const reasonText = (reason: string) =>
     t(`diagnostics.integrity.reason.${REASON_KEY[reason] ?? 'unknown'}`)
@@ -202,11 +249,26 @@ export default function DataIntegrityPage() {
             <Stat label={t('diagnostics.integrity.bytes')} value={formatBytes(summary.bytes)} />
           </div>
 
+          {/* REL-1004 rule 3: a repair needs a reason, and the route refuses a repair without one.
+              The control asks for it here rather than letting the write come back as a 400. */}
+          <TextField
+            label={t('diagnostics.integrity.repairReason.label')}
+            hint={t('diagnostics.integrity.repairReason.hint')}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            error={
+              reason.length > 0 && !reasonReady
+                ? t('diagnostics.integrity.repairReason.tooShort')
+                : undefined
+            }
+            data-testid="data-integrity-reason"
+          />
+
           <div className="flex flex-wrap items-center gap-2">
             <Button
               className="max-w-full whitespace-normal! text-start"
               onClick={() => void onRepairAll()}
-              disabled={repair.isPending || repairable.length === 0}
+              disabled={repair.isPending || repairable.length === 0 || !reasonReady}
               data-testid="data-integrity-fix-all"
             >
               <Wrench className="me-1 h-4 w-4" aria-hidden />
@@ -253,7 +315,7 @@ export default function DataIntegrityPage() {
                       className="ms-auto max-w-full whitespace-normal! text-start"
                       variant="ghost"
                       onClick={() => void onRepairCheck(check)}
-                      disabled={repair.isPending}
+                      disabled={repair.isPending || !reasonReady}
                       data-testid={`data-integrity-fix-${check.id}`}
                     >
                       {t('diagnostics.integrity.fix')}
@@ -319,6 +381,31 @@ export default function DataIntegrityPage() {
                   </li>
                 ))}
               </ul>
+              {/* Rules 3, 4 and 8: who repaired what and why, the count on both sides of it, and
+                  the kinds that came back. A recurrence is named rather than cleaned up quietly. */}
+              {done.records.length > 0 && (
+                <ul className="flex flex-col gap-1 rounded-2xl border border-neutral-200 p-2 text-xs text-secondary dark:border-(--hub-border)">
+                  {done.records.map((record) => (
+                    <li key={record.kind} data-testid={`data-integrity-record-${record.kind}`}>
+                      {t('diagnostics.integrity.record.line', {
+                        kind: t(`diagnostics.integrity.kind.${KIND_KEY[record.kind]}`),
+                        before: record.beforeCount,
+                        after: record.afterCount,
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {Object.keys(done.recurrences).length > 0 && (
+                <p
+                  className="text-xs text-status-warning-text"
+                  data-testid="data-integrity-recurrence"
+                >
+                  {t('diagnostics.integrity.recurrence', {
+                    count: Object.values(done.recurrences).reduce((sum, n) => sum + n, 0),
+                  })}
+                </p>
+              )}
             </section>
           )}
         </>

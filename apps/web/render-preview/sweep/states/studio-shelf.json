@@ -1,0 +1,21 @@
+{
+  "why": "DT-8 and RV-2: the studio's panels are below the fold on load, so a tab state has to say which panel it is.",
+  "focus": "[data-testid=\"shelf-panel\"]",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "viewports": [
+    [
+      1280,
+      900
+    ],
+    [
+      360,
+      800
+    ]
+  ],
+  "routes": [
+    "reading/studio/page.tsx"
+  ]
+}

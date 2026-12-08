@@ -189,7 +189,7 @@ export function RelatedPanel({
           {t('related.title')}
         </h2>
         {failed ? (
-          <div role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+          <div role="alert" className="mt-3 text-sm text-danger-text">
             <p>{t('related.error')}</p>
             <button
               type="button"
@@ -295,7 +295,7 @@ export function RelatedPanel({
                               : [...cur, section.section],
                           )
                         }
-                        className="mt-1 text-xs text-sky-700 hover:underline dark:text-sky-400"
+ className="mt-1 text-xs text-status-info-text hover:underline"
                       >
                         {isExpanded
                           ? t('related.show-fewer')
@@ -351,7 +351,7 @@ export function RelatedPanel({
             </button>
           </div>
           {message ? (
-            <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+            <p role="alert" className="mt-2 text-xs text-danger-text">
               {message}
             </p>
           ) : null}
@@ -375,7 +375,7 @@ export function RelatedPanel({
                   <button
                     type="button"
                     onClick={() => void restore(row.pageId)}
-                    className="flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-sky-700 hover:bg-neutral-200/70 dark:text-sky-400 dark:hover:bg-neutral-700/60 h-6 [@media(pointer:coarse)]:min-h-11"
+ className="flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-status-info-text hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 h-6 [@media(pointer:coarse)]:min-h-11"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden />
                     {t('related.hidden.restore')}

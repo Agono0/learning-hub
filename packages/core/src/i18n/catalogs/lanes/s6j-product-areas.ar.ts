@@ -135,7 +135,7 @@ export const ar: Record<string, string> = {
   'workspaceWelcome.memberRole.assistant': 'المساعد',
   'sharedChannels.title': 'المواد المشتركة',
   'sharedChannels.subtitle':
-    'شارك بطاقات دراسية برابط. عند نشر تحديث، يدمج كل من يتابعه التغيير دون أن يفقد ملاحظاته أو تقدمه أو جدولته.',
+    'شارك مجموعة دراسية برابط. عند نشر تحديث، يدمج كل من يتابعه التغيير دون أن يفقد ملاحظاته أو تقدمه أو جدولته.',
   'sharedChannels.planLink': 'شارك خطة دراسة برابط واحد',
   'sharedDetail.loadingTitle': 'جارٍ تحميل القناة',
   'sharedDetail.loading': 'جارٍ التحميل…',
@@ -147,7 +147,8 @@ export const ar: Record<string, string> = {
   'sharedDetail.hostedHere': 'مستضافة هنا',
   'sharedDetail.by': 'بواسطة {handle}',
   'sharedDetail.currentItems': 'العناصر الحالية ({count})',
-  'sharedDetail.showingFirst': 'تُعرض أول {shown} من {total} عنصرًا.',
+  'sharedDetail.showingFirst':
+    'تُعرض أول {shown} من {total, plural, zero {لا عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}.',
   'sharedDetail.versionHistory': 'سجل الإصدارات ({count})',
   'sharedDetail.currentTag': '(الحالي)',
   'sharedDetail.noChangelog': 'لا يوجد سجل تغييرات',

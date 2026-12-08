@@ -135,7 +135,16 @@ export function toChainFields(r: AuditRowDb): AuditChainFields {
 }
 
 export interface AppendAuditInput {
-  workspaceId: string
+  /**
+   * The workspace the change happened in, or null when the record is not about a workspace. The
+   * chain key is (scope, scopeKey) and defaults to the workspace, so every existing caller keeps its
+   * chain.
+   */
+  workspaceId?: string | null
+  /** What kind of key the chain hangs off: a workspace, a principal, or a piece of content. */
+  scope?: AuditScope
+  /** The key itself. Defaults to workspaceId when scope is 'workspace'. */
+  scopeKey?: string
   actor: string
   action: WorkspaceAuditAction | (string & {})
   target: string
@@ -159,7 +168,14 @@ export interface AppendAuditInput {
  * so the read of the last row and the insert cannot interleave with another writer.
  * Returns the new event id.
  */
+export type AuditScope = 'workspace' | 'principal' | 'content'
+
 export function appendAuditEvent(db: LearningHubDB, input: AppendAuditInput): number {
+  const scope: AuditScope = input.scope ?? 'workspace'
+  const scopeKey = input.scopeKey ?? input.workspaceId ?? ''
+  if (!scopeKey) throw new ValidationError('an audit event needs a chain key')
+  if (scope === 'workspace' && !input.workspaceId)
+    throw new ValidationError('a workspace audit event names its workspace')
   const checked = checkAuditActor({
     actor: input.actor,
     actorType: input.actorType,
@@ -171,10 +187,12 @@ export function appendAuditEvent(db: LearningHubDB, input: AppendAuditInput): nu
   })
   if (!checked.ok) throw new ValidationError(checked.reason)
   return withTransaction((tx) => {
+    // The newest row of this chain, not of this workspace: a principal row chains onto the last
+    // principal row for the same principal, and a workspace row onto the last row of that workspace.
     const last = tx
       .select()
       .from(workspaceAuditLog)
-      .where(eq(workspaceAuditLog.workspaceId, input.workspaceId))
+      .where(and(eq(workspaceAuditLog.scope, scope), eq(workspaceAuditLog.scopeKey, scopeKey)))
       .orderBy(desc(workspaceAuditLog.id))
       .limit(1)
       .get()
@@ -200,7 +218,9 @@ export function appendAuditEvent(db: LearningHubDB, input: AppendAuditInput): nu
     const row = tx
       .insert(workspaceAuditLog)
       .values({
-        workspaceId: input.workspaceId,
+        workspaceId: input.workspaceId ?? null,
+        scope,
+        scopeKey,
         actor: input.actor,
         action: input.action,
         target: input.target,

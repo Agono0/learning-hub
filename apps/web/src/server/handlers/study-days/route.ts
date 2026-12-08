@@ -26,8 +26,18 @@ import { addDayKeys, isValidZone } from '@learning-hub/core/planning-zones/index
 import { totalsByStudyDay, studyDayInZone } from '@learning-hub/core/planner/study-days'
 import { buildLedger } from '@learning-hub/core/planner/day-ledger'
 import { MAX_ANSWER_LENGTH } from '@learning-hub/core/planner/close-out'
+import { revlog } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { inCallerWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
+import { worldUserId } from '@/server/handlers/world/owner'
+
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 const WINDOW_DAYS = 60
 
@@ -44,8 +54,19 @@ const postSchema = z.object({
   answer: z.string().max(MAX_ANSWER_LENGTH).optional(),
 })
 
-/** Build the ledger for the caller's zone from the work tables, the stored rows and the saved plan. */
-async function ledgerFor(zone: string, dayStartHour: number) {
+/**
+ * Build the ledger for the caller's zone from the work tables, the stored rows and the saved plan.
+ *
+ * `workspaceId` is the caller's (#7801): the focus minutes and the reviews this ledger counts are the
+ * ones their workspace holds, not the install's. The rows that cannot be narrowed say why where they
+ * are read.
+ */
+async function ledgerFor(
+  zone: string,
+  dayStartHour: number,
+  workspaceId: string | null,
+  userId: string,
+) {
   const today = studyDayInZone(new Date(), zone, dayStartHour)
   const first = addDayKeys(today, -(WINDOW_DAYS - 1))
   // Read two extra UTC days before the window, then bucket exactly in the zone.
@@ -54,10 +75,17 @@ async function ledgerFor(zone: string, dayStartHour: number) {
   const focusRows = await db
     .select({ at: focusSessions.startedAt, minutes: focusSessions.actualMinutes })
     .from(focusSessions)
-    .where(and(gte(focusSessions.startedAt, since), eq(focusSessions.completed, true)))
+    .where(
+      and(
+        gte(focusSessions.startedAt, since),
+        eq(focusSessions.completed, true),
+        inCallerWorkspace(focusSessions.workspaceId, workspaceId),
+      ),
+    )
   const reviewRows = (await db.all(sql`
     SELECT reviewed_at AS at FROM revlog
     WHERE reviewed_at >= ${since}
+      AND ${inCallerWorkspace(revlog.workspaceId, workspaceId)}
       AND ${notUndoneReview(sql`revlog.id`)}
   `)) as { at: string }[]
   const focusByDay = totalsByStudyDay(
@@ -71,7 +99,11 @@ async function ledgerFor(zone: string, dayStartHour: number) {
     dayStartHour,
   )
 
-  const stored: StudyDayRow[] = studyDaysRepo.listStudyDays(first)
+  // The caller's own days (#787): `study_days` carries an owner now, and the day key is unique per
+  // person rather than per install. A row written before the column has no owner and is shown to
+  // nobody. The saved weekly template is one row per install by design, so there is nothing to scope
+  // that one to.
+  const stored: StudyDayRow[] = studyDaysRepo.listStudyDays(first, { userId })
   const saved = getSavedStudyPlan()
   const plan = saved?.plan as { blocks?: { day: number; minutes: number }[] } | undefined
   const plannedByWeekday = Array.from({ length: 7 }, (_, d) =>
@@ -97,7 +129,7 @@ async function ledgerFor(zone: string, dayStartHour: number) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const parsed = querySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams))
   if (!parsed.success) {
     return Response.json(
@@ -107,14 +139,25 @@ export const GET = withRoute(async (req: Request) => {
   }
   const { zone, dayStartHour } = parsed.data
   if (!isValidZone(zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
-  return Response.json({ zone, dayStartHour, ...(await ledgerFor(zone, dayStartHour)) })
+  const workspaceId = writeScope(principal).workspaceId
+  return Response.json({
+    zone,
+    dayStartHour,
+    ...(await ledgerFor(zone, dayStartHour, workspaceId, worldUserId(principal))),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   if (!isValidZone(body.zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
-  const ledger = await ledgerFor(body.zone, body.dayStartHour)
+  const userId = worldUserId(principal)
+  const ledger = await ledgerFor(
+    body.zone,
+    body.dayStartHour,
+    writeScope(principal).workspaceId,
+    userId,
+  )
   const snap = ledger.snapshots.find((s) => s.dayKey === body.day)
   if (!snap) return Response.json({ error: 'day is outside the tracked window' }, { status: 400 })
   if (body.status && body.day >= ledger.today) {
@@ -127,14 +170,17 @@ export const POST = withRoute(async (req: Request) => {
     reviewsDone: snap.reviewsDone,
   }
   if (!body.status) {
-    studyDaysRepo.upsertDayNumbers(numbers)
+    studyDaysRepo.upsertDayNumbers(numbers, { userId })
     return Response.json({ ok: true, closed: false })
   }
-  const { written } = studyDaysRepo.closeStudyDay({
-    ...numbers,
-    status: body.status,
-    promptId: body.promptId ?? 'none',
-    answer: body.answer,
-  })
+  const { written } = studyDaysRepo.closeStudyDay(
+    {
+      ...numbers,
+      status: body.status,
+      promptId: body.promptId ?? 'none',
+      answer: body.answer,
+    },
+    { userId },
+  )
   return Response.json({ ok: true, closed: true, written })
 })

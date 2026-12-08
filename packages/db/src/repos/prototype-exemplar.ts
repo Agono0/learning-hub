@@ -10,7 +10,7 @@
  * action, exactly like the engine's own session model.
  */
 import { MAX_ROW_LIMIT, rowLimit } from '../limits'
-import { asc, desc, sql } from 'drizzle-orm'
+import { asc, desc, eq, isNull, or, sql } from 'drizzle-orm'
 import {
   categorizationEvaluationSchema,
   categorizationSubmissionSchema,
@@ -20,6 +20,32 @@ import {
 import { dayKey } from '@learning-hub/core/streaks'
 import { getDb, type LearningHubDB } from '../client'
 import { prototypeExemplarSessions } from '../schema'
+
+/**
+ * Who a session-ledger read is for (#7089).
+ *
+ * The ledger had no owner column, so every read returned every seat's sessions. The scope is
+ * required now, so a reader cannot be called without one.
+ *
+ * `isOwner` carries the one rule a column cannot: a row written before `actor_id` existed carries
+ * NULL, and NULL is the install owner's, because the install that wrote it had one seat. The owner's
+ * handle is not a row in this database - it is resolved from the environment when a request is
+ * authenticated - which is why that attribution happens here and not in a backfill (migration 781).
+ */
+export interface SessionScope {
+  actorId: string
+  isOwner: boolean
+}
+
+/** The rows a scope may read. */
+function mine(scope: SessionScope) {
+  return scope.isOwner
+    ? or(
+        eq(prototypeExemplarSessions.actorId, scope.actorId),
+        isNull(prototypeExemplarSessions.actorId),
+      )
+    : eq(prototypeExemplarSessions.actorId, scope.actorId)
+}
 
 /** Input for one append (validated at the boundary; JSON columns typed in core). */
 export interface SavePrototypeExemplarSessionInput {
@@ -31,6 +57,11 @@ export interface SavePrototypeExemplarSessionInput {
   evaluation: CategorizationEvaluation
   /** Override the timestamp (tests / backfill); defaults to now (ISO, UTC). */
   createdAt?: string
+  /**
+   * The seat recording the session (#7089). Every writer passes it; it stays optional because the
+   * column is nullable, and a row without one is a row from before the column existed.
+   */
+  actorId?: string
 }
 
 /** One stored session, JSON columns re-parsed into typed shapes. */
@@ -62,6 +93,7 @@ export function saveSession(
       metricsJson: JSON.stringify(evaluation),
       accuracy: evaluation.overallAccuracy,
       createdAt,
+      actorId: input.actorId ?? null,
     })
     .returning()
     .all()
@@ -104,14 +136,17 @@ function parseStoredRow(row: {
 }
 
 /** Recent sessions, newest first (capped for calm; the History section shows ~10). */
-export function listSessions(
-  options: { limit?: number; database?: LearningHubDB } = {},
-): StoredPrototypeExemplarSession[] {
+export function listSessions(options: {
+  limit?: number
+  database?: LearningHubDB
+  scope: SessionScope
+}): StoredPrototypeExemplarSession[] {
   const conn = options.database ?? getDb()
   const limit = Math.min(Math.max(options.limit ?? 10, 1), 100)
   const rows = conn
     .select()
     .from(prototypeExemplarSessions)
+    .where(mine(options.scope))
     .orderBy(desc(prototypeExemplarSessions.createdAt), desc(prototypeExemplarSessions.id))
     .limit(rowLimit(limit))
     .all()
@@ -119,8 +154,11 @@ export function listSessions(
 }
 
 /** Newest stored session, or null when the learner has never completed one. */
-export function getLastSession(database?: LearningHubDB): StoredPrototypeExemplarSession | null {
-  return listSessions({ limit: 1, database })[0] ?? null
+export function getLastSession(
+  scope: SessionScope,
+  database?: LearningHubDB,
+): StoredPrototypeExemplarSession | null {
+  return listSessions({ limit: 1, database, scope })[0] ?? null
 }
 
 /**
@@ -128,11 +166,15 @@ export function getLastSession(database?: LearningHubDB): StoredPrototypeExempla
  * session ledger previously had no export action. Same corrupt-row skip as
  * listSessions, so a bad row never reaches the export.
  */
-export function exportSessions(database?: LearningHubDB): StoredPrototypeExemplarSession[] {
+export function exportSessions(
+  scope: SessionScope,
+  database?: LearningHubDB,
+): StoredPrototypeExemplarSession[] {
   const conn = database ?? getDb()
   const rows = conn
     .select()
     .from(prototypeExemplarSessions)
+    .where(mine(scope))
     .orderBy(asc(prototypeExemplarSessions.id))
     .limit(rowLimit(MAX_ROW_LIMIT))
     .all()
@@ -156,9 +198,12 @@ export interface PrototypeExemplarDayStats {
  * (defaults: 7 days, now). Days without sessions are reported honestly as 0 /
  * null rather than omitted, so widgets render truthful gaps.
  */
-export function statsByDay(
-  options: { days?: number; now?: Date; database?: LearningHubDB } = {},
-): PrototypeExemplarDayStats[] {
+export function statsByDay(options: {
+  days?: number
+  now?: Date
+  database?: LearningHubDB
+  scope: SessionScope
+}): PrototypeExemplarDayStats[] {
   const conn = options.database ?? getDb()
   const now = options.now ?? new Date()
   const dayCount = Math.min(Math.max(options.days ?? 7, 1), 30)
@@ -173,6 +218,7 @@ export function statsByDay(
            round(avg(accuracy), 1) AS mean_accuracy,
            round(max(accuracy), 1) AS best_accuracy
     FROM prototype_exemplar_sessions
+    WHERE ${mine(options.scope)}
     GROUP BY substr(created_at, 1, 10)
   `)
   const byDay = new Map(rows.map((r) => [r.day, r]))
@@ -191,11 +237,12 @@ export function statsByDay(
 }
 
 /** Total completed sessions (the History header's honest count). */
-export function countSessions(database?: LearningHubDB): number {
+export function countSessions(scope: SessionScope, database?: LearningHubDB): number {
   const conn = database ?? getDb()
   const [row] = conn
     .select({ count: sql<number>`count(*)` })
     .from(prototypeExemplarSessions)
+    .where(mine(scope))
     .all()
   return Number(row?.count ?? 0)
 }

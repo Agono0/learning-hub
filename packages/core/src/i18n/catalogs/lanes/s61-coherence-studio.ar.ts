@@ -19,7 +19,8 @@ export const ar: Record<string, string> = {
   's61.coherence.protocol.calm_parasympathetic': 'تنشيط مبهمي مهدّئ',
   's61.coherence.protocol.box_focus': 'تركيز الصندوق التكتيكي',
   's61.coherence.protocol.energizing_gamma': 'إيقاع جاما المنبّه',
-  's61.coherence.breaths-per-minute': '{n} نفس/دقيقة',
+  's61.coherence.breaths-per-minute':
+    '{n, plural, zero {لا أنفاس/دقيقة} one {نفس واحد/دقيقة} two {نفسان/دقيقة} few {# أنفاس/دقيقة} many {# نفسًا/دقيقة} other {# نفس/دقيقة}}',
 
   's61.coherence.phase.inhale': 'شهيق',
   's61.coherence.phase.hold': 'احبس',
@@ -47,7 +48,7 @@ export const ar: Record<string, string> = {
 
   's61.coherence.complete.title': 'خلصت التنفس المنظّم',
   's61.coherence.complete.body':
-    'حافظت على المنظّم {min} دقيقة على {rate} نفس في الدقيقة. مفيش حاجة هنا قاست قلبك؛ الخانات تحت بتعدّ دورات المنظّم والوقت اللي اشتغل فيه والنقرات اللي سجلتها.',
+    'حافظت على المنظّم {min} دقيقة على {rate, plural, zero {صفر أنفاس} one {نفس واحد} two {نفسين} few {# أنفاس} many {# نفس} other {# نفس}} في الدقيقة. مفيش حاجة هنا قاست قلبك؛ الخانات تحت بتعدّ دورات المنظّم والوقت اللي اشتغل فيه والنقرات اللي سجلتها.',
   's61.coherence.complete.review': 'ابدأ المراجعة',
   's61.coherence.record.saving': 'بنسجّل الجلسة…',
   's61.coherence.record.saved': 'اتسجلت في سجل التحضير.',

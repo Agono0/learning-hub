@@ -40,12 +40,15 @@ function makeCard(extra: { suspended?: boolean; tags?: string[]; buried?: boolea
   return row!.id
 }
 
-const read = (id: number) => browserRowsByIds([id], db)[0]!
+const INSTALL = { workspaceId: null } as const
+
+const read = (id: number) => browserRowsByIds([id], INSTALL, db)[0]!
 
 it('reads a deck filter and reports whether the ceiling was reached', () => {
   makeCard()
   const { rows, truncated } = readBrowserCandidates(
     { deckId: deck, tags: [], state: null, suspended: null, sort: 'created', dir: 'desc' },
+    INSTALL,
     db,
   )
   expect(rows.length).toBeGreaterThan(0)
@@ -121,12 +124,41 @@ it('adds a tag once, even when the card already carries it in another case', () 
   expect(read(a).tags).toEqual(['biology'])
 })
 
+it('reads and writes nothing outside the workspace it is scoped to (#6433)', () => {
+  const THEIRS = 'ws-somebody-else'
+  const theirDeck = findOrCreateDeck({ workspaceId: THEIRS }, 'Theirs', { db }).id
+  const [theirs] = db
+    .insert(cards)
+    .values({
+      deckId: theirDeck,
+      workspaceId: THEIRS,
+      type: 'basic',
+      content: { basic: { front: 'theirs', back: 'theirs' } },
+      tags: [],
+      suspended: false,
+      due: new Date('2026-12-10T00:00:00.000Z').toISOString(),
+    })
+    .returning()
+    .all()
+  const id = theirs!.id
+
+  // The read under the install's scope does not see it, and neither does the write: the id is not
+  // found rather than changed, which is what the route reports as missing.
+  expect(browserRowsByIds([id], INSTALL, db)).toEqual([])
+  expect(browserRowsByIds([id], { workspaceId: THEIRS }, db)).toHaveLength(1)
+  const applied = applyCardBulk([id], { action: 'suspend' }, { db })
+  expect(applied.plan.changed).toHaveLength(0)
+  expect(applied.plan.missing).toEqual([id])
+  const still = db.select().from(cards).where(eq(cards.id, id)).all()[0]!
+  expect(still.suspended).toBe(false)
+})
+
 it('deletes the cards and refuses to undo a delete', () => {
   const a = makeCard()
   const applied = applyCardBulk([a], { action: 'delete' }, { db })
   expect(applied.plan.changed).toHaveLength(1)
   expect(applied.undo).toBeNull()
-  expect(browserRowsByIds([a], db)).toEqual([])
+  expect(browserRowsByIds([a], INSTALL, db)).toEqual([])
   const undone = undoCardBulk(
     {
       action: 'delete',

@@ -1,4 +1,4 @@
-import { tzOffsetValueSchema } from '../platform-api-envelope/index'
+import { TZ_OFFSET_MAX, TZ_OFFSET_MIN } from '../platform-api-envelope/index'
 import { z } from 'zod'
 
 /**
@@ -161,7 +161,7 @@ export type SelfReportedBehavior = z.infer<typeof selfReportedBehaviorSchema>
 
 /** POST /cognitive/difficulty-audit body = self-report + tz offset for the server's telemetry derivation. */
 export const difficultyAuditInputSchema = selfReportedBehaviorSchema.extend({
-  tzOffset: tzOffsetValueSchema.optional(),
+  tzOffset: z.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX).optional(),
 })
 export type DifficultyAuditInput = z.infer<typeof difficultyAuditInputSchema>
 

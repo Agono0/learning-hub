@@ -138,7 +138,13 @@ describe('every call site lets the creator through', () => {
     const { workspaceId, creatorId } = productWorkspace()
     const target = addMember(workspaceId, 'editor')
     setMemberEndDate(
-      { workspaceId, actorId: creatorId, memberId: target.id, endsAt: '2030-01-01', today: '2026-02-01' },
+      {
+        workspaceId,
+        actorId: creatorId,
+        memberId: target.id,
+        endsAt: '2030-01-01',
+        today: '2026-02-01',
+      },
       { db, now: NOW },
     )
     const row = db
@@ -362,8 +368,8 @@ describe('the gate still refuses', () => {
 
   it('an actor with no member row in the workspace', () => {
     const { workspaceId } = productWorkspace()
-    expect(() =>
-      listWorkspaceInvites({ workspaceId, viewerId: `u-${rand()}` }, { db }),
-    ).toThrow(/no member /)
+    expect(() => listWorkspaceInvites({ workspaceId, viewerId: `u-${rand()}` }, { db })).toThrow(
+      /no member /,
+    )
   })
 })

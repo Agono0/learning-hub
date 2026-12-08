@@ -139,7 +139,7 @@ const byName = new Map(tables.map((t) => [t.name, t]))
  * "at least one writer fills the column" - that rule passed with 23 holes in it (#2421, corrected
  * 07 Dec 2026).
  */
-const UNSCOPED_INSERTS = 14
+const UNSCOPED_INSERTS = 0
 
 describe('every landed family has a tenancy decision for each of its tables', () => {
   it('has a decision for every table in a landed family', () => {
@@ -175,7 +175,8 @@ describe('every landed family has a tenancy decision for each of its tables', ()
       }
       if (decision.owns === 'global') {
         if (decision.reason.trim() === '') wrong.push(`${name}: global with no reason`)
-        const columnLine = table.body.split('\n').find((line) => /\bworkspaceId\s*:/.test(line)) ?? ''
+        const columnLine =
+          table.body.split('\n').find((line) => /\bworkspaceId\s*:/.test(line)) ?? ''
         if (columnLine.includes('.notNull()'))
           wrong.push(`${name}: decided global, its column is not nullable`)
         if (writes.includes('value'))

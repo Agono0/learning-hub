@@ -30,7 +30,7 @@ export const ar: Record<string, string> = {
   'planShare.import.commit': 'استورد',
   'planShare.import.batches': 'عمليات الاستيراد السابقة',
   'planShare.import.noBatches': 'لا عمليات استيراد بعد.',
-  'planShare.import.batchLine': '{rows} صفوف · {created} منشأة · {filled} مملوءة',
+  'planShare.import.batchLine': '{rows, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}} · {created, plural, zero {لا منشأة} one {منشأة واحدة} two {منشأتان} few {# منشآت} many {# منشأة} other {# منشأة}} · {filled, plural, zero {لا شيء مملوء} one {واحدة مملوءة} two {اثنتان مملوءتان} few {# مملوءة} many {# مملوءة} other {# مملوءة}}',
   'planShare.import.undo': 'تراجع',
   'planShare.import.undone': 'تم التراجع',
   'planShare.import.committed': 'تم الاستيراد. يمكنك التراجع عنه من القائمة أدناه.',
@@ -38,6 +38,6 @@ export const ar: Record<string, string> = {
   'planShare.import.loadFailed': 'تعذّر تحميل الاستيرادات السابقة.',
   'planShare.import.retry': 'حاول مرة أخرى',
   'planShare.import.previewAgain': 'الملف لم يعد مطابقًا للمعاينة. عاينه مرة أخرى قبل الاستيراد.',
-  'shell.nav.tasks-import': 'استورد مهام',
-  'shell.navShort.tasks-import': 'استورد',
+  'shell.nav.tasks-import': 'استيراد المهام',
+  'shell.navShort.tasks-import': 'استيراد',
 }

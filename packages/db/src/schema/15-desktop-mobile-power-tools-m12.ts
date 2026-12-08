@@ -65,6 +65,10 @@ export const quickCaptures = table(
     sourceApp: text('source_app'),
     /** A mail item's sender address. Never the headers. */
     senderAddress: text('sender_address'),
+    /** Whose capture this is (#2827, migration 779). Nullable: a row written before the column has no owner, and the read paths treat null as the install owner's rows. */
+    ownerId: text('owner_id'),
+    /** The name the item should carry (#7589, migration 779), distinct from `sourceTitle`, which is provenance. */
+    title: text('title'),
     capturedAt: text('captured_at'),
   },
   (t) => [
@@ -148,6 +152,8 @@ export const captureMailAddresses = table(
     expiresAt: text('expires_at'),
     /** When the person was last told mail was held (migration 631); null when never. */
     lastNotifiedAt: text('last_notified_at'),
+    /** Whose mail this address files for (migration 789); null on rows written before it. */
+    ownerId: text('owner_id'),
   },
   (t) => [uniqueIndex('capture_mail_addresses_local_idx').on(t.localPart)],
 )
@@ -186,7 +192,12 @@ export const captureMailMessages = table(
   ],
 )
 
-/** Mail held over a limit (migration 619). Kept apart from `quick_captures` so it is never counted as one. */
+/**
+ * Mail held over a limit (migration 619). Kept apart from `quick_captures` so it is never counted as one.
+ *
+ * A resolved row keeps the record and not the message: release and delete both clear `body` and
+ * `subject`, because after a release the content lives in the capture it made (#7958).
+ */
 export const captureMailHeld = table(
   'capture_mail_held',
   {

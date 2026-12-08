@@ -23,7 +23,6 @@ import {
   actionParts,
   auditExportHref,
   auditQueryParams,
-  countLabel,
   defaultRange,
   emptyMessageKey,
   groupRowsByDay,
@@ -390,7 +389,10 @@ export function WorkspaceAuditStudio() {
         </div>
 
         {showFilters && (
-          <div id="audit-filters" className="mt-4 space-y-4 border-t border-neutral-200 dark:border-white/10 pt-4">
+          <div
+            id="audit-filters"
+            className="mt-4 space-y-4 border-t border-neutral-200 dark:border-white/10 pt-4"
+          >
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
                 label={t('audit.filter.from')}
@@ -511,7 +513,7 @@ export function WorkspaceAuditStudio() {
           <>
             <p className="text-xs text-faint">
               {pager.canLoadMore
-                ? t('audit.countMore', { n: countLabel(rows.length, true) })
+                ? t('audit.countMore', { n: rows.length ?? 0 })
                 : t('audit.count', { n: rows.length })}
             </p>
             <div className="space-y-6">

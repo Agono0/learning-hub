@@ -9,7 +9,13 @@ import { listSubmissions, previewBurst, purgeBurst } from '@learning-hub/db/repo
 import { suggestBursts } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
-import { formParams, getOwnedForm, notFound } from '../../guard'
+import { formInScope, formScopeFor, notFound } from '../../guard'
+
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.delete', 'content.read'],
+} as const
 
 const bodySchema = z.object({
   actorId: z.string().trim().min(1).max(200),
@@ -22,10 +28,11 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'content.delete')
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
+  const form = formScopeFor(principal, req)?.form ?? null
+  if (!form) return notFound()
+  const id = form.id
   const body = await readJson(req, bodySchema)
-  assertClaim(principal, body.actorId)
+  assertClaim(principal, body.actorId, { required: true })
   const window = { since: body.since, until: body.until }
   if (!body.confirm) {
     const ids = previewBurst(id, body.sampleId, window)
@@ -36,10 +43,9 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
-  const { rows } = listSubmissions(id, { status: 'new', limit: 200 })
+  const form = formInScope(req, 'content.read')
+  if (!form) return notFound()
+  const { rows } = listSubmissions(form.id, { status: 'new', limit: 200 })
   return Response.json({
     suggestions: suggestBursts(
       rows.map((r) => ({ id: r.id, values: r.values, createdAt: r.createdAt })),
