@@ -41,7 +41,7 @@ Every file path, line number and count below was read on `main` at `8a3e1184124f
   CI job that keeps the pictures.
 
 Ordering: DT-1 to DT-9 are independent of each other and of everything else; MO-2 depends on MO-1;
-RV-1 depends on nothing and unlocks RV-2 to RV-8; RV-9 depends on RV-1; RV-10 is independent. Nothing
+RV-1 depends on nothing and unlocks RV-2 and the RV-3 to RV-8 job; RV-9 depends on RV-1; RV-10 is independent. Nothing
 in this section blocks another lane, and nothing in it needs a database migration.
 
 ---
@@ -149,7 +149,7 @@ rows.
   in the renderer): the file is the renderer, the values come from `core/template-runtime`.
 - **Done when:** zero unprefixed tokens in the file; row (`19`) deleted; a rendered template in light
   mode shows light cards.
-- **Verify:** design-laws green; light and dark shots of `/templates/learn` and one installed
+- **Verify:** design-laws DOM test green; light and dark shots of `/templates/learn` and one installed
   template at 1280 and 360.
 - **Depends on:** nothing.
 - **Size:** one PR.
@@ -165,7 +165,7 @@ rows.
   `apps/web/src/ui/SleepConsolidationHUD.tsx` (one site). The two big HUDs share a shape (a sunken
   shell with panel cards inside); fix them in the same pass so the pair stays identical.
 - **Done when:** zero unprefixed tokens in all three; the three rows (`13`, `13`, `1`) are deleted.
-- **Verify:** design-laws green; light 1280 shot of model inquiry with the Scenario field filled and
+- **Verify:** design-laws DOM test green; light 1280 shot of model inquiry with the Scenario field filled and
   the three assumption cards visible (that is the screen named in the law's own header as the one
   that shipped broken), plus a light 360 shot.
 - **Depends on:** nothing.
@@ -181,7 +181,7 @@ rows.
   `src/components/template-studio/StyleSection.tsx` (78, 273, 323, 338, 394),
   `InstalledPanel.tsx` (1 site), `ReleasePanel.tsx` (1 site).
 - **Done when:** zero unprefixed tokens in the four files; rows `8`, `5`, `1`, `1` deleted.
-- **Verify:** design-laws green; light 1280 and light 360 shots of `/templates` (editor) and the
+- **Verify:** design-laws DOM test green; light 1280 and light 360 shots of `/templates` (editor) and the
   installed list; dark shots unchanged.
 - **Depends on:** nothing. Land it after DT-2 if both are in flight, because the studio previews
   through the renderer and one screenshot then covers both.
@@ -197,7 +197,7 @@ rows.
   `src/components/dashboard/NextUpCard.tsx` (3), `src/components/planner/CloseDaySheet.tsx` (1),
   `DayBanners.tsx` (3), `DayBlockList.tsx` (2), `ExamWindowCard.tsx` (1), `NightGuardSheet.tsx` (1).
 - **Done when:** zero unprefixed tokens in the seven files; the seven rows deleted.
-- **Verify:** design-laws green; light 1280 and light 360 shots of `/` and `/planner` with at least
+- **Verify:** design-laws DOM test green; light 1280 and light 360 shots of `/` and `/planner` with at least
   one block, one banner and the exam window visible; dark shots unchanged.
 - **Depends on:** nothing. The planner sheet contents also appear in the focus lane's work; if that
   lane edits the same files, coordinate rather than both touching them.
@@ -209,15 +209,15 @@ rows.
   practice, equilibrium, flexibility, interactivity, motivation, scaffolding, skills, workload,
   weekly, online, mindmap, graph, games, decks, templates/learn, voice-tutor, world). Every one of
   them is a page a learner lands on from the menu, and none of them has ever been shot in light mode
-  (see RV-1 and RV-8), which is why the debt survived.
+  (see RV-1 and RV-3 to RV-8), which is why the debt survived.
 - **What to change:** `apps/web/app/analogy/page.tsx` (3), `deliberate` (3), `equilibrium` (3),
   `flexibility` (3), `interactivity` (3), `motivation` (2), `scaffolding` (3), `skills` (1),
   `workload` (1), `weekly` (1), `online` (5), `mindmap` (6, verified at 273, 303, 316, 399, 435, 545,
   all `bg-(--hub-panel-2)`), `graph` (4), `games` (3), `decks` (2), `templates/learn` (2),
   `voice-tutor` (1), `world` (1).
 - **Done when:** zero unprefixed tokens in all 18; 18 rows deleted from the baseline.
-- **Verify:** design-laws green; a light 1280 and light 360 shot of each of the 18 routes (these
-  shots are also RV-8's deliverable, so take them once and use them for both).
+- **Verify:** design-laws DOM test green; a light 1280 and light 360 shot of each of the 18 routes (these
+  shots are also the RV-3 to RV-8 job's deliverable, so take them once and use them for both).
 - **Depends on:** nothing for the code; RV-1 for the shots if you want them in one sweep.
 - **Size:** one PR for the code, one for the shots if the PR gets large.
 
@@ -233,7 +233,7 @@ rows.
   `app/settings/sections/CachedReadsSection.tsx` (1),
   `app/settings/sections/PerformanceSection.tsx` (1).
 - **Done when:** zero unprefixed tokens in the six; six rows deleted.
-- **Verify:** design-laws green; light 1280 and light 360 shots of `/focus` and `/reading` and a
+- **Verify:** design-laws DOM test green; light 1280 and light 360 shots of `/focus` and `/reading` and a
   light 1280 shot of `/settings/performance` and `/settings/storage`; the existing dark sweep shots
   of `/focus` and `/reading` compared side by side.
 - **Depends on:** nothing. `/focus` is the focus lane's screen; if that lane is editing
@@ -250,7 +250,7 @@ rows.
   `src/components/reading/studio/AnnotationsPanel.tsx` (3), `LayoutPanel.tsx` (1),
   `ReaderDisplayPanel.tsx` (2), `ShelfPanel.tsx` (3), `WordsPanel.tsx` (2).
 - **Done when:** zero unprefixed tokens in the 11; 11 rows deleted.
-- **Verify:** design-laws green; light 1280 and light 360 shots of `/reading/studio` with the shelf,
+- **Verify:** design-laws DOM test green; light 1280 and light 360 shots of `/reading/studio` with the shelf,
   words, annotations and layout panels open (the sweep cannot open a tab: use the state hook from
   RV-2 or the harness), and a light shot of `/reading/lists` and `/reading/split`.
 - **Depends on:** RV-2 if the panels are behind tabs and you want one shot per state; otherwise the
@@ -271,7 +271,7 @@ rows.
   `src/ui/CodeBlock.tsx` (1).
 - **Done when:** zero unprefixed tokens in the 18; all 18 rows deleted; the baseline JSON is `{}` and
   the design-laws dark-token case passes on an empty baseline.
-- **Verify:** design-laws green; one light 1280 shot per component that has a route (max-focus gate on
+- **Verify:** design-laws DOM test green; one light 1280 shot per component that has a route (max-focus gate on
   `/focus`, background picker and scene preferences on `/scene`, card report sheet on a share, repeat
   dialog on `/tasks`, dropdown menu anywhere), and the code block in light mode on a page with a
   fenced block.
@@ -445,41 +445,14 @@ Net: 26 ids → 23. Four page ids are removed (`canvas.page`, `games.page`, `pal
 - **Depends on:** nothing.
 - **Size:** one PR.
 
-#### MO-4: Seven motion rule modules have no reader at all [missing]
+#### MO-4: Two motion rule modules have no reader, and five of the seven named here are gone [missing]
 
-- **Why:** `packages/core/src/motion/{budget,claims,cues,degradation,reduced-motion,shared-display,transitions}.ts`
-  are seven tested rule modules with **no production importer** (verified by `grep` across `apps` and
-  `packages`, excluding `packages/core/tests`). They are not decoration: `cues.ts` says every
-  meaningful motion is paired with a cue that is not motion; `shared-display.ts` says a display other
-  people can see keeps the calmest motion the scene allows; `transitions.ts` says a scene change is a
-  600 ms crossfade and never a slide or a strobe; `degradation.ts` says motion degrades before the
-  session does. The app meanwhile implements its own tier logic in `apps/web/src/motion/capability.ts`
-  (`readMotionCapability`, `off/low/std/high`) and its own reduced-motion fallback in
-  `platform-accessibility`. So the rule and the behaviour are two things, and only one of them is
-  real. `docs/wiring-backlog.md` lists all seven as "as group note", which is the backlog's way of
-  saying no reader was found.
-- **What to change:** decide per module, and write the decision in the PR body:
-  - `cues.ts` → **wire it**: add a required `cue` to the registry note type in
-    `apps/web/src/motion/surface-notes.ts` for every non-`static` archetype, and fail
-    `tests/motion-audit.test.ts` when a moving surface has no cue. That is a gate that makes the rule
-    true instead of a document nobody reads.
-  - `degradation.ts` and `budget.ts` → **wire or delete**: compare their thresholds with
-    `capability.ts` and `core/ambient/budget.ts` (which `SceneQualityNotice` already reads). If they
-    disagree, one of them is wrong and the live one wins; delete the dead copy and say so.
-  - `shared-display.ts` and `transitions.ts` → **wire to the scene screen** (`app/scene`,
-    `SceneScreen.tsx`) if the scene has a public/display mode today; if it does not, delete them and
-    record the rule in the blueprint so it is not re-invented.
-  - `claims.ts` and `reduced-motion.ts` → **delete** if `scripts/check-copy-literals.mjs` and
-    `platform-accessibility` already carry the same rules; a second copy of a rule is the debt this
-    repo keeps paying twice.
-- **Done when:** all seven are either imported by production code or deleted, with the reason in the
-  PR; nothing is left in the "tested and uncalled" state.
-- **Verify:** `npm run check:callers` shows the seven gone from the unread list (or the deletion
-  recorded); the new `cue` gate red on a planted moving surface without a cue.
-- **Depends on:** MO-1 for the notes type it extends.
-- **Size:** one PR for the `cue` gate, one for the delete/wire decisions.
+- **Why:** At `b6f0121139` only `packages/core/src/motion/claims.ts` and `cues.ts` still exist and neither
+  has a reader; `budget.ts`, `degradation.ts`, `reduced-motion.ts`, `shared-display.ts` and
+  `transitions.ts` are deleted. The decision is now about two files: wire `cues.ts` and `claims.ts`, or
+  delete them and say why the app's own tier logic in `apps/web/src/motion/capability.ts` is the whole
+  rule.
 
----
 
 ### RV-1 to RV-10: the render harness and the 240 routes nobody has looked at [unseen / missing]
 
@@ -570,134 +543,16 @@ wait.
 - **Depends on:** RV-1.
 - **Size:** two PRs: the mechanism, then the first pass of states over the ten routes that matter most.
 
-#### RV-3: The settings cluster, 30 routes, shot and judged at 360 and 1280 in both themes [unseen]
+#### RV-3 to RV-8 as one job: keep evidence, not a clone [unseen]
 
-- **Why:** 30 of the 30 `/settings/*` routes have never been shot. Settings is where the theme switch,
-  the motion sensitivity switch, the palette picker and the storage controls live, so it is both the
-  most-changed area and the place a user goes when something looks wrong.
-- **What to change:** shoot and read every one of these, in dark and light, at 360 and 1280, and write
-  a verdict line for each in the PR body (rendered / what it looked like / what was found):
-  `/settings/about`, `/settings/account`, `/settings/admin`, `/settings/billing`, `/settings/browser`,
-  `/settings/capture`, `/settings/compliance`, `/settings/deletions`, `/settings/developer`,
-  `/settings/device`, `/settings/devices`, `/settings/direction`, `/settings/log-redaction`,
-  `/settings/performance`, `/settings/platform-failures`, `/settings/platform-intake`,
-  `/settings/platform-runtime`, `/settings/policy`, `/settings/privacy`, `/settings/residency`,
-  `/settings/security`, `/settings/shortcuts`, `/settings/storage`, `/settings/sub-processors`,
-  `/settings/support`, `/settings/telemetry`, `/settings/updates`, `/settings/vault-erasure`,
-  `/settings/vault-metadata`, `/settings/windows`.
-- **Done when:** 30 verdict lines, and every defect found is either fixed in the same PR or filed as
-  its own task with the shot attached.
-- **Verify:** the shots themselves, at both widths and both themes; the specific checks in
-  `docs/render-verification.md` (raw i18n keys, `dir="auto"` on user content in RTL, contrast in dark,
-  `scrollWidth` vs `clientWidth` at 360, a page with no container of its own).
-- **Depends on:** RV-1 (and RV-2 for the sections behind a tab: `/settings` itself renders sections
-  through tabs, so the 30 sub-routes are the way around it).
-- **Size:** one PR, and it is mostly looking. Expect to find work; file it, do not fix everything here.
+- **Why:** The harness already shoots every route at 360 and 1280 in both themes, so the missing half is
+  what survives in the tree. What is owed is (a) a committed manifest of what was shot, when, and at
+  which commit, (b) a curated subset of routes that carry real design risk committed as pictures, small
+  enough that a clone does not pay for it, and (c) the full set staying as CI artifacts, which
+  `route-shots.yml` already uploads. The size of the curated subset is part of the question, not
+  something this row guesses: 8 committed PNGs against 297 routes is the current state, and both
+  "commit all 1,200" and "commit none" are wrong.
 
-#### RV-4: The courses and reading clusters, 44 routes [unseen]
-
-- **Why:** 44 unseen routes over the two areas with the most user content. `/reading/studio` is the
-  largest route in the bundle and `/courses/course` is the screen a course is read on.
-- **What to change:** shoot and judge, dark and light, 360 and 1280:
-  - courses (23): `/course-authoring`, `/course-authoring/hand-marks`, `/courses/assignments`,
-    `/courses/authoring/import`, `/courses/authoring/outlines`, `/courses/bank`, `/courses/banks`,
-    `/courses/catalogue`, `/courses/certificate`, `/courses/certificates`, `/courses/course`,
-    `/courses/course/progress`, `/courses/course/syllabus`, `/courses/dependencies`, `/courses/exam`,
-    `/courses/gradebook`, `/courses/lesson`, `/courses/moderation`, `/courses/new`, `/courses/preview`,
-    `/templates`, `/templates/learn` (and `/courses/shared/[token]` with a fixture).
-  - reading (21): `/bookmarks`, `/collections`, `/exports`, `/notes/graph`, `/notes/graph/history`,
-    `/notes/paths`, `/notes/transfer`, `/reading`, `/reading/highlights`, `/reading/lists`,
-    `/reading/split`, `/reading/studio`, `/reading/tools`, `/resurface`, `/review-ahead`, `/search`,
-    `/search/result`, `/sources`, `/tags` (and `/reading/[id]`, `/reading/book/[id]` with fixtures).
-- **Done when:** 44 verdict lines; `/reading/studio` shot with each of its four panels open (RV-2's tab
-  state), because its default view hides them.
-- **Verify:** as RV-3.
-- **Depends on:** RV-1, RV-2.
-- **Size:** two PRs (courses, reading), or one with the verdict table split in two.
-
-#### RV-5: The exam, practice and public-share clusters, 27 routes [unseen]
-
-- **Why:** 27 routes, and they include the ones with the worst failure mode: a timed sitting, a public
-  page a stranger sees, and a print layout. A dark box on a light page in a stranger's public page is
-  the kind of thing that ends a demo.
-- **What to change:** shoot and judge: `/exam-sim`, `/exam-sim/dates`, `/exam-sim/history`,
-  `/exam-sim/packs`, `/exam-sim/profiles`, `/exam-sim/sitting`, `/exam-prep`, `/exam-profiles`,
-  `/practice`, `/practice-studio`, `/pretest`, `/readiness`, `/triage`, `/verify`, `/study-session`,
-  `/study-session/timer`, `/sessions`, `/session-regions`, `/print`, plus the public and share routes
-  `/p`, `/p/[token]`, `/s/[publicId]/[[...path]]`, `/share/[token]`, `/invite/[token]`, `/f`, and the
-  access pair `/access` and `/permissions`.
-- **Done when:** 27 verdict lines; the sitting shot taken mid-timer and at reduced motion (an exam is
-  the one place a stray animation costs a user time); `/print` shot as a print layout, not a screen.
-- **Verify:** as RV-3, plus the print layout opened as a PDF.
-- **Depends on:** RV-1, RV-2 (fixtures for the token routes).
-- **Size:** two PRs.
-
-#### RV-6: The system, admin and diagnostics clusters, 41 routes [unseen]
-
-- **Why:** 41 unseen routes that no user story covers, which is exactly why nobody has looked: the
-  diagnostics panels, the backup screens, the workspace administration pages, the marketplace, the
-  themes harness. They are also the screens a bug report arrives from.
-- **What to change:** shoot and judge: `/analytics`, `/automations`, `/backup`, `/backup/legacy-scan`,
-  `/backup/safety`, `/billing`, `/design`, `/design/layouts`, `/dev/accessibility-controls`,
-  `/dev/accessibility-overlays`, `/diagnostics/data-integrity`, `/diagnostics/duplicates`,
-  `/diagnostics/note-card-links`, `/diagnostics/outbound`, `/diagnostics/platform-edges`,
-  `/diagnostics/platform-server`, `/diagnostics/verify`, `/file-quarantine`, `/forms`, `/ink`,
-  `/leagues`, `/marketplace`, `/nearby`, `/notifications`, `/pages/canvas`, `/pages/designer`,
-  `/pages/print`, `/private-vault`, `/shared`, `/shared/detail`, `/shared/join`, `/sites`, `/terms`,
-  `/themes/collections`, `/themes/harness`, `/vault-health`, `/workspace-admin`, `/workspace-audit`,
-  `/workspace-members`, `/workspace-roles`, `/community/raid/[id]` (with a fixture).
-- **Done when:** 41 verdict lines. `/themes/harness` is the interesting one: it exists to show every
-  palette, so its shot is the fastest way to see all seven palettes in light mode at once.
-- **Verify:** as RV-3. For `/themes/harness`, shoot it once per palette (`localStorage 'lh-palette'`)
-  so the light-mode shot of each palette exists somewhere.
-- **Depends on:** RV-1.
-- **Size:** two PRs.
-
-#### RV-7: The canvas, 3D and world cluster, 18 routes [unseen]
-
-- **Why:** 18 unseen routes, and they are the ones most likely to be visually wrong and least likely
-  to have been looked at: `/arena-3d`, `/canvas`, `/constellation`, `/graph`, `/mindmap`, `/palace`,
-  `/palace-3d`, `/scene`, `/spatial`, `/representations`, `/knowledge-space`, `/embodied-learning`,
-  `/world`, `/world/coins`, `/curriculum`, `/course-path`, `/blueprints`, `/ingest`. Four of these
-  render through the GSAP reveal hook (MO-2), so a shot is the only proof the reveal lands on the
-  final state.
-- **What to change:** shoot and judge each at 360 and 1280, dark and light, plus one shot of a 3D
-  route after a scroll (the reveal is scroll-triggered) and one at reduced motion (the hook gates on
-  `motionOK()`, so the content must be visible, not hidden).
-- **Done when:** 18 verdict lines; the reduced-motion shot of `/palace-3d` and `/canvas` shows content,
-  not an empty container.
-- **Verify:** as RV-3; the reduced-motion shots are the ones to read twice.
-- **Depends on:** RV-1, RV-2.
-- **Size:** one PR.
-
-#### RV-8: The learning-method long tail, 80 routes [unseen]
-
-- **Why:** 80 unseen routes: the method screens, the inbox family, the task sub-screens, the idea
-  tools. They are the product's content and the least-verified surface. This is the batch where the
-  "has never been shot at 360" line in the brief is literally true for every route.
-- **What to change:** shoot and judge: `/analogy`, `/anchored`, `/apprenticeship`, `/argumentation`,
-  `/audio-commute`, `/capture/share`, `/card-schedule`, `/cards`, `/categorization`, `/causal`,
-  `/chunks`, `/cognitive-load`, `/collaborative`, `/comments`, `/complex-problem-solving`,
-  `/conceptual-change`, `/consistency`, `/context-variability`, `/contrasting`, `/curiosity`,
-  `/databases`, `/debate`, `/deliberate`, `/difficulty`, `/dual-coding`, `/dual-process`,
-  `/elaborative-interrogation`, `/epistemic`, `/equilibrium`, `/feedback-studio`, `/feynman`,
-  `/flexibility`, `/focus/goals`, `/free-recall`, `/generation`, `/habits`, `/ideas`,
-  `/implementation-intentions`, `/inbox`, `/inbox/automation`, `/inbox/digest`, `/inbox/organize`,
-  `/inbox/rules`, `/inquiry`, `/interactivity`, `/interference`, `/interleaving`, `/journal`,
-  `/model-inquiry`, `/motivation`, `/online`, `/pair`, `/peer-instruction`, `/physiology`,
-  `/productive-failure`, `/prototype-exemplar`, `/quotes`, `/reciprocal-teaching`,
-  `/retention-planner`, `/retrieval-forgetting`, `/scaffolding`, `/self-explanation`, `/skills`,
-  `/sleep-tmr`, `/srl`, `/step-up`, `/successive-relearning`, `/system-dynamics`,
-  `/tasks/finish-day`, `/tasks/projects`, `/tasks/projects/detail`, `/tasks/tags`,
-  `/tasks/tags/detail`, `/threshold`, `/tutor`, `/voice-tutor`, `/weakness`, `/weekly`, `/workload`,
-  `/zpd`.
-- **Done when:** 80 verdict lines, grouped by area in the PR body so a reader can scan them; every
-  defect either fixed or filed with its shot.
-- **Verify:** as RV-3. Because this batch is large, the PR body's table is the deliverable; a
-  screenshot without a line is not a render (`docs/render-verification.md`, "Record the result").
-- **Depends on:** RV-1. Overlaps DT-6: the 18 method pages in DT-6 are 18 of these 80, so land DT-6
-  first and these shots then cover the fixed state.
-- **Size:** four PRs of about 20 routes each.
 
 #### RV-9: A render job that runs in CI and keeps the pictures [missing]
 
@@ -769,7 +624,7 @@ wait.
 - **The public/display mode of the scene screen.** MO-4's verdict for `shared-display.ts` depends on
   whether `/scene` has a mode other people can see. I did not read `SceneScreen.tsx` closely enough to
   say; read it before deciding to wire or delete.
-- **`/settings/direction` and `/settings/windows`.** Both are in RV-3's list and both are new to me;
+- **`/settings/direction` and `/settings/windows`.** Both are in the settings cluster the RV-3 to RV-8 job covers, and both are new to me;
   I do not know what they render, so the verdict lines are genuinely unknown rather than assumed.
 - **The four widthless runners.** I verified they set no `viewport`, not that their shots are useless;
   they may be shooting element screenshots, where the viewport matters less. Read each before porting.
