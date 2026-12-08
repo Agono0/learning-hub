@@ -29,6 +29,14 @@ export const ar: Record<string, string> = {
   's4m.reflectiveequilibrium.22':
     'تدفعك هذه البطاقات إلى تحديد النظرية الكامنة التي تحسم التعارض بين مبادئ التصميم المجردة ومتطلبات السيناريو الملموس.',
   's4m.reflectiveequilibrium.23': 'إعادة ضبط الجلسة',
+  's4m.reflectiveequilibrium.dissonantTriad': 'الثالوث المتناقض:',
+  's4m.reflectiveequilibrium.citation': 'الاستشهاد:',
+  's4m.reflectiveequilibrium.intuition': 'الحدس:',
+  's4m.reflectiveequilibrium.proof': 'البرهان:',
+  's4m.reflectiveequilibrium.coherenceGraph': 'رسم الاتساق المعرفي',
+  's4m.reflectiveequilibrium.brierScore': 'درجة بريير:',
+  's4m.reflectiveequilibrium.context': 'السياق:',
+  's4m.reflectiveequilibrium.domainAxiom': 'مسلّمة المجال',
   's4m.cognitiveflexibility.01':
     'اكتب ملاحظاتك عن تبدّل المنظور: ماذا تكشف هذه القبعة مما تغفله الأنماط الأخرى تمامًا؟ وما التداعيات المنظومية غير المقصودة التي يجب توقعها؟',
   's4m.cognitiveflexibility.02': 'مجموعة المجال غير المحدد البنية:',

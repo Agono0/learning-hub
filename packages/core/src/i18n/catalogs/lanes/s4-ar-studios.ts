@@ -29,6 +29,14 @@ export const en: Record<string, string> = {
   's4m.reflectiveequilibrium.22':
     'These cards prompt you to identify the underlying theoretical theorem that resolves clashes between abstract design principles and concrete scenario demands.',
   's4m.reflectiveequilibrium.23': 'Reset Session',
+  's4m.reflectiveequilibrium.dissonantTriad': 'Dissonant Triad:',
+  's4m.reflectiveequilibrium.citation': 'Citation:',
+  's4m.reflectiveequilibrium.intuition': 'Intuition:',
+  's4m.reflectiveequilibrium.proof': 'Proof:',
+  's4m.reflectiveequilibrium.coherenceGraph': 'Epistemic Coherence Graph',
+  's4m.reflectiveequilibrium.brierScore': 'Brier Score:',
+  's4m.reflectiveequilibrium.context': 'Context:',
+  's4m.reflectiveequilibrium.domainAxiom': 'Domain Axiom',
   's4m.cognitiveflexibility.01':
     'Articulate your perspective shifting observations: What does this hat reveal that other modalities completely miss? What unintended systemic cascades must be anticipated?',
   's4m.cognitiveflexibility.02': 'Ill-Structured Domain Suite:',
