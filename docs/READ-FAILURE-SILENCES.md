@@ -19,6 +19,7 @@ Each has a DOM test that fails on the pre-fix file and passes on the fixed one.
 | `apps/web/src/components/CardMinerSheet.tsx`                   | cards/mining    | `tests/dom/card-miner-deck-read-failure.test.tsx`      | the deck picker was drawn from GET /api/decks and Save needs a chosen deck, so a failed read left an empty picker and a Save that could never enable                    |
 | `apps/web/src/components/capture/inbox/CaptureAttachments.tsx` | ambient/capture | `tests/dom/capture-attachments-read-failure.test.tsx`  | an empty attachment list draws nothing, which is right for a capture that kept no photo, so a failed read drew nothing too and photos that exist were absent            |
 | `apps/web/src/components/reading/ReaderBook.tsx`               | reading         | `tests/dom/reader-marks-read-failure.test.tsx`         | ReaderLostMarks reports marks whose anchor moved or did not survive a re-import; a failed read handed it an empty list, so a lost highlight was reported nowhere        |
+| `apps/web/app/curriculum/page.tsx` tracks rail                 | curriculum      | `tests/dom/curriculum-tracks-read-failure.test.tsx`    | a failed tracks read left the rail on its loading skeletons for good, so the page looked like it was still reading the curriculum and nothing named the read            |
 | `apps/web/app/settings/page.tsx` fsrs section                  | settings        | `tests/dom/settings-fsrs-comparison-failure.test.tsx`  | the heading and intro come from the settings read; a failed fsrs read left a section that looked complete and dropped the comparison it exists to show                  |
 | `apps/web/app/inbox/organize/page.tsx` stale section           | ambient/capture | `tests/dom/inbox-organize-stale-read-failure.test.tsx` | the heading and days control draw unconditionally, so a failed read drew a section that looked empty and the reader concluded nothing was stale                         |
 | `apps/web/app/boards/page.tsx` tasks                           | tasks           | `tests/dom/boards-tasks-read-failure.test.tsx`         | the empty state above the columns is a statement that the person has no tasks; a failed read leaves the list empty too, so it was drawn from a read that never answered |
@@ -100,7 +101,6 @@ Labelled from the two source lines the census artifact carries, not from reading
 | `apps/web/app/boards/page.tsx`:207         | tasksQuery    |
 | `apps/web/app/boards/page.tsx`:219         | tagsQuery     |
 | `apps/web/app/boards/page.tsx`:223         | projectsQuery |
-| `apps/web/app/curriculum/page.tsx`:136     | tree          |
 | `apps/web/app/curriculum/page.tsx`:140     | skillData     |
 | `apps/web/app/curriculum/page.tsx`:162     | sourcesData   |
 | `apps/web/app/feynman/page.tsx`:107        | decksData     |

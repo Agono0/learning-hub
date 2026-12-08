@@ -41,6 +41,7 @@ export const en: Record<string, string> = {
   'failure.what.ideaChange': 'that idea change',
   'failure.what.debate': 'your debate',
   'failure.what.course': 'your course',
+  'failure.what.curriculum': 'your curriculum',
   'failure.what.rule': 'your rule',
   'failure.what.readingSession': 'your reading session',
   'failure.what.distractions': 'your distraction list',

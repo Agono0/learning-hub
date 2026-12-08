@@ -133,10 +133,11 @@ export default function CurriculumPage() {
   const aiConfigured = aiStatus?.configured === true
   const [preferManual, setPreferManual] = useState(false) // user toggle when AI is available
   const manualBuild = !aiConfigured || preferManual
-  const { data: tree } = useQuery<{ tracks: Track[] }>({
+  const treeQuery = useQuery<{ tracks: Track[] }>({
     queryKey: ['curriculum'],
     queryFn: () => apiGet<{ tracks: Track[] }>('/api/curriculum'),
   })
+  const tree = treeQuery.data
   const { data: skillData } = useQuery<{
     skills: Skill[]
     radar: WeaknessRadar
@@ -622,6 +623,15 @@ export default function CurriculumPage() {
       >
         <aside className="space-y-2">
           <div className="label px-1">{t.t('cls.mock.tracks')}</div>
+          {/* A tracks read that failed is not a tracks read still in progress: the skeleton below
+              drew for good, so the rail said "loading" forever and nothing named the read. */}
+          {treeQuery.isError && (
+            <LocalizedLoadFailure
+              error={treeQuery.error}
+              what={tFail('failure.what.curriculum')}
+              onRetry={() => void treeQuery.refetch()}
+            />
+          )}
           {(Array.isArray(tree?.tracks) ? tree.tracks : []).map((t) => (
             <div key={t.id} className="panel">
               <div className="text-sm font-semibold">
@@ -641,7 +651,7 @@ export default function CurriculumPage() {
           {tree && tree.tracks.length === 0 && (
             <p className="px-1 text-sm text-tertiary">{t.t('cls.mock.noCourses')}</p>
           )}
-          {!tree && (
+          {!tree && !treeQuery.isError && (
             <div className="space-y-2" aria-hidden>
               <Skeleton className="h-14 w-full" />
               <Skeleton className="h-14 w-full" />

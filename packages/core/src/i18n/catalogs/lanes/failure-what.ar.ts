@@ -41,6 +41,7 @@ export const ar: Record<string, string> = {
   'failure.what.ideaChange': 'هذا التغيير في الفكرة',
   'failure.what.debate': 'مناظرتك',
   'failure.what.course': 'دورتك',
+  'failure.what.curriculum': 'منهجك',
   'failure.what.rule': 'قاعدتك',
   'failure.what.readingSession': 'جلسة قراءتك',
   'failure.what.distractions': 'قائمة المشتتات بتاعتك',
