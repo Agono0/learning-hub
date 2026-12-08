@@ -276,6 +276,9 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (needsTypedConfirm(body.action.action)) {
+    // English is deliberate when the request names no language: the confirm word has to match one
+    // the caller was shown, and there is no reader here to follow. The baseline entry for this file
+    // is the record of that decision, not a debt.
     const locale = body.locale ?? 'en'
     if (!confirmMatches(body.confirm ?? '', locale))
       throw new ApiError(400, `type ${CONFIRM_WORDS[locale]} to confirm`, {
