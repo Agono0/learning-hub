@@ -11,6 +11,7 @@ import {
   type FindingSeverity,
 } from '@learning-hub/core/curriculum/authoring'
 import { Badge, Button, Callout, EmptyState } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export const FINDINGS_SHOWN = 25
 
@@ -21,8 +22,9 @@ const SEVERITY_TONE: Record<FindingSeverity, 'warning' | 'accent' | 'neutral'> =
 }
 
 export function ParseIssues({ errors }: { errors: Issue[] }) {
+  const { t } = useAppTranslator()
   return (
-    <Callout tone="danger" title="This course could not be read">
+    <Callout tone="danger" title={t('a14.hand.error.title')}>
       <ul className="list-disc ps-5" data-testid="course-issues">
         {errors.slice(0, 8).map((e, i) => (
           <li key={i}>
@@ -32,7 +34,7 @@ export function ParseIssues({ errors }: { errors: Issue[] }) {
           </li>
         ))}
       </ul>
-      {errors.length > 8 && <p>{`${errors.length - 8} more problems not shown.`}</p>}
+      {errors.length > 8 && <p>{t('a14.hand.error.more', { count: errors.length - 8 })}</p>}
     </Callout>
   )
 }
@@ -52,6 +54,7 @@ export function FindingCard({
   finding: Finding
   onIgnore?: (ruleId: string) => void
 }) {
+  const { t } = useAppTranslator()
   const title = ruleInfo(finding.ruleId)?.title ?? finding.ruleId
   return (
     <li className="rounded-[16px] border border-border-subtle p-3" data-testid="finding">
@@ -61,18 +64,18 @@ export function FindingCard({
       </div>
       <p className="mt-1 text-sm font-medium">{finding.message}</p>
       <p className="mt-1 text-xs opacity-80">
-        <span className="font-medium">Where:</span>{' '}
+        <span className="font-medium">{t('a14.report.where')}</span>{' '}
         <code className="break-all">{finding.path}</code>
       </p>
       <p className="text-xs opacity-80">
-        <span className="font-medium">What it saw:</span> {finding.evidence}
+        <span className="font-medium">{t('a14.report.whatItSaw')}</span> {finding.evidence}
       </p>
       <p className="text-xs opacity-80">
-        <span className="font-medium">Could be wrong when:</span> {finding.falsePositive}
+        <span className="font-medium">{t('a14.report.falsePositive')}</span> {finding.falsePositive}
       </p>
       {finding.suggestion && (
         <p className="text-xs opacity-80">
-          <span className="font-medium">Try:</span> {finding.suggestion}
+          <span className="font-medium">{t('a14.report.try')}</span> {finding.suggestion}
         </p>
       )}
       {onIgnore && (
@@ -80,9 +83,9 @@ export function FindingCard({
           <Button
             variant="ghost"
             onClick={() => onIgnore(finding.ruleId)}
-            aria-label={`Hide rule ${title}`}
+            aria-label={t('a14.report.hideRuleAria', { title })}
           >
-            Hide this rule
+            {t('a14.report.hideRule')}
           </Button>
         </div>
       )}
@@ -99,11 +102,12 @@ export function FindingList({
   onIgnore?: (ruleId: string) => void
   limit?: number
 }) {
+  const { t } = useAppTranslator()
   const [all, setAll] = useState(false)
   if (findings.length === 0)
     return (
-      <EmptyState title="Nothing flagged">
-        The checks found nothing to look at. That does not prove the course is good.
+      <EmptyState title={t('a14.report.nothingFlagged')}>
+        {t('a14.report.nothingFlaggedBody')}
       </EmptyState>
     )
   const shown = all ? findings : findings.slice(0, limit)
@@ -117,7 +121,7 @@ export function FindingList({
       {!all && findings.length > limit && (
         <div className="mt-2">
           <Button variant="secondary" onClick={() => setAll(true)}>
-            {`Show all ${findings.length}`}
+            {t('a14.report.showAll', { count: findings.length })}
           </Button>
         </div>
       )}
@@ -146,18 +150,19 @@ export function IgnoredRules({
   ignored: readonly string[]
   onRestore: (ruleId: string) => void
 }) {
+  const { t } = useAppTranslator()
   if (ignored.length === 0) return null
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="ignored-rules">
-      <span className="text-xs opacity-80">Hidden rules:</span>
+      <span className="text-xs opacity-80">{t('a14.report.hiddenRules')}</span>
       {ignored.map((id) => (
         <Button
           key={id}
           variant="ghost"
           onClick={() => onRestore(id)}
-          aria-label={`Show rule ${id} again`}
+          aria-label={t('a14.report.showRuleAria', { id })}
         >
-          {`${id} (show)`}
+          {t('a14.report.showRule', { id })}
         </Button>
       ))}
     </div>
