@@ -1,7 +1,11 @@
 /**
  * Words for the marketplace offline page and install queue (MKT-900, MKT-901), English and Arabic.
- * They sit beside the component, not in the lane catalog, because the lane index file is changed by two
- * open PRs (#1463, #1465); moving them there is a mechanical follow-up once those land.
+ * They sit beside the component, not in the lane catalog: their keys are families and
+ * `allOfflineStrings` walks the whole map to collect every string, so the map is read as a group
+ * rather than by key. Reviewed 2026-12-08 and kept under the keep-nested branch.
+ *
+ * An earlier version of this note said the move waited on two open PRs, #1463 and #1465. Both are
+ * long closed, so the reference is removed rather than left pointing at work that no longer exists.
  */
 import type { AgeParts, QueuedFailureReason } from '@learning-hub/core/marketplace'
 
