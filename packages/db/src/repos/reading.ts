@@ -48,7 +48,7 @@ import {
 import { withTransaction } from '../transaction'
 import { countWords } from '@learning-hub/core/word-count'
 import { LOCAL_WORKSPACE_ID } from './plans-usage'
-import { installScopeMatches } from './install-scope'
+import { installScopeMatches, installScopeValueMatches } from './install-scope'
 import { trashSource } from './source-trash'
 
 export type SourceRow = typeof sources.$inferSelect
@@ -819,7 +819,13 @@ export function listAnnotationLog(
   const db = opts.db ?? getDb()
   // A change log is about one highlight, so its scope is that highlight's source (#8164): a
   // highlight in another workspace answers nothing rather than its history.
-  if (opts.workspaceId && highlightSourceWorkspace(highlightId, { db }) !== opts.workspaceId) {
+  // A scope that is present is a scope that is enforced, `null` included: `null` is the install's
+  // own rows, so a highlight in a tenant workspace answers nothing to it. Asking the value predicate
+  // rather than `!==` is what keeps that true once the writers answer `null` (#8304).
+  if (
+    opts.workspaceId !== undefined &&
+    !installScopeValueMatches(highlightSourceWorkspace(highlightId, { db }), opts.workspaceId)
+  ) {
     return []
   }
   return db

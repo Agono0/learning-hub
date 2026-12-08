@@ -25,6 +25,7 @@
  * answer: this guard decides who may act on a course, not whether the course exists.
  */
 import { courseWorkspaceId } from '@learning-hub/db/repos/curriculum'
+import { installScopeValueMatches } from '@learning-hub/db/repos/install-scope'
 import { ApiError } from '@/lib/api'
 import { courseRoleOf } from '@/server/classroom'
 import type { CourseActor } from '@/server/curriculum-identity'
@@ -35,7 +36,7 @@ export function requireCourseStanding(
   courseId: number,
 ): void {
   const owner = courseWorkspaceId(courseId)
-  if (owner !== null && owner !== sourcesWorkspace(actor.principal)) {
+  if (owner !== null && !installScopeValueMatches(sourcesWorkspace(actor.principal), owner)) {
     throw new ApiError(
       403,
       'That course is not in this workspace',

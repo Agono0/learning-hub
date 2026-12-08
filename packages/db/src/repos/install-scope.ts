@@ -19,3 +19,19 @@ export function installScopeMatches(
   if (isInstallScope(scope)) return or(isNull(column), eq(column, LOCAL_WORKSPACE_ID))
   return eq(column, scope)
 }
+
+/**
+ * The JS side of {@link installScopeMatches}: a row's workspace value against the scope a request
+ * acts in, for the comparisons that happen in TypeScript rather than in SQL.
+ *
+ * The two must agree, or a row filtered out of a query is still visible to a comparison made after
+ * it. The install's own scope matches both spellings; a tenant scope matches only itself, and a row
+ * with no workspace at all is the install's.
+ */
+export function installScopeValueMatches(
+  rowWorkspace: string | null | undefined,
+  scope: string | null | undefined,
+): boolean {
+  if (isInstallScope(scope)) return isInstallScope(rowWorkspace)
+  return rowWorkspace === scope
+}
