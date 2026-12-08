@@ -261,7 +261,18 @@ export const skills = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('skills_name_idx').on(t.name)],
+  // One catalog per workspace, and the install's own rows keyed as they were: a unique index over a
+  // nullable column does not constrain two NULLs, so each shape that may hold a NULL needs its own
+  // partial index. Until 782 the key was unique on the name alone, which made a second workspace's
+  // "Fractions" collide with a row it cannot see (#7707).
+  (t) => [
+    uniqueIndex('skills_name_idx')
+      .on(t.name)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('skills_name_scope_uq')
+      .on(t.workspaceId, t.name)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 
 /** prerequisite DAG: `from` must be mastered before `to` unlocks */
@@ -278,7 +289,16 @@ export const skillEdges = table(
       .notNull()
       .references(() => skills.id, { onDelete: 'cascade' }),
   },
-  (t) => [uniqueIndex('skill_edges_pair_idx').on(t.fromSkillId, t.toSkillId)],
+  // The same split for the edges, and it matters for the same reason: an edge belongs to the workspace
+  // that owns the two skills it joins, and two workspaces holding the same pair are not a conflict.
+  (t) => [
+    uniqueIndex('skill_edges_pair_idx')
+      .on(t.fromSkillId, t.toSkillId)
+      .where(sql`"workspace_id" IS NULL`),
+    uniqueIndex('skill_edges_pair_scope_uq')
+      .on(t.workspaceId, t.fromSkillId, t.toSkillId)
+      .where(sql`"workspace_id" IS NOT NULL`),
+  ],
 )
 
 /** Per-skill mastery state: BKT pKnown, attempt stats and puzzle-Elo. */

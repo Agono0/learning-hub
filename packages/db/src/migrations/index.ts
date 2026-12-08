@@ -492,6 +492,7 @@ import { masteryLearnerExpandMigration } from './780-mastery-learner-expand'
 import { promotedProjectWorkspaceBackfillMigration } from './775-promoted-project-workspace-backfill'
 import { billingQuotesMigration } from './776-billing-quotes'
 import { revlogActorAttributionMigration } from './778-revlog-actor-attribution'
+import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
@@ -1278,6 +1279,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // one index, no SQL backfill because the install owner's handle is not a row in the database.
   // Recorded in docs/migrations/reserved.md.
   prototypeSessionActorMigration,
+
+  // The skills catalog's keys name a workspace (#7707). Until this, `skills_name_idx` was unique on the
+  // name alone and `skill_edges_pair_idx` on the pair alone, so two workspaces could not both hold a
+  // skill called "Fractions" - a write that refuses on a row the writer cannot see. No data and no
+  // backfill: the narrowed keys constrain a subset of the rows the old ones did. Number 782.
+  skillsCatalogKeysMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
