@@ -619,6 +619,13 @@ export const DELETION_INVENTORY: readonly RegistryEntry[] = [
       'Your own dismissal of a page change notice, named by actor id, and nothing else reads it (#8172).',
   },
   {
+    table: 'page_workspace_members',
+    key: 'principal_id',
+    action: 'delete',
+    reason:
+      'A seat in a page workspace, and `principal_id` there is the actor id itself: `pageMemberActor` returns that column as the actor a session is issued for, and the owner check passes an actor into the same column (#8172). With the account gone there is nobody to hold the seat, so it goes.',
+  },
+  {
     table: 'commitments',
     key: 'owner_id',
     action: 'delete',
@@ -706,12 +713,6 @@ export const OPERATIONAL_TABLES: readonly {
     key: 'principal_id',
     reason:
       'The change log of a page\'s grants: `principal_id` is who the grant was for and `actor_id` is who changed it, and the first is not always an actor id (#8172). It is history a page\'s admins read, so both columns are replaced rather than the rows removed, which a registry line cannot say; `revokeAccountAccess` owns it.',
-  },
-  {
-    table: 'page_workspace_members',
-    key: 'principal_id',
-    reason:
-      'A seat in a page workspace, named by a workspace member id rather than an actor id, so no line can match it (#8172). The seat is reachable from the account\'s actor with `memberIdForActor`, which is the conversion the audit filter route already uses, so the fix is a match in `revokeAccountAccess` and not a new id space - that step does not do it yet.',
   },
   {
     table: 'audit_saved_filters',
