@@ -221,7 +221,8 @@ export const ar: Record<string, string> = {
   'path.bottleneck-split': 'المتقن {mastered}، المفتوح {unmastered}، غير المعروف قبله {unknown}',
   'path.bottleneck-depth': 'عمق السلسلة {depth}',
   'path.bottleneck-none': 'لا صفحة تعيق أكثر من {threshold} غيرها.',
-  'path.bottleneck-threshold': 'تظهر فوق {threshold} صفحة معاقة',
+  'path.bottleneck-threshold':
+    'تظهر فوق {threshold, plural, zero {# صفحات معاقة} one {صفحة معاقة واحدة} two {صفحتين معاقتين} few {# صفحات معاقة} many {# صفحة معاقة} other {# صفحة معاقة}}',
   'path.bottleneck-structural': 'لا يوجد إتقان مسجل بعد، فهذا البنيان فقط.',
   'path.bottleneck-cycles': 'داخل حلقة متطلبات: {count}',
   'guest.panel.resend': 'أعد الإرسال',
