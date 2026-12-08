@@ -1370,7 +1370,12 @@ export async function land({
         log,
       })
       lockHeld = true
-      if (!cheapNext) {
+      // Every attempt is gated, including one that reuses an earlier verdict. A verdict taken at an
+      // earlier main is a verdict about a different tree, and the thing this gate exists to catch -
+      // the interaction between this branch and whatever landed in between - is exactly what changed.
+      // Skipping the regeneration when nothing generator-related moved is a speed decision; skipping
+      // the gate is not, so `cheapNext` no longer reaches this block.
+      {
         phase('gate starting')
         try {
           gateSkips = gate(commit, mainSha, log, repo)
