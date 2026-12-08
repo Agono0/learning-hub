@@ -18,6 +18,7 @@ registerLaneCatalogs({
     "settings.ai.endpoint.receives": "The endpoint receives",
     "settings.ai.headers.label": "Extra HTTP headers",
     "settings.ai.headers.savedLabel": "Extra HTTP headers (saved — type to replace)",
+    "settings.ai.heading": "AI provider",
     "settings.ai.model.label": "Model",
     "settings.ai.presets.heading": "1-Click Free & Local Presets",
     "settings.ai.test.idle": "Test connection",

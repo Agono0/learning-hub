@@ -1476,6 +1476,7 @@ export const en: Record<string, string> = {
   'settings.read.blocked.failed': 'Saving is off: your stored settings could not be loaded.',
   'settings.lock.title': 'Settings are locked during a session',
   'settings.lock.body': 'A locked session is running. The settings on this device are frozen until it ends. Exit the session from Focus Studio to make changes.',
+  'settings.ai.heading': 'AI provider',
   'settings.ai.provider.none': 'None (manual mode)',
   'settings.ai.provider.google': 'Google Gemini',
   'settings.ai.provider.anthropic': 'Anthropic',

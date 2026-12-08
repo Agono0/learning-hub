@@ -788,7 +788,6 @@ export const ar: Record<string, string> = {
     '{date} · المستوى {level} · {xp, plural, zero {صفر نقطة خبرة} one {نقطة خبرة واحدة} two {نقطتا خبرة} few {# نقاط خبرة} many {# نقطة خبرة} other {# نقطة خبرة}} اليوم',
   'maxfocus.history.title': 'سجل التركيز الأقصى',
   'maxfocus.history.loadError': 'تعذّر تحميل سجل التركيز الأقصى',
-  'maxfocus.history.retry': 'حاول مرة أخرى بعد قليل.',
   'maxfocus.history.emptyTitle': 'الجلسات المقفلة تظهر هنا',
   'maxfocus.history.emptyBody': 'كل واحدة تُظهر كم استمرت وكيف انتهت.',
   'maxfocus.history.sessionFallback': 'جلسة مقفلة',
