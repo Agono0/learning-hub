@@ -39,5 +39,7 @@ export const en: Record<string, string> = {
     'Get a one-time code that signs in one more browser as you. It works once and expires in ten minutes.',
   'l5auth.device.button': 'Get a code',
   'l5auth.device.expires': 'Valid until',
+  'l5auth.device.expiresIn': 'Expires in',
+  'l5auth.device.expired': 'Expired',
   'l5auth.device.error': 'Could not create a code. Try again.',
 }
