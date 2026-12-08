@@ -104,7 +104,7 @@ export const GET = withRoute(async (req: Request) => {
       ok: true,
       result: null,
       prereqs: [],
-      message: 'No prerequisites registered for this concept — add edges in the DAG builder first.',
+      messageCode: 'noPrerequisites',
     })
   }
   const withData = prereqs.filter(
@@ -117,7 +117,7 @@ export const GET = withRoute(async (req: Request) => {
       result: null,
       prereqs,
       coverage,
-      message: 'No mastery data yet for these prerequisites — verdicts need practice data.',
+      messageCode: 'noMasteryData',
     })
   }
 

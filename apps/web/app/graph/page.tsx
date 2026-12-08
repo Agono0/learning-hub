@@ -94,7 +94,7 @@ interface RemedialResponse {
       | { code: 'lapseSpike'; prerequisiteTitle: string; lapses: number }
   } | null
   prereqs: { name: string; masteryPct: number | null; attempts: number }[]
-  message?: string
+  messageCode?: 'noPrerequisites' | 'noMasteryData'
 }
 
 /**
@@ -136,6 +136,14 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             title: block.prerequisiteTitle,
             count: block.lapses,
           })
+  // The two "cannot judge yet" answers are codes too (#7903): the route names the case, the panel
+  // says it in the reader's language.
+  const messageSentence =
+    r?.messageCode === undefined
+      ? null
+      : r.messageCode === 'noPrerequisites'
+        ? t('l6.graph.remedial.noPrereqs')
+        : t('l6.graph.remedial.noMastery')
 
   return (
     <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 space-y-3">
@@ -177,7 +185,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
           {t('l6.graph.remedial.failed')}
         </p>
       )}
-      {r?.message && <p className="text-xs text-tertiary">{r.message}</p>}
+      {messageSentence !== null && <p className="text-xs text-tertiary">{messageSentence}</p>}
       {r?.result && (
         <div
           className={`flex items-start gap-2 rounded-lg p-2.5 text-xs ${

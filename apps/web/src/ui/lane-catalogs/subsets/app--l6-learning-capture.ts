@@ -20,6 +20,8 @@ registerLaneCatalogs({
     "l6.graph.remedial.lapses": "Prerequisite \"{title}\" has {count, plural, one {# recent lapse} other {# recent lapses}}. Refresh this foundation before continuing.",
     "l6.graph.remedial.noChains": "No prerequisite chains registered yet \u2014 add dependencies above to enable remedial checks.",
     "l6.graph.remedial.noData": "{name} (no data)",
+    "l6.graph.remedial.noMastery": "No mastery data yet for these prerequisites. Verdicts need practice data.",
+    "l6.graph.remedial.noPrereqs": "No prerequisites registered for this concept. Add edges in the DAG builder first.",
     "l6.graph.remedial.openCourses": "Open courses",
     "l6.graph.remedial.pick": "Pick a concept\u2026",
     "l6.graph.remedial.prereqs": "Prerequisites:",
