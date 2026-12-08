@@ -37,7 +37,12 @@ export const masteryLearnerExpandMigration: Migration = {
   id: 780,
   name: MIGRATION,
   up(ctx) {
-    ctx.raw.exec(`ALTER TABLE "mastery" ADD COLUMN "learner_id" TEXT;`)
+    // Guarded, because a fresh database is created from `schema.ts` and already has this column:
+    // an unguarded `ALTER TABLE … ADD COLUMN` throws `duplicate column name: learner_id` there and
+    // the whole build stops at this migration (#8304). `addColumn` is the runner's idempotent form -
+    // it skips when the column or the table is missing - so an existing install gains the column and
+    // a fresh one carries on to the indexes below, which are `IF NOT EXISTS` and `IF EXISTS` already.
+    ctx.addColumn('mastery', 'learner_id', 'TEXT')
     ctx.raw.exec(`DROP INDEX IF EXISTS "mastery_skill_install_uq";`)
     ctx.raw.exec(`DROP INDEX IF EXISTS "mastery_skill_scope_uq";`)
     ctx.raw.exec(
