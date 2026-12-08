@@ -27,6 +27,7 @@ import {
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
+import { refusedPlanError } from '@/lib/database-refusal'
 import { mergeDuplicateGroup, mergeSummaryLines, undoMerge, type MergeResponse } from './merge-flow'
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
@@ -927,7 +928,7 @@ export function DatabaseWorkspace() {
                   plan: { fingerprint: string; succeeded: string[]; refused: { message: string }[] }
                 }>(`databases/${id}/bulk`, scope, 'POST', input)
                 if (!preview.plan.succeeded.length)
-                  throw new Error(preview.plan.refused.map((r) => r.message).join('; '))
+                  throw refusedPlanError(preview.plan.refused)
                 if (
                   !(await ask({
                     title: t('database.timeline.confirmWrite'),
@@ -944,7 +945,7 @@ export function DatabaseWorkspace() {
                 })
                 setRevision((r) => r + 1)
                 if (result.plan.refused.length)
-                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+                  throw refusedPlanError(result.plan.refused)
                 return result.undoToken
               }}
               undo={async (undoToken) => {
@@ -956,7 +957,7 @@ export function DatabaseWorkspace() {
                 )
                 setRevision((r) => r + 1)
                 if (result.plan.refused.length)
-                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+                  throw refusedPlanError(result.plan.refused)
               }}
             />
           )}
@@ -994,7 +995,7 @@ export function DatabaseWorkspace() {
                   plan: { fingerprint: string; succeeded: string[]; refused: { message: string }[] }
                 }>(`databases/${id}/bulk`, scope, 'POST', input)
                 if (!preview.plan.succeeded.length)
-                  throw new Error(preview.plan.refused.map((r) => r.message).join('; '))
+                  throw refusedPlanError(preview.plan.refused)
                 if (
                   !(await ask({
                     title: t('database.calendar.confirmWrite'),
@@ -1011,7 +1012,7 @@ export function DatabaseWorkspace() {
                 })
                 setRevision((r) => r + 1)
                 if (result.plan.refused.length)
-                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+                  throw refusedPlanError(result.plan.refused)
                 return result.undoToken
               }}
               undo={async (undoToken) => {
@@ -1023,7 +1024,7 @@ export function DatabaseWorkspace() {
                 )
                 setRevision((r) => r + 1)
                 if (result.plan.refused.length)
-                  throw new Error(result.plan.refused.map((r) => r.message).join('; '))
+                  throw refusedPlanError(result.plan.refused)
               }}
             />
           )}
