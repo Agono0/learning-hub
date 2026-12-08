@@ -14,27 +14,48 @@
  *   it touched a surface and the check is stale        fail, naming the subsets and the surfaces
  *   the generator could not run                        exit 2, nothing compared
  *
- * Usage: node scripts/check-surface-subsets-against-base.mjs --base <sha>
+ * Usage: node scripts/check-surface-subsets-against-base.mjs [--base <sha>]
+ *        Without --base it uses the merge base with origin/main, then main.
  * Exit: 0 pass, 1 finding, 2 could not run.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = process.env.LH_GATE_ROOT ?? dirname(dirname(fileURLToPath(import.meta.url)))
-const baseIndex = process.argv.indexOf('--base')
-const base = baseIndex >= 0 ? process.argv[baseIndex + 1] : null
-
-if (!base) {
-  console.error('check-surface-subsets-against-base: no --base given, so nothing was compared')
-  process.exit(2)
-}
 
 const git = (...args) => {
   try {
     return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
   } catch {
     return null
+  }
+}
+
+/**
+ * The base is the merge base with `origin/main`, not `origin/main` itself: a branch is judged against
+ * where it left main, so a surface another landing moved on main since does not make every open
+ * branch stale. `--base` still wins when it is given, which is what a caller that already knows the
+ * base passes. No base at all is exit 2, not a pass: a run with nothing to compare against has
+ * checked nothing, and saying so is the whole difference between this gate and a comment.
+ */
+const baseIndex = process.argv.indexOf('--base')
+let base = baseIndex >= 0 ? process.argv[baseIndex + 1] : null
+if (!base) {
+  for (const candidate of ['origin/main', 'main']) {
+    const merge = git('merge-base', 'HEAD', candidate)
+    if (merge) {
+      base = merge
+      break
+    }
+  }
+  if (!base) {
+    console.error(
+      'check-surface-subsets-against-base: no --base given, and this clone has no merge base with origin/main or main, so nothing was compared. ' +
+        'Fetch it (a shallow clone has no merge base: git fetch --unshallow) or pass --base <sha>.',
+    )
+    process.exit(2)
   }
 }
 
@@ -71,10 +92,26 @@ const changed = touched()
 const surfaces = changed.filter((f) => SURFACE.test(f) && !SUBSET.test(f))
 const subsets = changed.filter((f) => SUBSET.test(f))
 
-const run = spawnSync(process.execPath, [join(root, 'scripts', 'gen-surface-catalogs.mjs'), '--check'], {
+const generatorPath = join(root, 'scripts', 'gen-surface-catalogs.mjs')
+if (!existsSync(generatorPath)) {
+  console.error(
+    'check-surface-subsets-against-base: scripts/gen-surface-catalogs.mjs is not in this tree, so nothing was compared',
+  )
+  process.exit(2)
+}
+const run = spawnSync(process.execPath, [generatorPath, '--check'], {
   cwd: root,
   encoding: 'utf8',
 })
+// A generator that is not there at all is the plainest form of "nothing was compared": spawnSync
+// reports it as an error with no status, and reading that as a pass is how a deleted file turns a
+// gate green.
+if (run.error) {
+  console.error(
+    `check-surface-subsets-against-base: the generator scripts/gen-surface-catalogs.mjs could not be run (${run.error.code ?? run.error.message}) - nothing was compared`,
+  )
+  process.exit(2)
+}
 if (run.status === 2) {
   console.error(
     `check-surface-subsets-against-base: the generator could not run: ${(run.stderr ?? '').split('\n')[0]} - nothing was compared`,
@@ -93,6 +130,17 @@ if (surfaces.length === 0) {
     `surface subsets: ok - this branch changes no surface, so no subset is its to regenerate (${changed.length} file(s) touched against ${base.slice(0, 9)})`,
   )
   process.exit(0)
+}
+
+// A generator that died is not a generator that found nothing. Exit 1 with no stale subset named is
+// a crash - a missing module, a syntax error - and reading it as "every subset is current" is how a
+// gate reports a pass it did not earn. The surface branch below is the one that reaches this.
+if (run.status !== 0 && stale.length === 0) {
+  const first = (output.trim().split('\n')[0] || 'no output').slice(0, 160)
+  console.error(
+    `check-surface-subsets-against-base: the generator exited ${run.status ?? 'without a status'} without naming a stale subset: ${first} - nothing was compared`,
+  )
+  process.exit(2)
 }
 
 if (stale.length === 0) {
