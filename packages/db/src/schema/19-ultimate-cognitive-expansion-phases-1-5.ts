@@ -32,12 +32,17 @@ export const circadianAudioSessions = table(
     durationSeconds: integer('duration_seconds').notNull().default(0),
     binauralMode: text('binaural_mode').$type<BinauralMode>(),
     handsFreeInputs: text('hands_free_inputs', { mode: 'json' }).$type<HandsFreeGradeEvent[]>(),
+    // The id the client minted for one POST. A resend of the same POST carries the same id, so the
+    // unique index below refuses the second row and the route grades nothing for it. NULL for rows
+    // written before this column and for a client that sends no id.
+    requestId: text('request_id'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
   (t) => [
     index('circadian_audio_sessions_mode_idx').on(t.sessionMode),
+    uniqueIndex('circadian_audio_sessions_request_uq').on(t.requestId),
     index('circadian_audio_sessions_created_idx').on(t.createdAt),
   ],
 )
