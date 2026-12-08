@@ -177,6 +177,14 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     worse, not caught at all. Two lanes hit it in one afternoon and one nearly landed a refused
     commit.
 
+### A grep hit is a mention, not a fact
+
+**Open the file and find the line that acts.** A string appearing where the answer was is not the
+answer. Two cases produced this rule in one day: a repo file that mentions `workspace_page_bodies`
+and only ever reads it, taken for a writer and nearly chosen as the place to test a trigger; and a
+test whose name says it covers a gate that no code invokes. Both are the same error at different
+layers.
+
 ### Rule enforcement table
 
 | Rule | Statement                           | Enforcement mechanism                                                                                                                           |
