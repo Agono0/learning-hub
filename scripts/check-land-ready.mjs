@@ -655,6 +655,11 @@ function checkTemplateGates() {
   // cannot answer, so a missing merge base costs seconds rather than coverage.
   const from = diffFrom()
   const gates = [
+    // The registry every database open replays. `check-migration-order.mjs` landed at 09:01 today, its
+    // must-fail case names the pair that broke main at 11:57, and nothing on the merge path ran it:
+    // three lanes inverted the registry three times and a fresh database could not open. It is a plain
+    // node read over the tree with no exit 2, so it costs the door a second and closes that road here.
+    { label: 'check:migration-order', script: 'scripts/check-migration-order.mjs', when: true },
     { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
     { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
