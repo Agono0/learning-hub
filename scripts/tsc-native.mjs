@@ -80,10 +80,6 @@ function platformPackage() {
   return `@typescript/typescript-${platform}-${arch}`
 }
 
-function candidate(pkg) {
-  return pkg ? join(repoRoot, 'node_modules', pkg, 'lib', 'tsc') : null
-}
-
 function resolveCompiler() {
   // Tests only: a stub compiler lets the tests drive a killed child, an exit 1 and an exit 0
   // through this wrapper instead of testing a copy of its logic.

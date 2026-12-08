@@ -77,7 +77,6 @@ const SKIP = new Set([
   'build',
   '.git',
 ])
-const MAX_DEPTH = 8
 const RULE_DIRS = ['packages/core/src', 'packages/db/src']
 
 function walk(dir, out = []) {

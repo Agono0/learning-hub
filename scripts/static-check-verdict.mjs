@@ -175,7 +175,6 @@ export function compare({ head, base, baseSha, ledger }) {
 
 /** The table a person reads, in the run summary and on stdout. */
 export function renderVerdict({ rows, problems, notes = [], failed }, baseSha) {
-  const count = (v) => rows.filter((r) => r.verdict === v).length
   const inherited = rows.filter((r) => r.verdict === 'inherited').map((r) => r.name)
   const lines = []
   lines.push(

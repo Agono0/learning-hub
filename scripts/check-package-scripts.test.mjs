@@ -55,7 +55,7 @@ test('recognizes both flag orders, assignment form, comma lists, and run-script'
 })
 
 test('follows nested package scripts and identifies missing workspaces and scripts', (t) => {
-  const { root, write } = fixture(t)
+  const { root } = fixture(t)
   const pkg = {
     scripts: {
       launch: 'node scripts/runner.mjs',
