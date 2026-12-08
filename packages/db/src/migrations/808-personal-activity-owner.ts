@@ -40,15 +40,19 @@ export const personalActivityOwnerMigration: Migration = {
       }[]
       if (!columns.some((column) => column.name === 'actor_id')) {
         ctx.raw.exec('ALTER TABLE "friction_events" ADD COLUMN "actor_id" TEXT')
-        // The one attribution this table can support: the session the gate fired inside.
-        if (ctx.hasTable('focus_sessions')) {
-          ctx.raw.exec(`UPDATE "friction_events" SET "actor_id" = (
-            SELECT f."actor_id" FROM "focus_sessions" f WHERE f."id" = "friction_events"."session_id"
-          ) WHERE "actor_id" IS NULL AND "session_id" IS NOT NULL AND EXISTS (
-            SELECT 1 FROM "focus_sessions" f
-            WHERE f."id" = "friction_events"."session_id" AND f."actor_id" IS NOT NULL
-          )`)
-        }
+      }
+      // The backfill is not part of adding the column. It used to sit inside that `if`, so a table
+      // that already had `actor_id` never got its rows attributed, and the rows written between the
+      // ALTER and the next run stayed unattributed for good.
+      //
+      // The one attribution this table can support: the session the gate fired inside.
+      if (ctx.hasTable('focus_sessions')) {
+        ctx.raw.exec(`UPDATE "friction_events" SET "actor_id" = (
+          SELECT f."actor_id" FROM "focus_sessions" f WHERE f."id" = "friction_events"."session_id"
+        ) WHERE "actor_id" IS NULL AND "session_id" IS NOT NULL AND EXISTS (
+          SELECT 1 FROM "focus_sessions" f
+          WHERE f."id" = "friction_events"."session_id" AND f."actor_id" IS NOT NULL
+        )`)
       }
     }
     if (ctx.hasTable('habit_logs')) {

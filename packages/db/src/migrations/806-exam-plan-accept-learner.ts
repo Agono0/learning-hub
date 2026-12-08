@@ -37,8 +37,11 @@ export const examPlanAcceptLearnerMigration: Migration = {
     const columns = ctx.raw.prepare('PRAGMA table_info("exam_plan_accepts")').all() as {
       name: string
     }[]
-    if (columns.some((column) => column.name === 'learner_id')) return
-    ctx.raw.exec('ALTER TABLE "exam_plan_accepts" ADD COLUMN "learner_id" TEXT')
+    // Only the ALTER is conditional; the index swap below is not, or a table that already carried
+    // the column kept the unique-on-exam rule this migration exists to replace.
+    if (!columns.some((column) => column.name === 'learner_id')) {
+      ctx.raw.exec('ALTER TABLE "exam_plan_accepts" ADD COLUMN "learner_id" TEXT')
+    }
     ctx.raw.exec('DROP INDEX IF EXISTS "exam_plan_accepts_exam_uq"')
     ctx.raw.exec(
       'CREATE UNIQUE INDEX IF NOT EXISTS exam_plan_accepts_exam_uq ON "exam_plan_accepts" ("exam_id") WHERE "learner_id" IS NULL',

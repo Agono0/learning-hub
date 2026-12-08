@@ -58,8 +58,11 @@ export const plannedBlockLearnerMigration: Migration = {
     const columns = ctx.raw.prepare('PRAGMA table_info("planned_blocks")').all() as {
       name: string
     }[]
-    if (columns.some((column) => column.name === 'learner_id')) return
-    ctx.raw.exec('ALTER TABLE "planned_blocks" ADD COLUMN "learner_id" TEXT')
+    // Only the ALTER is conditional; the index work below runs either way, since a table that
+    // already had the column would otherwise keep the install-wide indexes this migration replaces.
+    if (!columns.some((column) => column.name === 'learner_id')) {
+      ctx.raw.exec('ALTER TABLE "planned_blocks" ADD COLUMN "learner_id" TEXT')
+    }
     // The two global indexes this replaces: unique across the whole install, which is what refused a
     // second seat's 09:00 and collided two seats' imported UIDs. Dropped before their replacements.
     ctx.raw.exec('DROP INDEX IF EXISTS "planned_blocks_date_start_idx"')

@@ -37,8 +37,12 @@ export const savedExamPlanLearnerMigration: Migration = {
     const columns = ctx.raw.prepare('PRAGMA table_info("saved_exam_plans")').all() as {
       name: string
     }[]
-    if (columns.some((column) => column.name === 'learner_id')) return
-    ctx.raw.exec('ALTER TABLE "saved_exam_plans" ADD COLUMN "learner_id" TEXT')
+    // Only the ALTER is conditional. Returning here skipped the two indexes below, so a table that
+    // already had the column from an interrupted run kept the old unique-on-exam index and one
+    // member's plan could still replace another's.
+    if (!columns.some((column) => column.name === 'learner_id')) {
+      ctx.raw.exec('ALTER TABLE "saved_exam_plans" ADD COLUMN "learner_id" TEXT')
+    }
     // The index this replaces: unique on the exam alone, which is the rule that made one member's plan
     // replace another's. Dropped before the replacement is created so the pair cannot both exist.
     ctx.raw.exec('DROP INDEX IF EXISTS "saved_exam_plans_exam_uq"')
