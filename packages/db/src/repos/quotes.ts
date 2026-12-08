@@ -20,6 +20,13 @@ export type QuoteRow = typeof quotes.$inferSelect
 export type { QuoteLike }
 
 export interface CreateQuoteInput {
+  /**
+   * The workspace this quote belongs to (#8327). `null` is the install's own library, which is what a
+   * single-device install holds and what every row written before this column was filled holds; the
+   * caller that has no workspace to name passes nothing and gets the same answer. The scope is the
+   * caller's, never the body's.
+   */
+  workspaceId?: string | null
   text: string
   author: string
   context?: string | null
@@ -200,6 +207,7 @@ export function createQuote(input: CreateQuoteInput, opts: { db?: LearningHubDB 
   const [created] = db
     .insert(quotes)
     .values({
+      workspaceId: input.workspaceId ?? null,
       text: input.text.trim(),
       author: input.author.trim(),
       context: input.context?.trim() || null,
