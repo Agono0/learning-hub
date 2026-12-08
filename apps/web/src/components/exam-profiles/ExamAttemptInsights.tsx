@@ -307,13 +307,18 @@ export function TrendPanel({
       ) : (
         <>
           <p className="text-sm" data-testid="exam-trend-overall">
-            {t('exam.insights.trendDelta', {
-              // The plural block needs the number itself: it picks the Arabic category and formats
-              // the digits, which a pre-formatted string cannot do. The sign `signedPoints` adds is
-              // the section rows' form, and a positive change reads the same without it here.
-              value: Math.round(trend.overallDelta * 100),
-              sittings: trend.points.length ?? 0,
-            })}
+            {trend.overallDelta === null
+              ? // Two sittings can be compared before either has a score: the newer one may still be
+                // ungraded, so `comparable` and a delta are not the same question. The section rows
+                // answer a missing change with the same mark.
+                t('exam.insights.trendNoDelta')
+              : t('exam.insights.trendDelta', {
+                  // The plural block needs the number itself: it picks the Arabic category and formats
+                  // the digits, which a pre-formatted string cannot do. The sign `signedPoints` adds is
+                  // the section rows' form, and a positive change reads the same without it here.
+                  value: Math.round(trend.overallDelta * 100),
+                  sittings: trend.points.length,
+                })}
           </p>
           <p className="text-xs text-tertiary">{t('exam.insights.trendBasis')}</p>
           <table className="w-full text-sm">
