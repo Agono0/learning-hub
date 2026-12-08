@@ -21,12 +21,17 @@
  *
  * Usage:
  *   node scripts/check-client-graph.mjs                 # core barrel, static edges fail
- *   node scripts/check-client-graph.mjs --strict        # lazy edges fail too
+ *   node scripts/check-client-graph.mjs --strict        # lazy edges fail unless they are allowed
  *   node scripts/check-client-graph.mjs --entry packages/core/src/media.ts
  *   node scripts/check-client-graph.mjs --json
  *
- * Deliberately not wired into CI: it exits non-zero on today's tree, and CI is
- * parked (see docs/ci.md). It is run by hand and cited from TD-14.
+ * `--strict` is what the runner passes (`check:client-graph`), so a lazy edge is a failure in the
+ * place the gate runs (#6289). A deliberate lazy import is not a defect, though: it is a module
+ * that has to reach a Node-only package at call time and nowhere earlier. Those are named, one per
+ * edge with a reason each, in `scripts/client-graph-lazy-allowlist.json`, and `--strict` fails on
+ * a lazy edge the allowlist does not name. An entry the walk no longer finds is printed as stale
+ * and does not fail: the reachable set is only known from a run, and a red gate on a line that is
+ * merely old is how a baseline stops being read.
  */
 import { readFileSync, existsSync, statSync } from 'node:fs'
 import { join, dirname, resolve, relative, extname } from 'node:path'
@@ -36,6 +41,9 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 
 /** Node-only package specifiers (a browser bundle cannot provide these). */
 const NODE_ONLY_PACKAGES = new Set(['@learning-hub/db', 'better-sqlite3', 'node:sqlite'])
+
+/** The edges that are allowed to be lazy, each with the reason it is. */
+const LAZY_ALLOWLIST = join(root, 'scripts', 'client-graph-lazy-allowlist.json')
 
 /** Import forms we follow. Type-only forms are skipped (they are erased). */
 const STATIC_IMPORT_RE = /(?:^|\n)\s*(?:import|export)\s+(?:[^'"()]*?\s+from\s+)?['"]([^'"]+)['"]/g
@@ -154,6 +162,31 @@ export function formatFinding(finding) {
     .join(' -> ')
 }
 
+/**
+ * The stable identity of a lazy edge: the file that imports, and what it imports. The chain that
+ * reaches it is not part of the identity - an intermediate re-export moving is not a new edge.
+ */
+export function lazyEdgeKey(finding) {
+  const from = finding.chain[finding.chain.length - 2]
+  if (!from) return `? -> ${finding.spec}`
+  const rel = from.startsWith('/') ? relative(root, from) : from
+  // A path outside the repo (a fixture) keeps its absolute form, so a test can name it.
+  return `${rel.startsWith('..') ? from : rel} -> ${finding.spec}`
+}
+
+/** Read the allowlist. A missing file means no lazy edge is allowed. */
+export function readLazyAllowlist(path = LAZY_ALLOWLIST) {
+  if (!existsSync(path)) return []
+  let parsed
+  try {
+    parsed = JSON.parse(readFileSync(path, 'utf8'))
+  } catch (err) {
+    console.error(`check-client-graph: could not read ${path}: ${err.message}`)
+    process.exit(2)
+  }
+  return Array.isArray(parsed.entries) ? parsed.entries : []
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2)
   const entryArg = argv.includes('--entry') ? argv[argv.indexOf('--entry') + 1] : null
@@ -169,6 +202,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const staticFindings = findings.filter((f) => f.kind === 'static')
   const lazyFindings = findings.filter((f) => f.kind === 'lazy')
 
+  const allowlistPath = argv.includes('--allowlist')
+    ? resolve(root, argv[argv.indexOf('--allowlist') + 1])
+    : LAZY_ALLOWLIST
+  const allowed = new Map(
+    readLazyAllowlist(allowlistPath).map((e) => [`${e.file} -> ${e.spec}`, e.why ?? '']),
+  )
+  const allowedLazy = lazyFindings.filter((f) => allowed.has(lazyEdgeKey(f)))
+  const unallowedLazy = lazyFindings.filter((f) => !allowed.has(lazyEdgeKey(f)))
+  const foundKeys = new Set(lazyFindings.map(lazyEdgeKey))
+  const staleEntries = [...allowed.keys()].filter((k) => !foundKeys.has(k))
+
   if (argv.includes('--json')) {
     console.log(
       JSON.stringify(
@@ -176,6 +220,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           entry: relative(root, entry),
           static: staticFindings.map(formatFinding),
           lazy: lazyFindings.map(formatFinding),
+          allowedLazy: allowedLazy.map(lazyEdgeKey),
+          unallowedLazy: unallowedLazy.map(lazyEdgeKey),
+          staleAllowlistEntries: staleEntries,
         },
         null,
         2,
@@ -189,9 +236,29 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(`  static Node-only edges (${staticFindings.length}):`)
       for (const f of staticFindings) console.log(`    ${formatFinding(f)}`)
     }
-    if (lazyFindings.length > 0) {
-      console.log(`  lazy Node-only edges (${lazyFindings.length}, shipped as async chunks):`)
-      for (const f of lazyFindings) console.log(`    ${formatFinding(f)}`)
+    if (allowedLazy.length > 0) {
+      console.log(`  lazy Node-only edges allowed (${allowedLazy.length}):`)
+      for (const f of allowedLazy) {
+        const key = lazyEdgeKey(f)
+        const why = allowed.get(key)
+        console.log(`    ${key}${why ? `  - ${why}` : '  - no reason given'}`)
+      }
+    }
+    if (unallowedLazy.length > 0) {
+      console.log(
+        `  lazy Node-only edges with no allowance (${unallowedLazy.length}, shipped as async chunks):`,
+      )
+      for (const f of unallowedLazy) console.log(`    ${formatFinding(f)}`)
+      console.log(
+        `\nName each deliberate lazy edge in ${relative(root, allowlistPath)} with the reason it is\n` +
+          'deliberate, or import the package at call time somewhere this walk does not reach.',
+      )
+    }
+    if (staleEntries.length > 0) {
+      console.log(
+        `  stale allowlist entries (${staleEntries.length}) - the walk no longer finds them, delete:`,
+      )
+      for (const k of staleEntries) console.log(`    ${k}`)
     }
     if (staticFindings.length > 0)
       console.log(
@@ -201,6 +268,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
 
   const failing =
-    staticFindings.length > 0 || (argv.includes('--strict') && lazyFindings.length > 0)
+    staticFindings.length > 0 || (argv.includes('--strict') && unallowedLazy.length > 0)
   process.exit(failing ? 1 : 0)
 }
