@@ -18,6 +18,8 @@ import {
   compare,
   derivedNames,
   explainedGaps,
+  explainedMap,
+  otherExplanations,
   pathNames,
   scanRowScope,
   schemaGaps,
@@ -214,4 +216,37 @@ test('an explanation with no reason, or a count that does not match, is a findin
   const miscounted = split()
   miscounted.unscopableUntilSchema.count = 2
   assert.deepEqual(explainedGaps(miscounted), ['count=2 lists=1'])
+})
+
+test('a pair explained as not the caller\'s row is explained, never counted', () => {
+  // The row is real and the table may have an owner column, but the route reads no session for it
+  // (a share token) or the action is moderation. Counting it would put a fix on the board that
+  // would break the feature, so it is explained and the count leaves it out.
+  const baseline = split()
+  baseline.explainedOtherwise = {
+    count: 1,
+    pairs: { 'GET /api/share/[token]': 'the route reads no session; possession of the token is it' },
+  }
+  const result = compare(
+    [
+      finding('GET', '/api/images/[id]'),
+      finding('GET', '/api/mindmaps/[id]'),
+      finding('GET', '/api/share/[token]'),
+    ],
+    baseline,
+  )
+  assert.equal(result.count, 1)
+  assert.equal(result.explained, 2)
+  assert.deepEqual(result.added, [])
+  assert.deepEqual(result.staleExplained, [])
+})
+
+test('the second kind of explanation is read, and an empty one is a finding', () => {
+  const baseline = split()
+  baseline.explainedOtherwise = { count: 1, pairs: { 'GET /api/share/[token]': '' } }
+  assert.deepEqual([...otherExplanations(baseline).keys()], ['GET /api/share/[token]'])
+  assert.deepEqual(explainedGaps(baseline), ['GET /api/share/[token]'])
+  const both = explainedMap(baseline)
+  assert.equal(both.get('GET /api/share/[token]').table, 'not a row-scope gap')
+  assert.equal(both.get('GET /api/mindmaps/[id]').table, 'mindmaps')
 })
