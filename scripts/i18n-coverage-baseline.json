@@ -31,7 +31,7 @@
   "apps/web/src/components/InformationGapStudio.tsx": 1,
   "apps/web/src/components/InquiryStudio.tsx": 11,
   "apps/web/src/components/InteractiveMindmapStudio.tsx": 10,
-  "apps/web/src/components/InterleavingStudio.tsx": 34,
+  "apps/web/src/components/InterleavingStudio.tsx": 0,
   "apps/web/src/components/KnowledgeSpaceStudio.tsx": 35,
   "apps/web/src/components/MemoryPalace3DStudio.tsx": 15,
   "apps/web/src/components/MetacognitionStudio.tsx": 0,
