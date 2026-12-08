@@ -109,7 +109,8 @@ function opfsRoot(): (() => Promise<OpfsDir>) | null {
  * Files in OPFS. A sync access handle is used rather than createWritable because it works in every
  * webview engine (WebKit has no createWritable), and the hub worker is a worker, where it is allowed.
  * OPFS has no portable rename, so a snapshot is written straight to its own id; `write` removes the
- * file again if the write fails, and `readSafety` treats an unparseable file as gone.
+ * file again if the write fails, so a file left behind that will not parse is damage rather than a
+ * half write, and `readSafety` reports it as damage instead of calling it gone.
  */
 function opfsFiles(root: () => Promise<OpfsDir>): SafetyFiles {
   const dir = async (create: boolean) =>
@@ -217,9 +218,23 @@ export async function takeSafety(
 /** The parsed envelope of a snapshot, or null when the id is not ours or the file is gone. */
 export async function readSafety(id: unknown): Promise<unknown | null> {
   if (!isSnapshotId(id)) return null
+  let text: string
   try {
-    return JSON.parse(await store().read(id))
+    text = await store().read(id)
+  } catch (err) {
+    // ENOENT from node:fs and NotFoundError from OPFS getFileHandle are the two ways a store says
+    // "no such file"; that is the only error that means gone. EACCES, EPERM, EIO and the rest mean
+    // the file is there and could not be read, which is damage, not absence.
+    const code = (err as { code?: string }).code
+    const name = (err as { name?: string }).name
+    if (code === 'ENOENT' || name === 'NotFoundError') return null
+    throw new SafetyRefusal('that safety copy could not be opened')
+  }
+  try {
+    return JSON.parse(text)
   } catch {
-    return null
+    // Present but unparseable is damage, not absence. Answering "that safety copy is gone" would
+    // tell a user their undo never existed while the file sits there unreadable.
+    throw new SafetyRefusal('that safety copy is damaged and cannot be restored')
   }
 }
