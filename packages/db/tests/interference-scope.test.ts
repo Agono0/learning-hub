@@ -25,9 +25,13 @@ import {
   initDb,
   interferenceDrills,
   interferencePairs,
+  listDrillSummaries,
+  listPairDecisions,
   loadInfCards,
+  logPairDrill,
   runInterferenceAuditDb,
   setDb,
+  setPairStatus,
   type LearningHubDB,
 } from '../src/index'
 
@@ -105,5 +109,39 @@ describe("the install's own cards stay visible", () => {
     addCard(4, 'Capital of Egypt', 'Cairo', 1, null)
     expect(loadInfCards(undefined, db, 'ws-a').map((c) => c.id)).toEqual([1, 2, 4])
     expect(loadInfCards(undefined, db, 'ws-b').map((c) => c.id)).toEqual([3, 4])
+  })
+})
+
+describe('the decisions and the drills are scoped by the cards they name', () => {
+  it('answers with both workspaces when no scope is given, which is what makes the next test mean something', () => {
+    twoWorkspaces()
+    setPairStatus(1, 2, 'confirmed')
+    setPairStatus(1, 3, 'dismissed')
+    expect(listPairDecisions(db).map((d) => [d.a, d.b])).toEqual([
+      [1, 2],
+      [1, 3],
+    ])
+  })
+
+  it('answers with the pairs whose cards are in the caller workspace, and not the others', () => {
+    twoWorkspaces()
+    setPairStatus(1, 2, 'confirmed')
+    setPairStatus(1, 3, 'dismissed')
+    expect(listPairDecisions(db, 'ws-a').map((d) => [d.a, d.b])).toEqual([[1, 2]])
+    expect(listPairDecisions(db, 'ws-b').map((d) => [d.a, d.b])).toEqual([[1, 3]])
+  })
+
+  it('scopes the drill totals the same way', () => {
+    twoWorkspaces()
+    logPairDrill({ a: 1, b: 2, correct: 3, total: 4 })
+    logPairDrill({ a: 1, b: 3, correct: 1, total: 4 })
+    expect(listDrillSummaries(30, new Date(), db).length).toBe(2)
+    expect(listDrillSummaries(30, new Date(), db, 'ws-a').map((s) => [s.a, s.b])).toEqual([[1, 2]])
+  })
+
+  it('refuses a pair whose cards are outside the workspace, which is the same scope on the write side', () => {
+    twoWorkspaces()
+    expect(setPairStatus(1, 3, 'confirmed', undefined, undefined, undefined, 'ws-a')).toBe(false)
+    expect(setPairStatus(1, 2, 'confirmed', undefined, undefined, undefined, 'ws-a')).toBe(true)
   })
 })
