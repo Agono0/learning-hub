@@ -496,6 +496,7 @@ import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
+import { journalEntryOwnerMigration } from './783-journal-entry-owner'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
 import { curriculumTenancyExpandMigration } from './770-curriculum-tenancy-expand'
@@ -1285,6 +1286,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // skill called "Fractions" - a write that refuses on a row the writer cannot see. No data and no
   // backfill: the narrowed keys constrain a subset of the rows the old ones did. Number 782.
   skillsCatalogKeysMigration,
+
+  // 783: whose journal entry it is (#7736). One nullable `user_id` and the day key split into a
+  // partial index per shape, no backfill because a pre-existing entry carries nothing that says who
+  // wrote it and is shown to nobody rather than attributed by guess. Recorded in
+  // docs/migrations/reserved.md.
+  journalEntryOwnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

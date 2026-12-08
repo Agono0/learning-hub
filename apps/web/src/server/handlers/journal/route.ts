@@ -13,6 +13,7 @@ import {
 import { dayKey } from '@learning-hub/core/streaks'
 import { jsonError, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 export const access = {
   public: false,
@@ -22,12 +23,14 @@ export const access = {
 
 /** GET /api/journal?from=YYYY-MM-DD&to=YYYY-MM-DD&tzOffset=N — entries in range (default: today). */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const from = url.searchParams.get('from') ?? dayKey(new Date(), tz)
   const to = url.searchParams.get('to') ?? from
-  const rows = listJournalEntries({ from, to })
+  // Only the caller's own entries (#7736): the table carries an owner now, and a row written before
+  // it existed has none, so it is shown to nobody rather than guessed at.
+  const rows = listJournalEntries({ from, to, userId: worldUserId(principal) })
   return Response.json({ entries: rows, from, to })
 })
 
@@ -45,7 +48,7 @@ const postJournalSchema = z.object({
  * — upsert the day's entry. XP (source 'journal') is paid once, on first write of the day.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postJournalSchema)
   const date = body.date ?? dayKey(new Date(), body.tzOffset)
   const trimOrNull = (v?: string | null): string | null =>
@@ -89,7 +92,7 @@ export const POST = withRoute(async (req: Request) => {
     )
 
   const res = upsertJournalEntry(
-    { date, mood, smallWins, gratitude, worryDump },
+    { date, mood, smallWins, gratitude, worryDump, userId: worldUserId(principal) },
     { suppressXp: date !== today },
   )
 
@@ -105,9 +108,11 @@ export const POST = withRoute(async (req: Request) => {
  * rewrite of the same day pays none.
  */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { capability: 'content.delete' })
   const date = calendarDay.safeParse(new URL(req.url).searchParams.get('date'))
   if (!date.success) return jsonError(400, 'date must be a valid YYYY-MM-DD day.')
-  if (!deleteJournalEntry(date.data).deleted) return jsonError(404, 'No entry for that date.')
+  // Deleting is scoped the same way reading is (#7736): a day key is only unique per person.
+  if (!deleteJournalEntry(date.data, { userId: worldUserId(principal) }).deleted)
+    return jsonError(404, 'No entry for that date.')
   return Response.json({ deleted: true, date: date.data })
 })
