@@ -16,7 +16,7 @@ import {
 } from '@learning-hub/core/fsrs-optimizer'
 import { getDb, type LearningHubDB } from '../client'
 import { CardNotFoundError, ValidationError } from '../review-service'
-import { cards, decks, revlog, revlogUndos, userSettings } from '../schema'
+import { cardLearnerState, cards, decks, revlog, revlogUndos, userSettings } from '../schema'
 import { pausedDeckIds } from './deck-pause'
 import {
   installHoldsOneSeat,
@@ -395,6 +395,28 @@ export function undoCardReview(
   return withTransaction((tx) => {
     const existing = tx.select().from(cards).where(eq(cards.id, payload.cardId)).limit(1).get()
     if (!existing) throw new CardNotFoundError(payload.cardId)
+    // A member's undo restores the member's own schedule (#6794). The card's columns are the
+    // install's, so writing the snapshot there would move the owner's queue back to a state one
+    // member happened to hold before their review - the same false claim as a shared queue, in
+    // reverse. The seat's row is the baseline the snapshot is checked against, and the row the
+    // restore lands in; a seat with no row has nothing to undo, because grading creates one.
+    const seatRow =
+      payload.seat?.kind === 'actor'
+        ? tx
+            .select()
+            .from(cardLearnerState)
+            .where(
+              and(
+                eq(cardLearnerState.cardId, payload.cardId),
+                eq(cardLearnerState.learnerId, payload.seat.actorId),
+              ),
+            )
+            .get()
+        : undefined
+    if (payload.seat?.kind === 'actor' && !seatRow) {
+      throw new UndoConflictError('No active review to undo for this card')
+    }
+    const baseline = seatRow ?? existing
 
     const notUndone = notUndoneReview(revlog.id)
     const latestActive = tx
@@ -430,8 +452,8 @@ export function undoCardReview(
     }
     if (
       snap.state !== latestActive.state ||
-      snap.reps > existing.reps ||
-      snap.lapses > existing.lapses ||
+      snap.reps > baseline.reps ||
+      snap.lapses > baseline.lapses ||
       (snap.lastReview !== null &&
         Date.parse(snap.lastReview) > Date.parse(latestActive.reviewedAt))
     ) {
@@ -439,21 +461,23 @@ export function undoCardReview(
     }
     const targetRevlogId = latestActive.id
 
-    tx.update(cards)
-      .set({
-        due: snap.due,
-        stability: snap.stability,
-        difficulty: snap.difficulty,
-        elapsedDays: snap.elapsedDays,
-        scheduledDays: snap.scheduledDays,
-        reps: snap.reps,
-        lapses: snap.lapses,
-        state: snap.state,
-        lastReview: snap.lastReview,
-        learningStep: snap.learningStep,
-      })
-      .where(eq(cards.id, payload.cardId))
-      .run()
+    const restore = {
+      due: snap.due,
+      stability: snap.stability,
+      difficulty: snap.difficulty,
+      elapsedDays: snap.elapsedDays,
+      scheduledDays: snap.scheduledDays,
+      reps: snap.reps,
+      lapses: snap.lapses,
+      state: snap.state,
+      lastReview: snap.lastReview,
+      learningStep: snap.learningStep,
+    }
+    if (seatRow) {
+      tx.update(cardLearnerState).set(restore).where(eq(cardLearnerState.id, seatRow.id)).run()
+    } else {
+      tx.update(cards).set(restore).where(eq(cards.id, payload.cardId)).run()
+    }
 
     const undoneCard = tx
       .select({ deckId: cards.deckId })
@@ -483,7 +507,13 @@ export function undoCardReview(
     const revlogUndone = res.changes > 0
 
     const restored = tx.select().from(cards).where(eq(cards.id, payload.cardId)).limit(1).get()
-    return { card: restored!, revlogUndone, revlogId: targetRevlogId }
+    // The caller sees the schedule it just restored: the seat's, for a member, and the card's for the
+    // install's own seat - which is what the card row already holds there.
+    return {
+      card: seatRow ? { ...restored!, ...restore } : restored!,
+      revlogUndone,
+      revlogId: targetRevlogId,
+    }
   }, database)
 }
 

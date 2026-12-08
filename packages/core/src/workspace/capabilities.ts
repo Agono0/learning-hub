@@ -587,6 +587,21 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     // done and is not. That is the databases lesson (#7567), and it is why the option and the grant
     // ship together.
     'tutor.practice',
+    // `study.state` is here because the study spine serves a member seat (#6794): a workspace where a
+    // member opens Review and is refused by the API is not a workspace. Until this grant, `POST
+    // /api/review` and its undo were owner-only for two reasons at once - `requirePrincipal` refuses
+    // a member session without `allowMember`, and the capability that gate names is held by admin and
+    // the owner only. Adding the option alone would have been a no-op: the member passes the member
+    // arm and is refused `capability_missing` on the very next line, which reads as done and is not.
+    // The option and this grant ship together, the way `tutor.practice` did.
+    //
+    // What the grant admits on its own is nothing, which is why it is not wider than the change that
+    // carries it. The member arm is the door, and the routes that name `study.state` and already set
+    // `allowMember` - `/api/chunks`, `/api/resurface`, its notes list - ask for it through
+    // `requireKeyHolds`, which bounds a key rather than a seat, so a member is admitted there by the
+    // arm and not by this id. Every other route in the family refuses a member at `requirePrincipal`
+    // before the capability is read. The reach is the routes that ship with this grant.
+    'study.state',
   ),
   commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read', 'row.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:

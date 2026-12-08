@@ -50,14 +50,14 @@ export const POST = withRoute(async (req: Request) => {
   // An undo moves the schedule back, so it is a grade write in reverse and asks for the same
   // capability `POST /api/review` asks for. `SCOPE_CAPABILITIES` maps no scope to `study.state`,
   // so no key can hold it: grading and un-grading are a person's actions, not a standing
-  // credential's (#3901). The caller set is unchanged - this is still `requirePrincipal` with no
-  // `allowMember`, not the learner gate the study routes use - so nothing that could not undo
-  // before can undo now.
+  // credential's (#3901).
   //
-  // The `seat` handed to `undoCardReview` below is the stricter half (#6794): when a member seat
-  // does reach an undo, it reaches only a review that seat wrote. Today no member reaches it, and
-  // the check waits for the change that admits one.
-  const principal = requirePrincipal(req, { capability: 'study.state' })
+  // A member seat now reaches it (#6794), and the two checks that make that safe are both below and
+  // in the repo: `undoCardReview` refuses a member's undo unless the card's newest active review is
+  // one that seat wrote, and it restores the snapshot into the seat's own row rather than the
+  // install's `cards` columns. Without the second, a member's undo would have moved the owner's
+  // schedule back to the member's pre-review state.
+  const principal = requirePrincipal(req, { capability: 'study.state', allowMember: true })
   const body = await readJson(req, undoBodySchema)
   if (body.preReview.id !== body.cardId) {
     throw new ApiError(400, 'preReview.id must match cardId')

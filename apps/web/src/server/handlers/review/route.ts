@@ -105,7 +105,10 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // A member seat reads its own queue (#6794). The seat arm is what admits the session; whose rows
+  // the session shows is decided below by `seatActor`, so a member gets their own due dates and
+  // memory state rather than the workspace's.
+  const principal = requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   const deckIdsParam = url.searchParams.get('deckIds')
@@ -472,13 +475,12 @@ export const POST = withRoute(async (req: Request) => {
   // to `study.state`, so every key is refused here until a `review:write` scope exists, which is the
   // deliberate answer rather than un-gating this route.
   //
-  // Not the learner gate: that admits member sessions (`allowMember: true`), and this route
-  // is owner-only today, like its own GET above. Widening who may grade is a different change with
-  // its own question (which learner a member's grade belongs to), so this gate keeps the caller set
-  // exactly as it is and only narrows what a key can reach. The revlog row this write creates does
-  // record which seat graded (#6794); that is attribution, and it changes nothing about who may
-  // grade.
-  const principal = requirePrincipal(req, { capability: 'study.state' })
+  // A member seat grades its own schedule (#6794). The question this gate used to wait on - which
+  // learner a member's grade belongs to - is answered: the seat's own row. `executeReview` writes
+  // `card_learner_state` for the seat that graded and moves `cards` only for the install's own seat,
+  // so a member's grade no longer moves the owner's queue. The option and the `study.state` grant to
+  // `editor` ship together, because either one alone is refused on the next line.
+  const principal = requirePrincipal(req, { capability: 'study.state', allowMember: true })
   ensureEnginesLoaded()
   const body = await readJson(req, reviewBodySchema)
   // A grade is written against a card the caller can reach, or it is not written (#2421).
