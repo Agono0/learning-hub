@@ -158,7 +158,12 @@ export function requireCardInWorkspace(cardId: number, workspaceId: string | nul
     .innerJoin(decks, eq(cards.deckId, decks.id))
     .where(eq(cards.id, cardId))
     .get()
-  if (!row || row.workspaceId !== workspaceId)
+  // A card in another workspace and a card that is not there answer alike, as above. An install deck
+  // carries a null workspace and belongs to every workspace on the install (#7089), so it is admitted
+  // rather than compared: strict equality refused a pinned member the install's own content, which is
+  // the normal case broken, and this is the rule `requireCardInNamedWorkspace` and
+  // `requireDeckInReadingWorkspace` already spell (#8299).
+  if (!row || (row.workspaceId !== null && row.workspaceId !== workspaceId))
     throw new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
 }
 
