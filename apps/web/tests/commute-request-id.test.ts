@@ -47,6 +47,12 @@ const reviews = () =>
 const sessions = () =>
   M.db.db.select({ n: count() }).from(M.db.circadianAudioSessions).all()[0]!.n
 
+/** What the round earned: the XP it was awarded and the streak it moved. */
+const awards = () => ({
+  xp: M.db.db.select({ n: count() }).from(M.db.xpEvents).all()[0]!.n,
+  streaks: JSON.stringify(M.db.db.select().from(M.db.streaks).all()),
+})
+
 beforeAll(async () => {
   M = {
     route: await import('../app/api/audio/circadian/commute/route'),
@@ -72,22 +78,28 @@ describe('commute POST resend', () => {
     expect(((await first.json()) as { gradedCount: number }).gradedCount).toBe(1)
     expect(reviews()).toBe(1)
     const sessionsAfterFirst = sessions()
+    const awardsAfterFirst = awards()
 
     const again = await post({ requestId: 'req-aaaaaaaa-1' })
     expect(again.status).toBe(200)
     const body = (await again.json()) as { gradedCount: number; duplicate?: boolean }
-    // The answer names what the first POST graded, and nothing is graded or recorded again.
-    expect(body.gradedCount).toBe(1)
-    expect(body.duplicate).toBe(true)
+    // Nothing is graded, recorded or earned a second time.
     expect(reviews()).toBe(1)
     expect(sessions()).toBe(sessionsAfterFirst)
+    expect(awards()).toEqual(awardsAfterFirst)
+    // And the answer names what the first POST graded, rather than a second round.
+    expect(body.gradedCount).toBe(1)
+    expect(body.duplicate).toBe(true)
   })
 
   it('treats a different request id as a new round', async () => {
     const before = reviews()
+    const xpBefore = awards().xp
     const res = await post({ requestId: 'req-bbbbbbbb-2' })
     expect(((await res.json()) as { gradedCount: number }).gradedCount).toBe(1)
     expect(reviews()).toBe(before + 1)
+    // A real second round does earn, so the duplicate case above is not passing on nothing.
+    expect(awards().xp).toBe(xpBefore + 1)
   })
 
   it('leaves a request with no id as it was: every POST is graded', async () => {

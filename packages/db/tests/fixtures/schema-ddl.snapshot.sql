@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 624 CREATE TABLE, 684 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 624 CREATE TABLE, 685 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -819,6 +819,7 @@ CREATE TABLE IF NOT EXISTS `circadian_audio_sessions` (
   `duration_seconds` integer NOT NULL DEFAULT 0,
   `binaural_mode` text,
   `hands_free_inputs` text,
+  `request_id` text,
   `created_at` text NOT NULL,
   FOREIGN KEY (`deck_id`) REFERENCES `decks`(`id`) ON DELETE set null
 );
@@ -6759,6 +6760,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `certificates_course_user_idx` ON `certificate
 CREATE UNIQUE INDEX IF NOT EXISTS `certificates_code_idx` ON `certificates` (`code`);
 CREATE INDEX IF NOT EXISTS `channel_proposals_channel_idx` ON `channel_proposals` (`channel_id`, `status`);
 CREATE INDEX IF NOT EXISTS `circadian_audio_sessions_mode_idx` ON `circadian_audio_sessions` (`session_mode`);
+CREATE UNIQUE INDEX IF NOT EXISTS `circadian_audio_sessions_request_uq` ON `circadian_audio_sessions` (`request_id`);
 CREATE INDEX IF NOT EXISTS `circadian_audio_sessions_created_idx` ON `circadian_audio_sessions` (`created_at`);
 CREATE INDEX IF NOT EXISTS `cognitive_telemetry_card_idx` ON `cognitive_telemetry_events` (`card_id`);
 CREATE INDEX IF NOT EXISTS `cognitive_telemetry_created_idx` ON `cognitive_telemetry_events` (`created_at`);
