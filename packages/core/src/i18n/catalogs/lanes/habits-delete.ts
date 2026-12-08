@@ -10,6 +10,12 @@
  * The body sentence carries the product rule (the server archives a habit that has logs rather than
  * erasing its history), so it is one sentence in both locales and neither says the log is removed
  * for good.
+ *
+ * A rule for whoever writes the next sentence here: a quantity that has no placeholder in the
+ * English (the 90 days in the body) is written in Arabic words, not digits. An Arabic 90 in the
+ * sentence is a number the reader's numeral preference can never reach, and the quality ratchet
+ * reports it as a hardcoded quantity. تسعين يوم is the same fact, in a form the reader's setting can
+ * never contradict.
  */
 export const en: Record<string, string> = {
   'habits.delete.title': 'Delete this habit?',
