@@ -244,7 +244,9 @@ export const GET = withRoute(async (req: Request) => {
   // screen says that instead of printing a warning that would never fire.
   const hasToken = Boolean(env.LEARNING_HUB_API_TOKEN)
   const allowUnauthenticated = env.LEARNING_HUB_ALLOW_UNAUTHENTICATED === '1'
-  const bindWarning = config.exposed ? exposedBindWarning({ allowUnauthenticated, hasToken }) : null
+  // Not gated on the bind any more (#7810): with no token the server refuses to start wherever it was
+  // told to listen, so a loopback bind is just as unable to serve and the panel says so.
+  const bindWarning = exposedBindWarning({ allowUnauthenticated, hasToken })
 
   const table = await appRouteTable()
   const probeOriginValue = asked.get('origin')?.trim() || `http://${guardHost}`
