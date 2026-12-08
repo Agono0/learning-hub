@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { coinTransactionReasonSchema } from '@learning-hub/core/world'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
 import { revlog } from '../src/schema'
 import {
@@ -360,7 +361,7 @@ describe('3D World & Economy Repositories', () => {
 
   it('the ledger reason list matches the core schema and refuses others (MKT-39203)', () => {
     expect([...COIN_REASONS]).toEqual([...coinTransactionReasonSchema.options])
-    expect(() => recordCoinTransaction({ amount: 1, reason: 'made_up' })).toThrow(
+    expect(() => recordCoinTransaction({ userId: LOCAL_LEARNER, amount: 1, reason: 'made_up' })).toThrow(
       'Unknown coin reason',
     )
   })
