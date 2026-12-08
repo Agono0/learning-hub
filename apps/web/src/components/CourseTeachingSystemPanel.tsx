@@ -329,34 +329,15 @@ export function CourseTeachingSystemPanel({
                 <p className="text-neutral-600">
                   {copy(profileCopyKey(profile.id, 'blurb'), profile.blurb)}
                 </p>
-                {profile.mechanisms.length > 0 ? (
-                  <div className="mt-2 space-y-1">
-                    <h5 className="text-xs font-medium text-neutral-600">
-                      {t.t('tch.profile.mechanisms')}
-                    </h5>
-                    <ul className="list-disc space-y-1 ps-4 text-xs text-neutral-600">
-                      {profile.mechanisms.map((line, index) => (
-                        <li key={line}>
-                          {copy(profileCopyKey(profile.id, 'mechanism', index), line)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-                {profile.notYet.length > 0 ? (
-                  <div className="mt-2 space-y-1">
-                    <h5 className="text-xs font-medium text-amber-800">
-                      {t.t('tch.profile.notYet')}
-                    </h5>
-                    <ul className="list-disc space-y-1 ps-4 text-xs text-amber-900">
-                      {profile.notYet.map((line, index) => (
-                        <li key={line}>
-                          {copy(profileCopyKey(profile.id, 'notYet', index), line)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
+                {/* The cited `mechanisms` and `notYet` paragraphs are not rendered here. They are
+                    English prose carrying study years, and the module's own header says the panel
+                    shows the mechanism line and never a figure, "because a number in a learner's
+                    face reads as a promise this code cannot keep". A learner-facing version is a
+                    rewrite with Arabic in the same register, not this prose (#5937), so the
+                    arrays stay in packages/core as the note for whoever writes it, and the payload
+                    does not carry them (#5808). This block used to read `profile.mechanisms` and
+                    `profile.notYet` after the payload stopped sending them, which is a render that
+                    throws rather than a panel that explains. */}
                 <Button
                   className="mt-2"
                   disabled={saving}
