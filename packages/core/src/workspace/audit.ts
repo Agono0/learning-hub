@@ -107,6 +107,8 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   // than to a workspace: the row is keyed to the course, and carries both values.
   'course.pass_mark.changed',
   'course.completion_rule.changed',
+  // An exam attempt is the learner's record: the row is keyed to the learner, not to a course.
+  'exam_attempt.recorded',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]
