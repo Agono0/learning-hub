@@ -17,6 +17,8 @@ export const en: Record<string, string> = {
   'l11b.feed.title': 'Subscribe to your calendar',
   'l11b.feed.hint':
     'Paste this address into Google Calendar, Apple Calendar or Outlook and your exams, study blocks and due cards appear there. Anyone who has the address can read those dates, so treat it like a password: make a new one whenever you need to.',
+  'l11b.feed.reminderNote':
+    'Reminders for these dates follow your calendar app settings, not this app.',
   'l11b.feed.addressFor': 'Address for {label}',
   'l11b.feed.shownOnce':
     'Copy it now. The address is stored only as a hash, so this is the one time it can be shown. If you lose it, make a new one.',

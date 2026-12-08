@@ -7,6 +7,9 @@
  * made or rotated, with a copy button and a plain statement that it cannot be shown again. The list
  * afterwards carries the label, what the feed may show, when a calendar app last read it, and two
  * controls: a new address (the old one stops at once, which is also the recovery path) and stop.
+ *
+ * The screen also states the one thing the feed does not decide: reminders for the dates it carries
+ * follow the calendar app's own settings, not this app's (ARE-164 rule 2).
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { CalendarPlus, Check, Copy, RefreshCw, Trash2 } from 'lucide-react'
@@ -160,6 +163,9 @@ export function CalendarFeedPanel({ locale }: { locale?: string }): React.ReactE
     <section id="calendar-feed" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
       <SectionHeader icon={CalendarPlus} title={t.t('l11b.feed.title')} />
       <p className="text-xs text-tertiary">{t.t('l11b.feed.hint')}</p>
+      <p className="text-xs text-tertiary" data-testid="feed-reminder-note">
+        {t.t('l11b.feed.reminderNote')}
+      </p>
 
       {made ? (
         <div className="space-y-2 rounded-2xl border border-amber-300/60 bg-amber-50/60 p-3 dark:border-amber-400/30 dark:bg-amber-400/10">
