@@ -30,6 +30,11 @@
       "issue": 5389,
       "commit": "85ca2c193e989122ea7843895c1a2ba2c488f999",
       "reason": "fixed by this commit, which replaced the last vi.mock of the @learning-hub/db package index with a real capability key across six suites, and named #4861 instead"
+    },
+    {
+      "issue": 2359,
+      "commit": "c1cf6aa9f2ad4686949b64ad8a092524b9278e21",
+      "reason": "fixed by this commit, which took the static import of the migration set out of packages/db/src/client.ts and made it a registry the migrations module installs, so the web server's db closures no longer carry 462 migration modules; its message names #6635 instead"
     }
   ]
 }
