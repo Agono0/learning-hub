@@ -406,10 +406,6 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     's4-s50':
       'registered by forms-lane-catalogs.ts (f8e569e0); no s4-s50 key is painted by a file under src/components/forms - the lane is painted by PrimingHistoryPanel and its neighbours in src/components - so the derivation has nothing to see here. What would settle it: a render path from src/components/forms into PrimingHistoryPanel, or moving the registration to the surface the panel lives on. Until one of those exists this row holds the question, not an answer.',
   },
-  'src/components/billing': {
-    'l5-security-vault':
-      'registered by billing-lane-catalogs.ts; no l5 key is visible to the derivation under this surface. The billing lane owns this row and is deleting it with the registration (#7630), so nothing here should touch it.',
-  },
   'app/review': {
     'u1-duration-units':
       'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',

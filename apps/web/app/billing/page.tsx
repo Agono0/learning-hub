@@ -20,6 +20,8 @@ export default function BillingPage() {
       <ExemptionsSection />
       {/* QTE-001: written quotes, owner-only, and not invoices. */}
       <QuotesSection />
+      {/* PLC-001 to PLC-003: the ask, and the owner's decision, on the money screen. */}
+      <PlanRequestsSection />
     </div>
   )
 }
