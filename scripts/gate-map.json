@@ -879,7 +879,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "d5a9dc72f697c64d1ca1a8ac19a5ca690d7a45a8e1df943b82cde8f07d7f83f0",
+      "sha256": "277431988d6d8f8473ffdc6c023463ccd768ced6793c26ad1db029167b7e7432",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -913,8 +913,13 @@
       ]
     },
     {
+      "path": "scripts/check-merged-content.mjs",
+      "sha256": "192c633f5777b64fe3cfe9fb8fda4327c5b01599424dd6485fee847e0ecaa80b",
+      "directScriptReferences": []
+    },
+    {
       "path": "scripts/check-migration-collisions.mjs",
-      "sha256": "dda5d930977da784f4b94da1fcf51eb2ccbf4065ed02994d9c16eeee143ee3d9",
+      "sha256": "bf4539c40082e2e2b2058cbbbcc8aba9065c10179d50996e0b18ec8c4191c3a6",
       "directScriptReferences": [
         "check:migration-collisions"
       ]
@@ -977,7 +982,7 @@
     },
     {
       "path": "scripts/check-perf-budget.mjs",
-      "sha256": "a7771658f4d820bf898611fdf336f84994433fdda7e63c72b8a7ebb85391a3a3",
+      "sha256": "6bb0c44f9bbf69f7db89e77effe4086baabfd2915d5e22be9f45615fe5700fac",
       "directScriptReferences": [
         "check:perf"
       ]

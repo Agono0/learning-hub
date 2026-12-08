@@ -23,6 +23,7 @@
   "apps/web/src/components/reading/HighlightList.tsx": 1,
   "apps/web/src/components/RecoveryKeyDialog.tsx": 1,
   "apps/web/src/components/share/BulkSharePanel.tsx": 2,
+  "apps/web/src/components/share/PlanSharePanel.tsx": 1,
   "apps/web/src/components/study-session/StudySessionStudio.tsx": 1,
   "apps/web/src/components/tasks/RepeatConfigDialog.tsx": 1,
   "apps/web/src/ui/exercises/inputs.tsx": 1,

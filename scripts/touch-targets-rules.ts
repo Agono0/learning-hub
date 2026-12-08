@@ -47,6 +47,10 @@ const CONTROL_ROLES = [
  * is drawn by the page and is measured.
  */
 const BOXLESS_INPUT_TYPES = ['hidden', 'file', 'range', 'color']
+/** A line box at the repo's `text-sm`, for a label whose height comes from its text. */
+const TEXT_LINE_PX = 20
+/** The box a browser draws for a checkbox or radio that sets no size of its own. */
+const NATIVE_INPUT_PX = 13
 
 export type TouchFindingKind = 'below-wcag-minimum' | 'below-coarse-target'
 
@@ -347,6 +351,29 @@ function tagEnd(src: string, start: number): number {
 }
 
 /** Find controls with a fixed box below the touch target and no coarse-pointer growth. */
+/**
+ * Ranges of `<label ...>...</label>`, so a native input that sets no box of its own is measured by
+ * the label it sits in: the label is the hit area.
+ */
+function labelRanges(source: string): { start: number; end: number; classes: string[] }[] {
+  const out: { start: number; end: number; classes: string[] }[] = []
+  const open = /<label(?=[\s>/])/g
+  let m: RegExpExecArray | null
+  while ((m = open.exec(source))) {
+    const tagClose = tagEnd(source, m.index + m[0].length)
+    if (tagClose < 0) continue
+    const close = source.indexOf('</label>', tagClose)
+    out.push({
+      start: m.index,
+      end: close === -1 ? source.length : close,
+      classes: stringLiterals(source.slice(m.index, tagClose + 1))
+        .flatMap((s) => s.split(/\s+/))
+        .filter(Boolean),
+    })
+  }
+  return out
+}
+
 export function findSmallTouchTargets(source: string): TouchFinding[] {
   const findings: TouchFinding[] = []
   const consts = constStrings(source)
@@ -391,7 +418,39 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
     const dims: Array<Dim & { axis: 'h' | 'w' }> = []
     if (h) dims.push({ ...h, axis: 'h' })
     if (w) dims.push({ ...w, axis: 'w' })
-    if (dims.length === 0) return
+    if (dims.length === 0) {
+      // A checkbox or radio draws its own box at about 13px and sets no class to say so, so the
+      // fixed-box and padding paths above see nothing at all. What makes it hittable is the label it
+      // sits in: a padded label is the hit area, and a label with no padding leaves the browser's
+      // 13px box as the target (#3931).
+      const type = /\btype\s*=\s*["'`]([a-zA-Z]+)["'`]/.exec(tag)?.[1]?.toLowerCase()
+      if (tagName === 'input' && (type === 'checkbox' || type === 'radio')) {
+        const line = source.slice(0, index).split('\n').length
+        const label = labelRanges(source).find((r) => index > r.start && index < r.end)
+        if (!label) {
+          findings.push({
+            line,
+            tag: tagName,
+            kind: 'below-wcag-minimum',
+            px: NATIVE_INPUT_PX,
+            token: 'native default',
+          })
+          return
+        }
+        const { fine: labelFine } = classTargetSize(label.classes)
+        const pad = classPadding(label.classes)
+        const height = Math.max(labelFine.h?.px ?? 0, (pad.y?.px ?? 0) * 2 + TEXT_LINE_PX)
+        if (height >= WCAG_MIN_TARGET_PX) return
+        findings.push({
+          line,
+          tag: tagName,
+          kind: 'below-wcag-minimum',
+          px: height,
+          token: (pad.y?.px ?? 0) > 0 ? `label p-y ${pad.y?.px}px` : 'label, no padding',
+        })
+      }
+      return
+    }
     // Inline links in running text are exempt under WCAG 2.5.8; only boxed controls count.
     const smallest = dims.reduce((a, b) => (b.px < a.px ? b : a))
     const line = source.slice(0, index).split('\n').length
