@@ -37,7 +37,14 @@ export function isAuditSurface(v: string): v is AuditSurface {
 /** The fields that go into an event's canonical JSON. Order does not matter; keys are sorted. */
 export interface AuditChainFields {
   id: number
-  workspaceId: string
+  /**
+   * The workspace the event belongs to, or null for a row that is not workspace-scoped: a principal
+   * row chains onto the last principal row for the same principal, and `workspace_audit_log.workspace_id`
+   * is a nullable column because that row has no workspace. The hash already carries the null
+   * (`auditEventHash` passes `row.workspaceId` through), so this is the type telling the truth about
+   * a value the chain has always included.
+   */
+  workspaceId: string | null
   actor: string
   actorType: string
   actorTokenId: string | null

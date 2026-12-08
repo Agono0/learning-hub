@@ -200,8 +200,13 @@ export function appendAuditEvent(db: LearningHubDB, input: AppendAuditInput): nu
       .get()
     const prevHash = last ? auditEventHash(toChainFields(last)) : AUDIT_GENESIS_HASH
     let clientMetaJson: string | null = null
+    // The client-meta switch is a workspace setting, so a row with no workspace has no switch to
+    // read: `readWorkspaceSettingValue` takes a workspace id, and a null one matches no settings row
+    // (SQL `workspace_id = null` is never true). A principal-scoped event therefore records no client
+    // meta, which is the default for every workspace that never turned it on.
     if (
       input.clientMeta &&
+      input.workspaceId &&
       readWorkspaceSettingValue<boolean>(
         tx as unknown as LearningHubDB,
         input.workspaceId,
