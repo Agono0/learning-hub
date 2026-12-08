@@ -582,19 +582,60 @@ function checkGenerators() {
       args: ['--ratchet', '--strict'],
     },
   ]
+  // What each generator would have caught, for the case where neither runner can load it. A skip
+  // that names the hole is a decision; a skip that names a binary is a shrug.
+  const CAUGHT_BY_GENERATOR = {
+    'surface catalogs': 'a lane catalog that does not parse',
+    'surface manifests': 'a manifest that disagrees with its catalog',
+    'schema ddl snapshot': 'a schema change with no regenerated snapshot',
+    'curriculum docs': 'curriculum docs that no longer match their source',
+    'undeclared routes': 'a route with no declared access',
+    'module callers': 'a module whose callers were not re-ratcheted',
+  }
   let ran = 0
   for (const generator of generators) {
     const script = join(root, generator.script)
     if (!existsSync(script)) continue
-    const command =
-      generator.via === 'tsx' ? join(root, 'node_modules', '.bin', 'tsx') : process.execPath
-    if (generator.via === 'tsx' && !existsSync(command)) {
-      failures.push(`${generator.label}: could not run - node_modules/.bin/tsx is missing`)
-      continue
-    }
     const argv = generator.args ?? ['--check']
-    const result = run(command, [script, ...argv])
+    const tsxBinary = join(root, 'node_modules', '.bin', 'tsx')
+    // Node first, whatever the list says the generator runs under (#8402). Node 22 strips types, and
+    // asking for a binary a generator does not need is what let a lane catalog with six missing
+    // commas reach main: this loop reported `node_modules/.bin/tsx is missing`, called it a notice,
+    // and the landing went through - while `gen-surface-catalogs` imports the lane catalogs and is
+    // exactly the thing that sees a missing comma. Whether a generator needs tsx is now answered by
+    // the run, not declared in the list above.
+    let result = run(process.execPath, [script, ...argv])
+    let ranUnder = 'node'
+    if (result.status !== 0) {
+      const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+      // A generator that ran and found something is a finding, and retrying it under tsx would only
+      // report the same finding twice. A generator that died on its own import is a different
+      // question: that is what a `.ts` entry point without type stripping looks like, and it is the
+      // one case where tsx is the answer rather than a workaround.
+      const loadFailure =
+        result.status === 2 ||
+        Boolean(result.signal) ||
+        /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^\s+at\s/m.test(
+          output,
+        )
+      if (loadFailure && existsSync(tsxBinary)) {
+        result = run(tsxBinary, [script, ...argv])
+        ranUnder = 'tsx'
+      } else if (loadFailure) {
+        // No fallback left, so this is a named hole rather than a notice: the generator's name, what
+        // it would have caught, and the exit the node run gave. A skip nobody reads is how this
+        // break got through; a refusal that says what is unchecked is not.
+        failures.push(
+          `${generator.label}: could not run under node and node_modules/.bin/tsx is missing - ` +
+            `${CAUGHT_BY_GENERATOR[generator.label] ?? 'the artifact it writes goes unchecked'} ` +
+            `(${generator.script}, ${result.status === null ? 'did not exit' : `exit ${result.status}`})`,
+        )
+        continue
+      }
+    }
     ran += 1
+    if (ranUnder === 'tsx')
+      console.log(`${generator.label}: ran under tsx, not node - node could not load ${generator.script}`)
     if (result.status === 0) continue
     // Two things can exit non-zero here and they are not the same message. Exit 2 is the repo's
     // could-not-run contract (`gen-surface-manifests` takes it, #6507): nothing was compared, so the
