@@ -358,7 +358,8 @@ export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
  * Accepted exam plans (migration 351, spec 19.24 PLN-321): one row per exam whose review plan the
  * learner accepted. It is what makes a second accept refusable with the first acceptance's date
  * instead of doubling the week. The blocks themselves live in `planned_blocks` with
- * `source = 'exam-prep'`; this row records only the decision. One row per exam (unique index).
+ * `source = 'exam-prep'`; this row records only the decision. One row per exam per seat (806): the
+ * exam is shared with a workspace, the act of accepting it is one person's.
  */
 export const examPlanAccepts = table(
   'exam_plan_accepts',
@@ -371,8 +372,20 @@ export const examPlanAccepts = table(
     blockCount: integer('block_count').notNull(),
     totalMinutes: integer('total_minutes').notNull(),
     plannedReviews: integer('planned_reviews').notNull(),
+    /**
+     * The seat that accepted (#8212). NULL is the install's own seat, not a missing value: it is the
+     * row every install already has and the only row a one-seat install writes.
+     */
+    learnerId: text('learner_id'),
   },
-  (t) => [uniqueIndex('exam_plan_accepts_exam_uq').on(t.examId)],
+  (t) => [
+    // One acceptance per exam per seat; two shapes, two indexes, because SQLite treats every NULL as
+    // distinct - the split 780, 782, 783, 787, 804 and 805 use.
+    uniqueIndex('exam_plan_accepts_exam_uq').on(t.examId).where(sql`"learner_id" IS NULL`),
+    uniqueIndex('exam_plan_accepts_learner_uq')
+      .on(t.examId, t.learnerId)
+      .where(sql`"learner_id" IS NOT NULL`),
+  ],
 )
 export type ExamPlanAcceptRow = typeof examPlanAccepts.$inferSelect
 

@@ -21,6 +21,7 @@
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { getExamDate, type ExamDateReadOptions } from './exam-dates'
+import { acceptSeatOf } from './exam-plan-accepts'
 import { inCurriculumWorkspace } from './curriculum-scope'
 import type { ContentScope } from './content-scope'
 import { withTransaction } from '../transaction'
@@ -141,12 +142,12 @@ export interface DiscardSavedPlanResult {
  * The acceptance goes too, because a plan that was discarded must be acceptable again; the count of
  * removed blocks is what the screen states. One transaction, so a failure leaves the plan intact.
  *
- * The saved row this deletes is the caller's own (#8213), so one member's discard no longer takes
- * another member's saved plan. **The other two deletes are still by exam id, and that is unfinished on
- * purpose rather than overlooked:** neither `exam_plan_accepts` nor `planned_blocks` can say whose row
- * it is until #8212 and #8209 give them a seat, and those two numbers are what narrow these two
- * statements. Until they land, a member's discard still removes the shared acceptance and the exam's
- * blocks - stated here, and in #8213, instead of a comment claiming a fix this does not make.
+ * The saved row and the acceptance this deletes are the caller's own (#8213, #8212), so one member's
+ * discard no longer takes another member's plan or their acceptance. **The block delete is still by
+ * exam id, and that is unfinished on purpose rather than overlooked:** `planned_blocks` cannot say
+ * whose focus time a row is until #8209 gives it a seat, and that number is what narrows this
+ * statement. Until it lands, a member's discard still removes the exam's blocks - stated here and on
+ * #8213, instead of a comment claiming a fix this does not make.
  */
 export function discardSavedPlan(
   examId: number,
@@ -158,7 +159,9 @@ export function discardSavedPlan(
       .delete(plannedBlocks)
       .where(and(eq(plannedBlocks.examId, examId), eq(plannedBlocks.source, 'exam-prep')))
       .run()
-    tx.delete(examPlanAccepts).where(eq(examPlanAccepts.examId, examId)).run()
+    tx.delete(examPlanAccepts)
+      .where(and(eq(examPlanAccepts.examId, examId), acceptSeatOf(seat)))
+      .run()
     const removed = tx
       .delete(savedExamPlans)
       .where(and(eq(savedExamPlans.examId, examId), seatOf(seat)))
