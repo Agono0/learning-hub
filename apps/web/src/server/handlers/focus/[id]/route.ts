@@ -5,6 +5,7 @@ import { ensurePluginsLoaded } from '@/lib/plugins'
 import { awardXp } from '@learning-hub/db/repos/xp'
 import { updateStreakInTx } from '@learning-hub/db/review-service'
 import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
+import { endOpenPairingsForActor } from '@learning-hub/db/repos/focus-pairings'
 import { withTransaction } from '@learning-hub/db/transaction'
 import { XP_REWARDS } from '@learning-hub/core/xp'
 import { eventBus } from '@learning-hub/core/events'
@@ -102,6 +103,13 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
 
     return { row, xpAwarded }
   })
+
+  // F20: a pairing does not outlive the session it was made for. Ending this block ends it for both,
+  // so the other person's next poll answers `ended` instead of a partner who is gone. The call is
+  // keyed on the actor alone - a person sits on both sides of their own pairing - so it needs no
+  // workspace and cannot reach anyone else's, and it runs after the commit so a pairing write can
+  // never take a finished session down with it.
+  if (isEnding) endOpenPairingsForActor(principal.actorId, Date.now())
 
   // Completion transitioned this request (the same branch that pays XP) —
   // publish focus.completed after the commit, so listeners see durable state.

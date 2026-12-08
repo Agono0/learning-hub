@@ -22,7 +22,7 @@
  * reads as an invite nobody has confirmed rather than throwing: the alternative is a pairing that
  * cannot be ended because one column is malformed.
  */
-import { and, desc, eq, inArray, lt } from 'drizzle-orm'
+import { and, desc, eq, inArray, lt, or } from 'drizzle-orm'
 import type { PairingRow, PairingStatus } from '@learning-hub/core/focus/partner/lifecycle'
 import { getDb } from '../client'
 import { withTransaction } from '../transaction'
@@ -172,4 +172,35 @@ export function expireStaleInvites(cutoffMs: number, opts: { scope: ContentScope
     }
   })
   return stale.length
+}
+
+/**
+ * End every pairing this person is in, for both, and answer how many rows it closed.
+ *
+ * Keyed on the actor and nothing else, which is why it takes no scope: the caller is on both sides of
+ * the predicate, so it cannot reach a pairing they are not part of. It exists for the session-end
+ * path - a pairing does not outlive the session it was made for - where a scope lookup could refuse
+ * an account with two seats and take a finished session down with it.
+ */
+export function endOpenPairingsForActor(actorId: string, nowMs: number): number {
+  const open = getDb()
+    .select({ id: focusPairings.id })
+    .from(focusPairings)
+    .where(
+      and(
+        inArray(focusPairings.status, ['invited', 'running']),
+        or(eq(focusPairings.invited, actorId), eq(focusPairings.invitedBy, actorId)),
+      ),
+    )
+    .all()
+  if (open.length === 0) return 0
+  withTransaction((tx) => {
+    for (const row of open) {
+      tx.update(focusPairings)
+        .set({ status: 'ended', endedAtMs: nowMs })
+        .where(eq(focusPairings.id, row.id))
+        .run()
+    }
+  })
+  return open.length
 }
