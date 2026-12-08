@@ -14,7 +14,7 @@
       "themes": ["dark"],
       "verdict": "rendered",
       "states": [
-        "390/1280 dark AppShell frames visually inspected with synthetic dashboard fixture; 0px document overflow. CTA and layout name no longer clip in shell frames. Remaining frame findings: raw ISO date, stacked controls, decorative orb crosses content. Localization lane owns ISO date; other presentation findings remain. Synthetic API fixture only; no live data proof."
+        "Dark AppShell frames at 390 and 1280 visually inspected (390 is kept as the inspected record; the harness now sweeps 360) with synthetic dashboard fixture; 0px document overflow. CTA and layout name no longer clip in shell frames. Remaining frame findings: raw ISO date, stacked controls, decorative orb crosses content. Localization lane owns ISO date; other presentation findings remain. Synthetic API fixture only; no live data proof."
       ]
     },
     {

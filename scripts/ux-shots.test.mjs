@@ -115,6 +115,50 @@ test('a row the run did not shoot keeps its verdict, states and sha; a shot row 
   assert.equal(shot.routes[0].reason, undefined)
 })
 
+test('a row keeps every width it declared, and a shot row gains the ones the run used (#6650)', () => {
+  const rows = [['dashboard', 'dashboard', null]]
+  // The committed row records an inspection at 390, which is not in the generator's default list.
+  // A run that did not shoot the route must leave that record whole: intersecting it against WIDTHS
+  // is how the width was silently dropped while the row still claimed the inspection.
+  const unshot = buildManifest(rows, {
+    previous: {
+      routes: [
+        {
+          route: 'dashboard',
+          sha: 'old',
+          verdict: 'rendered',
+          widths: [390, 1280],
+          themes: ['dark'],
+          states: ['390/1280 dark frames visually inspected'],
+        },
+      ],
+    },
+  })
+  assert.deepEqual(unshot.routes[0].widths, [390, 1280], 'an unshot row keeps the width it declared')
+
+  // A row the run did shoot gains the widths the run used, and keeps the ones it already recorded.
+  const shot = buildManifest(rows, {
+    previous: {
+      routes: [
+        {
+          route: 'dashboard',
+          sha: 'old',
+          verdict: 'rendered',
+          widths: [390, 1280],
+          themes: ['dark'],
+          states: [],
+        },
+      ],
+    },
+    results: { dashboard: 'captured' },
+    widths: [360, 1280],
+  })
+  assert.deepEqual(shot.routes[0].widths, [360, 390, 1280], 'a shot row adds the widths the run used')
+
+  // A row with no record behind it takes the run's list, not an empty one.
+  assert.deepEqual(buildManifest(rows, {}).routes[0].widths, WIDTHS)
+})
+
 test('a failed shot records its error on its own row and leaves the other rows alone', () => {
   const rows = [
     ['review', 'review', null],
