@@ -18,6 +18,7 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_feynman_page } from '@learning-hub/core/i18n/catalogs/lanes/feynman-page'
 import { en as en_mindmap_page } from '@learning-hub/core/i18n/catalogs/lanes/mindmap-page'
 import { en as en_a16_destructive } from '@learning-hub/core/i18n/catalogs/lanes/a16-destructive'
 import { en as en_interference_page } from '@learning-hub/core/i18n/catalogs/lanes/interference-page'
@@ -60,6 +61,7 @@ registerLaneCatalogs({
   'c1-capture-intake': en_c1_capture_intake,
   'context-variability-page': en_context_variability_page,
   'failure-what': en_failure_what,
+  'feynman-page': en_feynman_page,
   'foc-block-start': en_foc_block_start,
   'foc-phone': en_foc_phone,
   'foc-week': en_foc_week,

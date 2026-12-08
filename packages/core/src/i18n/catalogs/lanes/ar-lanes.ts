@@ -104,6 +104,7 @@ import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_failure_what } from './failure-what.ar'
+import { ar as ar_feynman_page } from './feynman-page.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -427,6 +428,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_editor_mixed_S6_V,
   ar_editor_prefs_S6_C,
   ar_failure_what,
+  ar_feynman_page,
   ar_foc_block_start,
   ar_foc_end,
   ar_foc_notes,

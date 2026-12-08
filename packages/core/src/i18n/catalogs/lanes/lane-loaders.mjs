@@ -108,6 +108,7 @@ export const LANE_LOADERS = {
   'editor-mixed-S6-V': () => import('./editor-mixed-S6-V'),
   'editor-prefs-S6-C': () => import('./editor-prefs-S6-C'),
   'failure-what': () => import('./failure-what'),
+  'feynman-page': () => import('./feynman-page'),
   'foc-block-start': () => import('./foc-block-start'),
   'foc-end': () => import('./foc-end'),
   'foc-notes': () => import('./foc-notes'),
