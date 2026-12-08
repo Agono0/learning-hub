@@ -1845,7 +1845,12 @@ export function revokeInvite(
 export function acceptInvite(
   input: {
     token: string
-    signedInEmail: string | null
+    /**
+     * Ignored. Older clients still send the address they are signed in as, and the shipped screen
+     * sent null. A session carries an account and no address, so there is nothing to compare the
+     * invite's address to, and the acceptance is judged on the account (#7820, #7844).
+     */
+    signedInEmail?: string | null
     /**
      * Ignored. Older clients still send a free string here (the shipped screen sent 'self'); who
      * accepted is now what the server knows: the verified account and the member row (#3934).
@@ -1907,9 +1912,8 @@ export function acceptInvite(
         workspaceName: ws?.name ?? 'this workspace',
         workspaceDeleted: !ws || !!ws.deletedAt,
       },
-      signedInEmail: input.signedInEmail,
-      // The account, so a repeat acceptance is judged on who is asking rather than on an address
-      // the request supplied (#7844).
+      // The account is the whole of what the server knows about the caller: it is what a repeat
+      // acceptance is judged on (#7844) and what the seat is bound to.
       callerActorId: input.actorId ?? null,
       now,
       alreadyMemberUnderAnotherAddress: !!already,
@@ -2009,7 +2013,9 @@ export function acceptInvite(
         acceptedBy: invite.email,
         acceptedByActorId: acceptedActorId,
         acceptedMemberId: memberId,
-        acceptedBySource: 'verified',
+        // The address recorded above is the invite's, and what the acceptance proved is control of
+        // the link: a session carries no address to verify it against (#7820).
+        acceptedBySource: 'token',
       })
       .where(eq(workspaceInvites.id, invite.id))
       .run()

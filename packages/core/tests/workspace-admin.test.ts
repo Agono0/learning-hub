@@ -950,7 +950,7 @@ describe('invite acceptance (INV-002)', () => {
   it('joins an existing account without a second one (rule 2)', () => {
     const decision = decideInviteAccept({
       invite: invite(),
-      signedInEmail: 'new@example.com',
+      callerActorId: 'actor-new',
       now: NOW,
       alreadyMemberUnderAnotherAddress: false,
     })
@@ -961,20 +961,24 @@ describe('invite acceptance (INV-002)', () => {
     })
   })
 
-  it('joins a new account with the invited address verified by the invite (rules 3 and 4)', () => {
+  it('takes the invite address as the member address and names no account when there is none (rules 3 and 4)', () => {
     const decision = decideInviteAccept({
       invite: invite(),
-      signedInEmail: null,
+      callerActorId: null,
       now: NOW,
       alreadyMemberUnderAnotherAddress: false,
     })
     expect(decision).toMatchObject({ ok: true, outcome: 'joined-new-account' })
   })
 
-  it('grants nothing to a different address on a used invite and says who joined (INV-001 rule 2)', () => {
+  it('grants nothing to a different account on a used invite and says who joined (INV-001 rule 2)', () => {
     const decision = decideInviteAccept({
-      invite: invite({ acceptedAt: NOW, acceptedBy: 'first@example.com' }),
-      signedInEmail: 'stranger@example.com',
+      invite: invite({
+        acceptedAt: NOW,
+        acceptedBy: 'first@example.com',
+        acceptedByActorId: 'actor-first',
+      }),
+      callerActorId: 'actor-stranger',
       now: NOW,
       alreadyMemberUnderAnotherAddress: false,
     })
@@ -988,7 +992,6 @@ describe('invite acceptance (INV-002)', () => {
         acceptedBy: 'new@example.com',
         acceptedByActorId: 'actor-1',
       }),
-      signedInEmail: 'new@example.com',
       callerActorId: 'actor-1',
       now: NOW,
       alreadyMemberUnderAnotherAddress: false,
@@ -1003,9 +1006,8 @@ describe('invite acceptance (INV-002)', () => {
         acceptedBy: 'new@example.com',
         acceptedByActorId: 'actor-1',
       }),
-      // The address in the body is the invited one. It is not what decides: the account is, because
-      // the account is what the route issues a member session for.
-      signedInEmail: 'new@example.com',
+      // The account is what decides, because the account is what the route issues a member session
+      // for; nothing the request sends about an address can reach the branch.
       callerActorId: 'actor-2',
       now: NOW,
       alreadyMemberUnderAnotherAddress: false,
@@ -1013,25 +1015,11 @@ describe('invite acceptance (INV-002)', () => {
     expect(decision).toMatchObject({ ok: false, alreadyJoinedBy: 'new@example.com' })
   })
 
-  it('refuses a different signed-in address with the invited one masked (INV-001 rule 3)', () => {
-    const decision = decideInviteAccept({
-      invite: invite(),
-      signedInEmail: 'other@example.com',
-      now: NOW,
-      alreadyMemberUnderAnotherAddress: false,
-    })
-    expect(decision).toMatchObject({ ok: false })
-    if (!decision.ok) {
-      expect(decision.reason).toContain('n***@e***.com')
-      expect(decision.reason).not.toContain('new@example.com')
-    }
-  })
-
   it('creates nothing when the workspace was deleted meanwhile (rule 7)', () => {
     expect(
       decideInviteAccept({
         invite: invite({ workspaceDeleted: true }),
-        signedInEmail: null,
+        callerActorId: null,
         now: NOW,
         alreadyMemberUnderAnotherAddress: false,
       }),
@@ -1042,7 +1030,7 @@ describe('invite acceptance (INV-002)', () => {
     expect(
       decideInviteAccept({
         invite: invite(),
-        signedInEmail: 'new@example.com',
+        callerActorId: 'actor-new',
         now: NOW,
         alreadyMemberUnderAnotherAddress: true,
       }),

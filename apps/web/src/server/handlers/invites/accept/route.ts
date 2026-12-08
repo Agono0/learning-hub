@@ -25,9 +25,10 @@ export const access = { public: false, scope: 'actor', capability: 'content.edit
 
 const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),
-  signedInEmail: z.string().trim().email().max(320).nullable().default(null),
-  // `acceptedBy` is no longer read: an unknown key is stripped, so older clients keep working, and who
-  // accepted comes from the verified principal (#3934).
+  // `acceptedBy` and `signedInEmail` are no longer read: an unknown key is stripped, so older
+  // clients keep working. Who accepted is the verified principal (#3934), and the invite's address
+  // is not compared to the caller because a session carries no address to compare it with - the
+  // acceptance is recorded as the token's, which is what it proves (#7820).
   /** TOU-001 rule 2: an explicit act on the terms shown in full; never pre-ticked, never implied. */
   acceptTerms: z.boolean().default(false),
   timezone: z.string().trim().min(1).max(60).default('UTC'),
