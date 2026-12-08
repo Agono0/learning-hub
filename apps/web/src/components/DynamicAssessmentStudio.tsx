@@ -58,7 +58,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Maps the plain-English strings that lib/studio-a11y returns onto the active locale. */
 function loc(t: (k: string, p?: Record<string, string | number>) => string, s: string): string {
-  const exact: Record<string, string> = {
+  const EXACT_KEYS: Record<string, string> = {
     Correct: 's4n.a11y.correct',
     'Not correct': 's4n.a11y.notCorrect',
     'ADL, actual developmental level': 's4n.a11y.adl',
@@ -72,7 +72,7 @@ function loc(t: (k: string, p?: Record<string, string | number>) => string, s: s
     'Cognitive modifiability index': 's4n.a11y.cmi',
     'Feuerstein, 0 to 1': 's4n.a11y.cmiNote',
   }
-  if (exact[s]) return t(exact[s])
+  if (EXACT_KEYS[s]) return t(EXACT_KEYS[s])
   const step = /^Step (\d+) of (\d+): (.*)$/.exec(s)
   if (step) {
     const names: Record<string, string> = {
