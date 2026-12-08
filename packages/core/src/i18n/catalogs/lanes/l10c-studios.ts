@@ -4,6 +4,13 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  // The spatial-cognition screen's five labels, named with the s4m. prefix its call sites use:
+  // they resolve here because this is the lane that screen's subset carries.
+  's4m.spatialcognition.piecemealStep': 'Step',
+  's4m.spatialcognition.of': 'of',
+  's4m.spatialcognition.referenceFrame': 'Reference frame',
+  's4m.spatialcognition.interactiveModel': 'Interactive model',
+  's4m.spatialcognition.disparity': 'Disparity',
   'studios.notes.count': '{count} / {max}',
   'studios.notes.left': '{left} characters left',
   'studios.notes.atLimit':
@@ -255,6 +262,8 @@ export const en: Record<string, string> = {
     'Verbal Logogens ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'studios.dual.tourStep': 'Segmented Process Tour (Step {step} of {total})',
   'studios.dual.selectStep': 'Go to step {step}',
+  'studios.dual.coords': 'Coords:',
+  'studios.dual.shape': 'Shape:',
   'studios.repr.saveFailed': 'Could not add the cards. Your practice is unchanged. Try again.',
   'studios.repr.tier.unimodal_novice': 'UNIMODAL NOVICE',
   'studios.repr.tier.bimodal_translator': 'BIMODAL TRANSLATOR',
@@ -545,6 +554,7 @@ export const en: Record<string, string> = {
   'studios.ingest.savedTo':
     '{count, plural, one {Saved # card to {deck}.} other {Saved # cards to {deck}.}}',
   'studios.ingest.selectedDeck': 'the selected deck',
+  'studios.ingest.cardLabel': 'Card',
   'studios.share.intro':
     'Pick the deck to share. Subscribers get a copy they can study, and your later updates reach them without touching their notes, progress or schedule.',
   'studios.share.whoCanJoin': 'Who can join',

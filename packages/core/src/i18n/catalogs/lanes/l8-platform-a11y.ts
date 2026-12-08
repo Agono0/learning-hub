@@ -225,6 +225,7 @@ export const en: Record<string, string> = {
   'exam.packs.offlineRefused': 'This paper does not allow offline runs.',
   'exam.packs.total': '{count, plural, one {# pack} other {# packs}}, {kb} KB in all',
   'exam.packs.offlineNote': 'Offline runs are self-reported practice, not verified sittings.',
+  'exam.packs.languageEnglish': 'English',
   'exam.error.name_missing': 'Both the English and the Arabic name are required.',
   'exam.error.no_sections': 'A paper needs at least one section.',
   'exam.error.section_id_missing': 'This section has no id.',

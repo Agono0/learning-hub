@@ -317,7 +317,7 @@ export function DifficultyAuditStudio({
             </ul>
             <p className="panel-inset mt-3 p-2.5 text-11 leading-relaxed text-secondary">
               <strong className="text-white">
-                Difficulty Dividend {report.mix.difficultyDividend}:
+                {t('s4m.difficultyaudit.difficultyDividend')} {report.mix.difficultyDividend}:
               </strong>{' '}
               utility-weighted mean over your logged minutes (Dunlosky table: high 90+, moderate
               ~60, low ≤ 30). Every point is a reallocation away, not a grade.

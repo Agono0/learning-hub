@@ -409,7 +409,7 @@ export function ContrastingCasesStudio() {
             <h4 className="text-xs font-semibold text-strong flex items-center justify-between">
               <span>{t('s4m.contrastingcases.20')}</span>
               <span className="text-11 text-secondary">
-                Ranking Alignment: {evaluation.rankingAccuracy}%
+                {t('s4m.contrastingcases.rankingAlignment')} {evaluation.rankingAccuracy}%
               </span>
             </h4>
 
@@ -539,7 +539,7 @@ export function ContrastingCasesStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-ac-text" />
-              Far Transfer Challenge: {activeSet.transferChallenge.scenarioTitle}
+              {t('s4m.contrastingcases.farTransferChallenge')} {activeSet.transferChallenge.scenarioTitle}
             </h3>
             <p className="text-xs text-secondary leading-relaxed">
               {activeSet.transferChallenge.description}
@@ -595,7 +595,7 @@ export function ContrastingCasesStudio() {
                 <div className="rounded border border-indigo-200 dark:border-indigo-900/40 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 text-xs space-y-1">
                   <span className="font-semibold text-indigo-900 dark:text-indigo-200 flex items-center gap-1">
                     <CheckCircle2 className="h-4 w-4 text-status-success-text" />
-                    Target Principle: {activeSet.transferChallenge.targetConcept}
+                    {t('s4m.contrastingcases.targetPrinciple')} {activeSet.transferChallenge.targetConcept}
                   </span>
                   <p className="text-secondary leading-relaxed">
                     {activeSet.transferChallenge.explanation}
@@ -624,7 +624,7 @@ export function ContrastingCasesStudio() {
             {fsrsDeck && (
               <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                 <div className="flex items-center justify-between text-xs text-secondary">
-                  <span>Deck: {fsrsDeck.setTitle}</span>
+                  <span>{t('s4m.contrastingcases.deck')} {fsrsDeck.setTitle}</span>
                   <span>{t('s4q.cc.calibrated', { n: fsrsDeck.cards.length })}</span>
                 </div>
 

@@ -153,6 +153,7 @@ registerLaneCatalogs({
     "exam.packs.empty.body": "Download a paper from the papers screen and it appears here.",
     "exam.packs.empty.title": "No packs yet",
     "exam.packs.expires": "Start by {date}",
+    "exam.packs.languageEnglish": "English",
     "exam.packs.offlineNote": "Offline runs are self-reported practice, not verified sittings.",
     "exam.packs.offlineRefused": "This paper does not allow offline runs.",
     "exam.packs.size": "{kb} KB",

@@ -517,7 +517,7 @@ export function ExamProfilesStudio() {
                 }
               >
                 <option value="ar">العربية</option>
-                <option value="en">English</option>
+                <option value="en">{t('exam.packs.languageEnglish')}</option>
               </SelectField>
               <TextField
                 label={t('exam.profile.field.totalMinutes')}

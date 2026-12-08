@@ -882,7 +882,7 @@ export function DualCodingCanvasStudio({
             >
               {decksData.decks.map((d) => (
                 <option key={d.id} value={d.id}>
-                  Deck: {d.name}
+                  {t('s4m.dualcodingcanvas.deck')} {d.name}
                 </option>
               ))}
             </select>

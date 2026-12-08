@@ -1,4 +1,9 @@
 export const ar: Record<string, string> = {
+  's4m.spatialcognition.piecemealStep': 'الخطوة',
+  's4m.spatialcognition.of': 'من',
+  's4m.spatialcognition.referenceFrame': 'الإطار المرجعي',
+  's4m.spatialcognition.interactiveModel': 'النموذج التفاعلي',
+  's4m.spatialcognition.disparity': 'التباين',
   'studios.notes.count': '{count} / {max}',
   'studios.notes.left': 'متبقي {left} حرفًا',
   'studios.notes.atLimit': 'بلغت الحد. تتسع الملاحظة لـ {max} حرف، وما زاد عنه يُقتطع.',
@@ -238,6 +243,8 @@ export const ar: Record<string, string> = {
     'الوحدات اللفظية ({count, plural, zero {لا شيء} one {وحدة لفظية واحدة} two {وحدتان لفظيتان} few {# وحدات لفظية} many {# وحدة لفظية} other {# وحدة لفظية}})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
   'studios.dual.selectStep': 'انتقل إلى الخطوة {step}',
+  'studios.dual.coords': 'الإحداثيات:',
+  'studios.dual.shape': 'الشكل:',
   'studios.repr.saveFailed': 'تعذرت إضافة البطاقات. لم يتغير تدريبك. حاول مرة أخرى.',
   'studios.repr.tier.unimodal_novice': 'مبتدئ في نمط واحد',
   'studios.repr.tier.bimodal_translator': 'متمرس في التحويل بين نمطين',
@@ -519,6 +526,7 @@ export const ar: Record<string, string> = {
   'studios.ingest.savedTo':
     '{count, plural, zero {لم تُحفظ أي بطاقة في {deck}.} one {حُفظت بطاقة واحدة في {deck}.} two {حُفظت بطاقتان في {deck}.} few {حُفظت # بطاقات في {deck}.} many {حُفظت # بطاقة في {deck}.} other {حُفظت # بطاقة في {deck}.}}',
   'studios.ingest.selectedDeck': 'المجموعة المختارة',
+  'studios.ingest.cardLabel': 'بطاقة',
   'studios.share.intro':
     'اختر المجموعة التي تريد مشاركتها. يحصل المشتركون على نسخة يدرسونها، وتصلهم تحديثاتك اللاحقة دون المساس بملاحظاتهم أو تقدّمهم أو جدولهم.',
   'studios.share.whoCanJoin': 'من يستطيع الانضمام',

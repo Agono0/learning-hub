@@ -10,6 +10,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l10c-studios": {
+  "s4m.spatialcognition.piecemealStep": "Step",
+  "s4m.spatialcognition.of": "of",
+  "s4m.spatialcognition.referenceFrame": "Reference frame",
+  "s4m.spatialcognition.interactiveModel": "Interactive model",
+  "s4m.spatialcognition.disparity": "Disparity",
     "studios.clt.answerLabel": "Your Conceptual Answer / Derivation:",
     "studios.clt.answerPlaceholder": "Formulate your derivation here to test active retrieval...",
     "studios.clt.arousalCurrent": "Current Cognitive Arousal:",
@@ -129,6 +134,7 @@ registerLaneCatalogs({
     "studios.dual.cards_generated_with_initial": "Cards generated with initial stability scaled by the Paivio Additive Multiplier.",
     "studios.dual.click_any_proposition_to": "Click any proposition to highlight its grounding visual imagen on the diagram:",
     "studios.dual.confirm_binding": "Confirm Binding",
+    "studios.dual.coords": "Coords:",
     "studios.dual.copy_json": "Copy JSON",
     "studios.dual.create_referential_binding": "Create Referential Binding:",
     "studios.dual.domain_schema": "Domain Schema:",
@@ -152,6 +158,7 @@ registerLaneCatalogs({
     "studios.dual.rigorous_verification_of_the": "Rigorous verification of the 12 multimedia learning science principles.",
     "studios.dual.segmented_tour": "Segmented Tour",
     "studios.dual.selectStep": "Go to step {step}",
+    "studios.dual.shape": "Shape:",
     "studios.dual.spatial_contiguity_principle_integrated": "Spatial Contiguity Principle: Integrated labels near graphics eliminate split-attention.",
     "studios.dual.tourStep": "Segmented Process Tour (Step {step} of {total})",
     "studios.dual.visual_schematizer": "Visual Schematizer",
@@ -220,6 +227,7 @@ registerLaneCatalogs({
     "studios.igap.unprecedentedStimuli": "Encounter with completely unprecedented stimuli that do not fit existing memory taxonomies.",
     "studios.ingest.cardBack": "Answer / Back",
     "studios.ingest.cardFront": "Question / Front",
+    "studios.ingest.cardLabel": "Card",
     "studios.ingest.deckLabel": "Target Deck",
     "studios.ingest.deselectAll": "Deselect All",
     "studios.ingest.editCard": "Edit Card",
