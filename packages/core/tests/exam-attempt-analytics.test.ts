@@ -25,6 +25,8 @@ import {
   MAX_DRILL_MINUTES,
   MAX_DRILL_QUESTIONS,
   MIN_DRILL_MINUTES,
+  RUSHED_SHARE,
+  STALLED_SHARE,
   type AttemptReview,
   type ExamAnswerRecord,
   type ExamPaper,
@@ -241,6 +243,84 @@ describe('buildAttemptTimeUse', () => {
       closedAtMs: 100_000,
     })
     expect(use.slowest.map((l) => l.cardId)).toEqual([2, 5, 1])
+  })
+})
+
+describe('the section pace flag', () => {
+  // Section `a` in the shared config has a ten-minute clock and four questions,
+  // so these answers put the section at 13, 133 and 200 percent of its clock.
+  const allTimed = (perQuestionMs: number) =>
+    buildAttemptTimeUse({
+      review: review([
+        line(1, 'a', { correct: true }),
+        line(2, 'a'),
+        line(3, 'a'),
+        line(4, 'a'),
+      ]),
+      config: config(),
+      paper: paper(),
+      answers: [1, 2, 3, 4].map((id, i) =>
+        answer(id, { firstSeenAtMs: i * perQuestionMs, savedAtMs: (i + 1) * perQuestionMs }),
+      ),
+      startedAtMs: 0,
+      closedAtMs: 600_000,
+    })
+
+  it('reads the two lines the rule names', () => {
+    expect(RUSHED_SHARE).toBe(0.2)
+    expect(STALLED_SHARE).toBe(1.8)
+  })
+
+  it('reads a section under a fifth of its clock as rushed', () => {
+    const a = allTimed(20_000).sections.find((s) => s.id === 'a')!
+    expect(a.clockMs).toBe(600_000)
+    expect(a.recordedMs).toBe(80_000)
+    expect(a.pace).toBe('rushed')
+  })
+
+  it('reads a section past 1.8 times its clock as stalled', () => {
+    const a = allTimed(300_000).sections.find((s) => s.id === 'a')!
+    expect(a.recordedMs).toBe(1_200_000)
+    expect(a.pace).toBe('stalled')
+  })
+
+  it('leaves the middle unflagged rather than calling it either line', () => {
+    const a = allTimed(200_000).sections.find((s) => s.id === 'a')!
+    expect(a.pace).toBe('steady')
+    // Past the clock but nowhere near the stalled line: the two are different.
+    expect(a.overrun).toBe(true)
+  })
+
+  it('never reads a pace from a partial recording or a section with no clock', () => {
+    const partial = buildAttemptTimeUse({
+      review: review([
+        line(1, 'a', { correct: true }),
+        line(2, 'a'),
+        line(3, 'a'),
+        line(4, 'a'),
+      ]),
+      config: config(),
+      paper: paper(),
+      answers: [answer(1, { firstSeenAtMs: 0, savedAtMs: 10_000 })],
+      startedAtMs: 0,
+      closedAtMs: 600_000,
+    })
+    expect(partial.sections.find((s) => s.id === 'a')!.pace).toBeNull()
+
+    const shared = buildAttemptTimeUse({
+      review: review([line(5, 'b', { correct: true }), line(6, 'b')]),
+      config: config(),
+      paper: paper(),
+      answers: [
+        answer(5, { firstSeenAtMs: 0, savedAtMs: 30_000 }),
+        answer(6, { firstSeenAtMs: 0, savedAtMs: 60_000 }),
+      ],
+      startedAtMs: 0,
+      closedAtMs: 600_000,
+    })
+    const b = shared.sections.find((s) => s.id === 'b')!
+    expect(b.clockMs).toBeNull()
+    expect(b.pace).toBeNull()
   })
 })
 
