@@ -287,6 +287,23 @@ function coursesPausing(db: LearningHubDB, accountId: string): number {
 }
 
 /**
+ * Courses with learners that record no owner at all (#3991). These pause nothing: there is no one to
+ * pause for. The count is about the install rather than about one account, so it is read on its own
+ * instead of through `accountHoldings`, and the deletion statement names it as unowned.
+ */
+export function unownedCoursesWithLearners(database?: LearningHubDB): number {
+  const db = database ?? getDb()
+  const row = db.$client
+    .prepare(
+      `SELECT count(*) AS n FROM courses c
+       WHERE c.owner_actor_id IS NULL AND c.retired_at IS NULL
+         AND EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.id)`,
+    )
+    .get() as { n: number }
+  return row.n
+}
+
+/**
  * REL-1908 rule 2: what a run can read about an account before it deletes anything. All three pause
  * cases are readable; course ownership only for courses with `owner_actor_id` set (see
  * `packages/core/src/deletion/pauses.ts`).
