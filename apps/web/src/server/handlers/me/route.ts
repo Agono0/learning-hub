@@ -86,7 +86,15 @@ export const GET = withRoute(async (req: Request) => {
   }
   // The seat, so a screen can decide what it is before it asks for anything (#7701). A boolean
   // about the caller's own session, which is why it is answered to a member as well.
-  return Response.json({ memberships, principal: self, isOwner: principal.isOwner })
+  // The caller's own account id, so a client surface can tag the offline capture outbox with the
+  // account it is running under (CAP-007). Their own id, on their own request: nothing here
+  // names anybody else.
+  return Response.json({
+    memberships,
+    principal: self,
+    isOwner: principal.isOwner,
+    accountId: principal.actorId,
+  })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
