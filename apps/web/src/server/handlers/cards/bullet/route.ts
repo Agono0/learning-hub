@@ -18,7 +18,12 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { inCallerWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
 
-const access = { public: false, scope: 'actor', capability: 'content.create' } as const
+const access = {
+  public: false,
+  // The deck the card is written into is checked with requireDeckInWorkspace, a workspace gate.
+  scope: 'workspace-member',
+  capability: 'content.create',
+} as const
 
 const bulletCardSchema = z.object({
   noteId: z.number().int().positive('noteId required'),

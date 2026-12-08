@@ -21,7 +21,8 @@ import { requireDeckInWorkspace } from '@/server/deck-scope'
 
 const access = {
   public: false,
-  scope: 'actor',
+  // The deck a write names is checked with requireDeckInWorkspace, which is a workspace gate.
+  scope: 'workspace-member',
   capabilities: ['content.create', 'content.delete', 'content.edit', 'content.read'],
 } as const
 
