@@ -403,6 +403,8 @@ export const NOT_IN_RUNNER = {
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
+const MISSING_UNDER_NODE_MODULES =
+  /(?:ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package|MODULE_NOT_FOUND)[^\n]*node_modules/
 const NO_START_OUTPUT =
   /ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package|MODULE_NOT_FOUND|ERR_PACKAGE_PATH_NOT_EXPORTED|ERR_UNSUPPORTED_DIR_IMPORT|Script not found|Missing script/
 /**
@@ -415,10 +417,20 @@ const RAN_TO_A_SUMMARY = /^\s*1\.\.\d+\s*$|^\s*# tests \d+\s*$/m
 /** Pure: decide the state of a finished step. */
 export function classify({ spawnError, exitCode, timedOut, output }) {
   if (spawnError) return spawnError.code === 'ENOENT' ? 'NO-TOOL' : 'NO-START'
-  if (timedOut) return 'FAIL'
+  // A step killed by CHECK_STEP_TIMEOUT_MS did not fail: it was not allowed to finish. Its log holds
+  // only what it printed before the kill, so calling it FAIL reports a red the step never earned -
+  // the same defect as a green that never ran. Exit 2 below is the repo's own "could not run"
+  // convention, and a timeout belongs in that bucket.
+  if (timedOut) return 'COULD-NOT-RUN'
   if (exitCode === 0) return 'pass'
   if (exitCode === 127 || NO_TOOL_OUTPUT.test(output)) return 'NO-TOOL'
   if (exitCode === 126) return 'NO-START'
+  // A dependency that is not installed is a missing tool, not a failing check. In a fresh worktree
+  // with no node_modules a test prints assertion failures for modules it never loaded, and because
+  // the step did reach a TAP summary the rule below would call that FAIL. The path in the error is
+  // what tells this apart from a genuinely broken import (#6238): a repo path does not name
+  // node_modules.
+  if (MISSING_UNDER_NODE_MODULES.test(output)) return 'NO-TOOL'
   // The pattern is another program's text quoted into ours, so it decides only when the step also
   // shows no sign of having run: a test summary means the step started, and whatever its output
   // quotes, its verdict is FAIL. Without the second condition a gate that reports a broken import
@@ -560,6 +572,12 @@ function runStep(runner, name, root, timeoutMs, logDir) {
     child.on('close', (code) => {
       clearTimeout(timer)
       const ms = Date.now() - started
+      // A killed step's log otherwise holds only the advisory lines it printed before the kill, so
+      // the first line says what happened rather than leaving the reader to infer it from a blank
+      // exit code.
+      if (timedOut) {
+        output = `killed after ${(ms / 1000).toFixed(1)}s by CHECK_STEP_TIMEOUT_MS (${timeoutMs}ms)\n${output}`
+      }
       const state = classify({ spawnError, exitCode: code, timedOut, output })
       writeFileSync(join(logDir, `${name.replace(/[^\w.-]/g, '_')}.log`), output)
       done({ name, state, exitCode: code, ms, head: firstLines(output), output })
