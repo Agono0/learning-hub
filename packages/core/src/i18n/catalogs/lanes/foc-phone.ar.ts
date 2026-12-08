@@ -80,6 +80,9 @@ export const ar: Record<string, string> = {
   'focPhone.pair.invite': 'دعوة',
   'focPhone.pair.confirm': 'ابدأا معا',
   'focPhone.pair.invitedBy': 'دعوة من {name}',
+  'focPhone.pair.scope':
+    'لا يعبر بينكما سوى هل أنتما في الجلسة، وهل أنهاها أحدكما، وموعد الانتهاء المخطط. لا هدف مشترك ولا سلسلة أيام ولا سجل للشخص الآخر.',
+  'focPhone.pair.sharedNoPick': 'هذا جهاز مشترك، لذا تبقى الأسماء مخفية. ادعُ شخصا من جهازك الخاص.',
   'focPhone.pair.confirmedWaiting': 'تم التأكيد. بانتظار الشخص الآخر',
   'focPhone.pair.running': 'كلاكما في الجلسة',
   'focPhone.pair.ended': 'انتهت المشاركة',
