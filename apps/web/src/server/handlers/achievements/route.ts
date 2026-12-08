@@ -8,8 +8,14 @@ export const access = { public: false, scope: 'actor', capability: 'content.read
 
 /** GET /api/achievements — catalog with live unlock check from real aggregates. */
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = writeScope(requirePrincipal(req, { capability: 'content.read' })).workspaceId
-  const { catalog, stats, newlyUnlocked } = evaluateAndUnlockAchievements({ workspaceId })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = writeScope(principal).workspaceId
+  // The mastery figure is the caller's own (#7072), never the workspace's blended rows on an install
+  // where several people have graded.
+  const { catalog, stats, newlyUnlocked } = evaluateAndUnlockAchievements({
+    workspaceId,
+    learnerId: principal.actorId,
+  })
 
   for (const key of newlyUnlocked) {
     // Fact after the write: the badge is unlocked (listeners: plugins, sounds…).

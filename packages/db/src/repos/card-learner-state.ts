@@ -212,7 +212,7 @@ export function learnerSchedules(
  * a transaction, because the reads run outside `withTransaction` and a transaction type is not a
  * database type. Two bodies, one rule - and the rule is the one the seed depends on.
  */
-export function installHoldsOneSeat(handle: LearningHubDB): boolean {
+export function installHoldsOneSeat(handle: LearningHubDB | Transaction): boolean {
   const row = handle
     .select({ seats: sql<number>`count(*)` })
     .from(workspaceMembers)
