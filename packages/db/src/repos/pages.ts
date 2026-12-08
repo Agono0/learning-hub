@@ -28,6 +28,8 @@ import {
   type PageKind,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../client'
+import { computeRecordNaturalKey } from '../sync'
+import { recordDeletionTombstone } from './sync-meta'
 import { reclaimBlobsForHashes } from './orphan-blobs'
 import { filesOnlyPurgedPagesNamed, retireFileRows } from './page-purge-assets'
 import { appendEvent } from './webhooks'
@@ -253,6 +255,37 @@ export const PAGE_ID_COLUMNS_INK: readonly { table: string; column: string }[] =
 ]
 
 /**
+ * The ink tables a purge has to tombstone: the three that carry a sync merge key
+ * (`packages/db/src/sync.ts` `computeRecordNaturalKey`: `page:<page_key>`,
+ * `page:<page_key>:stroke:<stroke_key>`, `page:<page_key>:region:<region_key>`). They are enrolled in
+ * synchronization, so a row removed here without a tombstone comes back on the next merge from a peer
+ * that still holds it - and comes back as ink for a page that no longer exists (#5080).
+ */
+const INK_TABLES_WITH_SYNC_KEY = ['ink_pages', 'ink_strokes', 'ink_regions'] as const
+
+/**
+ * Record a deletion tombstone for every ink row the purge is about to remove, keyed exactly as the
+ * merge keys it (`computeRecordNaturalKey`), so the tombstone is the one a peer's merge reads.
+ * `ink_recognized_pages` has no merge key and gets none: a tombstone it could not match is noise.
+ */
+function tombstonePageInk(raw: Raw, inkKeys: readonly string[]): void {
+  const marks = inkKeys.map(() => '?').join(',')
+  for (const table of INK_TABLES_WITH_SYNC_KEY) {
+    const exists = raw
+      .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
+      .get(table)
+    if (!exists) continue
+    const rows = raw
+      .prepare(`SELECT * FROM "${table}" WHERE page_key IN (${marks})`)
+      .all(...inkKeys) as Record<string, unknown>[]
+    for (const row of rows) {
+      const key = computeRecordNaturalKey(table, row)
+      if (key) recordDeletionTombstone(table, key, raw)
+    }
+  }
+}
+
+/**
  * Clear the ink of the pages going, by the key those tables actually use.
  *
  * The child tables are found rather than listed: every ink table with a `page_key` column is cleared
@@ -274,6 +307,9 @@ function deletePageInk(raw: Raw, keys: readonly string[]) {
       .all(...keys) as { k: string }[]
   ).map((row) => row.k)
   if (inkKeys.length === 0) return
+  // Before the rows go, in the same transaction: a purge is final here, and a peer that still holds
+  // this ink has to be told (#5080).
+  tombstonePageInk(raw, inkKeys)
   const keyMarks = inkKeys.map(() => '?').join(',')
   const others = raw
     .prepare(
