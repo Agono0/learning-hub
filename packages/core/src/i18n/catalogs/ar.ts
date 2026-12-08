@@ -250,8 +250,6 @@ export const ar: Record<string, string> = {
   'breathing.grounding.back': 'السابق',
   'breathing.grounding.done': 'تم',
   'focus.summary.title': 'قبل أن تبدأ',
-  'focus.summary.start': 'ابدأ الجلسة',
-  'focus.summary.starting': '…جارٍ البدء',
   'focus.summary.length': 'المدة',
   'focus.summary.minutes': 'دقيقة',
   'focus.summary.scene': 'المشهد',

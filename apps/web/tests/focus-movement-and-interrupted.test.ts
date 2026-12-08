@@ -133,8 +133,6 @@ describe('the opt-in switch', () => {
         sceneName: 'Rain',
         soundSummary: 'Rain at 40%',
         onChange: () => {},
-        onStart: () => {},
-        starting: false,
         locale: 'en',
       }),
     )

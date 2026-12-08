@@ -58,14 +58,21 @@ const draftOf = (overrides: Partial<LifecycleProps> = {}): LifecycleProps => ({
   task: '',
   locale: 'en',
   legacyRunning: false,
+  // F1: the page's block card presses this handle, and the lifecycle publishes its own begin into
+  // it. A fresh object per mount, the way the page's ref is one object per page.
+  startHandle: { current: null },
   onRequestLegacyStart: vi.fn(),
   onRequestLegacyEnd: vi.fn(),
   onExtendLegacyTimer: vi.fn(),
   ...overrides,
 })
 
+/** The props of the last mount, so `start` can press the handle the lifecycle publishes (F1). */
+let mounted: LifecycleProps | null = null
+
 const mount = (overrides: Partial<LifecycleProps> = {}) => {
   const props = draftOf(overrides)
+  mounted = props
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const utils = render(
     <QueryClientProvider client={client}>
@@ -75,10 +82,10 @@ const mount = (overrides: Partial<LifecycleProps> = {}) => {
   return { ...utils, props }
 }
 
-/** Starts a session and waits for the running screen, which is where the notes live. */
+/** Starts a session the way the page's one start control does, and waits for the running screen. */
 const start = async () => {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Start session' }))
+    mounted?.startHandle?.current?.begin()
   })
   await waitFor(() => expect(screen.getByRole('button', { name: 'Discard session' })).toBeTruthy())
 }
@@ -121,9 +128,12 @@ describe('the problems a start reports', () => {
 })
 
 describe('one control starts a session (F1)', () => {
-  it('offers exactly one start action in the draft state', async () => {
-    mount()
-    expect(screen.getAllByRole('button', { name: 'Start session' })).toHaveLength(1)
+  it('renders no start button of its own and publishes the one the page presses', async () => {
+    const { props } = mount()
+    // The block card's button is the page's one start control; the summary starts nothing, so a
+    // second press cannot exist inside this panel.
+    expect(screen.queryByRole('button', { name: 'Start session' })).toBeNull()
+    expect(props.startHandle?.current?.begin).toBeTypeOf('function')
   })
 
   it('starts the session the summary describes', async () => {
