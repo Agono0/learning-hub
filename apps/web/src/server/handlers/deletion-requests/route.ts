@@ -14,6 +14,7 @@ import {
   currentDeletionRequest,
   deletionPlanFor,
   fileDeletionRequest,
+  toDomain,
   type DeletionRequestRow,
 } from '@learning-hub/db/repos/account-deletion'
 import {
@@ -76,7 +77,8 @@ export const GET = withRoute(async (req: Request) => {
   const payload: DeletionStatePayload = {
     request,
     plan: planPayload(plan),
-    scheduledLine: request && request.state === 'scheduled' ? scheduledLine(request) : null,
+    scheduledLine:
+      request && request.state === 'scheduled' ? scheduledLine(toDomain(request)) : null,
     pauseStatement: pauseStatement(),
     pause: pause
       ? { reason: pause.reason, raisedAt: pause.raisedAt, resolveAfter: pause.resolveAfter }
@@ -123,6 +125,6 @@ export const POST = withRoute(async (req: Request) => {
     ok: true,
     request: result.request,
     plan: planPayload(result.plan),
-    scheduledLine: scheduledLine(result.request),
+    scheduledLine: scheduledLine(toDomain(result.request)),
   })
 })

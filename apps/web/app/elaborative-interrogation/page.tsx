@@ -389,7 +389,7 @@ export default function ElaborativeInterrogationPage() {
           {markdown ? (
             <textarea
               readOnly
-              aria-label="Exported Markdown"
+              aria-label={t('l6.elaborative.exportedMarkdown.aria')}
               className="mt-2 w-full rounded border p-2 font-mono text-xs"
               rows={8}
               value={markdown}

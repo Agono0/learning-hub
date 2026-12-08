@@ -92,6 +92,24 @@ export function setLegalHold(input: {
   }
 }
 
+/**
+ * Whether anything in this tree can put a workspace on a legal hold.
+ *
+ * Nothing can. `workspace_legal_holds` has no writer: no admin route, no CLI, no worker and no
+ * operator action inserts, updates or deletes a row, and `setLegalHold` - the decision a writer
+ * would call - has no production caller either, only the tests that build a hold to check what the
+ * guards do with one. A hold is therefore a state nothing can enter, and every guard that reads a
+ * hold row is correct and unreachable: it is the shape the enforcement takes once a writer lands,
+ * not a control that is in force today.
+ *
+ * Flip this to `true` in the same change that lands the writer. Until then, the refusal
+ * `assertDeletionMayStart` can raise for a hold, the one `assertSlugChangeMayProceed` can raise
+ * (`packages/db/src/repos/workspace-admin.ts`), and the retention filter in `purgeSourceTrash` are
+ * branches that cannot fire in production: the sentence in each is a statement about the code, and
+ * this constant is the one place that says so out loud.
+ */
+export const LEGAL_HOLD_HAS_WRITER = false
+
 /** A hosted write is refused while suspended; a read is never refused (SUS-001 rule 2). */
 export function canWriteHosted(suspension: Suspension | null): boolean {
   return suspension === null

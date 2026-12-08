@@ -1722,7 +1722,8 @@ export const ar: Record<string, string> = {
   'l9.outline.search.matches':
     '{total, plural, zero {لا دروس لعرضها} one {يُعرض {shown} من درس واحد} two {يُعرض {shown} من درسين} few {يُعرض {shown} من # دروس} many {يُعرض {shown} من # درسًا} other {يُعرض {shown} من # درس}}',
   'l9.outline.search.none': 'لا درس يطابق "{query}".',
-  'l9.outline.module.done': '{done} من {total} مكتمل',
+  'l9.outline.module.done':
+    '{done} من {total, plural, zero {لا وحدات مكتملة} one {وحدة واحدة مكتملة} two {وحدتين مكتملتين} few {# وحدات مكتملة} many {# وحدة مكتملة} other {# وحدة مكتملة}}',
   'l9.outline.lesson.completed': 'مكتمل',
   'l9.outline.lesson.in_progress': 'قيد التقدم',
   'l9.outline.print.button': 'طباعة',
@@ -1780,7 +1781,8 @@ export const ar: Record<string, string> = {
   'l9.outline.progresspage.missing': 'افتح هذه الصفحة من دورة لترى تقدمك فيها.',
   'l9.outline.progresspage.error': 'تعذر قراءة تقدمك. حاول بعد قليل.',
   'l9.outline.progresspage.open': 'افتح الدرس',
-  'l9.outline.progresspage.module.counts': '{done} من {total} مكتمل، {percent}%',
+  'l9.outline.progresspage.module.counts':
+    '{done} من {total, plural, zero {لا وحدات مكتملة} one {وحدة واحدة مكتملة} two {وحدتين مكتملتين} few {# وحدات مكتملة} many {# وحدة مكتملة} other {# وحدة مكتملة}}، {percent}%',
   'l9.outline.progresspage.module.remaining':
     'بقي {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} هنا',
   'l9.outline.health.retry': 'حاول مرة أخرى',

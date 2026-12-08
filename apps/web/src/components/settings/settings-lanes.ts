@@ -17,6 +17,7 @@ export const COMPONENT_SETTINGS_LANES = [
   'a16-discover',
   'a16-settings-state',
   'a7-history-settings',
+  'failure-what',
   'history-cap-S6-X',
   'l11b-calendar-feed',
   'l12-asset-credits',

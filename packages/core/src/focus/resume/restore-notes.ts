@@ -25,14 +25,6 @@ export function dismissContinue(): { ended: true; recordKept: true } {
   return { ended: true, recordKept: true }
 }
 
-/** Rule 4: the closed time is away time, never session time. */
-export function closedTimeIsAway(closedSeconds: number): {
-  awaySeconds: number
-  sessionSeconds: 0
-} {
-  return { awaySeconds: Math.max(0, closedSeconds), sessionSeconds: 0 }
-}
-
 /** AMB-2906 rule 7: interruptions switched off is a note on the record, never a warning. */
 export function untrackedNote(autoPause: boolean): { kind: 'note'; key: string } | null {
   if (autoPause) return null

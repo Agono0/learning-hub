@@ -44,6 +44,22 @@ export interface ThresholdCriteriaScore {
 
 export interface ThresholdConcept {
   id: string
+  /** Catalog key for the title, resolved by the surface that renders it. */
+  titleKey: string
+  /** Catalog key for the short name a sentence uses ("Memory Indirection", not the full title). */
+  shortTitleKey: string
+  /** Catalog key for the discipline. */
+  disciplineKey: string
+  /** Catalog key for the portal description. */
+  portalKey: string
+  /** Catalog key for the troublesome nature. */
+  natureKey: string
+  /** Catalog key for the troublesome-type label, so a sentence never carries the enum token. */
+  troublesomeTypeKey: string
+  /** Catalog keys for the prerequisite names, in order. */
+  prerequisiteKeys: string[]
+  /** Catalog keys for the unlocked downstream names, in order. */
+  downstreamKeys: string[]
   title: string
   discipline: string
   portalDescription: string
@@ -118,6 +134,23 @@ export function getStandardThresholdConcepts(): ThresholdConcept[] {
   return [
     {
       id: 'tc_pointers_memory',
+      titleKey: 's4m.threshold.concept.tc_pointers_memory.title',
+      shortTitleKey: 's4m.threshold.concept.tc_pointers_memory.shortTitle',
+      disciplineKey: 's4m.threshold.concept.tc_pointers_memory.discipline',
+      portalKey: 's4m.threshold.concept.tc_pointers_memory.portal',
+      natureKey: 's4m.threshold.concept.tc_pointers_memory.nature',
+      troublesomeTypeKey: 's4m.threshold.type.CONCEPTUALLY_DIFFICULT',
+      prerequisiteKeys: [
+        's4m.threshold.concept.tc_pointers_memory.prerequisite.1',
+        's4m.threshold.concept.tc_pointers_memory.prerequisite.2',
+        's4m.threshold.concept.tc_pointers_memory.prerequisite.3',
+      ],
+      downstreamKeys: [
+        's4m.threshold.concept.tc_pointers_memory.downstream.1',
+        's4m.threshold.concept.tc_pointers_memory.downstream.2',
+        's4m.threshold.concept.tc_pointers_memory.downstream.3',
+        's4m.threshold.concept.tc_pointers_memory.downstream.4',
+      ],
       title: 'Memory Indirection & Pointer Semantics',
       discipline: 'Computer Systems & Software Engineering',
       portalDescription:
@@ -142,6 +175,23 @@ export function getStandardThresholdConcepts(): ThresholdConcept[] {
     },
     {
       id: 'tc_opportunity_cost',
+      titleKey: 's4m.threshold.concept.tc_opportunity_cost.title',
+      shortTitleKey: 's4m.threshold.concept.tc_opportunity_cost.shortTitle',
+      disciplineKey: 's4m.threshold.concept.tc_opportunity_cost.discipline',
+      portalKey: 's4m.threshold.concept.tc_opportunity_cost.portal',
+      natureKey: 's4m.threshold.concept.tc_opportunity_cost.nature',
+      troublesomeTypeKey: 's4m.threshold.type.ALIEN_KNOWLEDGE',
+      prerequisiteKeys: [
+        's4m.threshold.concept.tc_opportunity_cost.prerequisite.1',
+        's4m.threshold.concept.tc_opportunity_cost.prerequisite.2',
+        's4m.threshold.concept.tc_opportunity_cost.prerequisite.3',
+      ],
+      downstreamKeys: [
+        's4m.threshold.concept.tc_opportunity_cost.downstream.1',
+        's4m.threshold.concept.tc_opportunity_cost.downstream.2',
+        's4m.threshold.concept.tc_opportunity_cost.downstream.3',
+        's4m.threshold.concept.tc_opportunity_cost.downstream.4',
+      ],
       title: 'Opportunity Cost & Marginal Trade-Offs',
       discipline: 'Economics & Decision Science',
       portalDescription:
@@ -166,6 +216,23 @@ export function getStandardThresholdConcepts(): ThresholdConcept[] {
     },
     {
       id: 'tc_limits_calculus',
+      titleKey: 's4m.threshold.concept.tc_limits_calculus.title',
+      shortTitleKey: 's4m.threshold.concept.tc_limits_calculus.shortTitle',
+      disciplineKey: 's4m.threshold.concept.tc_limits_calculus.discipline',
+      portalKey: 's4m.threshold.concept.tc_limits_calculus.portal',
+      natureKey: 's4m.threshold.concept.tc_limits_calculus.nature',
+      troublesomeTypeKey: 's4m.threshold.type.CONCEPTUALLY_DIFFICULT',
+      prerequisiteKeys: [
+        's4m.threshold.concept.tc_limits_calculus.prerequisite.1',
+        's4m.threshold.concept.tc_limits_calculus.prerequisite.2',
+        's4m.threshold.concept.tc_limits_calculus.prerequisite.3',
+      ],
+      downstreamKeys: [
+        's4m.threshold.concept.tc_limits_calculus.downstream.1',
+        's4m.threshold.concept.tc_limits_calculus.downstream.2',
+        's4m.threshold.concept.tc_limits_calculus.downstream.3',
+        's4m.threshold.concept.tc_limits_calculus.downstream.4',
+      ],
       title: 'Limit & Infinitesimal Approximation',
       discipline: 'Mathematics & Analysis',
       portalDescription:
@@ -190,6 +257,23 @@ export function getStandardThresholdConcepts(): ThresholdConcept[] {
     },
     {
       id: 'tc_entropy_irreversibility',
+      titleKey: 's4m.threshold.concept.tc_entropy_irreversibility.title',
+      shortTitleKey: 's4m.threshold.concept.tc_entropy_irreversibility.shortTitle',
+      disciplineKey: 's4m.threshold.concept.tc_entropy_irreversibility.discipline',
+      portalKey: 's4m.threshold.concept.tc_entropy_irreversibility.portal',
+      natureKey: 's4m.threshold.concept.tc_entropy_irreversibility.nature',
+      troublesomeTypeKey: 's4m.threshold.type.ALIEN_KNOWLEDGE',
+      prerequisiteKeys: [
+        's4m.threshold.concept.tc_entropy_irreversibility.prerequisite.1',
+        's4m.threshold.concept.tc_entropy_irreversibility.prerequisite.2',
+        's4m.threshold.concept.tc_entropy_irreversibility.prerequisite.3',
+      ],
+      downstreamKeys: [
+        's4m.threshold.concept.tc_entropy_irreversibility.downstream.1',
+        's4m.threshold.concept.tc_entropy_irreversibility.downstream.2',
+        's4m.threshold.concept.tc_entropy_irreversibility.downstream.3',
+        's4m.threshold.concept.tc_entropy_irreversibility.downstream.4',
+      ],
       title: 'Entropy & Statistical Emergence of Time',
       discipline: 'Physics & Thermodynamics',
       portalDescription:

@@ -240,6 +240,7 @@ import { studySessionBreakMinutesMigration } from './746-study-session-break-min
 import { focusSessionProtocolMigration } from './748-focus-session-protocol'
 import { actorPreferencesMigration } from './749-actor-preferences'
 import { intakeOwnerMigration } from './750-intake-owner'
+import { commuteRequestIdMigration } from './764-commute-request-id'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -471,10 +472,17 @@ import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-worksp
 import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owner'
 import { pageAssignmentsMigration } from './753-page-assignments'
 import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
+import { actorContentExpandMigration } from './766-actor-content-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
+import { mergeReportErrorCodeMigration } from './758-merge-report-error-code'
 import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimension'
+import { sourcesWordCountMigration } from './762-sources-word-count'
+import { plannedBlockMovedMarkerMigration } from './763-planned-block-moved-marker'
+import { savedSearchRunsMigration } from './765-saved-search-runs'
+import { focusSessionWorkspaceScopeMigration } from './768-focus-session-workspace-scope'
+import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1147,11 +1155,44 @@ export const MIGRATIONS: readonly Migration[] = [
   // hold "Biology" (#2421). Number 757: 755 and 756 were taken above this branch. No data fix - the
   // old index was stricter than the new one.
   deckNamePerWorkspaceMigration,
+  // A merge report keeps a code beside the message the caught error carried, so the sync card can
+  // say it in the person's language and keep the message as a technical detail (#6445 class 2).
+  mergeReportErrorCodeMigration,
   // One nullable `workspace_id` on the three ambient-scene tables, backfilled only where a single
   // workspace makes the answer knowable (#6955). Number 760: 758 and 759 went to the drafts that
   // already held them, so this takes the number the integration lead allocated. Step 1 of two; NOT
   // NULL needs every function in `repos/scenes.ts` to take a required scope first.
   scenesWorkspaceDimensionMigration,
+  // The length of a reading source in words, stored on the row so the shelf can show a size
+  // without reading every document body (#5806). Number 762: 761 is skipped because 760's own
+  // comment refers to `feature_flags` taking it and another lane was about to take it for the
+  // `planned_blocks` marker; a contested number is worse than a skipped one.
+  sourcesWordCountMigration,
+  // A moved block says which day and slot the template put it on, so the weekly rebuild keeps it
+  // where the person moved it instead of deleting it and placing the block back (#5598). Number 763:
+  // 761 is skipped and 762 landed on main while this branch was open.
+  plannedBlockMovedMarkerMigration,
+  // The id a commute POST carries so a resend of a round that already landed grades nothing
+  // (#2953). One nullable column and a unique index. Number 764: main holds 750 for
+  // `intake-owner`, so this takes the next free number above main's 762 and the row is in
+  // docs/migrations/reserved.md.
+  commuteRequestIdMigration,
+  // The table that counts saved-search runs, so a saved search cannot be replayed without end
+  // (#6819, COL-435, USE-001). Number 765: the draft carried 758, which main uses for
+  // `merge-report-error-code`; 763 and 764 were free and this took the number the batch plan
+  // recorded, so no head can be holding it in a conversation.
+  savedSearchRunsMigration,
+  // One nullable `workspace_id` on the seven tables that hold a person's own rows (goals, habits,
+  // quotes, ideas, palaces, focus_allowlists, focus_blocklist), and a nullable `actor_id` on the two
+  // focus tables, which follow focus_sessions (#2421, MIG-002 expand step). Number 766, the ledger's
+  // next free number above 765.
+  actorContentExpandMigration,
+  auditChainScopeMigration,
+  // The focus-session record's workspace dimension, so the session routes can say whose record they
+  // read or delete (#5493). One nullable column and one index, no backfill: an old record belongs to
+  // the install and stays readable exactly as it was. Number 768: 766 is the content expand
+  // (#7337) and 767 the audit chain's, both ahead of this one. Recorded in docs/migrations/reserved.md.
+  focusSessionWorkspaceScopeMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

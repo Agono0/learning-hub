@@ -147,7 +147,8 @@ export const ar: Record<string, string> = {
   'sharedDetail.hostedHere': 'مستضافة هنا',
   'sharedDetail.by': 'بواسطة {handle}',
   'sharedDetail.currentItems': 'العناصر الحالية ({count})',
-  'sharedDetail.showingFirst': 'تُعرض أول {shown} من {total} عنصرًا.',
+  'sharedDetail.showingFirst':
+    'تُعرض أول {shown} من {total, plural, zero {لا عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}.',
   'sharedDetail.versionHistory': 'سجل الإصدارات ({count})',
   'sharedDetail.currentTag': '(الحالي)',
   'sharedDetail.noChangelog': 'لا يوجد سجل تغييرات',

@@ -15,6 +15,8 @@ registerLaneCatalogs({
     "ux.check": "Check",
     "ux.choose": "Choose…",
     "ux.chooseGroup": "Choose a group…",
+    "ux.coachFailed": "The rubric coach could not be asked. Try again.",
+    "ux.coachUnavailable": "The rubric coach is not available right now.",
     "ux.correct": "Correct",
     "ux.difficulty": "Difficulty {n} of {max}",
     "ux.due.days": "in {count, plural, one {# day} other {# days}}",

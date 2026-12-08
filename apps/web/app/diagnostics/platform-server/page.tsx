@@ -383,7 +383,7 @@ function Sections({
         <Row
           label={t('s4.el.platformServer.delivery.policy')}
           value={t('s4.el.platformServer.delivery.policy.value', {
-            attempts: data.delivery.retryPolicy.maxAttempts,
+            attempts: data.delivery.retryPolicy.maxAttempts ?? 0,
             baseMs: data.delivery.retryPolicy.baseDelayMs,
             maxMs: data.delivery.retryPolicy.maxDelayMs,
           })}

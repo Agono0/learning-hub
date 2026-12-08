@@ -7,7 +7,8 @@
 import { LANE_AR } from './lanes/ar'
 
 export const ar: Record<string, string> = {
-  'common.refresh-failed': 'تم الحفظ، لكن تعذر تحديث القائمة.',
+  'common.refresh-failed':
+    'تعذّر تحديث القائمة، فقد تكون قديمة.',
   'database.timeline.title': 'المخطط الزمني',
   'database.timeline.property': 'خاصية تاريخ المخطط',
   'database.timeline.choose': 'اختر',
@@ -319,7 +320,7 @@ export const ar: Record<string, string> = {
   'focus.notesList.privacy':
     'تبقى ملاحظاتك في حسابك وتظهر لك وحدك. لا تُحلَّل ولا تُستخدم لأي غرض آخر.',
   'focus.notesList.search': 'ابحث في الملاحظات',
-  'focus.notesList.empty': 'لا توجد ملاحظات بعد.',
+  'focus.notesList.empty': 'الملاحظات التي تكتبها أثناء الجلسة تظهر هنا.',
   'focus.notesList.deleted': 'حُذفت الملاحظة.',
   'focus.notesList.undo': 'تراجع',
   'focus.notesList.edit': 'تعديل',
@@ -917,6 +918,7 @@ export const ar: Record<string, string> = {
   'focus.plan.now': 'الآن',
   'focus.plan.length':
     '{minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'focus.max.allowlistSites': 'القوالب والمواقع المحظورة',
   'focus.plan.start': 'ابدأ هذه',
   'focus.plan.more':
     '{count, plural, zero {لا كتلة أخرى في خطتك} one {كتلة أخرى في خطتك} two {كتلتان أخريان في خطتك} few {# كتل أخرى في خطتك} many {# كتلة أخرى في خطتك} other {# كتلة أخرى في خطتك}}',
@@ -1002,7 +1004,7 @@ export const ar: Record<string, string> = {
   'vault.canvas.type.unresolved': 'غير محلولة',
   'vault.canvas.unsaved': 'تغييرات غير محفوظة',
   'vault.canvases.link': 'اللوحات',
-  'vault.export.download': 'تنزيل المخزن (.zip)',
+  'vault.export.download': 'تنزيل الصفحات (.zip)',
   'vault.file.deleteConfirm': 'حذف الملف',
   'vault.file.deleteTitle': 'حذف {name}؟',
   'vault.files.add': 'إضافة ملفات',
@@ -1018,7 +1020,7 @@ export const ar: Record<string, string> = {
   'vault.import.copy': 'استيراد نسخة',
   'vault.import.done': 'تم استيراد {pages} صفحة و{files} ملف و{canvases} لوحة.',
   'vault.import.existing': 'عند وجود الصفحة مسبقًا',
-  'vault.import.file': 'استيراد مخزن (.zip)',
+  'vault.import.file': 'استيراد صفحات (.zip)',
   'vault.import.overwrite': 'استبدالها (مع حفظ نسخة في السجل)',
   'vault.import.preview': '{pages} صفحة و{files} ملف و{canvases} لوحة.',
   'vault.import.skip': 'تخطّيها',
@@ -1026,7 +1028,7 @@ export const ar: Record<string, string> = {
   'vault.import.under': 'استيراد تحت',
   'vault.import.unresolved':
     '{count, plural, zero {لا روابط بلا وجهة.} one {رابط واحد بلا وجهة.} two {رابطان بلا وجهة.} few {# روابط بلا وجهة.} many {# رابطًا بلا وجهة.} other {# رابط بلا وجهة.}}',
-  'vault.panel.title': 'المخزن والملفات واللوحات',
+  'vault.panel.title': 'الصفحات والملفات واللوحات',
   'vault.undo.body':
     'ستنتقل الصفحات التي أنشأها إلى سلة المهملات، وتُحذف الملفات واللوحات التي أضافها.',
   'vault.undo.confirm': 'تراجع عن الاستيراد',
@@ -1180,7 +1182,7 @@ export const ar: Record<string, string> = {
   'palette.review': 'ابدأ جلسة مراجعة',
   'palette.focus': 'ابدأ جلسة تركيز',
   'palette.capture': 'التقط فكرة (الواجهة السريعة)',
-  'palette.decks': 'تصفّح كل الحزم',
+  'palette.decks': 'تصفّح كل المجموعات',
   'palette.label': 'لوحة الأوامر العامة',
   'palette.placeholder': 'ابحث أو انتقل… ⁨(⌘K)⁩',
   'palette.commandsHint': 'اكتب > للبحث في الأوامر فقط',
@@ -1350,6 +1352,8 @@ export const ar: Record<string, string> = {
   'notes.tags.renameTo': 'اسم الوسم الجديد',
   'notes.tags.renameGo': 'أعد تسمية الوسم',
   'notes.tags.renamed': 'أُعيدت تسمية الوسم في ملاحظاتك.',
+  'notes.tags.renamedMerged':
+    'أُعِيدَت تسمية الوسم في ملاحظاتك، وصار الوسمان وسمًا واحدًا.',
   'notes.tags.renameLocked': 'تُركت الملاحظات المقفلة كما هي.',
   'notes.search.save': 'احفظ هذا البحث',
   'notes.search.saveName': 'اسم هذا البحث',
@@ -1383,6 +1387,7 @@ export const ar: Record<string, string> = {
   'editor.render.embed.invalid': 'أدخل عنوان ويب يبدأ بـ http أو https.',
   'editor.render.embed.plainTitle': 'رابط (ليس تضمينًا مسموحًا)',
   'editor.render.embed.plain': 'هذا الموقع ليس في قائمة التضمين، لذلك يفتح كرابط بدل إطار.',
+  'editor.render.embed.failed': 'لم يُحمَّل التضمين، لذلك يفتح كرابط.',
   'editor.render.embed.frame': '{provider} مضمّن',
   'editor.render.embed.open': 'افتح {provider} في تبويب جديد',
   'editor.render.tabs.group':
@@ -1457,4 +1462,5 @@ export const ar: Record<string, string> = {
   'audio.sound.wind.name': 'رياح',
   'audio.sound.wind_chimes.description': 'أجراس ناعمة من حين لآخر.',
   'audio.sound.wind_chimes.name': 'أجراس الريح',
+  'print.refusal.notAllowed': 'الطباعة مقفولة في الـworkspace ده.',
 }

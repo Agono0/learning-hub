@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-07T08:30:35.948Z",
-  "note": "Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR.",
+  "note": "Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR. One row is hand-recorded and says so: /search/result, measured 708611 bytes (692 KB) at eef305d46ac6054baea6083649101bac57db813e with esbuild 0.28.2, because the 395728 this file carried was never this instrument's number at the commit that recorded it (the same instrument printed 669 KB there), and no per-route writer exists. The /elaborative-interrogation row is untouched: its growth is real and is being bisected.",
   "esbuild": "0.28.2",
   "routes": {
     "/diagnostics/translations": 6558468,
@@ -271,7 +271,7 @@
     "/share/plan/accept": 599574,
     "/courses/catalogue": 586823,
     "/p/[token]": 468123,
-    "/search/result": 395728,
+    "/search/result": 708611,
     "/card-schedule": 366670,
     "/notes/graph/history": 329620,
     "/review-ahead": 303738,
@@ -305,5 +305,6 @@
       "removal": "#3627 per-surface subset catalogs; delete this entry when the route is back under its pre-#3544 bytes",
       "reasonDate": "2026-12-07"
     }
-  }
+  },
+  "unrecorded": 3
 }

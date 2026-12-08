@@ -7,6 +7,11 @@
  * would corrupt the binary body (rule 3). Bodies parse zod-first (rule 4), timezone offsets follow
  * `Date#getTimezoneOffset()` semantics (rule 5), and known domain errors map to their statuses
  * while unknown ones never leak internals (rule 6).
+ *
+ * The four offset schemas below stay zod types rather than hand-written validators: every caller
+ * embeds one in a `z.object` body or query schema (`z.object` refuses a plain object that only has
+ * `safeParse`), so converting them is a change to every embedding site and not to this module
+ * alone. What can be fixed here without moving that boundary is what the text form accepts.
  */
 
 import { z } from 'zod'
@@ -86,12 +91,28 @@ export const TZ_OFFSET_DEFAULT = 0
  */
 export const tzOffsetValueSchema = z.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX)
 
-/** The same window for an offset that arrives as text (a query string), coerced first. */
-export const tzOffsetQueryValueSchema = z.coerce
-  .number()
-  .int()
-  .min(TZ_OFFSET_MIN)
-  .max(TZ_OFFSET_MAX)
+/**
+ * The text a query string carries, which is the only form an offset can arrive in there: an optional
+ * minus sign and digits, or nothing at all. `Number()` reads three values a caller never wrote -
+ * `Number('0x10')` is 16, `Number('')` is 0 and `Number(' 12 ')` is 12 - and the first and the last
+ * of those became real offsets. This refuses those two (#6934).
+ */
+const DECIMAL_INTEGER_TEXT = /^-?\d+$/
+
+/**
+ * The same window for an offset that arrives as text (a query string), read as decimal digits. An
+ * empty value is the same absence as a missing one - both mean no offset was given - so it answers
+ * with the value a missing one gets rather than being refused. That rule is true of an offset and
+ * false of a measured quantity beside it, which is why it is stated here, on the field, and not in
+ * the query reader every parameter on a server goes through (#6934).
+ */
+export const tzOffsetQueryValueSchema = z
+  .string()
+  .refine((text) => text === '' || DECIMAL_INTEGER_TEXT.test(text), {
+    message: 'Expected a decimal integer',
+  })
+  .transform((text) => (text === '' ? TZ_OFFSET_DEFAULT : Number(text)))
+  .pipe(tzOffsetValueSchema)
 
 /**
  * The east-positive convention, which also exists in this tree (UTC+2 is `120`, not `-120`) and is
@@ -103,19 +124,28 @@ export const UTC_OFFSET_MIN = -720
 export const UTC_OFFSET_MAX = 840
 export const utcOffsetValueSchema = z.number().int().min(UTC_OFFSET_MIN).max(UTC_OFFSET_MAX)
 
-/** The east-positive window for an offset that arrives as text, coerced first. */
-export const utcOffsetQueryValueSchema = z.coerce
-  .number()
-  .int()
-  .min(UTC_OFFSET_MIN)
-  .max(UTC_OFFSET_MAX)
+/**
+ * The east-positive window for an offset that arrives as text, read as decimal digits, with an empty
+ * value answered the way a missing one is: both conventions call no offset zero.
+ */
+export const utcOffsetQueryValueSchema = z
+  .string()
+  .refine((text) => text === '' || DECIMAL_INTEGER_TEXT.test(text), {
+    message: 'Expected a decimal integer',
+  })
+  .transform((text) => (text === '' ? TZ_OFFSET_DEFAULT : Number(text)))
+  .pipe(utcOffsetValueSchema)
 
 /** The shared JSON body cap the envelope documents. */
 export const DEFAULT_JSON_BODY_BYTES = 1024 * 1024
 
-/** The offset for a raw query value: an in-range integer, else 0 (rule 2). */
+/**
+ * The offset for a raw query value: an in-range integer, else 0 (rule 2). The text is read the way
+ * the query schemas above read it - decimal digits only - so the module has one rule for the text
+ * form rather than two that disagree about `0x10` (#6934).
+ */
 export function tzOffset(raw: string | null | undefined): number {
-  if (raw === null || raw === undefined || raw.trim() === '') return TZ_OFFSET_DEFAULT
+  if (raw === null || raw === undefined || !DECIMAL_INTEGER_TEXT.test(raw)) return TZ_OFFSET_DEFAULT
   const n = Number(raw)
   if (!Number.isInteger(n)) return TZ_OFFSET_DEFAULT
   if (n < TZ_OFFSET_MIN || n > TZ_OFFSET_MAX) return TZ_OFFSET_DEFAULT

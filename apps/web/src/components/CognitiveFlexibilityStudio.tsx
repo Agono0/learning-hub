@@ -420,7 +420,7 @@ export function CognitiveFlexibilityStudio({
               {suite.comparisonCases.map((comp) => (
                 <div
                   key={comp.id}
-                  className="flex flex-col gap-2 rounded-xl border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/40 p-4"
+                  className="flex flex-col gap-2 rounded-xl border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/40 p-4"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-status-info-text">{comp.title}</span>
@@ -477,7 +477,7 @@ export function CognitiveFlexibilityStudio({
                     </div>
 
                     {/* Expert Key Observations */}
-                    <div className="flex flex-col gap-2 rounded-lg border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/50 p-3">
+                    <div className="flex flex-col gap-2 rounded-lg border border-neutral-200 dark:border-slate-800 bg-(--glass-bg) dark:bg-slate-950/50 p-3">
                       <span className="text-11 font-bold uppercase tracking-wider text-faint">
                         {t('s4m.cognitiveflexibility.13')}
                       </span>
@@ -583,11 +583,11 @@ export function CognitiveFlexibilityStudio({
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1 rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3">
+                    <div className="flex flex-col gap-1 rounded-lg border border-danger-strong/40 bg-danger-soft p-3">
                       <span className="text-11 font-bold text-danger-text uppercase tracking-wider">
                         {t('s4m.cognitiveflexibility.20')}
                       </span>
-                      <p className="text-xs text-rose-800 dark:text-rose-100/90 leading-relaxed">
+                      <p className="text-xs text-danger-text leading-relaxed">
                         {trap.superficialModel}
                       </p>
                     </div>
@@ -675,7 +675,7 @@ export function CognitiveFlexibilityStudio({
                       <Markdown>{card.promptFront}</Markdown>
                     </div>
 
-                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
+                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-(--glass-bg) dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
                       <Markdown>{card.solutionBack}</Markdown>
                     </div>
 
@@ -694,7 +694,7 @@ export function CognitiveFlexibilityStudio({
                       <span>{isCopied ? t('s4q.cogni.013') : t('s4q.cogni.014')}</span>
                     </Button>
                     {copyFailedCardId === card.id && (
-                      <span role="status" className="ms-2 text-11 text-rose-700 dark:text-rose-400">
+                      <span role="status" className="ms-2 text-11 text-danger-text">
                         {t('common.copy.failed')}
                       </span>
                     )}

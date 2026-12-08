@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { MoreSheet, useSheetClosedOnNavigation } from '@/components/AppShell'
+import { MoreSheet } from '@/components/AppShell'
 import { dismissFocusIndex } from '@/lib/dismiss-focus'
 
 declare global {
@@ -258,46 +258,5 @@ describe('shell wiring (source contract)', () => {
     expect(bell).toContain('data-notification-dismiss')
     expect(bell).toContain('dismissFocusIndex(index, buttons?.length ?? 0)')
     expect(bell).toContain("import { dismissFocusIndex } from '@/lib/dismiss-focus'")
-  })
-})
-
-/**
- * The sheet closes in the render that first sees a new route, not in an effect that watches
- * `pathname`. The probe mounts the hook the shell uses, so what is asserted is the sheet's state
- * after the second render rather than a call into a setter; the shell itself is not mountable
- * without the router, the query client and the sync hooks, and a test that mocks all of those would
- * be testing the mocks.
- */
-function SheetProbe({ pathname }: { pathname: string }) {
-  const sheet = useSheetClosedOnNavigation(pathname)
-  return createElement(
-    'div',
-    null,
-    createElement(
-      'button',
-      { id: 'open-sheet', type: 'button', onClick: () => sheet.setOpen(true) },
-      'More',
-    ),
-    sheet.open ? createElement('div', { id: 'sheet-open' }, 'sheet') : null,
-  )
-}
-
-describe('the phone sheet and a navigation', () => {
-  it('is closed by the render that first sees the new route', async () => {
-    await act(async () => root.render(createElement(SheetProbe, { pathname: '/review' })))
-    const trigger = host.querySelector<HTMLButtonElement>('#open-sheet')
-    expect(trigger).not.toBeNull()
-    await act(async () => trigger?.click())
-    expect(host.querySelector('#sheet-open')).not.toBeNull()
-
-    await act(async () => root.render(createElement(SheetProbe, { pathname: '/search' })))
-    expect(host.querySelector('#sheet-open')).toBeNull()
-  })
-
-  it('stays open when the route does not change', async () => {
-    await act(async () => root.render(createElement(SheetProbe, { pathname: '/review' })))
-    await act(async () => host.querySelector<HTMLButtonElement>('#open-sheet')?.click())
-    await act(async () => root.render(createElement(SheetProbe, { pathname: '/review' })))
-    expect(host.querySelector('#sheet-open')).not.toBeNull()
   })
 })

@@ -163,7 +163,6 @@ function deleteWithDependents(raw: Raw, table: string, column: string, keys: unk
   raw.prepare(`DELETE FROM "${table}" WHERE "${column}" IN (${marks})`).run(...keys)
 }
 
-
 /**
  * The page-id columns the dependent walk cannot reach (#3849).
  *
@@ -332,17 +331,19 @@ export function purgeStoredPageOperations(
   // other page or canvas in the workspace still needs them.
   const { fileIds } = filesOnlyPurgedPagesNamed(workspaceId, ids, db)
   let hashes: string[] = []
-  db.$client.transaction(() => {
-    for (let i = 0; i < ids.length; i += 200) {
-      const chunk = ids.slice(i, i + 200)
-      // The unreferenced page-id columns first: they hold no foreign key, so the walk below cannot
-      // reach them and a row left here would outlive the page (#3849).
-      deletePageInk(db.$client, chunk)
-      deletePageIdColumns(db.$client, chunk)
-      deleteWithDependents(db.$client, 'workspace_pages', 'id', chunk)
-    }
-    hashes = retireFileRows(workspaceId, fileIds, db.$client)
-  }).immediate()
+  db.$client
+    .transaction(() => {
+      for (let i = 0; i < ids.length; i += 200) {
+        const chunk = ids.slice(i, i + 200)
+        // The unreferenced page-id columns first: they hold no foreign key, so the walk below cannot
+        // reach them and a row left here would outlive the page (#3849).
+        deletePageInk(db.$client, chunk)
+        deletePageIdColumns(db.$client, chunk)
+        deleteWithDependents(db.$client, 'workspace_pages', 'id', chunk)
+      }
+      hashes = retireFileRows(workspaceId, fileIds, db.$client)
+    })
+    .immediate()
   // After the commit: the blob reclaim owns its own transaction and the byte deletion, so a purge
   // that failed above leaves every byte where it was.
   reclaimBlobsForHashes(hashes, db)
@@ -411,6 +412,31 @@ export function pageExists(pageId: string, db: LearningHubDB = getDb()): boolean
     .where(eq(workspacePages.id, pageId))
     .get()
   return row !== undefined
+}
+
+/**
+ * The workspace a page lives in, or null when no page has that id.
+ *
+ * `pageExists` answers whether a page is there; this answers where it is, which is what a route
+ * that names a page from a workspace-level screen needs: what a caller may do with the page is
+ * decided by grants written in the page's own workspace, and the workspace the screen names is
+ * not necessarily that one.
+ */
+export function pageWorkspaceIdOf(pageId: string, db: LearningHubDB = getDb()): string | null {
+  const workspaceOf = (id: string) =>
+    db
+      .select({ workspaceId: workspacePages.workspaceId })
+      .from(workspacePages)
+      .where(eq(workspacePages.id, id))
+      .get()?.workspaceId ?? null
+  const direct = workspaceOf(pageId)
+  if (direct !== null) return direct
+  const alias = db
+    .select({ pageId: workspacePageAliases.pageId })
+    .from(workspacePageAliases)
+    .where(eq(workspacePageAliases.alias, pageId))
+    .get()
+  return alias ? workspaceOf(alias.pageId) : null
 }
 
 /**

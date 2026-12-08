@@ -815,7 +815,7 @@ export function VectorInkPad({
                 </button>
               </form>
               {presetError && (
-                <span role="alert" className="text-xs text-rose-500">
+                <span role="alert" className="text-xs text-danger-text">
                   {t('l6.ink.presetError', { max: PRESET_NAME_MAX_CHARS })}
                 </span>
               )}

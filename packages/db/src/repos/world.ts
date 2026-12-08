@@ -40,7 +40,7 @@ export interface UserAvatarRow {
   updatedAt: string
 }
 
-export function getUserAvatar(userId = 'default'): UserAvatarRow {
+export function getUserAvatar(userId: string): UserAvatarRow {
   const db = getDb()
   let avatar = db.select().from(userAvatars).where(eq(userAvatars.userId, userId)).get()
   if (!avatar) {
@@ -67,7 +67,7 @@ export function getUserAvatar(userId = 'default'): UserAvatarRow {
 }
 
 export function updateUserAvatar(
-  userId = 'default',
+  userId: string,
   patch: Partial<Omit<UserAvatarRow, 'id' | 'userId' | 'updatedAt'>>,
 ): UserAvatarRow {
   const db = getDb()
@@ -97,7 +97,7 @@ export interface ForestPlotRow {
   createdAt: string
 }
 
-export function getForestPlots(userId = 'default', limit = 50): ForestPlotRow[] {
+export function getForestPlots(userId: string, limit = 50): ForestPlotRow[] {
   const db = getDb()
   return db
     .select()
@@ -113,7 +113,7 @@ export function getForestPlots(userId = 'default', limit = 50): ForestPlotRow[] 
  * this count: reading the capped list instead made every tree past the
  * fiftieth reuse one index and overlap (ECO-605).
  */
-export function countForestPlots(userId = 'default'): number {
+export function countForestPlots(userId: string): number {
   const db = getDb()
   const [row] = db
     .select({ count: sql<number>`count(*)` })
@@ -124,7 +124,7 @@ export function countForestPlots(userId = 'default'): number {
 }
 
 export function addForestPlot(data: {
-  userId?: string
+  userId: string
   treeType: string
   growthStage?: string
   posX?: number
@@ -137,7 +137,7 @@ export function addForestPlot(data: {
   const [plot] = db
     .insert(forestPlots)
     .values({
-      userId: data.userId ?? 'default',
+      userId: data.userId,
       treeType: data.treeType,
       growthStage: data.growthStage ?? 'mature',
       posX: data.posX ?? 0,
@@ -163,7 +163,7 @@ export interface CoinLedgerRow {
   createdAt: string
 }
 
-export function getCoinBalance(userId = 'default'): number {
+export function getCoinBalance(userId: string): number {
   const db = getDb()
   const latest = db
     .select()
@@ -199,7 +199,7 @@ export type PayableReview =
 export function resolvePayableReview(
   revlogId: number | undefined,
   cardId: number,
-  userId = 'default',
+  userId: string,
   now = Date.now(),
 ): PayableReview {
   if (!revlogId) return { ok: false, reason: 'No review to pay for' }
@@ -231,7 +231,7 @@ export function resolvePayableReview(
   }
 }
 
-export function getRecentCoinEarnings5m(userId = 'default'): number {
+export function getRecentCoinEarnings5m(userId: string): number {
   const db = getDb()
   const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString()
   const rows = db
@@ -244,7 +244,7 @@ export function getRecentCoinEarnings5m(userId = 'default'): number {
   return rows.reduce((acc, r) => acc + r.amount, 0)
 }
 
-export function getCoinTransactions(userId = 'default', limit = 20, offset = 0): CoinLedgerRow[] {
+export function getCoinTransactions(userId: string, limit = 20, offset = 0): CoinLedgerRow[] {
   const db = getDb()
   // Same guard shape as rowLimit: a non-finite or negative offset (forwarded
   // query-string input) must never reach SQLite.
@@ -272,7 +272,7 @@ export const COIN_REASONS = [
 ] as const
 
 export function recordCoinTransaction(data: {
-  userId?: string
+  userId: string
   amount: number
   reason: string
   referenceId?: string | null
@@ -290,7 +290,7 @@ export function recordCoinTransaction(data: {
 export function recordCoinTransactionInTx(
   db: Transaction,
   data: {
-    userId?: string
+    userId: string
     amount: number
     reason: string
     referenceId?: string | null
@@ -301,7 +301,7 @@ export function recordCoinTransactionInTx(
   if (!(COIN_REASONS as readonly string[]).includes(data.reason)) {
     throw new Error(`Unknown coin reason ${data.reason}`)
   }
-  const userId = data.userId ?? 'default'
+  const userId = data.userId
   {
     const latest = db
       .select()
@@ -441,7 +441,7 @@ export class InsufficientCoinsError extends Error {
 
 export function purchaseMarketItem(
   itemId: string,
-  userId = 'default',
+  userId: string,
 ): { avatar: UserAvatarRow; transaction: CoinLedgerRow } {
   const catalog = getMarketCatalog()
   const item = catalog.find((i) => i.id === itemId)
@@ -535,14 +535,14 @@ export interface RecordCoinTransactionOnceResult {
 }
 
 export function recordCoinTransactionOnce(data: {
-  userId?: string
+  userId: string
   amount: number
   reason: string
   referenceId: string
   /** A link the caller computed over server-held fields; the row keeps the bare hash when omitted. */
   link?: string
 }): RecordCoinTransactionOnceResult {
-  const userId = data.userId ?? 'default'
+  const userId = data.userId
   const referenceId = (data.referenceId ?? '').trim()
   if (!referenceId) throw new Error('A one-shot coin entry needs a reference id')
   if (!Number.isInteger(data.amount) || data.amount <= 0) {
@@ -665,9 +665,11 @@ export interface RefundMarketPurchaseResult {
 
 export function refundMarketPurchase(
   itemId: string,
-  options: { idempotencyKey: string; userId?: string },
+  // Required, not defaulted. A refund posts a ledger row, and `?? 'default'` meant a caller that
+  // forgot the argument refunded the install owner's purchase instead of failing to compile.
+  options: { idempotencyKey: string; userId: string },
 ): RefundMarketPurchaseResult {
-  const userId = options.userId ?? 'default'
+  const userId = options.userId
   const key = (options.idempotencyKey ?? '').trim()
   if (!key) throw new Error('A refund needs an idempotency key')
   const referenceId = refundReferenceId(itemId, key)
@@ -782,7 +784,7 @@ export type DailyStudyGoalResult =
   | ({ dateKey: string; reviewsToday: number } & RecordCoinTransactionOnceResult)
   | { dateKey: string; reviewsToday: number; applied: false; alreadyApplied: false; unmet: true }
 
-export function claimDailyStudyGoal(dateKey: string, userId = 'default'): DailyStudyGoalResult {
+export function claimDailyStudyGoal(dateKey: string, userId: string): DailyStudyGoalResult {
   const day = (dateKey ?? '').trim()
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
     throw new Error('A daily study goal needs a YYYY-MM-DD day key')
@@ -843,7 +845,7 @@ export interface ForestStageSweepResult {
 }
 
 export function sweepForestPlotStages(
-  userId = 'default',
+  userId: string,
   now: Date = new Date(),
 ): ForestStageSweepResult {
   const db = getDb()
@@ -883,7 +885,7 @@ export interface WorldSettingsRow {
   updatedAt: string
 }
 
-export function getWorldSettings(userId = 'default'): WorldSettingsRow {
+export function getWorldSettings(userId: string): WorldSettingsRow {
   const db = getDb()
   let settings = db
     .select()
@@ -911,7 +913,7 @@ export function getWorldSettings(userId = 'default'): WorldSettingsRow {
 }
 
 export function updateWorldSettings(
-  userId = 'default',
+  userId: string,
   patch: Partial<Omit<WorldSettingsRow, 'userId' | 'updatedAt'>>,
 ): WorldSettingsRow {
   const db = getDb()

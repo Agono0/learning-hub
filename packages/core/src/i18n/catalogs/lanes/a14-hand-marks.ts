@@ -29,7 +29,6 @@ export const en: Record<string, string> = {
   'a14.hand.computed': 'Automatic',
   'a14.hand.byHand': 'By hand',
   'a14.hand.clear': 'Clear',
-  'a14.hand.noteLimit': 'Up to {max} characters.',
   'a14.hand.issues.title': '{count, plural, one {# mark needs a look} other {# marks need a look}}',
   'a14.hand.issue.stale-exercise': 'That exercise is no longer in the course. The mark is ignored.',
   'a14.hand.issue.stale-lesson': 'That lesson is no longer in the course. The mark is ignored.',

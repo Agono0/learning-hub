@@ -156,6 +156,7 @@ registerLaneCatalogs({
     "studios.dual.tourStep": "Segmented Process Tour (Step {step} of {total})",
     "studios.dual.visual_schematizer": "Visual Schematizer",
     "studios.dual.visuospatial_imagens_canvas": "Visuospatial Imagens Canvas",
+    "studios.dualCoding.text.aria": "Text to analyze for dual-coding viability",
     "studios.igap.berlyne": "Berlyne (1960) established that exploratory epistemic curiosity is triggered by perceived structural properties of stimuli.",
     "studios.igap.clueHidden": "Clue hidden. Click \"Reveal Clue\" to uncover empirical evidence narrowing the gap.",
     "studios.igap.clueNote": "Each revealed clue sharpens the information gap and stimulates anticipatory dopamine release.",

@@ -79,7 +79,7 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'content.edit')
   const { timezone, properties, ...input } = await readJson(req, bodySchema)
-  assertClaim(principal, input.ownerId)
+  assertClaim(principal, input.ownerId, { required: true })
   // Creating a form writes into a workspace, so the caller needs a seat in the one it names. The
   // publish route already asks this same function, and an unseated caller it answers not-found
   // for; a create that accepted the same id would be a write into another workspace's data by

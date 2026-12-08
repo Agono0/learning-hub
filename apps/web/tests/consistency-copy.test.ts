@@ -25,9 +25,7 @@ function paramsFor(n: number): Record<string, string | number> {
   return {
     n,
     days: n,
-    digits: formatMessage('{n}', { n }, 'en').replace('{n}', String(n)),
     history: n,
-    historyDigits: String(n),
     recorded: String(n),
     from: '2026-09-01',
     to: '2026-12-01',

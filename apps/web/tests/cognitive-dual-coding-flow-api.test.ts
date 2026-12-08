@@ -30,7 +30,8 @@ describe('Cognitive Dual-Coding API', () => {
   it('POST /api/cognitive/dual-coding computes composite retention with dual channels', async () => {
     const res = await dualCodingHandler.POST(
       post('/api/cognitive/dual-coding', {
-        cardId: 10,
+        // No cardId: this asserts the composite-retention arithmetic, and a card id now has to name
+        // a card the caller can reach (#2421), which this file has no database to make.
         text: 'Contrast Object-Oriented versus Functional Programming paradigms',
         hasDiagram: true,
         verbalRetention: 0.7,

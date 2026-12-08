@@ -97,9 +97,10 @@ export const en: Record<string, string> = {
   'iiStudio.projection.project': 'Project automaticity',
   'iiStudio.projection.current': 'Current automaticity',
   'iiStudio.projection.daysTo': 'Days to ~95%',
-  'iiStudio.projection.referenceMedian': 'Reference median: {days} days (Lally 2009)',
+  'iiStudio.projection.referenceMedian':
+    'Reference median: {days, plural, one {# day} other {# days}} (Lally 2009)',
   'iiStudio.projection.adherence': 'Adherence',
-  'iiStudio.projection.streak': 'Current streak: {days} days',
+  'iiStudio.projection.streak': 'Current streak: {days, plural, one {# day} other {# days}}',
   'iiStudio.deck.planAnatomy': 'Plan-anatomy cards',
   'iiStudio.deck.obstacleDrills': 'Obstacle drills (MCII)',
   'iiStudio.deck.title': 'FSRS-6 bridge deck',

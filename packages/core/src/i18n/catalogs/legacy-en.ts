@@ -9,7 +9,8 @@
  * spread hides the collision, which is exactly the defect the test exists to catch.
  */
 export const LEGACY_EN: Record<string, string> = {
-  'common.refresh-failed': 'Saved, but the list could not be refreshed.',
+  'common.refresh-failed':
+    'The list could not be refreshed, so it may be out of date.',
   'database.timeline.title': 'Timeline',
   'database.timeline.property': 'Timeline date property',
   'database.timeline.choose': 'Choose',
@@ -324,7 +325,7 @@ export const LEGACY_EN: Record<string, string> = {
   'focus.notesList.privacy':
     'Your notes stay in your account and are shown only to you. They are never analysed or used for anything else.',
   'focus.notesList.search': 'Search notes',
-  'focus.notesList.empty': 'No notes yet.',
+  'focus.notesList.empty': 'Notes you write during a block land here.',
   'focus.notesList.deleted': 'Note deleted.',
   'focus.notesList.undo': 'Undo',
   'focus.notesList.edit': 'Edit',
@@ -910,6 +911,7 @@ export const LEGACY_EN: Record<string, string> = {
   'focus.plan.cap': '{count, plural, one {Showing one block} other {Showing up to # blocks}}',
   'focus.plan.now': 'Now',
   'focus.plan.length': '{minutes} min',
+  'focus.max.allowlistSites': 'Presets and blocked sites',
   'focus.plan.start': 'Start this',
   'focus.plan.more': '{count, plural, one {One more in your plan} other {# more in your plan}}',
   'focus.plan.changed': 'Your plan changed during this session.',
@@ -993,7 +995,7 @@ export const LEGACY_EN: Record<string, string> = {
   'vault.canvas.type.unresolved': 'unresolved',
   'vault.canvas.unsaved': 'Unsaved changes',
   'vault.canvases.link': 'Canvases',
-  'vault.export.download': 'Download vault (.zip)',
+  'vault.export.download': 'Download pages (.zip)',
   'vault.file.deleteConfirm': 'Delete file',
   'vault.file.deleteTitle': 'Delete {name}?',
   'vault.files.add': 'Add files',
@@ -1009,14 +1011,14 @@ export const LEGACY_EN: Record<string, string> = {
   'vault.import.copy': 'Import a copy',
   'vault.import.done': 'Imported {pages} pages, {files} files, {canvases} canvases.',
   'vault.import.existing': 'When a page already exists',
-  'vault.import.file': 'Import vault (.zip)',
+  'vault.import.file': 'Import pages (.zip)',
   'vault.import.overwrite': 'Overwrite it (keeps a history version)',
   'vault.import.preview': '{pages} pages, {files} files, {canvases} canvases.',
   'vault.import.skip': 'Skip it',
   'vault.import.topLevel': 'Top level',
   'vault.import.under': 'Import under',
   'vault.import.unresolved': '{count} links have no target.',
-  'vault.panel.title': 'Vault, files and canvases',
+  'vault.panel.title': 'Pages, files and canvases',
   'vault.undo.body': 'Pages it created go to the trash. Files and canvases it added are removed.',
   'vault.undo.confirm': 'Undo import',
   'vault.undo.editedBody': '{reason} Undo anyway and trash them?',
@@ -1336,6 +1338,8 @@ export const LEGACY_EN: Record<string, string> = {
   'notes.tags.renameTo': 'New tag name',
   'notes.tags.renameGo': 'Rename tag',
   'notes.tags.renamed': 'Tag renamed in your notes.',
+  'notes.tags.renamedMerged':
+    'Tag renamed in your notes, and the two tags are now one.',
   'notes.tags.renameLocked': 'Locked notes were left as they are.',
   'notes.search.save': 'Save this search',
   'notes.search.saveName': 'Name for this search',
@@ -1366,6 +1370,7 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.embed.plainTitle': 'Link (not an allowed embed)',
   'editor.render.embed.plain':
     'This site is not on the embed list, so it opens as a link instead of a frame.',
+  'editor.render.embed.failed': 'The embed did not load, so it opens as a link instead.',
   'editor.render.embed.frame': 'Embedded {provider}',
   'editor.render.embed.open': 'Open {provider} in a new tab',
   'editor.render.tabs.group': '{count, plural, one {# tab} other {# tabs}}',
@@ -1439,4 +1444,5 @@ export const LEGACY_EN: Record<string, string> = {
   'audio.sound.wind.name': 'Wind',
   'audio.sound.wind_chimes.description': 'Soft chimes now and then.',
   'audio.sound.wind_chimes.name': 'Wind chimes',
+  'print.refusal.notAllowed': 'Printing is off for this workspace.',
 }

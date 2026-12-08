@@ -87,9 +87,12 @@ describe('headless server route composition (TD-11 guard)', () => {
     expect(crossAreaShadows(TABLES)).toEqual([])
   })
 
-  it('routes.ts re-exports the real dispatcher surface', () => {
-    expect(typeof dispatch).toBe('function')
-    expect(typeof prototypeExemplarRouteJson).toBe('function')
+  it('routes.ts re-exports the real dispatcher surface', async () => {
+    // Identity, not existence: a re-export that forwards the area modules passes this, and a stub
+    // that merely looks callable does not.
+    const index = await import('../../../apps/server/src/routes/index')
+    expect(dispatch).toBe(index.dispatch)
+    expect(prototypeExemplarRouteJson).toBe(index.prototypeExemplarRouteJson)
   })
 
   it('every area table is concatenated into the aggregate route list', () => {

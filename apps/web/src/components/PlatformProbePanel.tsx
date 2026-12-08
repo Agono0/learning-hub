@@ -311,8 +311,8 @@ export function PlatformProbePanel() {
                   <Row
                     label={t('s4.el.probe.route.table')}
                     value={t('s4.el.probe.route.table.value', {
-                      entries: probes.routeTable.entries,
-                      files: probes.routeTable.files,
+                      entries: probes.routeTable.entries ?? 0,
+                      files: probes.routeTable.files ?? 0,
                       dynamic: probes.routeTable.dynamic,
                     })}
                   />

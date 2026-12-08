@@ -291,16 +291,10 @@ export function requireWorkspaceWriteSeat(principal: Principal, workspaceId: str
 
 /**
  * The pages of a workspace this caller may open, by the same resolver the page routes use, so a list,
- * a search, a graph or an export never shows a page the page route would answer 404 for.
+ * a search, a graph or an export never shows a page the page route would answer 404 for. A route
+ * that needs it calls `readablePageIds` with `requirePrincipal(req, { allowMember: true }).actorId`,
+ * the same two steps this file's own list route writes out (#2848).
  */
-export function readableForCaller(
-  req: Request,
-  workspaceId: string,
-  pageIds: readonly string[],
-): Set<string> {
-  const principal = requirePrincipal(req, { allowMember: true })
-  return readablePageIds({ workspaceId, pageIds, principalId: principal.actorId })
-}
 
 /**
  * Whole-workspace reads (the audit log, the backup zip, the vault export) are for the seats that
@@ -330,7 +324,7 @@ export function requireWorkspaceOwner(req: Request, workspaceId: string): void {
  * The refusal a page the caller cannot open gets. It is the same body and status a page that is not
  * there answers with, so a probe cannot map the workspace by status (PRM-085).
  */
-function pageUnavailable(): ApiError {
+export function pageUnavailable(): ApiError {
   return new ApiError(404, 'Page is unavailable in this workspace', { code: 'not_found' })
 }
 const schema = z
@@ -383,11 +377,11 @@ export const GET = withRoute(async (req: Request) => {
     const found = new URL(req.url).searchParams.has('q')
       ? searchStoredPages(workspaceId, new URL(req.url).searchParams.get('q') ?? '')
       : listStoredPages(workspaceId, new URL(req.url).searchParams.get('trash') === '1')
-    const readable = readableForCaller(
-      req,
+    const readable = readablePageIds({
       workspaceId,
-      found.map((p) => p.id),
-    )
+      pageIds: found.map((p) => p.id),
+      principalId: requirePrincipal(req, { allowMember: true }).actorId,
+    })
     const pages = found.filter((p) => readable.has(p.id))
     // One read for the whole list, not one per page: the tree marks every page it is showing, and a
     // request per row would be the price of that. This answers it in the response the tree already

@@ -7,7 +7,12 @@
  */
 import { z } from 'zod'
 import { SCENE_LIMITS, canAddScene, orderScenes } from '@learning-hub/core/ambient/scene-catalog'
-import { listScenes, moveSceneTo, setSceneOrder } from '@learning-hub/db/repos/scenes'
+import {
+  sceneWorkspaceId,
+  listScenes,
+  moveSceneTo,
+  setSceneOrder,
+} from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -23,9 +28,9 @@ const orderSchema = z.object({
 
 /** GET /api/scenes/order — scene ids in catalog order, plus whether a new one fits. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const rows = orderScenes(
-    listScenes().map((row) => ({
+    listScenes(sceneWorkspaceId(principal.workspaceId)).map((row) => ({
       id: row.id,
       name: row.name,
       sortOrder: row.sortOrder,
@@ -50,9 +55,9 @@ export const POST = withRoute(async (req: Request) => {
 
 /** PUT /api/scenes/order — write the full order in one transaction. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, orderSchema)
-  const installed = listScenes().map((row) => row.id)
+  const installed = listScenes(sceneWorkspaceId(principal.workspaceId)).map((row) => row.id)
   // Refuse an order that invents ids or drops scenes: a stale client must not
   // be able to hide a scene from the picker by sending a short list.
   if (body.ids.length !== installed.length) {

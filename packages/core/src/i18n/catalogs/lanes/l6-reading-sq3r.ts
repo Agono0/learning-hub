@@ -11,6 +11,7 @@ export const en: Record<string, string> = {
     "Manual mode — no AI configured. Self-explain: rewrite {quote} for a smart 15-year-old, keeping every technical term but explaining it. Where you can't simplify is a gap — log it in the Journal.",
   'l6rs.ghost.flashcard':
     'Manual mode — no AI configured. Make the card by hand from {quote}: click "→ cards" on any highlight below or use SQ3R Review mode to convert your Q&As directly into cards.',
+  'l6rs.ghost.failed': 'The reading prompt could not be written.',
   'l6rs.ghost.manualTitle': 'Manual mode — no AI configured; shows offline active-learning prompt',
   'l6rs.mode.define': 'define',
   'l6rs.mode.simplify': 'simplify',

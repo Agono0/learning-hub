@@ -10,7 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l6-learning-capture": {
+    "l6.elaborative.exportedMarkdown.aria": "Exported Markdown",
+    "l6.graph.concept.aria": "Concept to check",
     "l6.importRejections.more": "and {n} more not shown",
     "l6.importRejections.title": "Why cards were not imported",
+    "l6.palace.movement.aria": "Movement controls",
   },
 })

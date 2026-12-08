@@ -33,6 +33,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function FormFieldsEditor({
   formId,
@@ -399,7 +400,7 @@ export function FormFieldsEditor({
       {/* QIM-001: paste one question per line, see what the paste proposes,
           then confirm. The preview is the product: a paste that guessed wrong
           and committed would be a cleanup chore dressed as a feature. */}
-      <section className="panel space-y-3" aria-labelledby="fe-paste">
+      <GlassPanel as="section" radius={18} className="space-y-3 p-4" aria-labelledby="fe-paste">
         <h3 id="fe-paste" className="font-semibold">
           {tr.t('l7.forms.paste.title')}
         </h3>
@@ -497,7 +498,7 @@ export function FormFieldsEditor({
             </Button>
           </div>
         ) : null}
-      </section>
+      </GlassPanel>
 
       <FormPrefillLinkBuilder
         fields={fields}

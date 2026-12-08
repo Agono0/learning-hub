@@ -296,6 +296,39 @@ describe('the console says what it cannot show (#nav-capability)', () => {
     }
   })
 
+  it('marks every destination whose own routes refuse a member seat as owner-only (#6794)', () => {
+    // The sweep drove all 359 endpoints these destinations call with a real editor session; each of
+    // these pages answered that seat `403 not_owner`. The entry is gated here, not the route.
+    const gated = new Set(
+      ALL_NAV_ITEMS.filter((item) => item.ownerOnly === true).map((i) => i.href),
+    )
+    for (const href of [
+      '/settings/vault-erasure',
+      '/course-authoring/changelog',
+      '/course-authoring/report',
+      '/share/plan',
+      '/access/grants',
+      '/automations',
+      '/notes/paths',
+      '/sessions',
+      '/settings/security',
+      '/file-quarantine',
+    ]) {
+      expect(gated.has(href), href).toBe(true)
+    }
+  })
+
+  it('withholds every owner-only destination from a viewer whose workspace lookup failed', () => {
+    const ownerOnly = ALL_NAV_ITEMS.filter((item) => item.ownerOnly === true).map((i) => i.href)
+    expect(ownerOnly.length).toBeGreaterThan(0)
+    const unreachable = navForViewer(false, null).flatMap((group) => group.items.map((i) => i.href))
+    const reachable = navForViewer(true, null).flatMap((group) => group.items.map((i) => i.href))
+    for (const href of ownerOnly) {
+      expect(unreachable, href).not.toContain(href)
+      expect(reachable, href).toContain(href)
+    }
+  })
+
   it('withholds the operator console from a viewer whose workspace lookup failed', () => {
     const unreachable = navForViewer(false, null).flatMap((group) => group.items.map((i) => i.href))
     const reachable = navForViewer(true, null).flatMap((group) => group.items.map((i) => i.href))

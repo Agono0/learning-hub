@@ -29,6 +29,12 @@ function addDays(day: string, days: number): string {
     .slice(0, 10)
 }
 
+/** The refusal a screen can translate; `reason` stays the sentence the CLI and server print. */
+export type TwoFactorRefusalKey =
+  | 'security.policy.refusal.ownerOnly'
+  | 'security.twoFactor.refusal.ownFactorFirst'
+  | 'security.twoFactor.refusal.graceDays'
+
 export type TwoFactorSwitchDecision =
   | {
       ok: true
@@ -43,7 +49,7 @@ export type TwoFactorSwitchDecision =
       /** INV-001's interaction: joining now means setting a factor up. */
       changesWhatJoiningMeans: true
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: string; reasonKey: TwoFactorRefusalKey; params?: { days: string } }
 
 /** Turn the requirement on. Owner-only, and the owner must have a factor (rules 1 and 2). */
 export function requireTwoFactor(input: {
@@ -55,18 +61,25 @@ export function requireTwoFactor(input: {
   membersWithoutFactor: number
 }): TwoFactorSwitchDecision {
   if (!input.actorIsOwner)
-    return { ok: false, reason: 'only the owner can require a second factor' }
+    return {
+      ok: false,
+      reason: 'only the owner can require a second factor',
+      reasonKey: 'security.policy.refusal.ownerOnly',
+    }
   if (!input.actorHasFactor) {
     return {
       ok: false,
       reason:
         'set up your own second factor first; you cannot require of the workspace what you do not have',
+      reasonKey: 'security.twoFactor.refusal.ownFactorFirst',
     }
   }
   if (!(TWO_FACTOR_GRACE_DAYS as readonly number[]).includes(input.graceDays)) {
     return {
       ok: false,
       reason: `choose a grace period from ${TWO_FACTOR_GRACE_DAYS.join(', ')} days`,
+      reasonKey: 'security.twoFactor.refusal.graceDays',
+      params: { days: TWO_FACTOR_GRACE_DAYS.join(', ') },
     }
   }
   return {

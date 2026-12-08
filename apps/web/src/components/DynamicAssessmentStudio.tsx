@@ -324,7 +324,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/20 flex items-center justify-center text-10">
                   1
                 </span>
                 <span>{t('s4m.dynamicassessment.03')}</span>
@@ -344,7 +344,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/20 flex items-center justify-center text-10">
                   2
                 </span>
                 <span>{t('s4m.dynamicassessment.04')}</span>
@@ -364,7 +364,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/10 dark:bg-white/20 flex items-center justify-center text-10">
                   3
                 </span>
                 <span>{t('s4m.dynamicassessment.05')}</span>
@@ -582,7 +582,7 @@ export function DynamicAssessmentStudio() {
                   <div className="space-y-3 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                     <div className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-ac-text" />
-                      <span>{t('s4n.dyn.cascade', { n: revealedPrompts.length })}</span>
+                      <span>{t('s4n.dyn.cascade', { n: revealedPrompts.length ?? 0 })}</span>
                     </div>
 
                     <div className="space-y-2.5">
@@ -698,7 +698,7 @@ export function DynamicAssessmentStudio() {
                     <div className="flex items-center justify-between w-full">
                       <div className="text-xs text-secondary flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-status-success-text" />
-                        <span>{t('s4n.dyn.cycle', { n: revealedPrompts.length })}</span>
+                        <span>{t('s4n.dyn.cycle', { n: revealedPrompts.length ?? 0 })}</span>
                       </div>
                       <Button
                         variant="primary"

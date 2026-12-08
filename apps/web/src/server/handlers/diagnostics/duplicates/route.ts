@@ -13,10 +13,10 @@
 import { db } from '@learning-hub/db/client'
 import { findDuplicates } from '@learning-hub/db/repos/duplicates'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requireSessionOnly(req, { message: "The diagnostics screens report this install's own state. Use a signed-in session." })
   const scan = findDuplicates(db)
   return Response.json({
     ok: true,

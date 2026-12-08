@@ -108,11 +108,12 @@ export interface NavItem {
   label: string
   icon: LucideIcon
   /**
-   * Offered only when the screen behind it can resolve what it needs for this viewer. Two entries
-   * set it, `/settings/admin` and `/settings/operator`, and both act on a workspace that comes from
-   * `GET /api/workspaces`, which is owner-only (`src/lib/auth.ts`); `/api/operator/actions` refuses
-   * a member session outright (`actor_not_owner`). For anyone else the entry opens a screen whose
-   * every read refuses. See {@link navForViewer}.
+   * Offered only when the screen behind it can resolve what it needs for this viewer. Every
+   * destination whose routes refuse a member session is marked: `GET /api/workspaces` is owner-only
+   * (`src/lib/auth.ts`), `/api/operator/actions` refuses a member outright (`actor_not_owner`), and
+   * the rest were found by driving all 359 endpoints these destinations call with a real editor
+   * session (#6794). For anyone else the entry opens a screen whose every read refuses. See
+   * {@link navForViewer}.
    */
   ownerOnly?: boolean
   /**
@@ -172,12 +173,14 @@ export const NAV: NavGroup[] = [
         label: 'Course changelog',
         icon: ListOrdered,
         shortLabel: 'Changelog',
+        ownerOnly: true,
       },
       {
         href: '/course-authoring/report',
         label: 'Report a wrong answer',
         icon: Repeat,
         shortLabel: 'Report',
+        ownerOnly: true,
       },
       // Audit #3100: hand-marking had no entry point, so the screen was reachable only by path.
       {
@@ -510,7 +513,7 @@ export const NAV: NavGroup[] = [
       { href: '/search', label: 'Search', icon: SearchIcon },
       { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
-      { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
+      { href: '/notes/paths', label: 'Note paths', icon: ListOrdered, ownerOnly: true },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       // Audit #3099: the comment inbox was a page with no entry anywhere in the app.
       { href: '/comments', label: 'Comments', icon: MessageSquare },
@@ -529,7 +532,13 @@ export const NAV: NavGroup[] = [
       { href: '/triage', label: 'Highlight triage', icon: ListFilter, shortLabel: 'Triage' },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
-      { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
+      {
+        href: '/share/plan',
+        label: 'Share a plan',
+        icon: Share2,
+        shortLabel: 'Share',
+        ownerOnly: true,
+      },
       { href: '/share/bulk', label: 'Share several pages', icon: Share2, shortLabel: 'Bulk share' },
       { href: '/graph', label: 'Graph', icon: Network },
       // Audit #2547: the skill graph editor had a route title and no way in.
@@ -665,7 +674,13 @@ export const NAV: NavGroup[] = [
       { href: '/ideas', label: 'Ideas', icon: Lightbulb },
       { href: '/quotes', label: 'Quotes', icon: Quote },
       { href: '/analytics', label: 'Analytics', icon: Route },
-      { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
+      {
+        href: '/automations',
+        label: 'Automations',
+        icon: Zap,
+        shortLabel: 'Automate',
+        ownerOnly: true,
+      },
       { href: '/sites', label: 'Sites', icon: Globe, shortLabel: 'Sites' },
       { href: '/exports', label: 'Exports', icon: FileDown },
       {
@@ -708,12 +723,18 @@ export const NAV: NavGroup[] = [
         capability: 'audit.read',
       },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
-      { href: '/access/grants', label: 'Access grants', icon: ShieldCheck, shortLabel: 'Grants' },
+      {
+        href: '/access/grants',
+        label: 'Access grants',
+        icon: ShieldCheck,
+        shortLabel: 'Grants',
+        ownerOnly: true,
+      },
       { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck, ownerOnly: true },
-      { href: '/settings/security', label: 'Security', icon: ShieldCheck },
-      { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
+      { href: '/settings/security', label: 'Security', icon: ShieldCheck, ownerOnly: true },
+      { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone, ownerOnly: true },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
-      { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
+      { href: '/file-quarantine', label: 'Held files', icon: FileWarning, ownerOnly: true },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'Developer', icon: KeyRound },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
@@ -752,7 +773,7 @@ export const NAV: NavGroup[] = [
         icon: LayoutGrid,
         shortLabel: 'Widgets',
       },
-      { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
+      { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff, ownerOnly: true },
       { href: '/settings/deletions', label: 'Deletions', icon: ScrollText },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
       { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },

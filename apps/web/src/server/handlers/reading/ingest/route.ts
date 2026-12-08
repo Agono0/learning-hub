@@ -120,6 +120,9 @@ export const POST = withRoute(async (req: Request) => {
     let html: string
     try {
       const res = await boundedFetchText(body.url, {
+        // An arbitrary host from the request: never through a transport that cannot check the
+        // address it connects to.
+        requirePinned: true,
         allowHttp: true,
         maxBytes: MAX_ARTICLE_BYTES,
         timeoutMs: 20_000,
@@ -240,6 +243,8 @@ export const POST = withRoute(async (req: Request) => {
     let captionText: string
     try {
       const capRes = await boundedFetchText(captionUrl, {
+        // The caption URL comes from the fetched page, so it is an arbitrary host too.
+        requirePinned: true,
         maxBytes: MAX_YOUTUBE_CAPTION_BYTES,
         timeoutMs: 20_000,
       })

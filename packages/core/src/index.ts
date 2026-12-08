@@ -26,7 +26,7 @@ export * from './memory'
 export * from './games'
 export * from './boss'
 export * from './share'
-export * from './anki'
+export * from './anki-core'
 export * from './anki-export'
 export * from './visual'
 

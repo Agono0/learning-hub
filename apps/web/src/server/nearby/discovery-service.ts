@@ -46,7 +46,7 @@ export interface DiscoveryService {
 }
 
 /** Orders peers for display: resolved first, then by name, so a usable device is at the top. */
-export function sortDiscoveredPeers(peers: readonly DiscoveredPeer[]): DiscoveredPeer[] {
+function sortDiscoveredPeers(peers: readonly DiscoveredPeer[]): DiscoveredPeer[] {
   return [...peers].sort((a, b) => {
     if (a.state !== b.state) {
       if (a.state === 'resolved') return -1

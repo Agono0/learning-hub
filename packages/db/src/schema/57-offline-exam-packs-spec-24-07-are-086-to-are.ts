@@ -162,7 +162,11 @@ export const bookmarkGroups = table(
       .$defaultFn(() => new Date().toISOString()),
     deletedAt: text('deleted_at'),
   },
-  (t) => [uniqueIndex('bookmark_groups_natural_uq').on(t.workspaceId, t.userId, t.name)],
+  (t) => [
+    uniqueIndex('bookmark_groups_natural_uq')
+      .on(t.workspaceId, t.userId, t.name)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
 )
 export type BookmarkGroupRow = typeof bookmarkGroups.$inferSelect
 
@@ -189,7 +193,9 @@ export const bookmarks = table(
     deletedAt: text('deleted_at'),
   },
   (t) => [
-    uniqueIndex('bookmarks_natural_uq').on(t.workspaceId, t.userId, t.kind, t.target),
+    uniqueIndex('bookmarks_natural_uq')
+      .on(t.workspaceId, t.userId, t.kind, t.target)
+      .where(sql`"deleted_at" IS NULL`),
     index('bookmarks_group_idx').on(t.groupId),
   ],
 )
@@ -308,6 +314,16 @@ export const plannedBlocks = table(
     label: text('label').notNull(),
     /** Who placed it: 'study-plan' (the weekly template), 'exam-prep' (a plan accepted for an exam) or 'import'. */
     source: text('source').notNull().default('study-plan'),
+    /**
+     * The day the template put this block on, when a person moved it to another day. Null for a block
+     * nobody moved. A rebuild replaces a range from the template, so without this a move was undone by
+     * the next rebuild; `replacePlannedBlocks` keeps a row that carries it and fills the day around it.
+     */
+    movedFromDate: text('moved_from_date'),
+    /** The start minute the template placed it at, with `movedFromDate`. A rebuild skips that slot. */
+    movedFromStartMinute: integer('moved_from_start_minute'),
+    /** When the move happened. Set with `movedFromDate` and never cleared by a rebuild. */
+    movedAt: text('moved_at'),
     /**
      * The UID the event carried in the file this block was imported from (spec 19.8 PLN-171), or null
      * for a block the app placed. Unique when set, so importing the same file twice finds the block it
@@ -683,7 +699,10 @@ export const sitePages = table(
       .notNull()
       .default(false),
   },
-  (t) => [primaryKey({ columns: [t.siteId, t.pageId] })],
+  (t) => [
+    index('site_pages_language_idx').on(t.siteId, t.language),
+    primaryKey({ columns: [t.siteId, t.pageId] }),
+  ],
 )
 export type SitePageRow = typeof sitePages.$inferSelect
 
@@ -732,7 +751,11 @@ export const collections = table(
       .$defaultFn(() => new Date().toISOString()),
     deletedAt: text('deleted_at'),
   },
-  (t) => [uniqueIndex('collections_natural_uq').on(t.workspaceId, t.ownerId, t.nameKey)],
+  (t) => [
+    uniqueIndex('collections_natural_uq')
+      .on(t.workspaceId, t.ownerId, t.nameKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
 )
 export type CollectionRow = typeof collections.$inferSelect
 
@@ -757,7 +780,9 @@ export const collectionItems = table(
     deletedAt: text('deleted_at'),
   },
   (t) => [
-    uniqueIndex('collection_items_natural_uq').on(t.collectionId, t.noteId),
+    uniqueIndex('collection_items_natural_uq')
+      .on(t.collectionId, t.noteId)
+      .where(sql`"deleted_at" IS NULL`),
     index('collection_items_note_idx').on(t.noteId),
   ],
 )
@@ -787,7 +812,9 @@ export const collectionShares = table(
     deletedAt: text('deleted_at'),
   },
   (t) => [
-    uniqueIndex('collection_shares_natural_uq').on(t.collectionId, t.principalKind, t.principalId),
+    uniqueIndex('collection_shares_natural_uq')
+      .on(t.collectionId, t.principalKind, t.principalId)
+      .where(sql`"deleted_at" IS NULL`),
     index('collection_shares_collection_idx').on(t.collectionId),
   ],
 )
@@ -1119,19 +1146,23 @@ export type RelatedHiddenRow = typeof relatedHidden.$inferSelect
  * opaque to the service because the item key lives in the link fragment, and `owner_id` is the verified
  * principal's actor id, set by the route and never read from a request body.
  */
-export const oneTimeSecrets = table('one_time_secrets', {
-  id: text('id').primaryKey(),
-  ownerId: text('owner_id').notNull(),
-  title: text('title'),
-  readLimit: text('read_limit').notNull(),
-  readCount: integer('read_count').notNull().default(0),
-  ciphertext: text('ciphertext').notNull(),
-  expiresAt: integer('expires_at').notNull(),
-  createdAt: integer('created_at').notNull(),
-  revokedAt: integer('revoked_at'),
-  usedAt: integer('used_at'),
-  lastReadAt: integer('last_read_at'),
-})
+export const oneTimeSecrets = table(
+  'one_time_secrets',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    title: text('title'),
+    readLimit: text('read_limit').notNull(),
+    readCount: integer('read_count').notNull().default(0),
+    ciphertext: text('ciphertext').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    usedAt: integer('used_at'),
+    lastReadAt: integer('last_read_at'),
+  },
+  (t) => [index('idx_one_time_secrets_owner').on(t.ownerId)],
+)
 
 export type OneTimeSecretRow = typeof oneTimeSecrets.$inferSelect
 
@@ -1837,40 +1868,47 @@ export const peerReviewScores = table(
 export type PeerReviewScoreRow = typeof peerReviewScores.$inferSelect
 
 /** A turn in of a shared page (spec 09 COL-1080 to COL-1085): the frozen copy plus its history. */
-export const pageTurnIns = table('page_turn_ins', {
-  id: text('id').primaryKey(),
-  assignmentId: text('assignment_id').notNull(),
-  pageId: text('page_id').notNull(),
-  workspaceId: text('workspace_id').notNull(),
-  submittedBy: text('submitted_by').notNull(),
-  /** The members the turn in counts for: everyone on the page at that moment. */
-  memberIds: text('member_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
-  /** The class's teachers, who read the frozen copy and may split the credit. */
-  teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
-  /** The page as it read at turn in; the teacher reads this, never the live page. */
-  frozen: text('frozen', { mode: 'json' })
-    .$type<{
-      pageId: string
-      versionId: string
-      title: string
-      markdown: string
-      frozenAtMs: number
-    }>()
-    .notNull(),
-  versionId: text('version_id').notNull(),
-  state: text('state').$type<'turned_in' | 'withdrawn'>().notNull().default('turned_in'),
-  attemptNo: integer('attempt_no').notNull().default(1),
-  dueAt: integer('due_at'),
-  closesAt: integer('closes_at'),
-  zone: text('zone'),
-  late: integer('late', { mode: 'boolean' }).notNull().default(false),
-  /** A teacher's hand split of the credit, when they made one. */
-  credit: text('credit', { mode: 'json' }).$type<{ memberId: string; share: number }[] | null>(),
-  submittedAt: integer('submitted_at').notNull(),
-  openedAt: integer('opened_at'),
-  withdrawnAt: integer('withdrawn_at'),
-  reopenedAt: integer('reopened_at'),
-})
+export const pageTurnIns = table(
+  'page_turn_ins',
+  {
+    id: text('id').primaryKey(),
+    assignmentId: text('assignment_id').notNull(),
+    pageId: text('page_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    submittedBy: text('submitted_by').notNull(),
+    /** The members the turn in counts for: everyone on the page at that moment. */
+    memberIds: text('member_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** The class's teachers, who read the frozen copy and may split the credit. */
+    teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** The page as it read at turn in; the teacher reads this, never the live page. */
+    frozen: text('frozen', { mode: 'json' })
+      .$type<{
+        pageId: string
+        versionId: string
+        title: string
+        markdown: string
+        frozenAtMs: number
+      }>()
+      .notNull(),
+    versionId: text('version_id').notNull(),
+    state: text('state').$type<'turned_in' | 'withdrawn'>().notNull().default('turned_in'),
+    attemptNo: integer('attempt_no').notNull().default(1),
+    dueAt: integer('due_at'),
+    closesAt: integer('closes_at'),
+    zone: text('zone'),
+    late: integer('late', { mode: 'boolean' }).notNull().default(false),
+    /** A teacher's hand split of the credit, when they made one. */
+    credit: text('credit', { mode: 'json' }).$type<{ memberId: string; share: number }[] | null>(),
+    submittedAt: integer('submitted_at').notNull(),
+    openedAt: integer('opened_at'),
+    withdrawnAt: integer('withdrawn_at'),
+    reopenedAt: integer('reopened_at'),
+  },
+  (t) => [
+    index('page_turn_ins_assignment_idx').on(t.assignmentId, t.submittedAt),
+    index('page_turn_ins_page_idx').on(t.pageId, t.submittedAt),
+  ],
+)
 export type PageTurnInRow = typeof pageTurnIns.$inferSelect
 
 /**
@@ -1909,7 +1947,10 @@ export const pageWorkspacePresence = table(
     updatedAt: integer('updated_at').notNull(),
     removedAt: integer('removed_at'),
   },
-  (t) => [primaryKey({ columns: [t.workspaceId, t.memberId] })],
+  (t) => [
+    index('page_workspace_presence_active_idx').on(t.workspaceId, t.removedAt),
+    primaryKey({ columns: [t.workspaceId, t.memberId] }),
+  ],
 )
 
 /**

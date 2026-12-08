@@ -933,11 +933,11 @@ Grouped by the first segment of the path.
 | `/api/curriculum/certificate-check`            | GET    | `courseActor`      | `curriculum/certificate-check/route.ts:16`            |
 | `/api/curriculum/certificate-lifecycle`        | GET    | `courseActor`      | `curriculum/certificate-lifecycle/route.ts:62`        |
 | `/api/curriculum/certificate-lifecycle`        | POST   | `courseActor`      | `curriculum/certificate-lifecycle/route.ts:84`        |
-| `/api/curriculum/classroom/gradebook-csv`      | GET    | `classroomCaller`  | `curriculum/classroom/gradebook-csv/route.ts:29`      |
-| `/api/curriculum/classroom/guardian-preview`   | GET    | `classroomCaller`  | `curriculum/classroom/guardian-preview/route.ts:25`   |
-| `/api/curriculum/classroom/learner`            | GET    | `classroomCaller`  | `curriculum/classroom/learner/route.ts:17`            |
-| `/api/curriculum/classroom/overview`           | GET    | `classroomCaller`  | `curriculum/classroom/overview/route.ts:20`           |
-| `/api/curriculum/classroom/queue`              | GET    | `classroomCaller`  | `curriculum/classroom/queue/route.ts:19`              |
+| `/api/curriculum/classroom/gradebook-csv`      | GET    | `courseActor`      | `curriculum/classroom/gradebook-csv/route.ts:29`      |
+| `/api/curriculum/classroom/guardian-preview`   | GET    | `courseActor`      | `curriculum/classroom/guardian-preview/route.ts:25`   |
+| `/api/curriculum/classroom/learner`            | GET    | `courseActor`      | `curriculum/classroom/learner/route.ts:17`            |
+| `/api/curriculum/classroom/overview`           | GET    | `courseActor`      | `curriculum/classroom/overview/route.ts:20`           |
+| `/api/curriculum/classroom/queue`              | GET    | `courseActor`      | `curriculum/classroom/queue/route.ts:19`              |
 | `/api/curriculum/completion-audits`            | GET    | `courseActor`      | `curriculum/completion-audits/route.ts:41`            |
 | `/api/curriculum/completion-audits`            | POST   | `courseActor`      | `curriculum/completion-audits/route.ts:59`            |
 | `/api/curriculum/course-lifecycle`             | DELETE | `callerRefusal`    | `apps/web/src/server/course-delete.ts:11`             |

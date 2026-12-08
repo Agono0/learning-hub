@@ -54,12 +54,27 @@ export const POST = withRoute(async (req: Request) => {
   const today = dayKey(new Date(), body.tzOffset)
   const windowError = journalDateWindowError(date, today)
   if (windowError) {
-    // The window lives in one constant; the sentence reads it rather than repeating the number.
+    // The refusal names the catalog key its sentence lives under, and the number that sentence
+    // shows, so a localized screen renders the window instead of a sentence built here (#3946).
+    // The key is also the `code` the client receives: `journal.date.too_old` is the spelling the
+    // catalogs hold, and a key no renderer can ask for is not a plural defect but a dead entry.
+    const messageId = windowError === 'future' ? 'journal.date.future' : 'journal.date.too_old'
+    // The window lives in one constant; the English fallback reads it rather than repeating 7.
     const message =
       windowError === 'future'
         ? 'You cannot write a journal entry for a future day.'
         : `Journal entries can be written up to ${JOURNAL_BACKDATE_WINDOW_DAYS} days back.`
-    return Response.json({ error: message, code: `journal.date.${windowError}` }, { status: 400 })
+    return Response.json(
+      {
+        error: message,
+        code: messageId,
+        messageId,
+        ...(windowError === 'future'
+          ? {}
+          : { params: { days: JOURNAL_BACKDATE_WINDOW_DAYS } }),
+      },
+      { status: 400 },
+    )
   }
 
   const validation = validateJournalEntry({ mood, smallWins, gratitude, worryDump })

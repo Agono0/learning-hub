@@ -25,6 +25,6 @@ registerLaneCatalogs({
     "capture.storage.unit.tb": "TB",
     "capture.storage.unknown": "This browser does not report how much storage is used.",
     "capture.storage.value": "{used} {usedUnit} of {total} {totalUnit} used",
-    "capture.storage.warnConsequence": "Storage is {percent}% full. Clear the offline cache now so new captures can still be saved.",
+    "capture.storage.warnConsequence": "Storage is {percent} full. Clear the offline cache now so new captures can still be saved.",
   },
 })

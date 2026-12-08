@@ -6,7 +6,7 @@ export const ar: Record<string, string> = {
   'idle.discard': 'احذف {minutes} دقيقة من الوقت الضائع',
   'idle.later': 'قرر لاحقا',
   'idle.unknownGap': 'بدت الساعة غير منتظمة، لذلك لم يُحتسب وقت خمول. وقتك المتتبع لم يتغير.',
-  'idle.maxFocus': 'كشف الخمول متوقف أثناء جلسة التركيز الأقصى.',
+  'idle.maxFocus': 'يُوقف كشف الخمول أثناء الجلسة المقفلة.',
   'update.fail.verification':
     'لم يجتز التحديث فحص الأمان، لذلك لم يُثبَّت. نسختك الحالية سليمة. حاول مرة أخرى.',
   'update.fail.downgrade': 'هذه الحزمة أقدم من النسخة التي لديك، لذلك لم تُثبَّت.',
@@ -38,6 +38,7 @@ export const ar: Record<string, string> = {
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions':
     '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
+  'exam.profiles.questionsRange': '{min}-{max} سؤال',
   'exam.profiles.minutes':
     '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'exam.profiles.sections':

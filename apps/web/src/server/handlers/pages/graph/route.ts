@@ -2,7 +2,8 @@ import { storedLinkGraphWithFacts } from '@learning-hub/db/repos/page-graph'
 import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { pageAction, pageScope, readableForCaller } from '../route'
+import { readablePageIds } from '@learning-hub/db/repos/page-access'
+import { pageAction, pageScope } from '../route'
 
 /**
  * GET /api/pages/graph?workspaceId=  every live page as a node, resolved links as collapsed edges.
@@ -14,11 +15,11 @@ export const GET = withRoute(async (req: Request) => {
   return pageAction(() => {
     const workspaceId = pageScope(req, 'content.read')
     // Only the pages this caller may open are nodes, and only links between them are edges.
-    const readable = readableForCaller(
-      req,
+    const readable = readablePageIds({
       workspaceId,
-      listStoredPages(workspaceId).map((p) => p.id),
-    )
+      pageIds: listStoredPages(workspaceId).map((p) => p.id),
+      principalId: requirePrincipal(req, { allowMember: true }).actorId,
+    })
     return Response.json(storedLinkGraphWithFacts(workspaceId, undefined, readable))
   })
 })

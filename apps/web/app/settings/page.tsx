@@ -88,7 +88,11 @@ import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
 import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
-import { settingsSubmitBlock, themeControlBlock } from './settings-submit-guard'
+import {
+  settingsSubmitBlock,
+  themeControlBlock,
+  type SettingsLockState,
+} from './settings-submit-guard'
 import {
   Badge,
   Button,
@@ -114,6 +118,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { FsrsComparison } from '@/components/settings/FsrsComparison'
 import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
@@ -128,7 +133,6 @@ import {
 } from '@/components/ui/alert-dialog'
 import { IconTile } from '@/components/ui/icon-tile'
 import { MotionSurface } from '@/motion'
-import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { AmbientSection } from './sections/AmbientSection'
@@ -461,16 +465,23 @@ export default function SettingsPage() {
     queryFn: () => apiGet('/api/focus/max'),
     refetchInterval: 10000,
   })
-  const settingsLocked = Boolean(
-    maxLockQuery.data?.lock?.active && maxLockQuery.data?.lock?.mode === 'max',
-  )
+  // A read that did not answer is not the answer "no session is running". Read as one, it left the
+  // form open during a session, the save came back 423, and the taxonomy has no 423 branch - so the
+  // person was told something unexpected had happened. 'unknown' holds the form instead.
+  const lockState: SettingsLockState =
+    maxLockQuery.status === 'success'
+      ? maxLockQuery.data?.lock?.active && maxLockQuery.data?.lock?.mode === 'max'
+        ? 'locked'
+        : 'open'
+      : 'unknown'
+  const settingsLocked = lockState === 'locked'
   const s = data?.settings
   // The form below starts at defaults and is filled from `s`. Until `s` exists nothing may be
   // written: Save and the theme picker send the whole form.
   const submitBlock = settingsSubmitBlock({
     status: settingsRead.status,
     hasStored: Boolean(s),
-    locked: settingsLocked,
+    lock: lockState,
   })
   const [provider, setProvider] = useState<AIProvider>('none')
   const [model, setModel] = useState('')
@@ -614,7 +625,7 @@ export default function SettingsPage() {
         setFsrsMessage({
           ok: false,
           text: t('settings.fsrs.msg.need', {
-            min: res.optimization.minRequired,
+            min: res.optimization.minRequired ?? 0,
             current: res.optimization.sampleCount,
           }),
         })
@@ -761,6 +772,17 @@ export default function SettingsPage() {
       {submitBlock === 'loading' && (
         <Callout tone="neutral" title={t('settings.read.loading.title')}>
           {t('settings.read.loading.body')}
+        </Callout>
+      )}
+      {/* The lock read answered nothing, so the page cannot say whether a session holds the
+          settings. It says that and offers the read again, instead of drawing an open form the
+          server would refuse at submit. */}
+      {submitBlock === 'lock-unknown' && maxLockQuery.isError && (
+        <Callout tone="danger" title={t('settings.lock.unknown.title')}>
+          <p>{t('settings.lock.unknown.body')}</p>
+          <Button onClick={() => void maxLockQuery.refetch()}>
+            {t('settings.read.failed.retry')}
+          </Button>
         </Callout>
       )}
 
@@ -1176,38 +1198,7 @@ export default function SettingsPage() {
             {t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}
           </p>
 
-          {fsrsQuery.data?.active && fsrsQuery.data.baseline && (
-            <KeyMetricRow
-              columns={4}
-              metrics={[
-                {
-                  label: t('settings.fsrs.metric.spacedTransitions'),
-                  value: String(fsrsQuery.data.active.sampleCount),
-                },
-                {
-                  label: t('settings.fsrs.metric.defaultLogLoss'),
-                  value:
-                    fsrsQuery.data.baseline.logLoss !== null
-                      ? fsrsQuery.data.baseline.logLoss.toFixed(4)
-                      : '—',
-                },
-                {
-                  label: t('settings.fsrs.metric.activeLogLoss'),
-                  value:
-                    fsrsQuery.data.active.logLoss !== null
-                      ? fsrsQuery.data.active.logLoss.toFixed(4)
-                      : '—',
-                },
-                {
-                  label: t('settings.fsrs.metric.calibrationRmse'),
-                  value:
-                    fsrsQuery.data.active.rmse !== null
-                      ? `${formatAppPercent(fsrsQuery.data.active.rmse, { fractionDigits: 2 })}`
-                      : '—',
-                },
-              ]}
-            />
-          )}
+          <FsrsComparison query={fsrsQuery} />
 
           <TextArea
             className="[&_textarea]:min-h-16 [&_textarea]:font-mono [&_textarea]:text-xs"
@@ -1847,7 +1838,7 @@ const ANKI_MODE_KEY = 'lh-anki-mode'
 const ANKI_MODES = ['live_loopback', 'apkg_export', 'mirror_readonly'] as const
 type AnkiSyncMode = (typeof ANKI_MODES)[number]
 
-function OnlineIdentitySection() {
+export function OnlineIdentitySection() {
   const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
@@ -1871,6 +1862,16 @@ function OnlineIdentitySection() {
         server: string
       }>('/api/online/identity'),
   })
+
+  /**
+   * A read that has not answered is not an identity.
+   *
+   * The form's state starts at defaults: offline, an empty alias, both preferences on. Drawing
+   * the form anyway and letting Update send it writes those defaults over whatever is stored —
+   * a failed read that loses the reader's identity instead of only misleading them. So the
+   * failure takes the form's place: no fields, no Update button, and the read offered again.
+   */
+  const identityFailed = identityQuery.isError
 
   const [mode, setMode] = useState<IdentityMode>('offline')
   const [alias, setAlias] = useState('')
@@ -1924,77 +1925,89 @@ function OnlineIdentitySection() {
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <IconTile icon={Globe} size="sm" />
           <span className="min-w-0 grow break-words">{t('settings.online.heading')}</span>
-          <Badge
-            tone={mode === 'device_key' ? 'success' : mode === 'offline' ? 'neutral' : 'accent'}
-          >
-            {mode === 'device_key'
-              ? t('settings.online.badge.deviceKey')
-              : mode === 'offline'
-                ? t('settings.online.badge.offline')
-                : t('settings.online.badge.magicLink')}
-          </Badge>
+          {identityFailed ? null : (
+            <Badge
+              tone={mode === 'device_key' ? 'success' : mode === 'offline' ? 'neutral' : 'accent'}
+            >
+              {mode === 'device_key'
+                ? t('settings.online.badge.deviceKey')
+                : mode === 'offline'
+                  ? t('settings.online.badge.offline')
+                  : t('settings.online.badge.magicLink')}
+            </Badge>
+          )}
         </span>
       </AccordionTrigger>
       <AccordionContent>
-        <div className="space-y-4 pt-3">
-          <p className="text-xs text-faint">{t('settings.online.intro', { percent: 100 })}</p>
-
-          <div className="space-y-3 pt-2">
-            {/* Choose-one via ChipPicker (audit C6) — hints carry the mode copy. */}
-            <ChipPicker<IdentityMode>
-              label={t('settings.online.mode.label')}
-              value={mode}
-              onChange={setMode}
-              items={IDENTITY_MODES.map((opt) => ({
-                value: opt.id,
-                label: t(opt.titleKey),
-                hint: t(opt.descKey),
-              }))}
+        {identityFailed ? (
+          <div className="pt-3">
+            <LocalizedLoadFailure
+              error={identityQuery.error}
+              what={t('failure.what.onlineIdentity')}
+              onRetry={() => void identityQuery.refetch()}
             />
+          </div>
+        ) : (
+          <div className="space-y-4 pt-3">
+            <p className="text-xs text-faint">{t('settings.online.intro', { percent: 100 })}</p>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <TextField
-                label={t('settings.online.alias.label')}
-                type="text"
-                value={alias}
-                onChange={(e) => setAlias(e.target.value)}
-                placeholder={t('settings.online.alias.placeholder')}
-                maxLength={40}
+            <div className="space-y-3 pt-2">
+              {/* Choose-one via ChipPicker (audit C6) — hints carry the mode copy. */}
+              <ChipPicker<IdentityMode>
+                label={t('settings.online.mode.label')}
+                value={mode}
+                onChange={setMode}
+                items={IDENTITY_MODES.map((opt) => ({
+                  value: opt.id,
+                  label: t(opt.titleKey),
+                  hint: t(opt.descKey),
+                }))}
               />
-              <TextField
-                label={t('settings.online.server.label')}
-                type="url"
-                className="[&_input]:font-mono [&_input]:text-xs"
-                value={serverUrl}
-                onChange={(e) => setServerUrl(e.target.value)}
-                placeholder="https://learning-hub-engagement.workers.dev"
-              />
-            </div>
 
-            <div className="space-y-2 pt-1">
-              <Toggle
-                checked={showLeaderboard}
-                onChange={setShowLeaderboard}
-                label={t('settings.online.leaderboard')}
-              />
-              <Toggle
-                checked={allowBuddies}
-                onChange={setAllowBuddies}
-                label={t('settings.online.buddies')}
-              />
-            </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextField
+                  label={t('settings.online.alias.label')}
+                  type="text"
+                  value={alias}
+                  onChange={(e) => setAlias(e.target.value)}
+                  placeholder={t('settings.online.alias.placeholder')}
+                  maxLength={40}
+                />
+                <TextField
+                  label={t('settings.online.server.label')}
+                  type="url"
+                  className="[&_input]:font-mono [&_input]:text-xs"
+                  value={serverUrl}
+                  onChange={(e) => setServerUrl(e.target.value)}
+                  placeholder="https://learning-hub-engagement.workers.dev"
+                />
+              </div>
 
-            <div className="pt-2 flex items-center gap-3">
-              <Button
-                variant="ghost"
-                loading={saveMutation.isPending}
-                onClick={() => saveMutation.mutate()}
-              >
-                {t('settings.online.update')}
-              </Button>
+              <div className="space-y-2 pt-1">
+                <Toggle
+                  checked={showLeaderboard}
+                  onChange={setShowLeaderboard}
+                  label={t('settings.online.leaderboard')}
+                />
+                <Toggle
+                  checked={allowBuddies}
+                  onChange={setAllowBuddies}
+                  label={t('settings.online.buddies')}
+                />
+              </div>
+
+              <div className="pt-2 flex items-center gap-3">
+                <Button
+                  variant="ghost"
+                  loading={saveMutation.isPending}
+                  onClick={() => saveMutation.mutate()}
+                >
+                  {t('settings.online.update')}
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </AccordionContent>
     </AccordionItem>
   )

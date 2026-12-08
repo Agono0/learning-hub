@@ -119,7 +119,7 @@ export function UpdateReadyBanner({
     <div
       role="status"
       aria-live="polite"
-      className="rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-700 shadow-xs dark:border-(--hub-border) dark:bg-(--hub-panel) dark:text-neutral-200"
+      className="rounded-xl border border-neutral-200 bg-(--glass-bg) p-3 text-sm text-neutral-700 shadow-xs dark:border-(--hub-border) dark:text-neutral-200"
     >
       <p className="font-medium text-neutral-900 dark:text-neutral-100">{t(decision.bannerKey)}</p>
       {announcement ? <p className="sr-only">{t(announcement)}</p> : null}

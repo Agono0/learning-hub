@@ -66,6 +66,22 @@ export interface FailureFact {
   rule: string
 }
 
+/**
+ * The three answers a reader meets before naming a device, resolved by whoever renders them.
+ *
+ * This file stays pure: it decides, and the panel that paints the answer supplies the words in the
+ * reader's language. A caller without them gets the English sentences that used to be the only copy
+ * here, which is what the tests below assert.
+ */
+export interface VersionSupportCopy {
+  /** No platform has been chosen yet. */
+  noPlatform: string
+  /** A platform is chosen and its version is not. Takes the platform, and names it as it is read. */
+  noVersion: (platform: FailurePlatform) => string
+  /** A platform and a version are set, and the version was not reported. */
+  unreported: string
+}
+
 /** The platforms the version question can be asked about. */
 export type FailurePlatform = 'android' | 'ios' | 'macos' | 'windows' | 'browser'
 
@@ -161,24 +177,30 @@ const PLATFORM_LABEL: Record<FailurePlatform, string> = {
 }
 
 /** The decisions that depend on the case in front of us. */
-export function failureFacts(input: FailureCase): FailureFact[] {
+export function failureFacts(input: FailureCase, copy?: VersionSupportCopy): FailureFact[] {
   const platform = input.platform
   const floor = versionFloor(platform, input.version)
   const verdict =
     platform === null || floor === null || input.version === null
       ? null
       : versionSupport(input.version, floor, input.endsSoonDate ?? 'its published end date')
+  // The three answers a reader meets before naming a device come from the caller's copy when it has
+  // any: they were the last sentences here composed in code, so an Arabic reader met them in
+  // English. The rest of the panel's copy follows in its own change.
   const support =
     platform === null
-      ? 'No platform set, so no support claim is made. Reading and export keep working.'
+      ? (copy?.noPlatform ??
+        'No platform set, so no support claim is made. Reading and export keep working.')
       : verdict === null
-        ? `No version set for ${PLATFORM_NAME[platform]}, so no support claim is made. Reading and export keep working.`
+        ? (copy?.noVersion(platform) ??
+          `No version set for ${PLATFORM_NAME[platform]}, so no support claim is made. Reading and export keep working.`)
         : verdict.kind === 'supported'
           ? `Supported. The floor is ${PLATFORM_LABEL[platform]} ${floor}.`
           : verdict.kind === 'warn-ends-soon'
             ? `One step behind: warned, with support ending ${verdict.endDate}. Reading and export keep working.`
             : verdict.kind === 'unknown'
-              ? 'No version reported, so no support claim is made. Reading and export keep working.'
+              ? (copy?.unreported ??
+                'No version reported, so no support claim is made. Reading and export keep working.')
               : `Below the floor of ${floor}: this is the final version for this platform, and reading and export still work.`
   const launchCrashes = input.launchCrashesLastMinute
   const crashLoop = crashLoopDetected(input.crashesLastFiveMinutes)
@@ -374,8 +396,8 @@ export function standingFailureRules(): FailureFact[] {
 }
 
 /** Every line, in one text block, for a support report the person copies themselves. */
-export function failureSummary(input: FailureCase): string {
-  const facts = [...failureFacts(input), ...standingFailureRules()]
+export function failureSummary(input: FailureCase, copy?: VersionSupportCopy): string {
+  const facts = [...failureFacts(input, copy), ...standingFailureRules()]
   return [
     'What the platform layer decides when something fails',
     ...facts.map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),

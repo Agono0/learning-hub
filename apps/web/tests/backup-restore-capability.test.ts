@@ -1,11 +1,12 @@
 /**
- * The backup route asks for `backup.restore` on the write and `backup.read` on the read.
+ * The export and the restore are the owner's session and nothing else.
  *
- * No scope in `packages/core/src/publicapi/scopes.ts` maps to either capability: a restore rewrites
- * the database and a backup carries it out, so both are a person's action, not a standing
- * credential's. The only test that mounted this handler asserted the anonymous 401 and that the
- * owner is not refused (`tests/guard-tier1-principal.test.ts`), which cannot tell a route that asks
- * for `backup.restore` from one that lost the line.
+ * A restore rewrites the database and a backup carries it out, so both are a person's action and not
+ * a standing credential's. The route used to ask for `backup.read` and `backup.restore`, capabilities
+ * no scope in `packages/core/src/publicapi/scopes.ts` maps to, so a key was refused only because
+ * that mapping is absent: add one and every key carrying it could download the whole database or
+ * restore over it, with no code change here and nothing to fail. The refusal is explicit now, and the
+ * key below carries every scope the app knows, which is the case a mapping would have opened.
  *
  * The key is minted for real and sent as a bearer, so the refusal below is the route refusing a
  * credential the database holds, not a stub refusing itself. It used to be a stubbed
@@ -18,6 +19,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { allScopes } from '@learning-hub/core/publicapi'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
@@ -42,23 +44,23 @@ beforeAll(async () => {
   const db = await import('@learning-hub/db')
   db.initDb({ path: process.env.LEARNING_HUB_DB })
   owner = await makeTestOwner({ origin: ORIGIN })
-  key = mintRestrictedKey(owner, { label: 'backup gate' })
+  key = mintRestrictedKey(owner, { scopes: allScopes(), label: 'backup gate' })
   route = await import('@/server/handlers/backup/route')
 })
 
 const ctx = { params: Promise.resolve({}) }
 
-describe('a key, which no scope gives a backup capability', () => {
+describe('a key holding every scope', () => {
   it('cannot run a restore', async () => {
     const res = await route.POST(keyed('/api/backup?mode=replace', 'POST', {}), ctx)
     expect(res.status).toBe(403)
-    expect(await res.json()).toMatchObject({ code: 'capability_missing' })
+    expect(await res.json()).toMatchObject({ code: 'session_required' })
   })
 
   it('cannot download the backup', async () => {
     const res = await route.GET(keyed('/api/backup'), ctx)
     expect(res.status).toBe(403)
-    expect(await res.json()).toMatchObject({ code: 'capability_missing' })
+    expect(await res.json()).toMatchObject({ code: 'session_required' })
   })
 })
 

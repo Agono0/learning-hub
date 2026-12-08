@@ -15,8 +15,10 @@ import {
   setSubmissionStatus,
 } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, getOwnedForm, notFound } from '../../../guard'
+import { formInScope, formInScopeWithActor, notFound } from '../../../guard'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
 
 const patchSchema = z.object({
   status: z.enum(['new', 'read', 'archived']),
@@ -30,10 +32,9 @@ const rowIdParam = (req: Request) => {
 export const GET = withRoute(async (req: Request) => {
   // Rule 2: the check is the ordinary one, run now, not a permission carried
   // in the link. A signed-out visitor never reaches the response.
-  const principal = requirePrincipal(req, { capability: 'content.read' })
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
-  const row = getSubmission(id, rowIdParam(req))
+  const form = formInScope(req, 'content.read')
+  if (!form) return notFound()
+  const row = getSubmission(form.id, rowIdParam(req))
   // Rule 4: a deleted response is gone, so this is the plain not-found and
   // never a marker that something used to be here.
   if (!row) return notFound()
@@ -46,18 +47,50 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.edit' })
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
+  const scoped = formInScopeWithActor(req, 'content.edit')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
+  const rowId = rowIdParam(req)
+  // The response is named by the path, and the repo takes its id alone, so the row is proved to be
+  // a response of the form the request named before anything is written.
+  const submission = getSubmission(form.id, rowId)
+  if (!submission) return notFound()
   const { status } = await readJson(req, patchSchema)
-  setSubmissionStatus([rowIdParam(req)], status)
+  withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    setSubmissionStatus([rowId], status, db)
+    appendAuditEvent(db, {
+      workspaceId: form.workspaceId,
+      actor,
+      action: 'form.response.status_changed',
+      target: rowId,
+      targetTitle: form.title,
+      oldValue: { status: submission.status },
+      newValue: { status },
+    })
+  })
   return Response.json({ status })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.delete' })
-  const { id } = formParams(req)
-  if (!getOwnedForm(principal, id)) return notFound()
-  deleteSubmission(rowIdParam(req))
+  const scoped = formInScopeWithActor(req, 'content.delete')
+  if (!scoped) return notFound()
+  const { form, actor } = scoped
+  const rowId = rowIdParam(req)
+  const submission = getSubmission(form.id, rowId)
+  if (!submission) return notFound()
+  withTransaction((tx) => {
+    const db = tx as unknown as LearningHubDB
+    deleteSubmission(rowId, db)
+    appendAuditEvent(db, {
+      workspaceId: form.workspaceId,
+      actor,
+      action: 'form.response.deleted',
+      target: rowId,
+      targetTitle: form.title,
+      oldValue: { status: submission.status },
+      newValue: null,
+    })
+  })
   return Response.json({ deleted: true })
 })

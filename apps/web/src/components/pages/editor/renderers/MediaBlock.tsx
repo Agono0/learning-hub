@@ -27,7 +27,7 @@ import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
 
-export const IMAGE_HOSTS_STORAGE_KEY = 'lh.editor.image-hosts'
+const IMAGE_HOSTS_STORAGE_KEY = 'lh.editor.image-hosts'
 
 function readHosts(): string[] {
   try {

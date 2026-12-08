@@ -20,6 +20,7 @@ import { focusMintRefusals, focusSessions } from '@learning-hub/db/schema/08-add
 import { makeTestMember, type TestMember } from './helpers/member-session'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-focus-mint-')), 'f.db')
 const SECRET = 'test-focus-ledger-secret'
@@ -106,7 +107,7 @@ describe('the mint derives the quantity from the session row', () => {
   it('pays for the recorded block, not for the numbers the client sends', async () => {
     const id = await startBlock(25)
     closeBlock(id, 25)
-    const before = M.db.getCoinBalance()
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
     const res = await mint({
       sessionId: String(id),
       // The old contract, and every number in it contradicts the row: a 600 minute plan and ten hours
@@ -125,11 +126,11 @@ describe('the mint derives the quantity from the session row', () => {
 
   it('refuses a block that never ended, instead of paying the plan or paying zero', async () => {
     const id = await startBlock(25)
-    const before = M.db.getCoinBalance()
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
     const res = await mint({ sessionId: String(id) })
     expect(res.status).toBe(409)
     expect(res.body.coinsAwarded).toBe(0)
-    expect(M.db.getCoinBalance()).toBe(before)
+    expect(M.db.getCoinBalance(LOCAL_LEARNER)).toBe(before)
     expect(refusals().some((r) => r.sessionId === String(id) && r.reason.includes('has not ended'))).toBe(true)
   })
 
@@ -149,12 +150,12 @@ describe('the mint derives the quantity from the session row', () => {
   })
 
   it('refuses a mint that names no session, so a block cannot be paid anonymously', async () => {
-    const before = M.db.getCoinBalance()
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
     const res = await M.mint.POST(
       owner.request('/api/world/verify/focus', { method: 'POST', json: {} }),
     )
     expect(res.status).toBe(400)
-    expect(M.db.getCoinBalance()).toBe(before)
+    expect(M.db.getCoinBalance(LOCAL_LEARNER)).toBe(before)
   })
 
   it('pays a session once, and reports already credited on a replay', async () => {
@@ -172,13 +173,13 @@ describe('the mint derives the quantity from the session row', () => {
   it('refuses and records when there is no signing key, rather than falling back', async () => {
     const id = await startBlock(25)
     closeBlock(id, 25)
-    const before = M.db.getCoinBalance()
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
     delete process.env.FOCUS_LEDGER_SECRET
     try {
       const res = await mint({ sessionId: String(id) })
       expect(res.status).toBe(503)
       expect(res.body.coinsAwarded).toBe(0)
-      expect(M.db.getCoinBalance()).toBe(before)
+      expect(M.db.getCoinBalance(LOCAL_LEARNER)).toBe(before)
       expect(refusals().some((r) => r.sessionId === String(id) && r.reason.includes('no signing key'))).toBe(true)
     } finally {
       process.env.FOCUS_LEDGER_SECRET = SECRET
@@ -187,7 +188,12 @@ describe('the mint derives the quantity from the session row', () => {
 
   it('still verifies a ledger that was written before links existed', async () => {
     // A bare-hash row, exactly what every install has from before this change.
-    M.db.recordCoinTransaction({ amount: 5, reason: 'welcome_bonus', referenceId: 'legacy-bare-hash' })
+    M.db.recordCoinTransaction({
+      userId: LOCAL_LEARNER,
+      amount: 5,
+      reason: 'welcome_bonus',
+      referenceId: 'legacy-bare-hash',
+    })
     const res = await M.ledger.GET(owner.request('/api/world/ledger'))
     expect(res.status).toBe(200)
     const body = (await res.json()) as { chainValid: boolean; transactions: { signature: string }[] }

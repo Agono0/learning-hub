@@ -16,7 +16,7 @@ import { inspectBackup } from '@learning-hub/db/backup'
 import { getSyncConfig } from '@learning-hub/db/sync'
 import { mergeBackupLogged } from '@learning-hub/db/sync-report'
 import { ApiError, markRouteHandler, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { readBoundedJson } from './bounded-json'
 import { exportableBackup } from './export-filter'
 import { restoreKeepingAuth } from './keep-auth'
@@ -25,8 +25,19 @@ import { SafetyRefusal, takeSafety } from './safety-store'
 /** Restore body cap — a full backup envelope for this app stays well below this. */
 const MAX_BACKUP_BODY_BYTES = 64 * 1024 * 1024
 
+/**
+ * Stable refusals a restore answers with, so the page can say them in the person's language instead
+ * of rendering the English message (#6445). Same shape as `pages/route.ts` (`not_found`),
+ * `api-keys/_session.ts` (`session_required`) and `widget-presets` (`invalid` / `limit`): the code
+ * rides next to `error` and never replaces it.
+ */
+export const BACKUP_PASSPHRASE_REQUIRED = 'backup_passphrase_required'
+export const BACKUP_DECRYPT_FAILED = 'backup_decrypt_failed'
+
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'backup.read' })
+  requireSessionOnly(req, {
+    message: 'A key cannot export or restore the database. Use a signed-in session.',
+  })
   const backup = exportableBackup()
   return new Response(JSON.stringify(backup), {
     headers: {
@@ -44,7 +55,9 @@ export const GET = withRoute(async (req: Request) => {
  */
 export function createBackupPost(maxBytes: number) {
   const handler = withRoute(async (req: Request) => {
-    requirePrincipal(req, { capability: 'backup.restore' })
+    requireSessionOnly(req, {
+      message: 'A key cannot export or restore the database. Use a signed-in session.',
+    })
     const contentLength = Number(req.headers.get('content-length') ?? 0)
     if (contentLength > maxBytes) {
       throw new ApiError(413, 'backup payload exceeds the 64MB limit')
@@ -69,13 +82,25 @@ export function createBackupPost(maxBytes: number) {
     if (isEncryptedSyncEnvelope(payload)) {
       const pass = bodyPassphrase || getSyncConfig({ maskSecrets: false }).passphrase
       if (!pass) {
-        throw new ApiError(400, 'Backup file is encrypted — enter its passphrase to restore')
+        throw new ApiError(
+          400,
+          'Backup file is encrypted — enter its passphrase to restore',
+          undefined,
+          BACKUP_PASSPHRASE_REQUIRED,
+        )
       }
       try {
         const decryptedJson = await decryptSyncPayload(payload, pass)
         payload = JSON.parse(decryptedJson)
-      } catch (err) {
-        throw new ApiError(400, err instanceof Error ? err.message : 'Decryption failed')
+      } catch {
+        // The crypto layer's own sentence is deliberately not forwarded: it belongs to that layer,
+        // it can vary by runtime, and the page must switch on the code below rather than render it.
+        throw new ApiError(
+          400,
+          'The backup could not be decrypted',
+          undefined,
+          BACKUP_DECRYPT_FAILED,
+        )
       }
     }
 

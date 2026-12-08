@@ -12,32 +12,140 @@
  * digits, and animate across a clock jump. `clockJumped` tells the screen when
  * to redraw without a transition.
  */
-import { z } from 'zod'
 
-export const clockSettingsSchema = z.object({
-  hourFormat: z.enum(['h12', 'h24']).default('h24'),
-  dateStyle: z.enum(['none', 'short', 'long']).default('short'),
+export type ClockHourFormat = 'h12' | 'h24'
+export type ClockDateStyle = 'none' | 'short' | 'long'
+export type ClockCalendar =
+  | 'gregory'
+  | 'islamic-umalqura'
+  | 'islamic-civil'
+  | 'buddhist'
+  | 'hebrew'
+  | 'japanese'
+  | 'persian'
+export type ClockNumerals = 'locale' | 'latn' | 'arab'
+
+/** The clock settings, with every field resolved: the defaults are already applied. */
+export interface ClockSettings {
+  hourFormat: ClockHourFormat
+  dateStyle: ClockDateStyle
   /** Off by default (rule 3). */
-  seconds: z.boolean().default(false),
+  seconds: boolean
   /** Show the time zone name; off by default (rule 4). */
-  zoneLabel: z.boolean().default(false),
+  zoneLabel: boolean
   /** The user's calendar wins over the locale default (rule 7). */
-  calendar: z
-    .enum([
-      'gregory',
-      'islamic-umalqura',
-      'islamic-civil',
-      'buddhist',
-      'hebrew',
-      'japanese',
-      'persian',
-    ])
-    .default('gregory'),
+  calendar: ClockCalendar
   /** `locale` follows the user's number setting; the others force it. */
-  numerals: z.enum(['locale', 'latn', 'arab']).default('locale'),
-})
+  numerals: ClockNumerals
+}
 
-export type ClockSettings = z.infer<typeof clockSettingsSchema>
+/** One validation problem: the field it belongs to, and what is wrong with it. */
+export interface ClockSettingsIssue {
+  path: (string | number)[]
+  message: string
+}
+
+export type ClockSettingsParse =
+  | { success: true; data: ClockSettings }
+  | { success: false; error: { issues: ClockSettingsIssue[] } }
+
+const HOUR_FORMATS = ['h12', 'h24'] as const
+const DATE_STYLES = ['none', 'short', 'long'] as const
+const CALENDARS = [
+  'gregory',
+  'islamic-umalqura',
+  'islamic-civil',
+  'buddhist',
+  'hebrew',
+  'japanese',
+  'persian',
+] as const
+const NUMERALS = ['locale', 'latn', 'arab'] as const
+
+function isPlainObject(raw: unknown): raw is Record<string, unknown> {
+  return typeof raw === 'object' && raw !== null && !Array.isArray(raw)
+}
+
+function receivedType(raw: unknown): string {
+  if (raw === null) return 'null'
+  if (Array.isArray(raw)) return 'array'
+  return typeof raw
+}
+
+/**
+ * One enum field with a default: absent or `undefined` takes the default, anything else
+ * that is not one of the allowed values records an issue and contributes nothing.
+ */
+function enumField<T extends string>(
+  raw: Record<string, unknown>,
+  key: string,
+  allowed: readonly T[],
+  fallback: T,
+  issues: ClockSettingsIssue[],
+): T {
+  const value = raw[key]
+  if (value === undefined) return fallback
+  if (typeof value === 'string' && (allowed as readonly string[]).includes(value)) return value as T
+  const expected = allowed.map((v) => `"${v}"`).join('|')
+  issues.push({ path: [key], message: `Invalid option: expected one of ${expected}` })
+  return fallback
+}
+
+/** One boolean field with a default: absent or `undefined` takes the default. */
+function booleanField(
+  raw: Record<string, unknown>,
+  key: string,
+  fallback: boolean,
+  issues: ClockSettingsIssue[],
+): boolean {
+  const value = raw[key]
+  if (value === undefined) return fallback
+  if (typeof value === 'boolean') return value
+  issues.push({
+    path: [key],
+    message: `Invalid input: expected boolean, received ${receivedType(value)}`,
+  })
+  return fallback
+}
+
+/**
+ * The clock settings, validated without a schema library. Unknown keys are dropped, as the
+ * schema dropped them, and every field has a default, so `parse({})` answers the shipped
+ * defaults. Exposes `safeParse` and `parse` because that is the shape callers already use.
+ */
+export const clockSettingsSchema = {
+  safeParse(raw: unknown): ClockSettingsParse {
+    if (!isPlainObject(raw)) {
+      return {
+        success: false,
+        error: {
+          issues: [
+            { path: [], message: `Invalid input: expected object, received ${receivedType(raw)}` },
+          ],
+        },
+      }
+    }
+    const issues: ClockSettingsIssue[] = []
+    const data: ClockSettings = {
+      hourFormat: enumField(raw, 'hourFormat', HOUR_FORMATS, 'h24', issues),
+      dateStyle: enumField(raw, 'dateStyle', DATE_STYLES, 'short', issues),
+      seconds: booleanField(raw, 'seconds', false, issues),
+      zoneLabel: booleanField(raw, 'zoneLabel', false, issues),
+      calendar: enumField(raw, 'calendar', CALENDARS, 'gregory', issues),
+      numerals: enumField(raw, 'numerals', NUMERALS, 'locale', issues),
+    }
+    if (issues.length > 0) return { success: false, error: { issues } }
+    return { success: true, data }
+  },
+
+  /** The settings, or a thrown error carrying the issues when the input is not valid. */
+  parse(raw: unknown): ClockSettings {
+    const parsed = clockSettingsSchema.safeParse(raw)
+    if (parsed.success) return parsed.data
+    const error = new Error(`Invalid clock settings: ${JSON.stringify(parsed.error.issues)}`)
+    throw Object.assign(error, { issues: parsed.error.issues })
+  },
+}
 
 /** Viewport-scaled size, floored and capped (rule 5). */
 export const CLOCK_SIZE = { minPx: 40, maxPx: 240, viewportRatio: 0.12 } as const

@@ -99,7 +99,7 @@ function WorkRow({
   const due =
     assignment.dueAt === null || assignment.zone === null
       ? t.t('l9.work.noDue')
-      : t.t('l9.work.due', { date: formatDate(new Date(assignment.dueAt), locale ?? 'en') })
+      : t.t('l9.work.due', { date: formatDate(new Date(assignment.dueAt), t.locale) })
   return (
     <li className="space-y-2 border-b border-neutral-200 py-3 last:border-b-0 dark:border-(--hub-border)">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -116,7 +116,7 @@ function WorkRow({
           onClick={onOpen}
           aria-expanded={open}
         >
-          {t.t(open ? 'l9.work.close' : 'l9.work.open')}
+          {open ? t.t('l9.work.close') : t.t('l9.work.open')}
         </Button>
       </div>
       {open ? (

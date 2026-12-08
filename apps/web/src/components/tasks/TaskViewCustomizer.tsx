@@ -14,6 +14,7 @@ import { SlidersHorizontal } from 'lucide-react'
 import { SelectField, Toggle } from '@/ui'
 import type { TaskViewSettings } from '@/lib/task-view-settings'
 import { useTasksText } from './use-tasks-text'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** The show/hide keys the panel renders (stable order for the rows). */
 const SHOW_KEYS = [
@@ -43,7 +44,7 @@ export function TaskViewCustomizer({
   }
 
   return (
-    <div className="panel space-y-3">
+    <GlassPanel radius={18} className="space-y-3 p-4">
       <p className="label flex items-center gap-2">
         <SlidersHorizontal className="h-4 w-4 text-indigo-400" />{' '}
         {t('taskspanels.cust-title', { name: viewName })}
@@ -87,7 +88,7 @@ export function TaskViewCustomizer({
           <option value="due">{t('taskspanels.group-due')}</option>
         </SelectField>
       </div>
-    </div>
+    </GlassPanel>
   )
 }
 

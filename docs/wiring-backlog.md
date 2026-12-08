@@ -367,7 +367,7 @@ Live: `app/focus`, `components/focus/{SessionNotes,CountdownOverlay,SessionStart
 | `core/focus/breaks/movement.ts`       | Movement prompts the user opted into . Off by default, one sentence, a seated alternative, and nothing tracked.                             | yes (1): focus-breaks-movement.test.ts | Copy/claims guard list: its reader is a copy-review test or lint (`scripts/check-copy-literals.mjs` is the nearest gate); wire it there or delete. |
 | `core/focus/breaks/room-breaks.ts`    | Breaks in rooms and on shared displays . A break is per device and is never announced to anyone else.                                       | yes (1): focus-breaks-room.test.ts     | As group note.                                                                                                                                     |
 
-### `focus/end` (7)
+### `focus/end` (8)
 
 | Module                              | What it does                                                                                                                                                              | Tests                                  | Reader                                                                                                                                             |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

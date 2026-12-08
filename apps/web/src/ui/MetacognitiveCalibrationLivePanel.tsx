@@ -26,6 +26,7 @@ import { Badge } from './Feedback'
 import { Button } from './Button'
 import { ProgressBar } from './Progress'
 import { AlertTriangle, Brain, RefreshCw, Target } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type LiveCalibrationState =
   | { kind: 'loading' }
@@ -71,9 +72,10 @@ export function MetacognitiveCalibrationLivePanel({
   state,
   onRefresh,
 }: MetacognitiveCalibrationLivePanelProps) {
+  const t = useAppTranslator().t
   return (
     <section
-      aria-label="Calibration from your review log"
+      aria-label={t('a11.calibration.live.aria')}
       className="rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 p-4 backdrop-blur-md"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

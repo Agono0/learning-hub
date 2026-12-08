@@ -37,7 +37,7 @@ export interface WorkspaceDocumentFacts {
 }
 
 /** The seller block, the buyer block and the billing zone for one workspace. */
-export function workspaceDocumentFacts(workspaceId: string): WorkspaceDocumentFacts {
+function workspaceDocumentFacts(workspaceId: string): WorkspaceDocumentFacts {
   const settings = getWorkspaceSettings(workspaceId)
   const owner = listMembers(workspaceId).find((member) => member.role === 'owner')
   return {
@@ -56,7 +56,7 @@ export function workspaceDocumentFacts(workspaceId: string): WorkspaceDocumentFa
 }
 
 /** One stored row and its lines as the document module reads them. */
-export function documentSourceFor(
+function documentSourceFor(
   row: InvoiceRow,
   lines: readonly InvoiceLineRow[],
   facts: WorkspaceDocumentFacts,

@@ -9,6 +9,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerInit } from './helpers/principal'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-world-refund-test-')), 'refund.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -81,8 +82,8 @@ beforeAll(async () => {
 describe('POST /api/world/market/refund (ECO-509)', () => {
   it('refunds once, reports already applied on the same key, and refuses a second key', async () => {
     const item = cheapestItem()
-    const purchase = M.db.purchaseMarketItem(item.id)
-    const balanceAfterPurchase = M.db.getCoinBalance()
+    const purchase = M.db.purchaseMarketItem(item.id, LOCAL_LEARNER)
+    const balanceAfterPurchase = M.db.getCoinBalance(LOCAL_LEARNER)
 
     const first = await post(
       '/api/world/market/refund',
@@ -114,7 +115,7 @@ describe('POST /api/world/market/refund (ECO-509)', () => {
     )
     expect(other.status).toBe(409)
     expect((other.body as unknown as RefundBody).error).toMatch(/already refunded/)
-    expect(M.db.getCoinBalance()).toBe(firstBody.balance)
+    expect(M.db.getCoinBalance(LOCAL_LEARNER)).toBe(firstBody.balance)
 
     // The purchase row is untouched: append-only, no update, no delete.
     const rows = M.db.getCoinTransactions('default', 200, 0)
@@ -174,7 +175,7 @@ describe('POST /api/world/daily-goal (ECO-302)', () => {
         .run()
     }
 
-    const before = M.db.getCoinBalance()
+    const before = M.db.getCoinBalance(LOCAL_LEARNER)
     const met = await post('/api/world/daily-goal', { dateKey: day }, M.dailyGoal.POST)
     const metBody = met.body as unknown as DailyGoalBody
     expect(metBody.met).toBe(true)

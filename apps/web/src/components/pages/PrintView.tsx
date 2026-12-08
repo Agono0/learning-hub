@@ -21,6 +21,7 @@ import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
+import { PagesWorkspaceGate } from '@/components/pages/PagesWorkspaceGate'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
@@ -108,6 +109,17 @@ export function PrintView() {
       alive = false
     }
   }, [ids, workspaceId, readAgain])
+
+  // With no workspace id both load effects return early, so `loaded` stays empty and this drew
+  // "no page is selected, so there is nothing to print": a confident sentence about the person's
+  // pages made when no workspace had been chosen at all.
+  if (!workspaceId) {
+    return (
+      <div className="mx-auto max-w-3xl p-4 print:max-w-none print:p-0">
+        <PagesWorkspaceGate onChosen={setWorkspaceId} />
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-3xl p-4 print:max-w-none print:p-0">

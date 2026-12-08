@@ -13,7 +13,6 @@
 import { z } from 'zod'
 import { generateTmrEarcon } from '@learning-hub/core/circadian'
 import {
-  cardExists,
   getTmrCuesForSleepReplay,
   mintTmrCuesForRecentReviews,
   recordSleepTmrPlayback,
@@ -22,6 +21,7 @@ import {
 import { recordCircadianAudioSession } from '@learning-hub/db/repos/circadian'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardInWorkspace } from '@/server/deck-scope'
 
 const tmrPostSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('mint_cue'), cardId: z.number().int().positive() }),
@@ -54,12 +54,13 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, tmrPostSchema)
 
   switch (body.action) {
     case 'mint_cue': {
-      if (!cardExists(body.cardId)) throw new ApiError(404, 'card not found')
+      // A cue is minted for a card the caller can reach (#2421).
+      requireCardInWorkspace(body.cardId, principal.workspaceId)
       const cue = upsertTmrCue(body.cardId, generateTmrEarcon(body.cardId))
       return Response.json({ ok: true, cue })
     }

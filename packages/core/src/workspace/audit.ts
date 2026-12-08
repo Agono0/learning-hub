@@ -88,6 +88,31 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'workspace.limit.reached',
   'grant.refused',
   'member.self_demoted',
+  // Forms and vault canvases: the two families whose rows already carry a workspace, so the row
+  // they write can name the workspace the change happened in.
+  'form.updated',
+  'form.deleted',
+  'form.link_rotated',
+  'form.field.added',
+  'form.field.updated',
+  'form.field.deleted',
+  'form.response.status_changed',
+  'form.response.deleted',
+  'canvas.created',
+  'canvas.updated',
+  'canvas.deleted',
+  // A certificate is the learner's record, not a workspace's: the row is keyed to the learner.
+  'certificate.revoked',
+  // The pass mark and the completion rule decide who passed, and both belong to the course rather
+  // than to a workspace: the row is keyed to the course, and carries both values.
+  'course.pass_mark.changed',
+  'course.completion_rule.changed',
+  // An exam attempt is the learner's record: the row is keyed to the learner, not to a course.
+  'exam_attempt.recorded',
+  'exam_attempt.deleted',
+  'exam_attempt.delete_undone',
+  // The retake rules are course policy, like the completion rule: the row is keyed to the course.
+  'course.retake_rules.changed',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]

@@ -6,6 +6,7 @@ import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle
 
 export const palaces = table('palaces', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  workspaceId: text('workspace_id'),
   name: text('name').notNull(),
   description: text('description'),
   layout: text('layout', { mode: 'json' }).$type<{ rooms: { name: string; emoji: string }[] }>(),

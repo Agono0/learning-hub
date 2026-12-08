@@ -65,7 +65,7 @@
 # The rule that follows, and it applies to every cell here: a run killed at its peak is reported as
 # did-not-fit with that peak, never as red, because a box limit is not a code failure.
 #
-# Five outcomes, never three. `completed` (exit 0, the program was checked), `diagnostic-failure`
+# Six outcomes, never three. `completed` (exit 0, the program was checked), `diagnostic-failure`
 # (a semantic diagnostic, TS2xxx and up), `syntax-aborted` (only parse diagnostics, TS1xxx: the
 # program stopped before it checked anything, so its files are unread and it is still a real
 # failure), `config-aborted` (only configuration diagnostics, TS5xxx: the compiler refused an
@@ -75,6 +75,14 @@
 # compiled anything is not evidence about its files either way. They are counted separately on the
 # union line because an aborted program peaks lower than a checked one, so a run that stops at a
 # parse error reads as the cheapest run in the table when it is the emptiest.
+#
+# The sixth is `elsewhere-failure`: a semantic diagnostic, but every one of them names a file the
+# partition did not list. The program is red and it is not this partition's files that made it red,
+# which is the reading a `mine=` partition gets wrong by default - the name says the files are yours,
+# the exit code says the program failed, and nothing in the line says which. The partition line
+# therefore prints `own=` and `other=`: the path in each diagnostic, counted against the list the
+# partition asked for, not the exit code. The exit stays 1, because the program was not checked and a
+# partition that compiled nothing is not a green.
 #
 # The dotfile rule, in one line: a changed-file gate must leave out dotfiles, because the project's
 # own resolved list already does and tsc's include globs never see them. `packages/core/tests/
@@ -206,14 +214,21 @@ maxpeak=0
 partitions=0
 did_not_fit=0
 files_checked=0
-# Outcome per partition, one of four, because three of them used to look alike:
+# Outcome per partition, one of six, because five of them used to look alike:
 #   completed          exit 0, the program was checked
-#   diagnostic-failure exit non-zero with a semantic diagnostic (TS2xxx and up)
+#   diagnostic-failure exit non-zero with a semantic diagnostic (TS2xxx and up) in a file the
+#                      partition listed
+#   elsewhere-failure  exit non-zero with semantic diagnostics, every one of them in a file the
+#                      partition did NOT list: the program is red and this partition's own files are
+#                      not the reason (#6257)
 #   syntax-aborted     exit non-zero with only parse diagnostics (TS1xxx): the program stopped
 #                      before it checked anything, so its files are unread, not clean
+#   config-aborted     exit non-zero with only configuration diagnostics (TS5xxx): the compiler
+#                      refused an option and opened no file
 #   killed             134/135/137: the box, not the code
 completed=0
 diagnostic_failure=0
+elsewhere_failure=0
 syntax_aborted=0
 config_aborted=0
 # One partition: $1 is the name it reports under, $2 the file list it compiles. Called from the
@@ -304,7 +319,6 @@ PY
   peak=$(printf '%s' "$stats" | sed -n 's/.*peakRSS=\([0-9]*\)MB.*/\1/p')
   program=$(grep -cE '\.(ts|tsx)$' "$out" || true)
   rm -rf "$cfgdir"
-  rm -f "$list"
   find "$dir" -maxdepth 2 -name '*.tsbuildinfo' -delete 2>/dev/null
   if [ "$probe" -eq 1 ]; then rm -f "$dir/src/__gate_probe__.ts"; fi
   if [ -n "${peak:-}" ] && [ "$peak" -gt "$maxpeak" ]; then maxpeak="$peak"; fi
@@ -328,17 +342,33 @@ PY
   config=$(grep -cE 'error TS5[0-9][0-9][0-9]' "$out" || true)
   semantic=$((errors - syntax - config))
   [ "$semantic" -lt 0 ] && semantic=0
+  # Whose error is it? A partition's exit code is about the whole program closure: one broken file
+  # anywhere in it turns a `mine=` partition red, and the partition name then reads as the caller's
+  # failure (#6257). The file path in each diagnostic is the one-step answer, so count the
+  # diagnostics that name a file this partition listed against the ones that name anything else.
+  # tsc prints a diagnostic path relative to its working directory, which is the project directory,
+  # and the project's own list is absolute, so a path is resolved before the comparison; a path that
+  # cannot be resolved is kept as printed and counts as someone else's, which is the safe side.
+  own=0; other=0
+  while IFS= read -r dpath; do
+    [ -n "$dpath" ] || continue
+    dabs=$(readlink -f -- "$dpath" 2>/dev/null || true)
+    [ -n "$dabs" ] || dabs="$dpath"
+    if grep -Fxq -- "$dabs" "$list"; then own=$((own + 1)); else other=$((other + 1)); fi
+  done < <(sed -n 's/^\(.*\)([0-9][0-9]*,[0-9][0-9]*): error TS[0-9][0-9]*:.*/\1/p' "$out")
   case "$code" in
     0) outcome=completed ;;
     134|135|137) outcome=killed ;;
     *) if [ "$config" -gt 0 ] && [ "$semantic" -eq 0 ] && [ "$syntax" -eq 0 ]; then outcome=config-aborted
        elif [ "$semantic" -eq 0 ] && [ "$syntax" -gt 0 ]; then outcome=syntax-aborted
+       elif [ "$own" -eq 0 ] && [ "$other" -gt 0 ]; then outcome=elsewhere-failure
        else outcome=diagnostic-failure; fi ;;
   esac
-  echo "partition=$name files=$count program=$program $stats outcome=$outcome$note"
+  echo "partition=$name files=$count program=$program $stats outcome=$outcome own=$own other=$other$note"
   case "$outcome" in
     completed) completed=$((completed + 1)) ;;
     killed) killed=1; did_not_fit=$((did_not_fit + 1)) ;;
+    elsewhere-failure) type_err=1; elsewhere_failure=$((elsewhere_failure + 1)) ;;
     syntax-aborted) type_err=1; syntax_aborted=$((syntax_aborted + 1)) ;;
     config-aborted) config_err=1; config_aborted=$((config_aborted + 1)) ;;
     *) type_err=1; diagnostic_failure=$((diagnostic_failure + 1)) ;;
@@ -357,12 +387,20 @@ PY
         echo "syntax-aborted: $syntax parse error(s) stopped this program before it checked anything ($count file(s) unread; a parse error is a real failure, not a box limit)" ;;
       config-aborted)
         echo "not-checked: the compiler refused its configuration ($config TS5xxx diagnostic(s)) and opened no file, so all $count file(s) here are unread. This is not a verdict on them." ;;
+      elsewhere-failure)
+        echo "not-yours: all $other diagnostic(s) name files outside this partition's $count file(s), so these files compile and something else in the program does not. The run is red because the program was not checked, not because of this partition." ;;
       *)
         echo "error_lines=$(grep -c 'error TS' "$out" || true)" ;;
     esac
     grep -E 'error TS' "$out"
+    if [ "$outcome" = "elsewhere-failure" ]; then
+      # The file to read, as tsc printed it, without the diagnostic repeated a second time.
+      echo "elsewhere (files this partition did not list):"
+      sed -n 's/^\(.*\)([0-9][0-9]*,[0-9][0-9]*): error TS[0-9][0-9]*:.*/\1/p' "$out" | sort -u
+    fi
     tail -5 "$out"
   fi
+  rm -f "$list"
 }
 
 for spec in "${args[@]:1}"; do
@@ -393,7 +431,7 @@ uniquecovered=$(sort -u "$covered" | grep -c . || true)
 missing=$(comm -23 <(printf '%s\n' "$project_files" | sort -u) <(sort -u "$covered"))
 misscount=$(printf '%s\n' "$missing" | grep -c . || true)
 boxram=$(awk '/MemTotal/ {printf "%dMB", $2/1024}' /proc/meminfo)
-echo "union: partitions=$partitions completed=$completed diagnostic_failure=$diagnostic_failure syntax_aborted=$syntax_aborted config_aborted=$config_aborted did_not_fit=$did_not_fit of $partitions files_checked=$files_checked of $total partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
+echo "union: partitions=$partitions completed=$completed diagnostic_failure=$diagnostic_failure elsewhere_failure=$elsewhere_failure syntax_aborted=$syntax_aborted config_aborted=$config_aborted did_not_fit=$did_not_fit of $partitions files_checked=$files_checked of $total partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
 if [ "$did_not_fit" -gt 0 ]; then
   echo "union: $did_not_fit of $partitions partition(s) were killed before they checked anything, so $((total - files_checked)) file(s) were never typechecked. This run proves nothing about those files."
 fi
@@ -402,6 +440,9 @@ if [ "$syntax_aborted" -gt 0 ]; then
 fi
 if [ "$config_aborted" -gt 0 ]; then
   echo "union: $config_aborted partition(s) never compiled anything because the compiler refused its own configuration (TS5xxx), so those files are unread, not clean and not red. Fix the configuration (compiler=$compiler_label single_threaded=$st_label) before reading any verdict from this run."
+fi
+if [ "$elsewhere_failure" -gt 0 ]; then
+  echo "union: $elsewhere_failure partition(s) failed only on files outside themselves, so their own files compile and the diagnostics above name the files that do not. They are counted in type_errors because the program was not checked, so read the path in each diagnostic, not the partition name."
 fi
 [ "$dupcount" -gt 0 ] && { echo "files in two partitions (the union is inflated by these):"; printf '%s\n' "$dupes"; }
 if [ "$misscount" -gt 0 ]; then

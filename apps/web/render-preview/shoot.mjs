@@ -121,6 +121,29 @@ function commonProbe() {
 }
 
 /**
+ * Put a full-page capture in the state a person reaches by scrolling.
+ *
+ * `MotionSurface when="view"` starts at opacity 0 and only runs its entrance once it is 10% inside
+ * the viewport (`useInView`, `once`). A full-page screenshot never scrolls: Playwright captures the
+ * whole document in one pass from the top, so every deferred block below the fold is photographed
+ * before it ever entered view and lands in the picture as an empty gap. The 390px /access shots lost
+ * two panes exactly that way and read as a responsive defect. Scrolling the document through the
+ * viewport first runs those entrances; the wait afterwards is the entrance duration plus its
+ * stagger, so the last block is at rest when the shutter opens.
+ */
+async function revealDeferredSurfaces(page, settleMs) {
+  const viewport = page.viewportSize()?.height ?? 800
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  const step = Math.max(200, Math.round(viewport * 0.8))
+  for (let top = 0; top < height; top += step) {
+    await page.evaluate((y) => window.scrollTo(0, y), top)
+    await page.waitForTimeout(60)
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await page.waitForTimeout(settleMs ?? 700)
+}
+
+/**
  * What the frame's own pixels are, read back from the PNG this shot just wrote.
  *
  * `--hub-bg` is a token, not the frame. It resolves to the palette's hub value on `:root` in both
@@ -361,6 +384,9 @@ async function shootOne(browser, job, preset, state, size, theme) {
   // A state may ask for the viewport rather than the whole page: a fixed bar or a modal backdrop is
   // painted at the viewport in a full-page capture, which puts it somewhere the person never sees it.
   const fullPage = state.fullPage ?? job.fullPage
+  // A whole-page shot has to scroll once first, or every `when="view"` surface below the fold is
+  // photographed before it entered the viewport and comes out blank.
+  if (fullPage) await revealDeferredSurfaces(page, job.settle)
   const png = await page.screenshot({ path: file, fullPage })
   // The frame's own colours, read back from the picture the shot just produced.
   const frame = await sampleFrame(page, png, probe.panelBox ?? null, fullPage)
@@ -627,10 +653,27 @@ export async function main(argv) {
   if (!names.length) usage()
 
   let problems = 0
+  // A preset that cannot run is not a pass. The refusal used to escape `main` as a throw, so a
+  // sweep stopped at the first preset it hit: every preset after it was never shot and never named,
+  // and the output could not be told apart from a shorter sweep that finished. Name it, count it,
+  // keep going with the rest, and let the count decide the exit code (#6801).
+  const couldNotRun = []
   for (const name of names) {
     console.log(`\n== ${name}`)
-    const result = await runPreset(name, overrides)
-    problems += result.problems
+    try {
+      const result = await runPreset(name, overrides)
+      problems += result.problems
+    } catch (error) {
+      console.log(`could not run: ${error instanceof Error ? error.message : String(error)}`)
+      couldNotRun.push(name)
+      problems += 1
+    }
+  }
+  if (couldNotRun.length) {
+    console.log(
+      `\n${couldNotRun.length} preset${couldNotRun.length === 1 ? '' : 's'} could not run: ` +
+        couldNotRun.join(', '),
+    )
   }
   return problems === 0 ? 0 : 1
 }

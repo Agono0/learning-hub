@@ -221,6 +221,45 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     membersWithoutFactor,
   })
 
+  // The refusal is translated here, in the panel's own language (#4229); `reason` stays the sentence
+  // the CLI and the headless server print. The keys are written out one by one on purpose:
+  // scripts/gen-surface-catalogs.mjs reads literal `t('...')` calls in this tree, so a key passed
+  // through `t(reasonKey, ...)` would paint the right words and stay invisible to it, and this
+  // panel's generated subset would not carry the key at all.
+  // Every refusal this panel shows goes through this one function. A site that calls `t('...')`
+  // for a refusal on its own turns this from the mechanism into a convention, and the one that
+  // forgets it shows the server's English again - which is the defect this PR closes (#4229).
+  const refusalText = (
+    reasonKey: string,
+    params: Record<string, string | number> | undefined,
+    reason: string,
+  ): string => {
+    switch (reasonKey) {
+      case 's39.pw.refusal.ownerOnly':
+        return t('s39.pw.refusal.ownerOnly')
+      case 's39.pw.refusal.minLength':
+        return t('s39.pw.refusal.minLength', params ?? {})
+      case 's39.pw.refusal.reuseHorizon':
+        return t('s39.pw.refusal.reuseHorizon', params ?? {})
+      case 'security.policy.refusal.ownerOnly':
+        return t('security.policy.refusal.ownerOnly')
+      case 'security.twoFactor.refusal.ownFactorFirst':
+        return t('security.twoFactor.refusal.ownFactorFirst')
+      case 'security.twoFactor.refusal.graceDays':
+        return t('security.twoFactor.refusal.graceDays', params ?? {})
+      case 'security.ipAllowlist.refusal.invalidCidr':
+        return t('security.ipAllowlist.refusal.invalidCidr')
+      case 'security.ipAllowlist.refusal.labelRequired':
+        return t('security.ipAllowlist.refusal.labelRequired')
+      case 'security.ipAllowlist.refusal.alreadyListed':
+        return t('security.ipAllowlist.refusal.alreadyListed')
+      default:
+        // A refusal added without a case here has no translated words yet: the sentence the server
+        // built is worse than the key, and better than saying nothing.
+        return reason
+    }
+  }
+
   const setTwoFactor = (required: boolean) => {
     if (!required) {
       const off = decideTwoFactorOff({ actorIsOwner: isOwner, actorId })
@@ -242,7 +281,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     })
     if (!decision.ok) {
       setSaved(false)
-      setRefusal(decision.reason)
+      setRefusal(refusalText(decision.reasonKey, decision.params, decision.reason))
       return
     }
     write('security.twoFactor', {
@@ -268,7 +307,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     })
     if (!decision.ok) {
       setSaved(false)
-      setRefusal(decision.reason)
+      setRefusal(refusalText(decision.reasonKey, decision.params, decision.reason))
       return
     }
     write('security.twoFactor', {
@@ -289,7 +328,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     })
     if (!decision.ok) {
       setSaved(false)
-      setRefusal(decision.reason)
+      setRefusal(refusalText(decision.reasonKey, undefined, decision.reason))
       return
     }
     write('security.ipAllowlist', { entries: [...entries, decision.entry] })
@@ -314,26 +353,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     const decision = decidePasswordPolicy({ actorIsOwner: isOwner, actorId, next })
     if (!decision.ok) {
       setSaved(false)
-      // The refusal is translated here, in the panel's own language (#4229); `reason` stays the
-      // sentence the CLI and the headless server print. The keys are written out one by one on
-      // purpose: scripts/gen-surface-catalogs.mjs reads literal `t('...')` calls in this tree, so a
-      // key passed through `t(decision.reasonKey, ...)` would paint the right words and stay
-      // invisible to it, and this panel's generated subset would not carry the key at all.
-      switch (decision.reasonKey) {
-        case 's39.pw.refusal.ownerOnly':
-          setRefusal(t('s39.pw.refusal.ownerOnly'))
-          break
-        case 's39.pw.refusal.minLength':
-          setRefusal(t('s39.pw.refusal.minLength', decision.params ?? {}))
-          break
-        case 's39.pw.refusal.reuseHorizon':
-          setRefusal(t('s39.pw.refusal.reuseHorizon', decision.params ?? {}))
-          break
-        default:
-          // A refusal added without a case here has no translated words yet: the sentence the
-          // server built is worse than the key, and better than saying nothing.
-          setRefusal(decision.reason)
-      }
+      setRefusal(refusalText(decision.reasonKey, decision.params, decision.reason))
       return
     }
     write('security.passwordPolicy', decision.policy)

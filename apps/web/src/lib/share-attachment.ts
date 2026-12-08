@@ -95,7 +95,7 @@ export function captureNotification(
 }
 
 /** The tag for the held-mail notice, so a second held message replaces the first. */
-export const HELD_TAG = 'lh-capture-held'
+const HELD_TAG = 'lh-capture-held'
 
 /**
  * The held-mail notice (CAP-21): the panel's own sentence, which already carries the count and the
@@ -119,7 +119,7 @@ export function heldMailNotification(payload: {
 }
 
 /** The notification-centre channel a capture notice belongs to. */
-export const CAPTURE_CHANNEL = 'capture_waiting'
+const CAPTURE_CHANNEL = 'capture_waiting'
 
 /** What one attempt to show a capture notice did, and what the centre decided about it. */
 export interface CaptureNoticeResult {

@@ -1,15 +1,17 @@
 /**
- * A sitting is reached only from the workspace a request acts in.
+ * What a workspace key may do on the exam surface, and what it may never do.
  *
- * An API key pinned to one workspace cannot read, save, submit or discard a
- * sitting of another, and the key pinned to the sitting's workspace still can.
- * The same holds for a profile, its sittings list and an offline pack.
+ * A key pinned to one workspace reads that workspace's profiles, sittings and scores, and sees
+ * nothing of another's. It never sees answer content - a closed sitting's review, an offline pack -
+ * and never writes a sitting: those ask for a signed-in session, because a review and a pack carry
+ * the paper's answers, and a sitting records an attempt against a person. A person at the keyboard
+ * still does all of it, which the session half of each case below shows.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { makeTestOwner, sessionOwner, type TestOwner } from './helpers/principal'
 import { examCertificates, examDisputes, examQuestionFlags } from '@learning-hub/db/schema'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-ws-')), 'r.db')
@@ -40,10 +42,14 @@ const paper = {
 }
 
 let owner: TestOwner
+/** The owner at the keyboard, in HOME: the caller the session-only routes admit. */
+let learner: TestOwner
 let HOME: string
 let OTHER: string
 let homeKey: string
 let otherKey: string
+/** A key minted with the sitting scope, which still may not sit: the route is session-only. */
+let writeKey: string
 let profileId: number
 let runningId: number
 let submittedId: number
@@ -95,13 +101,32 @@ beforeAll(async () => {
     workspaceId: HOME,
     principalId: owner.actorId,
     label: 'home',
-    scopes: ['deck:read'],
+    scopes: ['exam:read'],
   }).value
   otherKey = db.apiKeysRepo.createApiKey({
     workspaceId: OTHER,
     principalId: owner.actorId,
     label: 'other',
-    scopes: ['deck:read'],
+    scopes: ['exam:read'],
+  }).value
+
+  // A person's session, pinned to HOME, for the routes a key may not reach.
+  const { createVerifiedSession } = await import('@learning-hub/db/repos/owner-auth')
+  learner = sessionOwner(
+    owner.actorId,
+    createVerifiedSession({
+      actorId: owner.actorId,
+      kind: 'browser',
+      deviceLabel: 'exam scope suite',
+      workspaceId: HOME,
+    }).token,
+  )
+
+  writeKey = db.apiKeysRepo.createApiKey({
+    workspaceId: HOME,
+    principalId: owner.actorId,
+    label: 'home-write',
+    scopes: ['exam:write'],
   }).value
 
   const profile = db.examProfilesRepo.createExamProfile(
@@ -131,7 +156,8 @@ beforeAll(async () => {
         startedAt: iso(startedMs),
         endsAt: iso(startedMs + 3_600_000),
         submittedAt: status === 'running' ? null : iso(startedMs + 600_000),
-        score: status === 'running' ? null : ({ fraction: 0.5, passed: false } as never),
+        score:
+          status === 'running' ? null : ({ points: 1, maxPoints: 2, fraction: 0.5 } as never),
         passed: status === 'running' ? null : false,
       })
       .returning()
@@ -177,15 +203,20 @@ describe('a sitting read', () => {
     expect(other.status).toBe(404)
   })
 
-  it('shows its review only in its own workspace', async () => {
-    const home = await ATTEMPTS.GET(
-      keyRequest(homeKey, `/api/exam-attempts?id=${submittedId}&review=1`),
+  it('refuses a key the review, in its own workspace as much as another', async () => {
+    // A review shows the questions beside their answers, so a key never sees it, whichever
+    // workspace the key is pinned to: the same rule that put `study.state` in front of a pack.
+    for (const key of [homeKey, otherKey]) {
+      const refused = await ATTEMPTS.GET(
+        keyRequest(key, `/api/exam-attempts?id=${submittedId}&review=1`),
+      )
+      expect(refused.status).toBe(403)
+      expect(await refused.json()).toMatchObject({ detail: { code: 'session_required' } })
+    }
+    const review = await ATTEMPTS.GET(
+      learner.request(`/api/exam-attempts?id=${submittedId}&review=1`, { method: 'GET' }),
     )
-    expect(home.status).toBe(200)
-    const other = await ATTEMPTS.GET(
-      keyRequest(otherKey, `/api/exam-attempts?id=${submittedId}&review=1`),
-    )
-    expect(other.status).toBe(404)
+    expect(review.status).toBe(200)
   })
 
   it('lists only the sittings of the workspace it acts in', async () => {
@@ -323,19 +354,27 @@ describe('exam dispute and certificate reads', () => {
 })
 
 describe('a sitting written', () => {
-  it('saves answers only from its own workspace', async () => {
+  it('refuses a key the answer write, and saves it from the owner session', async () => {
     const body = { answers: [{ cardId: 1, value: 1, savedAtMs: NOW }] }
+    // A key that holds the sitting scope is still refused: the route is a session's, not a key's.
     const refused = await ATTEMPTS.PATCH(
-      keyRequest(otherKey, `/api/exam-attempts?id=${runningId}`, json(body)),
+      keyRequest(writeKey, `/api/exam-attempts?id=${runningId}`, json(body)),
     )
-    expect(refused.status).toBe(409)
+    expect(refused.status).toBe(403)
+    expect(await refused.json()).toMatchObject({ detail: { code: 'session_required' } })
+    // A key without the scope is refused before that, for the capability it lacks.
+    const unprivileged = await ATTEMPTS.PATCH(
+      keyRequest(homeKey, `/api/exam-attempts?id=${runningId}`, json(body)),
+    )
+    expect(unprivileged.status).toBe(403)
+    expect(await unprivileged.json()).toMatchObject({ code: 'capability_missing' })
     const db = await import('@learning-hub/db')
     expect(db.examProfilesRepo.getExamAttempt(runningId, { workspaceId: HOME })?.answers).toEqual(
       [],
     )
 
     const saved = await ATTEMPTS.PATCH(
-      keyRequest(homeKey, `/api/exam-attempts?id=${runningId}`, json(body)),
+      learner.request(`/api/exam-attempts?id=${runningId}`, { method: 'PATCH', json: body }),
     )
     expect(saved.status).toBe(200)
     expect(
@@ -343,19 +382,20 @@ describe('a sitting written', () => {
     ).toHaveLength(1)
   })
 
-  it('submits only from its own workspace', async () => {
+  it('refuses a key the submit, and submits from the owner session', async () => {
     const body = { answers: [{ cardId: 1, value: 1, savedAtMs: NOW }] }
     const refused = await ATTEMPTS.POST(
-      keyRequest(otherKey, `/api/exam-attempts?id=${runningId}`, json(body)),
+      keyRequest(writeKey, `/api/exam-attempts?id=${runningId}`, json(body)),
     )
-    expect(refused.status).toBe(404)
+    expect(refused.status).toBe(403)
+    expect(await refused.json()).toMatchObject({ detail: { code: 'session_required' } })
     const db = await import('@learning-hub/db')
     expect(db.examProfilesRepo.getExamAttempt(runningId, { workspaceId: HOME })?.status).toBe(
       'running',
     )
 
     const submitted = await ATTEMPTS.POST(
-      keyRequest(homeKey, `/api/exam-attempts?id=${runningId}`, json(body)),
+      learner.request(`/api/exam-attempts?id=${runningId}`, { method: 'POST', json: body }),
     )
     expect(submitted.status).toBe(200)
     expect(db.examProfilesRepo.getExamAttempt(runningId, { workspaceId: HOME })?.status).toBe(
@@ -363,16 +403,17 @@ describe('a sitting written', () => {
     )
   })
 
-  it('discards an open sitting only from its own workspace', async () => {
+  it('refuses a key the discard, and discards from the owner session', async () => {
     const refused = await ATTEMPTS.DELETE(
-      keyRequest(otherKey, `/api/exam-attempts?id=${discardId}`, { method: 'DELETE' }),
+      keyRequest(writeKey, `/api/exam-attempts?id=${discardId}`, { method: 'DELETE' }),
     )
-    expect(refused.status).toBe(404)
+    expect(refused.status).toBe(403)
+    expect(await refused.json()).toMatchObject({ detail: { code: 'session_required' } })
     const db = await import('@learning-hub/db')
     expect(db.examProfilesRepo.getExamAttempt(discardId, { workspaceId: HOME })).not.toBeNull()
 
     const discarded = await ATTEMPTS.DELETE(
-      keyRequest(homeKey, `/api/exam-attempts?id=${discardId}`, { method: 'DELETE' }),
+      learner.request(`/api/exam-attempts?id=${discardId}`, { method: 'DELETE' }),
     )
     expect(discarded.status).toBe(200)
     expect(db.examProfilesRepo.getExamAttempt(discardId, { workspaceId: HOME })).toBeNull()
@@ -402,12 +443,13 @@ describe('the profile behind a sitting', () => {
     expect(refused.status).toBe(404)
   })
 
-  it('opens a sitting only against a profile of the same workspace', async () => {
+  it('refuses a key the sitting start, and still scopes the read beside it', async () => {
     const refused = await STARTS.POST(
-      keyRequest(otherKey, `/api/exam-profiles/${profileId}/attempts`, json({ deckIds: [1] })),
+      keyRequest(writeKey, `/api/exam-profiles/${profileId}/attempts`, json({ deckIds: [1] })),
       ctx(profileId),
     )
-    expect(refused.status).toBe(404)
+    expect(refused.status).toBe(403)
+    expect(await refused.json()).toMatchObject({ detail: { code: 'session_required' } })
     const listed = (await (
       await STARTS.GET(
         keyRequest(otherKey, `/api/exam-profiles/${profileId}/attempts`),
@@ -419,10 +461,18 @@ describe('the profile behind a sitting', () => {
 })
 
 describe('an offline pack', () => {
-  it('is read only from its own workspace', async () => {
-    const home = await PACKS.GET(keyRequest(homeKey, `/api/exam-packs/${packId}`), ctx(packId))
-    expect(home.status).toBe(200)
-    const other = await PACKS.GET(keyRequest(otherKey, `/api/exam-packs/${packId}`), ctx(packId))
-    expect(other.status).toBe(404)
+  it('is not a key read at all, whichever workspace the key is pinned to', async () => {
+    // A pack carries the answer key, so the route asks `study.state`, a capability no scope maps
+    // to: the refusal is the same for the key pinned to the workspace that owns the pack.
+    for (const key of [homeKey, otherKey]) {
+      const refused = await PACKS.GET(keyRequest(key, `/api/exam-packs/${packId}`), ctx(packId))
+      expect(refused.status).toBe(403)
+      expect(await refused.json()).toMatchObject({ code: 'capability_missing' })
+    }
+    const pack = await PACKS.GET(
+      learner.request(`/api/exam-packs/${packId}`, { method: 'GET' }),
+      ctx(packId),
+    )
+    expect(pack.status).toBe(200)
   })
 })

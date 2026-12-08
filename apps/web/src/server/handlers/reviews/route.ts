@@ -1,13 +1,18 @@
 /**
  * Review requests (spec 09 COL-036): GET lists a page's requests or one person's, POST creates
  * one for a comment, block or page. Naming yourself as the assignee is refused.
+ *
+ * The page id arrives in the query or the body, so `pageScope` proves only a seat in the workspace;
+ * `requirePageAccess` is what decides whether this caller may see or write the page it names, and a
+ * page they cannot see answers 404 the way a missing one does (#5894). A member session is admitted
+ * here for the same reason: the seat on the page is the grant, not ownership of the install.
  */
 import { z } from 'zod'
 import { REVIEW_STATES } from '@learning-hub/core/collaboration/reviews'
 import { createReviewRequest, listReviewRequests } from '@learning-hub/db/repos/reviews'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { newId, pageAction, pageScope, refuse, scopedPage } from '../pages/_collab'
+import { newId, pageScope, refuse, requirePageAccess } from '../pages/_collab'
 
 const querySchema = z
   .object({
@@ -19,10 +24,11 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const workspaceId = pageScope(req, 'content.read')
+  const principal = requirePrincipal(req, { workspaceId })
   const query = readQuery(req, querySchema)
-  if (query.pageId) await pageAction(() => scopedPage(query.pageId!, workspaceId))
+  if (query.pageId)
+    requirePageAccess(principal, workspaceId, query.pageId, 'content.read', 'read')
   const requests = listReviewRequests({
     pageId: query.pageId,
     assigneeId: query.assigneeId,
@@ -42,10 +48,10 @@ const createSchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req, 'content.edit')
+  const principal = requirePrincipal(req, { workspaceId })
   const input = await readJson(req, createSchema)
-  await pageAction(() => scopedPage(input.pageId, workspaceId))
+  requirePageAccess(principal, workspaceId, input.pageId, 'content.edit', 'write')
   const outcome = createReviewRequest({
     id: newId('rev'),
     targetKind: input.targetKind,
