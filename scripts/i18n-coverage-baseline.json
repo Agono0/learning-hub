@@ -65,7 +65,7 @@
   "apps/web/src/components/WorkspaceAuditStudio.tsx": 0,
   "apps/web/src/components/WorkspacePrincipalsStudio.tsx": 0,
   "apps/web/src/components/WorkspaceRolesStudio.tsx": 0,
-  "apps/web/src/components/blueprints/BlueprintStudio.tsx": 33,
+  "apps/web/src/components/blueprints/BlueprintStudio.tsx": 0,
   "apps/web/src/components/capture/CaptureClipStudio.tsx": 0,
   "apps/web/src/components/capture/ShareStudio.tsx": 0,
   "apps/web/src/components/cards/CardScheduleStudio.tsx": 0,
