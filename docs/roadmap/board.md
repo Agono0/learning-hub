@@ -404,7 +404,7 @@ measure this section are reported as read-not-run, not as green.
 | MO-1 | The motion report tells the truth about the 26 ids it calls unrendered [broken] | one PR | — |
 | MO-2 | The six ids that claim a render site they do not have [broken] | one PR for ingest/pretest, one for the `gsap.reveal` registration and the blueprint rows | MO-1 (the audit rule and the three-bucket report). |
 | MO-3 | The motion law has no gate for its own numbers [missing] | one PR | — |
-| MO-4 | Seven motion rule modules have no reader at all [missing] | one PR for the `cue` gate, one for the delete/wire decisions | MO-1 for the notes type it extends. |
+| MO-4 | One motion rule module, `core/motion/claims.ts`, has no reader; `cues.ts` is wired by the cue gate [missing] | one PR, wire `claims.ts` or delete it | — |
 | RV-1 | One sweep that covers every route, at 360 and 1280, in both themes [missing] | one PR for the sweep and the manifest; expect the first full run to take a while (258 | — |
 | RV-2 | The states the sweep cannot reach: tabs, empty, error, e-ink, reduced motion, Arabic, dynamic routes [missing] | two PRs: the mechanism, then the first pass of states over the ten routes that matter most | RV-1. |
 | RV-3 | The settings cluster, 30 routes, shot and judged at 360 and 1280 in both themes [unseen] | one PR, and it is mostly looking | RV-1 (and RV-2 for the sections behind a tab: `/settings` itself renders sections |

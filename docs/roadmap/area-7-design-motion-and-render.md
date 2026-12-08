@@ -26,7 +26,7 @@ Every file path, line number and count below was read on `main` at `8a3e1184124f
 | Shot specs that use a 360-wide viewport | **0** (they use 1280, 390, 900, 420) | `grep width:` across the 36 |
 | Render-harness runners that shoot 360 | **10** of 20 | `apps/web/render-preview/shoot-*.cjs` |
 | Infinite CSS animations | **3**, none of them at the 18 s the token asks for | `globals.css:769,1682,1701` |
-| `core/motion/*` rule modules with a production reader | **0** of 7 | `grep` for the imports outside `packages/core/tests` |
+| `core/motion/*` rule modules with a production reader | **1** of the 2 that remain: `cues.ts` yes, `claims.ts` no | `apps/web/src/motion/cue-gate.ts:9` imports `cueErrors` from `core/motion/cues`; `grep` finds no production importer of `claims.ts` outside `packages/core/tests` |
 | CI jobs that open a browser on a page and keep the picture | **0** | `.github/workflows/ci.yml` jobs: `static`, `unit`, `dom`, `build`, `ui`, `ui-dev-share`, `prod-checks`, `native-bundle` |
 
 ### How the three kinds break down
@@ -34,8 +34,8 @@ Every file path, line number and count below was read on `main` at `8a3e1184124f
 - **Dark tokens, 9 tasks (DT-1 to DT-9):** all 69 files, 204 sites, one task per cluster, each with
   its files, counts and (for the large ones) line numbers.
 - **Motion, 4 tasks (MO-1 to MO-4):** the registry's honesty about its 26 unused ids, the six ids
-  that claim a render site they do not have, the two motion numbers nothing enforces, and the seven
-  `core/motion/*` rule modules with no reader.
+  that claim a render site they do not have, the two motion numbers nothing enforces, and the one
+  `core/motion/*` rule module left without a reader.
 - **Render, 10 tasks (RV-1 to RV-10):** the sweep itself, the states it cannot reach, seven
   looking-passes that cover all 240 unseen routes, one shared runner for the component harness, and a
   CI job that keeps the pictures.
@@ -445,13 +445,16 @@ Net: 26 ids → 23. Four page ids are removed (`canvas.page`, `games.page`, `pal
 - **Depends on:** nothing.
 - **Size:** one PR.
 
-#### MO-4: Two motion rule modules have no reader, and five of the seven named here are gone [missing]
+#### MO-4: One motion rule module has no reader, and six of the seven named here are gone [missing]
 
-- **Why:** At `b6f0121139` only `packages/core/src/motion/claims.ts` and `cues.ts` still exist and neither
-  has a reader; `budget.ts`, `degradation.ts`, `reduced-motion.ts`, `shared-display.ts` and
-  `transitions.ts` are deleted. The decision is now about two files: wire `cues.ts` and `claims.ts`, or
-  delete them and say why the app's own tier logic in `apps/web/src/motion/capability.ts` is the whole
-  rule.
+- **Why:** At `b6f0121139` only `packages/core/src/motion/claims.ts` and `cues.ts` still existed, and
+  `budget.ts`, `degradation.ts`, `reduced-motion.ts`, `shared-display.ts` and `transitions.ts` were
+  already deleted. `cues.ts` has since got a production reader: `apps/web/src/motion/cue-gate.ts:9`
+  imports `cueErrors`, `MotionCue` and `CuePairing` from `@learning-hub/core/motion/cues`, and that
+  file's own header names itself the cue gate. So one file is left, `claims.ts`, and its only reader is
+  `apps/web/tests/motion-audit.test.ts`: wire it into a production reader (or into the copy check
+  `scripts/check-copy-literals.mjs`), or delete it and say why the app's own tier logic in
+  `apps/web/src/motion/capability.ts` is the whole rule.
 
 
 ### RV-1 to RV-10: the render harness and the 240 routes nobody has looked at [unseen / missing]
@@ -621,9 +624,9 @@ wait.
 - **Which of the 240 routes render a registered motion surface.** The blueprint's §6.2 map has 258
   rows and every row names an archetype, but I did not cross-check row by row against what each page
   mounts. MO-1's three-bucket report is what makes that checkable; do not take the map as proof.
-- **The public/display mode of the scene screen.** MO-4's verdict for `shared-display.ts` depends on
-  whether `/scene` has a mode other people can see. I did not read `SceneScreen.tsx` closely enough to
-  say; read it before deciding to wire or delete.
+- **The public/display mode of the scene screen.** `shared-display.ts` is deleted, so its rule (a
+  public space shows a still frame) now lives nowhere. If `/scene` has a mode other people can see, that
+  is a decision nobody has made; I did not read `SceneScreen.tsx` closely enough to say.
 - **`/settings/direction` and `/settings/windows`.** Both are in the settings cluster the RV-3 to RV-8 job covers, and both are new to me;
   I do not know what they render, so the verdict lines are genuinely unknown rather than assumed.
 - **The four widthless runners.** I verified they set no `viewport`, not that their shots are useless;
