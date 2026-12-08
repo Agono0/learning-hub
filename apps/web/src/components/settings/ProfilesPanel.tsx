@@ -15,7 +15,7 @@ import {
   type SettingsProfile,
 } from '@learning-hub/core/discover/profiles'
 import { sameValue } from '@learning-hub/core/discover/explain'
-import { Button } from '@/ui'
+import { Button } from '@/ui/Button'
 import { readStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { getDeviceIdentity } from '@/lib/device'
 import { useAppTranslator } from '@/lib/use-app-translator'
