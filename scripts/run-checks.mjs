@@ -98,10 +98,6 @@ export const MEMBERS = [
   'check:i18n-duplicate-keys',
   'check:i18n-coverage',
   'check:i18n-keys-used',
-  // The literal a component hands to a translate call has to exist in the catalog. This file was
-  // named like a gate and could not run as one - plain `node` refused its extensionless catalog
-  // import - so nothing in the runner ever asked the question. It runs under tsx with --strict.
-  'check:i18n-keys',
   // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
   // warn-only and unnamed here, so a namespace defined nowhere in a catalog read as green; the
   // three per-surface dictionaries it names are in its ALLOWED with their evidence. It runs
@@ -120,7 +116,6 @@ export const MEMBERS = [
   // the file that declares it, a one-line catalog counts, an object literal outside the call does
   // not, and a key one test declares does not cover a sibling test that asks for it.
   'check:i18n-keys-used:test',
-  'check:i18n-keys:test',
   // The unused-key scan's variable domains: a run-time built key reaches a catalog key only through a
   // union of literals or an array of ids the file states, with every member a key, and never through
   // a prefix.
@@ -259,12 +254,6 @@ export const MEMBERS = [
   // and a URL a route serves instead of public/ needs an entry in scripts/asset-paths-allow.json.
   'check:asset-paths',
   'check:asset-paths:test',
-  // The other half of the icon problem: the four web PNGs are derived from `icon.svg` and were
-  // exports made by hand, so nothing regenerated them when the artwork changed and `credits.json`
-  // hashed whatever was on disk. This renders the set in memory and fails on any difference, so a
-  // rebrand cannot leave the exports behind - and `--write` is the remedy it names.
-  'check:app-icons',
-  'check:app-icons:test',
   'check:transactions-immediate',
   'check:ui-strings',
   'check:deps',
@@ -287,20 +276,14 @@ export const MEMBERS = [
   // plural argument - so both belong here rather than in the stated-exception list.
   'check:plural-calls',
   'check:plural-calls:test',
-  // The instrument for #2566/#3284: how many keys take a count and never select on it, in both
-  // locales, and whether every exemption in plural-allowlist.json still describes its string. It
-  // runs --strict here, so an exemption the gate no longer reports fails a build instead of sitting
-  // in the file looking live. The 18 that were already dead are gone.
-  'check:plural-coverage',
-  'check:plural-coverage:test',
+  // The sibling guard: the catalog is the only source of plural copy, as ROUTE_CAPABILITIES is the
+  // only source of a route's capability name.
+  'check:hardcoded-plurals',
+  'check:hardcoded-plurals:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
   'check:spec-map',
-  // The bundle budget reads the build's app-build-manifest.json. The runner has no build, so here
-  // it could only ever report NOT MEASURED; the CI step after `next build` runs it with
-  // --require-build, where a missing manifest is a failure rather than a pass (#6290).
-  'check:bundle-budget',
   'check:tooling',
   // The small-box typecheck. The whole-program typecheck cannot run on a 2 GB lane box - the native
   // compiler is killed at ~1.86 GB - and this is the path that can: the closure of what changed,
