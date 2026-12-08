@@ -7,7 +7,7 @@
  * the editor, the public reader and the CSP data all read one answer. Nothing here touches the DOM.
  */
 
-import { EMBED_PROVIDERS, decideEmbed, frameOrigins } from '../embeds/hosts'
+import { EMBED_PROVIDERS, decideEmbed, frameHostOrigins, frameOrigins } from '../embeds/hosts'
 
 export interface EmbedTarget {
   provider: string
@@ -48,10 +48,18 @@ export function resolveEmbed(raw: string): EmbedTarget | null {
   }
 }
 
-/** Origins a frame may load from. The CSP `frame-src` directive is built from this one list. */
+/** The origin of each provider's embed template, from the one list that decides what may be framed. */
 export const EMBED_FRAME_ORIGINS: readonly string[] = frameOrigins()
 
-export const EMBED_FRAME_SRC_DIRECTIVE = `frame-src ${EMBED_FRAME_ORIGINS.join(' ')}`
+/**
+ * The exact `frame-src` the app sends, built here so the header and the assertion on it are one
+ * string. `'self'` first, then one entry per provider host pattern. `apps/web/next.config.ts` sends
+ * this constant and rebuilds nothing, so a provider added to `EMBED_PROVIDERS` reaches the header
+ * and the test that pins it in the same edit. Before this, the app built its own origins string and
+ * this constant was derived from `frameOrigins()`, so the two had already drifted: the header sent
+ * the host patterns, the constant asserted the template origins, and the constant omitted `'self'`.
+ */
+export const EMBED_FRAME_SRC_DIRECTIVE = `frame-src ${["'self'", ...frameHostOrigins()].join(' ')}`
 
 /**
  * What a pasted address becomes: an embed when its host is allowlisted, else a bookmark carrier
