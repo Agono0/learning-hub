@@ -272,6 +272,14 @@ is absent.
     squash-merged PR by construction. The proof for a head is the `Landed-Head` trailer in the squash
     message, plus the file content on `main`.
 
+14. **A closing keyword is an action, not a reference.** `fixes`, `closes`, `resolves` and their variants
+    fire when the squash lands, wherever they appear in the body - `Fixes #8156's second half at the write
+    end` closed #8156, and an issue closed by a merge body reads to everyone afterwards as a decision
+    somebody made. Write `refs #N` unless closing is the intent, and when it is the intent, close the
+    issue yourself with a comment that says why, so the closure carries a reason instead of a merge. The
+    same trap runs the other way inside the squash message: it must not close the pull request it came
+    from, because the door has already done that.
+
 14. **Stage explicit paths, never `git add -A`.** A file you wrote but did not mean to commit is
     untracked until `git add` picks it up, and `-A` picks up every one of them: a script written for
     the next task lands inside a docs commit whose message does not mention it, and the change is
