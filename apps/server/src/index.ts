@@ -33,6 +33,7 @@ import { dispatch, routes } from './routes'
 import { reportServerError } from './crash'
 import { setupWebhooks } from './webhooks'
 import { setupAutomations } from './automation-runtime'
+import { fetchSender } from './delivery-sender'
 import { setupDeletionRuns } from './deletion-runtime'
 import { setupPagePurges } from './page-purge-runtime'
 
@@ -50,8 +51,10 @@ async function main(): Promise<void> {
   await loadPlugins(['plugins'])
 
   const webhooks = setupWebhooks(process.env.LEARNING_HUB_WEBHOOKS)
-  // Stored webhooks, automation rules and their sweeps (lane L7).
-  const automations = setupAutomations()
+  // Stored webhooks, automation rules and their sweeps (lane L7). The runtime lives in packages/db
+  // so the web host can run it too, and it takes the sender from the host instead of defaulting to
+  // one: this host's is the address-pinned POST transport.
+  const automations = setupAutomations({ send: fetchSender })
   // Scheduled account deletions (spec 22.17): hourly, and a no-op when nothing is due.
   setupDeletionRuns()
   // The page trash purge (PGS-004 rule 5): hourly, and a no-op when nothing is past its window.

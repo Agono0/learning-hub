@@ -114,6 +114,14 @@ const roots = []
 for (const file of ownFiles) {
   if (/\/apps\/server\/src\/routes\/[^/]+\.ts$/.test(file)) roots.push(file)
   if (/\/apps\/web\/app\/.*\/(page|layout|route)\.tsx?$/.test(file)) roots.push(file)
+  // Boot entry points in `packages/db`: the page trash purge and the automation and webhook sweeps
+  // are started by a host's instrumentation hook (`apps/web/src/instrumentation-node.ts`,
+  // `apps/server/src/index.ts`) and nothing a page or a route imports reaches them, so without a root
+  // here they are modules no program loads and no typecheck sees. An entry point started at boot is
+  // what a root is for; naming them here is the fix, and raising the baseline to let a move land
+  // would be the wrong one.
+  if (/\/packages\/db\/src\/(page-purge-runtime|automation-runtime)\.ts$/.test(file))
+    roots.push(file)
 }
 
 const overCap = []

@@ -150,8 +150,8 @@ export function isPrivateAddress(address: string): boolean {
 }
 
 /**
- * Optional connect-time fetch for Node. When registered (apps/web/instrumentation.ts on the
- * Node server) `boundedFetchText` uses it instead of the shared network seam, so the address
+ * Optional connect-time fetch for Node. When registered (`apps/web/src/instrumentation-node.ts`
+ * on the Node server) `boundedFetchText` uses it instead of the shared network seam, so the address
  * that is connected to is the address that was checked. It never falls back to an unpinned
  * fetch: if it refuses or fails, the call fails.
  */
