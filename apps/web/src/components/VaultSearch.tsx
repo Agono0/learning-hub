@@ -17,7 +17,6 @@ import {
   vaultSearchState,
   type VaultSearchDoc,
 } from '@learning-hub/core/vault/search'
-import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface VaultSearchProps {
   locked: boolean

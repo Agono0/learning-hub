@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { Button, Callout, Panel, TextArea } from '@/ui'
 import { shareAction } from './api'
 import type { ChannelManifestView } from './types'
+import { formatAppNumber } from '@/lib/format'
 import { writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 

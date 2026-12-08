@@ -20,10 +20,16 @@ const profile = {
   status: 'mild_overconfidence' as const,
   metacognitiveCalibrationIndex: 62,
   brierScore: 0.214,
+  murphyDecomposition: { overallBrier: 0.214, reliability: 0.03, resolution: 0.08, uncertainty: 0.25 },
   goodmanKruskalGamma: 0.41,
   absoluteOverconfidenceBias: 0.17,
   overallAccuracy: 0.71,
   meanConfidence: 0.88,
+  calibrationBins: [],
+  hypercorrectionOpportunityRate: 0.3,
+  hypercorrectionCount: 2,
+  sampleSize: 12,
+  dominantCognitiveIllusion: null,
   recommendations: [],
 }
 

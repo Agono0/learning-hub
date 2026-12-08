@@ -25,6 +25,7 @@ vi.mock('@/lib/use-modal-overlay', () => ({ useModalOverlay: () => undefined }))
 
 const state: ShareState = {
   broken: false,
+  inheritPermissions: false,
   link: { state: 'workspace', level: 'view', address: 'abc123' },
   linkStates: [
     { state: 'off', enabled: true, reasonKey: null },

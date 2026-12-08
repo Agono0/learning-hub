@@ -26,7 +26,6 @@ import { Button, Callout, EmptyState, LoadingStatus, Panel, Skeleton } from '@/u
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
-import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface HypnogramSegment {
   stage: 'n1' | 'n2' | 'n3' | 'rem'

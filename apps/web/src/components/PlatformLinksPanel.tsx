@@ -18,7 +18,6 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
-import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface LinkAction {
   action: string
