@@ -282,6 +282,15 @@ export function unownedEntries(baseline) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const report = checkRouteWiring()
+  // A wiring check with nothing to wire is not a pass. The baseline holds the *findings*, not the
+  // handler count, so a moved or renamed directory compared against an empty baseline reports
+  // nothing added and nothing fixed, and used to exit 0 while printing "handlers 0".
+  if (report.counts.handlers === 0 || report.counts.routes === 0) {
+    console.error(
+      `check-route-wiring could not run: ${report.counts.handlers} handler route.ts and ${report.counts.routes} app route.ts were found, so nothing was compared`,
+    )
+    process.exit(2)
+  }
   const tip = tipOf()
   const baseline = baselineOf(report, tip)
   if (process.argv.includes('--write-baseline')) {
