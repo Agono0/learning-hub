@@ -62,6 +62,7 @@ export const retrievalForgettingTools: RegisteredTool[] = [
       reason: z.string().max(200).optional(),
     },
     async ({ cardId, restore, reason }) => {
+      // Single-user surface: one local workspace, no per-request principal (#7810).
       const ok = restore ? restoreRifCard(cardId) : dismissRifCard(cardId, reason)
       return json({ ok })
     },
