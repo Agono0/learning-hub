@@ -7,11 +7,10 @@
  * server component's getDashboard() so the page can become a client
  * component that fetches this.
  */
-import { and, asc, eq, gte, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNull, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { getAgendaSkippedKinds } from '@learning-hub/db/repos/agenda-skips'
-import { getOpenFocusSession } from '@learning-hub/db/repos/focus-lock'
 import { getDailyQuest } from '@learning-hub/db/repos/quests'
 import { getDailyQuote } from '@learning-hub/db/repos/quotes'
 import {
@@ -284,12 +283,26 @@ export const GET = withRoute(async (req: Request) => {
     failed,
   )
 
-  // The live focus session (not completed, not ended): same repo call the
-  // focus handler uses, so the dashboard ring and /focus always agree.
+  // The live focus session (not completed, not ended) of this caller (#8236). The repo call took no
+  // actor, so the ring showed whichever block was newest in the install - the same leak the focus
+  // list had. The predicate is the one `focus/[id]` states: a block belongs to the actor who
+  // started it.
   const runningFocus = await guardSection(
     'runningFocus',
     () => {
-      const openFocus = getOpenFocusSession()
+      const openFocus = db
+        .select()
+        .from(focusSessions)
+        .where(
+          and(
+            eq(focusSessions.actorId, principal.actorId),
+            eq(focusSessions.completed, false),
+            isNull(focusSessions.endedAt),
+          ),
+        )
+        .orderBy(desc(focusSessions.id))
+        .limit(1)
+        .get()
       return openFocus
         ? {
             id: openFocus.id,

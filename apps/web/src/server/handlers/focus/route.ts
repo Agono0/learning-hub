@@ -1,7 +1,6 @@
-import { desc } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { getOpenFocusSession } from '@learning-hub/db/repos/focus-lock'
 import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -14,16 +13,35 @@ export const access = {
 
 /** GET /api/focus — recent sessions (newest first) + the currently running one. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // A block belongs to the actor who started it - the rule `focus/[id]` already states (#7089) and
+  // the column's own comment records. Both reads below were the install's: the list was its last
+  // twenty sessions, task, notes and mood included, and `running` was whichever open block was
+  // newest anywhere, so a member's app restored somebody else's live session (#8236).
   const rows = db
     .select()
     .from(focusSessions)
+    .where(eq(focusSessions.actorId, principal.actorId))
     .orderBy(desc(focusSessions.startedAt))
     .limit(20)
     .all()
   // "running" = not completed AND not ended; abandoned/exited sessions keep
   // completed=false but have endedAt, and must not be restored as live.
-  return Response.json({ sessions: rows, running: getOpenFocusSession() ?? null })
+  const running =
+    db
+      .select()
+      .from(focusSessions)
+      .where(
+        and(
+          eq(focusSessions.actorId, principal.actorId),
+          eq(focusSessions.completed, false),
+          isNull(focusSessions.endedAt),
+        ),
+      )
+      .orderBy(desc(focusSessions.id))
+      .limit(1)
+      .get() ?? null
+  return Response.json({ sessions: rows, running })
 })
 
 const startSessionSchema = z.object({

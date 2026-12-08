@@ -34,8 +34,11 @@ export const GET = withRoute(async (req: Request) => {
       completed: focusSessions.completed,
     })
     .from(focusSessions)
+    // The week's own blocks (#8236): the dates alone summed every person's minutes into the
+    // caller's review. The rule is `focus/[id]`'s - a block belongs to the actor who started it.
     .where(
       and(
+        eq(focusSessions.actorId, principal.actorId),
         gte(focusSessions.startedAt, weekStart),
         lte(focusSessions.startedAt, weekEnd + 'T23:59:59'),
       ),
