@@ -15,6 +15,11 @@
       "issue": 6625,
       "commit": "53739ab7dd882619efeaa640038386776eef9da9",
       "reason": "fixed by this commit, which made the check compare the half a checkout can answer and say which half ran, and did not name the issue in its message"
+    },
+    {
+      "issue": 6767,
+      "commit": "fe7c445147b5399a786589929ce2ff5e2cb550e8",
+      "reason": "fixed by this commit, which gave the collection wrapper the executed-case floor this issue asks for, and named #5824 and #5947 instead"
     }
   ]
 }
