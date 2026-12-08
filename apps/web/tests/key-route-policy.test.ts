@@ -134,8 +134,15 @@ describe('the classification matches what the handlers do', () => {
     // workspace and asks for `billing.manage` on the routes that move money.
     expect(verdict('/api/billing/settlements', 'POST')).toBe('capability:billing.manage')
     expect(verdict('/api/billing/invoices', 'GET')).toBe('capability:billing.view')
-    // A wrapper that reaches `requireKeyHolds` one level down is the same check.
-    expect(verdict('/api/admin/restore-points', 'GET')).toBe('capability:audit.read')
+    // A wrapper that reaches `requireKeyHolds` one level down is the same check. The row is the
+    // pair, not one name: the route asks `backup.read` at its own identity call and the audit
+    // wrapper asks `audit.read` one level down, so both are named in the order the handler asks
+    // them. The row has been the pair since before this file landed, so the single string this line
+    // compared against could never have matched it.
+    expect(verdict('/api/admin/restore-points', 'GET')).toEqual([
+      'capability:backup.read',
+      'capability:audit.read',
+    ])
     // A route that names its capability at the identity call and then goes through a helper that
     // names another requires both, so the row names both, in the order the handler asks them. The
     // classroom routes open with `courseActor(req, 'content.read')` and then hold the caller to
@@ -145,7 +152,14 @@ describe('the classification matches what the handlers do', () => {
       'capability:content.read',
       'capability:courses.staff',
     ])
-    expect(verdict('/api/curriculum/assignments', 'POST')).toBe('capability:courses.staff')
+    // `content.read`, not `courses.staff`: #7803 moved this route's identity call onto
+    // `courseActor(req, 'content.read')` and asks who may write with `isCourseStaff(actor, target)`
+    // on the course the body names, because asking `courses.staff` at the door refused a teacher on
+    // the course's roster who does not hold the capability somewhere in the install. The staff
+    // question is a course question the table cannot express, so the row names the capability the
+    // identity call reads. The row said `courses.staff` when this file landed and `0b8753f7` moved
+    // it with the rest of the #7803 family.
+    expect(verdict('/api/curriculum/assignments', 'POST')).toBe('capability:content.read')
     expect(verdict('/api/chunks', 'PUT')).toBe('capability:study.state')
   })
 
@@ -154,8 +168,19 @@ describe('the classification matches what the handlers do', () => {
     // names and a `content.edit` floor the method decides, and one `capability:<name>` cannot say
     // both. The pair is in `bounds` (last block), so the policy string stays one word per method.
     expect(verdict('/api/pages', 'GET')).toBe('scopes:pageScope')
-    // A key is refused outright here rather than asked for a capability it could hold.
-    expect(verdict('/api/admin/audit/retention', 'GET')).toBe('scopes:requireSessionOnly')
+    // A key is refused outright here rather than asked for a capability it could hold:
+    // `requireSessionOnly(req, { allowMember: true, message: KEY_REFUSAL })` is the method's only
+    // door (`curriculum/learner-record/route.ts:33`), and the row names it.
+    expect(verdict('/api/curriculum/learner-record', 'GET')).toBe('scopes:requireSessionOnly')
+    // `admin/audit/retention` is the other side of the same question, and the row understates it:
+    // its GET asks `audit.read` at the identity call and then refuses every key in its own local
+    // `requireSessionOnly(principal)` (`retention/route.ts:46`), so a key is turned away before the
+    // capability is read. The generator ranks a named capability above a scopes helper, and it
+    // matches that local function by name, so the row is `capability:audit.read`. This line used to
+    // expect `scopes:requireSessionOnly`, which the generator has never produced for this route:
+    // the table has read `capability:audit.read` since before this file landed, so it was an
+    // aspiration rather than a measurement that moved.
+    expect(verdict('/api/admin/audit/retention', 'GET')).toBe('capability:audit.read')
   })
 
   it('a route that only checks a seat or a pin is `seat`, never `scopes`', () => {
