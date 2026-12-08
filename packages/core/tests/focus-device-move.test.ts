@@ -75,13 +75,20 @@ describe('the tab that was resumed (F22)', () => {
     const local = { breakIntervalMin: 30, breakLengthMin: 3 }
     const first = reconcileBreaks(moved, local)
     expect(first.note).toMatch(/Breaks on this device/)
-    // The receiving device keeps its own rhythm for the rest of the session, so the same move,
-    // reconciled again against what this device now holds, says nothing a second time.
-    const second = reconcileBreaks(moved, {
+    // The receiving device keeps its own rhythm for the rest of the session, so what the session
+    // holds from here on *is* this device's rhythm, and reconciling that against the device says
+    // nothing a second time.
+    //
+    // This used to reconcile the move again against `first`'s own numbers, which is the same call
+    // with the same two arguments - `first` returns the local rhythm unchanged - so it asked a pure
+    // function to answer twice differently and could never pass. The rule is "stated once", and the
+    // once is in what the session holds afterwards, not in the function remembering.
+    const settled = {
       breakIntervalMin: first.breakIntervalMin,
       breakLengthMin: first.breakLengthMin,
-    })
-    expect(second.note).toBeNull()
+    }
+    expect(reconcileBreaks(settled, local).note).toBeNull()
+    expect(settled).toEqual(local)
   })
 
   it('says it moved when the device recorded a move, and nothing when it did not', () => {

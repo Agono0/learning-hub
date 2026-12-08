@@ -1645,6 +1645,13 @@ export function FocusLifecycle({
             {t('focus.interrupt.staleBreak')}
           </p>
         )}
+        {moveLine !== null && (
+          // Where the person is. A refused move leaves the session running, so the line cannot wait
+          // for the draft state to render - that is the state they are not in.
+          <p className="w-full text-center text-sm text-tertiary" role="status">
+            {moveLine}
+          </p>
+        )}
         <button
           type="button"
           onClick={() => void offerToOtherDevice()}

@@ -85,7 +85,7 @@ export const en: Record<string, string> = {
     'This is a shared device, so names stay hidden. Invite someone from your own device.',
   'focPhone.pair.confirmedWaiting': 'Confirmed. Waiting for the other person',
   'focPhone.pair.running': 'You are both in it',
-  'focPhone.pair.ended': 'The pairing ended',
+  'focPhone.pair.ended': 'The pairing ended.',
   'focPhone.pair.end': 'End for both',
   'focPhone.pair.empty': 'Nobody else is in this workspace yet.',
   'focPhone.pair.failed': 'That did not go through.',

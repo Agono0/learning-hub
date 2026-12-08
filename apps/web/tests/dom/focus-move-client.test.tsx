@@ -151,7 +151,9 @@ describe('the tab that takes the session (F22)', () => {
       fireEvent.click(press)
     })
     await waitFor(() => expect(p.onResumeMoved).toHaveBeenCalledTimes(1))
-    expect(posted('/api/focus/moves/mv-1/claim')).toEqual({})
+    // The claim carries no body: the move is the path and the person is the principal, so there is
+    // nothing to send and nothing for a caller to get wrong.
+    expect(net.apiSend).toHaveBeenCalledWith('/api/focus/moves/mv-1/claim', 'POST')
     // The length travels with the session: this device's draft says 25 and the session says 40, and
     // the session wins, because a block that changes length when it changes device is not the same
     // block.
