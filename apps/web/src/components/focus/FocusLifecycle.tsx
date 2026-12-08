@@ -157,6 +157,12 @@ interface Props {
   /** Legacy /api/focus session running flag. */
   legacyRunning: boolean
   /**
+   * The global timer's own phase. A block that reaches its deadline auto-breaks in the engine and
+   * `legacyRunning` stays true through that break, so the lifecycle has to know about it: it used to
+   * count the auto-break as focus, and a 25-minute block was recorded as 30.
+   */
+  enginePhase?: string
+  /**
    * Fires the legacy session start (POST /api/focus, XP flow) with the draft the person just
    * read, so the record's length and the timer's length are one number (F2).
    */
@@ -286,6 +292,7 @@ export function FocusLifecycle({
   habitId,
   locale,
   legacyRunning,
+  enginePhase,
   onRequestLegacyStart,
   onRequestLegacyEnd,
   onExtendLegacyTimer,
@@ -623,6 +630,17 @@ export function FocusLifecycle({
   useEffect(() => {
     void retryPending(window.localStorage, blockWriteBackSender(apiSend))
   }, [])
+
+  // A block that reaches its deadline auto-breaks in the engine, and the break is not focus: the
+  // focus segment closes here at the moment the engine leaves `focusing`, so the record's minutes are
+  // the block's own minutes. The break stays the engine's - the bar keeps its break and discard - so
+  // there is nothing to resume here, only time to stop counting.
+  useEffect(() => {
+    if (enginePhase !== 'breaking') return
+    const controller = controllerRef.current
+    if (!controller || controller.machine.phase !== 'running') return
+    controller.machine.startBreak()
+  }, [enginePhase])
 
   // The legacy session ending finishes the machine (records + wrap-up).
   const prevRunning = useRef(legacyRunning)
