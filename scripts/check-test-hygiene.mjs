@@ -66,12 +66,17 @@ export function testFiles(root) {
 export function gateRequired(root) {
   const file = join(root, GATE_FILE)
   if (!existsSync(file)) return new Set()
+  let parsed
   try {
-    const list = JSON.parse(readFileSync(file, 'utf8'))?.required
-    return new Set(Array.isArray(list) ? list : [])
-  } catch {
-    return new Set()
+    parsed = JSON.parse(readFileSync(file, 'utf8'))
+  } catch (err) {
+    // Absent means nothing is gate-required, which the docblock documents. Present and unreadable
+    // means the list is unknown, and reading that as "nothing is required" is how a quarantine
+    // entry for a required test gets accepted.
+    throw new Error(`check-test-hygiene: ${GATE_FILE} exists but could not be read: ${err.message}`)
   }
+  const list = parsed?.required
+  return new Set(Array.isArray(list) ? list : [])
 }
 
 /**
@@ -83,12 +88,19 @@ export function gateRequired(root) {
 export function recordedFileCount(root) {
   const file = join(root, FILE_COUNT_BASELINE)
   if (!existsSync(file)) return null
+  let parsed
   try {
-    const recorded = JSON.parse(readFileSync(file, 'utf8'))?.files
-    return typeof recorded === 'number' ? recorded : null
-  } catch {
-    return null
+    parsed = JSON.parse(readFileSync(file, 'utf8'))
+  } catch (err) {
+    // Null means "no baseline committed" and the caller compares only when it is not null. A file
+    // that exists but will not parse is a different fact: a baseline nobody can read, where both
+    // the shrink and the growth comparison would be skipped and the run would pass.
+    throw new Error(
+      `check-test-hygiene: ${FILE_COUNT_BASELINE} exists but could not be read: ${err.message}`,
+    )
   }
+  const recorded = parsed?.files
+  return typeof recorded === 'number' ? recorded : null
 }
 
 /** Validate the quarantine list against the rules in scripts/lib/quarantine-rules.mjs. */
