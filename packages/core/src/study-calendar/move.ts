@@ -33,6 +33,13 @@ export interface SessionMove {
   time: string
 }
 
+/**
+ * The wall time as `HH:MM`, for the `time` field a caller may pass on.
+ *
+ * It is a value, not text this tree prints: the schedule's rows format their own `startMinute`
+ * through `formatAppClock`, and this string is Latin digits in every locale. A surface that ever
+ * shows it takes the minute and formats it, the way the schedule does.
+ */
 function hhmm(wallMinute: number): string {
   return `${String(Math.floor(wallMinute / 60)).padStart(2, '0')}:${String(wallMinute % 60).padStart(2, '0')}`
 }
