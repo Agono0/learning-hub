@@ -405,6 +405,11 @@ export function capabilityForDestination(path: string): CapabilityId | null {
  * failure than the one it prevents. A gated destination that nobody registers therefore still
  * appears, with its route as the backstop; the console panels above are the closed set, and they
  * fail closed.
+ *
+ * The one tightening that would fail closed without a second table is `held === null` itself:
+ * unknown powers hide every destination, registered or not. It is deliberately unspent. It blanks
+ * the nav on every cold load for every seat, which is a real cost paid against a hypothetical
+ * gated destination that nobody registered - and the route guard already answers that case.
  */
 export function destinationVisible(held: readonly string[] | null, href: string): boolean {
   const needed = capabilityForDestination(href)
