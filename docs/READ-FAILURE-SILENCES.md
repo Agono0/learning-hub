@@ -102,7 +102,6 @@ Labelled from the two source lines the census artifact carries, not from reading
 | `apps/web/app/curriculum/page.tsx`:136     | tree          |
 | `apps/web/app/curriculum/page.tsx`:140     | skillData     |
 | `apps/web/app/curriculum/page.tsx`:162     | sourcesData   |
-| `apps/web/app/feynman/page.tsx`:107        | decksData     |
 | `apps/web/app/focus/page.tsx`:556          | allowlists    |
 | `apps/web/app/focus/page.tsx`:561          | bridge        |
 | `apps/web/app/focus/page.tsx`:614          | planQuery     |
@@ -166,6 +165,10 @@ Nine rows on this list were read and found already fixed, so they are struck rat
 - `apps/web/src/components/NotificationSnooze.tsx`:100 `list` - `ReadGate` with `failure.what.snoozes`, an empty state and a retry, as the section above records.
 - `apps/web/src/components/journal/StudyLogPanel.tsx`:71 `sessionsQ` - inside a `ReadGate`.
 - `apps/web/src/components/search/LibrarySearch.tsx`:132 `owners` - the picker is drawn only on `isSuccess`.
+
+### Fixed as a wrong write, not a claim
+
+- `apps/web/app/feynman/page.tsx`:107 `decksData` - `handleSaveCard` resolved its deck as `decksData?.decks?.[0]?.id ?? 1`, so a failed decks read wrote the saved card into deck 1, a deck the person never chose. Not a sentence on a page: a write. The save now refuses when no read names a deck, says the decks could not be loaded and offers a retry, and no fallback id is invented. Draft PR #7299.
 
 ### Lower severity: a control loses its options
 
