@@ -11,9 +11,10 @@
  *
  * A course whose spec fails validation is not previewed: the owner sees the validation error instead.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { getDb } from '@learning-hub/db/client'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { buildCoursePreview, type PreviewInput } from '@learning-hub/core/course-path'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -46,7 +47,19 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const principal = await requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const db = getDb()
-  const row = db.select().from(courses).where(eq(courses.slug, id)).get()
+  const row = db
+    .select()
+    .from(courses)
+    // #8266: a slug is unique inside its workspace, so the address is resolved there. Resolved by
+    // slug alone, this answered whichever row came first - so a caller could be told not_found for a
+    // course in their own workspace because another workspace held the same slug.
+    .where(
+      and(
+        eq(courses.slug, id),
+        inCurriculumWorkspace(courses.workspaceId, writeScope(principal).workspaceId),
+      ),
+    )
+    .get()
   if (!row) return Response.json({ error: 'not_found' }, { status: 404 })
   // The slug comes from the address, so the capability says nothing about this row (#6433): a
   // course in another workspace answers the same 404 as a missing one. `null` is the install's own

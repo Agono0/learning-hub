@@ -186,9 +186,13 @@ export function copyCourse(
   if (!source || (source.workspaceId ?? null) !== workspaceId) {
     return { ok: false, code: 'not_found' }
   }
+  // #8266: the copy's slug is picked against the slugs of the workspace it lands in. Against every
+  // slug in the install, a copy in one workspace was pushed to `drawing-2` because another workspace
+  // held `drawing`, which the ruling says is not a collision at all.
   const existingSlugs = db
     .select({ slug: courses.slug })
     .from(courses)
+    .where(inCurriculumWorkspace(courses.workspaceId, workspaceId))
     .all()
     .map((row) => row.slug ?? '')
   const sourceUnits = db.select().from(units).where(eq(units.courseId, sourceId)).all()
@@ -403,21 +407,21 @@ export function trackWorkspaceId(trackId: number, db: LearningHubDB = getDb()): 
 }
 
 /**
- * Every course that holds a slug, live or retired, so a collision can name the holder.
+ * Every course in one scope that holds a slug, live or retired, so a collision can name the holder.
  *
- * Collision detection is install-wide by nature - two courses in different tracks can still collide
- * on one slug - so it filters on nothing and returns the title of every course holding a slug,
- * including courses another account owns (`courses.owner_actor_id`). A route that named a holder
- * back to a caller would therefore name another owner's course title; that caller needs the rows
- * scoped to the courses it may see before it answers with one.
- *
- * NO CALL SITE YET. Only the tests call it; slug collision on import is the caller it is written
- * for, and that path is not on main.
+ * #8266: a slug is a name inside a tenant, not a global address. A workspace's slugs are unique among
+ * that workspace's courses and the install's own among the install-level courses, so the scope is
+ * what makes the question a unique one - and the scope is the COURSE's own workspace, because the
+ * rule belongs to the row being renamed, not to the caller asking. It used to filter on nothing,
+ * which refused a course a slug another workspace held and named that other workspace's course title
+ * back to the caller.
  */
-export function slugHolders(db: LearningHubDB = getDb()): SlugHolder[] {
+export function slugHolders(scope: ContentScope, db: LearningHubDB = getDb()): SlugHolder[] {
+  const workspaceId = requireContentScope(scope, 'slugHolders')
   return db
     .select()
     .from(courses)
+    .where(inCurriculumWorkspace(courses.workspaceId, workspaceId))
     .all()
     .map((row) => ({
       courseId: String(row.id),
@@ -428,8 +432,11 @@ export function slugHolders(db: LearningHubDB = getDb()): SlugHolder[] {
 }
 
 /**
- * A slug change is refused when the value is held by another course, and the refusal names it. A
- * retired course keeps its slug, so a link that worked yesterday keeps pointing at the same course.
+ * A slug change is refused when the value is held by another course in the same scope, and the
+ * refusal names it. A retired course keeps its slug, so a link that worked yesterday keeps pointing
+ * at the same course.
+ *
+ * #8266: the scope is the course's own workspace, taken from the row rather than from the caller.
  */
 export function changeSlug(
   courseId: number,
@@ -440,18 +447,29 @@ export function changeSlug(
   | { ok: false; code: 'slug_taken' | 'not_found'; holderCourseId?: string; holderTitle?: string } {
   const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
   if (!row) return { ok: false, code: 'not_found' }
-  const result = checkSlugChange(slugHolders(db), wanted, String(courseId))
+  const result = checkSlugChange(
+    slugHolders({ workspaceId: row.workspaceId ?? null }, db),
+    wanted,
+    String(courseId),
+  )
   if (!result.ok) return result
   db.update(courses).set({ slug: result.slug }).where(eq(courses.id, courseId)).run()
   return { ok: true, slug: result.slug }
 }
 
-/** An import by slug updates the course that holds it, retired or not, rather than duplicating it. */
+/**
+ * An import by slug updates the course that holds it, retired or not, rather than duplicating it.
+ *
+ * #8266: resolved inside the caller's scope. Before this it answered with a course in another
+ * workspace, which was not a leak on top of a right answer - it was the wrong answer, and the id it
+ * named was a course the caller cannot read.
+ */
 export function importTargetFor(
   slug: string,
+  scope: ContentScope,
   db: LearningHubDB = getDb(),
 ): { action: 'update'; courseId: number } | { action: 'create' } {
-  const target = importTarget(slugHolders(db), slug)
+  const target = importTarget(slugHolders(scope, db), slug)
   return target.action === 'update'
     ? { action: 'update', courseId: Number(target.courseId) }
     : { action: 'create' }

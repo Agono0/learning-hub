@@ -13,6 +13,7 @@ import { and, eq, ne } from 'drizzle-orm'
 import { getDb } from '@learning-hub/db/client'
 import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { enrollments } from '@learning-hub/db/schema/48-community-library-items-lane-l9-migration-15'
+import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
 import { canChangeSlug } from '@learning-hub/core/authoring/slug'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -71,7 +72,15 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const taken = db
     .select({ slug: courses.slug, courseId: courses.id })
     .from(courses)
-    .where(and(ne(courses.id, courseId)))
+    // #8266: a slug is unique inside the course's own workspace, so the duplicate check is taken over
+    // the rows that could actually collide with it. Install-wide, a course was refused a slug another
+    // workspace held, and the refusal named that other workspace's course back to the caller.
+    .where(
+      and(
+        ne(courses.id, courseId),
+        inCurriculumWorkspace(courses.workspaceId, row.workspaceId ?? null),
+      ),
+    )
     .all()
     .filter((entry): entry is { slug: string; courseId: number } => entry.slug !== null)
 
