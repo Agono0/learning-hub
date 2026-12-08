@@ -11,7 +11,7 @@
  * packages/core/tests/card-front-text.test.ts` is the proof.
  */
 import { describe, expect, it } from 'vitest'
-import { cardFrontText } from '../src/cards-text'
+import { cardFormatLabel, cardFrontText } from '../src/cards-text'
 
 describe('cardFrontText', () => {
   it('reads the front of a basic card', () => {
@@ -108,5 +108,30 @@ describe('cardFrontText', () => {
     expect(cardFrontText(null)).toBeNull()
     expect(cardFrontText(42)).toBeNull()
     expect(cardFrontText({})).toBeNull()
+  })
+})
+
+describe('cardFormatLabel', () => {
+  it('names the formats whose front is not text (#7694)', () => {
+    expect(cardFormatLabel('occlusion')).toBe('Image occlusion')
+    expect(cardFormatLabel('matching')).toBe('Matching')
+  })
+
+  it('has a name for every format, and one for a format this build does not know', () => {
+    const formats = [
+      'basic',
+      'cloze',
+      'mcq',
+      'typein',
+      'occlusion',
+      'sketch',
+      'proof_step',
+      'grammar',
+      'matching',
+      'exercise',
+      'a-format-from-a-newer-build',
+    ]
+    for (const type of formats) expect(cardFormatLabel(type).length).toBeGreaterThan(0)
+    expect(cardFormatLabel('a-format-from-a-newer-build')).toBe('Card')
   })
 })

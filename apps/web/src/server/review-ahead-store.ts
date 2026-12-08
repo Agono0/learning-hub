@@ -15,7 +15,7 @@ import { db } from '@learning-hub/db/client'
 import { cards } from '@learning-hub/db/schema/01-content'
 import type { ContentScope } from '@learning-hub/db/repos/content-scope'
 import { inCurriculumWorkspace } from '@learning-hub/db/repos/curriculum-scope'
-import { cardFrontText } from '@learning-hub/core/cards-text'
+import { cardFormatLabel, cardFrontText } from '@learning-hub/core/cards-text'
 import {
   isAheadWindowValid,
   planAheadSession,
@@ -28,7 +28,8 @@ export const AHEAD_MAX_ROWS = 200
 
 export interface AheadCardView extends AheadCandidate {
   deckId: number
-  /** Whatever the card's front holds, for the list. Empty when the content has no `front`. */
+  /** Whatever the card's front holds, for the list; a card whose front is a picture gets the
+   * format's name instead of an empty string (#7694). */
   front: string
 }
 
@@ -45,8 +46,8 @@ export interface AheadView {
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-function frontOf(content: unknown): string {
-  return cardFrontText(content) ?? ''
+function frontOf(content: unknown, type: string): string {
+  return cardFrontText(content) ?? cardFormatLabel(type)
 }
 
 /**
@@ -114,6 +115,7 @@ export function readAhead(now: Date, windowDays: number, scope?: ContentScope): 
       suspended: cards.suspended,
       buryUntil: cards.buryUntil,
       learningStep: cards.learningStep,
+      type: cards.type,
       content: cards.content,
     })
     .from(cards)
@@ -129,7 +131,7 @@ export function readAhead(now: Date, windowDays: number, scope?: ContentScope): 
     suspended: r.suspended,
     buryUntil: r.buryUntil,
     learningStep: r.learningStep,
-    front: frontOf(r.content),
+    front: frontOf(r.content, r.type),
   }))
 
   const deckIds: Record<number, number> = {}
