@@ -222,7 +222,8 @@ export const ar: Record<string, string> = {
   'arena.nemesis.tier.mastered': 'متقنة',
   'arena.nemesis.none':
     'لا توجد بطاقة تتغلب عليك بشكل متكرر. تحتاج البطاقة إلى محاولتين على الأقل لتُحتسب.',
-  'arena.nemesis.score': 'النتيجة {score} · المتوسط {seconds, number, 1} ثانية',
+  'arena.nemesis.score':
+    'النتيجة {score} · المتوسط {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'arena.nemesis.reasonMissed': 'أخطأت في {misses} من {attempts}',
   'arena.nemesis.reasonConfident':
     '{count, plural, zero {لا أخطاء بثقة} one {خطأ واحد بثقة} two {خطآن بثقة} few {# أخطاء بثقة} many {# خطأً بثقة} other {# خطأ بثقة}}',

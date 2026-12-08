@@ -618,3 +618,19 @@ test('a root commit still refuses: with no parent there is genuinely nothing to 
   assert.equal(resolved.note, null)
   assert.match(uncomparableRange(resolved.range, dir) ?? '', /comparison range is empty/)
 })
+
+test('a file that does not parse is reported as a syntax error, not as a copy finding', async () => {
+  const { syntaxErrors } = await import('./check-copy-literals.mjs')
+  // The shape that was misread as a copy finding: a bare apostrophe inside a single-quoted string.
+  const broken = await syntaxErrors(
+    "describe('the page's own footnotes', () => {})\n",
+    'footnotes-export.test.ts',
+  )
+  expect(broken.length).toBeGreaterThan(0)
+  expect(broken[0].line).toBe(1)
+  const clean = await syntaxErrors(
+    "describe('the page own footnotes', () => {})\n",
+    'footnotes-export.test.ts',
+  )
+  expect(clean).toEqual([])
+})
