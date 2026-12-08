@@ -491,7 +491,10 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
   // The digits every number on the screen uses, the plan strip included (spec 13.11 FMT-001).
   const numeralsPref = useStoredSetting<string>('language.numerals') ?? 'auto'
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
-  const { t: tShared, locale: activeLocale } = useAppTranslator(locale ?? undefined)
+  // One translator, destructured under the name this page has always used. The generator reads
+  // literal `t('...')` calls, so the alias is spelled out here rather than kept: a second name for
+  // the same function is not a second translator, and it made 71 keys invisible to the scan.
+  const { t, locale: activeLocale } = useAppTranslator(locale ?? undefined)
   // Opened from a plan block or a course link (F14, F6): `?block=<id>` and `?course=<id>&label=<text>`.
   // Nothing starts from the link; it prefills the start screen and the learner still presses Start.
   const [blockId, setBlockId] = useState<number | null>(null)
@@ -532,8 +535,8 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
     })
     setMinutes(start.plannedMinutes)
     if (fromBlock.taskLabel) setTask(fromBlock.taskLabel.slice(0, 200))
-    setPlanNote(planFloorNote(start.notes, tShared))
-  }, [startBlock, tShared])
+    setPlanNote(planFloorNote(start.notes, t))
+  }, [startBlock, t])
   // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
   // five elements and nothing else, so the control that changes membership lives
   // here on the page and the locked screen only shows the chip and the notices.
@@ -562,7 +565,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
     // Arabic screen was printing in English ("FOCUS SESSION"), because a hardcoded default is the
     // one string a full translation pass never reaches.
     return (
-      c.title ?? (c.labelKey !== null ? tShared(c.labelKey) : tShared('focus.shared.titleHidden'))
+      c.title ?? (c.labelKey !== null ? t(c.labelKey) : t('focus.shared.titleHidden'))
     )
   }
 
@@ -623,10 +626,10 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
   useEffect(() => {
     if (!gate) return
-    const t = setInterval(() => {
+    const gateTimer = setInterval(() => {
       setGate((g) => (g ? tickGate(g, { type: 'tick' }) : g))
     }, 1000)
-    return () => clearInterval(t)
+    return () => clearInterval(gateTimer)
   }, [gate])
 
   const planQuery = useQuery<{ blocks: PlanBlockRow[] }>({
@@ -746,8 +749,8 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
         })
       }
       toast({
-        title: tShared('focPhone.max.engaged'),
-        description: tShared('focPhone.max.engagedBody', { minutes: maxMinutes }),
+        title: t('focPhone.max.engaged'),
+        description: t('focPhone.max.engagedBody', { minutes: maxMinutes }),
         tone: 'success',
       })
       void qc.invalidateQueries({ queryKey: ['focus-max-lock'] })
@@ -946,14 +949,14 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
     <MotionSurface id="focus.page" as="div" className="flex flex-col gap-5">
       <PageHeader
         icon={<Timer className="h-6 w-6 text-indigo-400" />}
-        title={tShared(mode === 'max' ? 'focPhone.page.titleMax' : 'focPhone.page.title')}
+        title={t(mode === 'max' ? 'focPhone.page.titleMax' : 'focPhone.page.title')}
         actions={
           mode === 'max' ? (
             <Link
               href="/focus"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
             >
-              {tShared('focPhone.page.tabStandard')}
+              {t('focPhone.page.tabStandard')}
             </Link>
           ) : (
             <Link
@@ -961,7 +964,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
             >
               <Shield className="h-3.5 w-3.5" />
-              {tShared('focPhone.page.tabMax')}
+              {t('focPhone.page.tabMax')}
               {isMaxFocusActive && (
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               )}
@@ -972,7 +975,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
       {/* One line under the tabs that says what the open tab does, so a first-time reader knows
           which mode they are in before they press anything. */}
       <p className="max-w-[60ch] text-sm text-secondary" data-focus-tab-hint>
-        {tShared(activeTab === 'max' ? 'focPhone.page.hintMax' : 'focPhone.page.hintStandard')}
+        {t(activeTab === 'max' ? 'focPhone.page.hintMax' : 'focPhone.page.hintStandard')}
       </p>
       {/* Direction 1, "One block" (docs/renders/focus-directions.md): one card that says what the
           page is for, takes the one thing being worked on, and starts it. It stays the page's one
@@ -1015,7 +1018,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
         <>
           <FocusPlanStrip
             plan={plan}
-            t={tShared}
+            t={t}
             locale={activeLocale}
             numerals={numeralsPref}
             planChanged={planChanged && session !== null}
@@ -1023,12 +1026,12 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               const start = startFromBlock(view)
               setMinutes(start.plannedMinutes)
               setTask(start.taskLabel)
-              setPlanNote(planFloorNote(start.notes, tShared))
+              setPlanNote(planFloorNote(start.notes, t))
             }}
           />
           {/* F18: one line when the day has no block, from the person's own history. */}
           <FocusPlanSuggestion
-            t={tShared}
+            t={t}
             userScope="me"
             dayHasAnyBlock={planRows.rows.length > 0}
             onAccept={(fill) => {
@@ -1067,7 +1070,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
         <>
           {lifecyclePhase === 'draft' && (
             <p className="label" data-testid="focus-summary-label">
-              {tShared('focus.summary.title')}
+              {t('focus.summary.title')}
             </p>
           )}
           {/* Session lifecycle (AMB-2700/2701/2500/1600/1601/2706):
@@ -1126,12 +1129,12 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               nodeRef={quickExitRef}
               role="dialog"
               aria-modal="true"
-              aria-label={tShared('focus.shared.quickExitRunning')}
+              aria-label={t('focus.shared.quickExitRunning')}
               className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-neutral-100 dark:bg-neutral-900"
             >
-              <p className="label">{tShared('focus.shared.quickExitRunning')}</p>
+              <p className="label">{t('focus.shared.quickExitRunning')}</p>
               <Button variant="ghost" onClick={() => setQuick((q) => returnFromQuickExit(q, true))}>
-                {tShared('focus.shared.quickExitBack')}
+                {t('focus.shared.quickExitBack')}
               </Button>
             </FocusTrap>
           )}
@@ -1151,15 +1154,15 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     >
                       <TreePine className="h-3.5 w-3.5" aria-hidden />
                       {show3DMode
-                        ? tShared('focPhone.running.forest3d')
-                        : tShared('focPhone.running.calm2d')}
+                        ? t('focPhone.running.forest3d')
+                        : t('focPhone.running.calm2d')}
                     </span>
                     <button
                       type="button"
                       className="text-xs font-medium text-secondary underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-strong focus-visible:outline-2 focus-visible:outline-offset-2 [@media(pointer:coarse)]:min-h-11"
                       onClick={() => setQuick(quickExit())}
                     >
-                      {tShared('focus.shared.quickExit')}
+                      {t('focus.shared.quickExit')}
                     </button>
                   </div>
                 </div>
@@ -1192,7 +1195,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 </div>
                 <div className="flex items-center justify-center gap-6 text-sm text-tertiary">
                   <span>
-                    {tShared('focPhone.running.tabSwitches')}{' '}
+                    {t('focPhone.running.tabSwitches')}{' '}
                     <span
                       ref={leaksCountRef}
                       className={leaks > 0 ? 'font-semibold text-status-warning-text' : ''}
@@ -1208,19 +1211,19 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     className="border border-neutral-200 dark:border-(--hub-border)"
                     onClick={() => armGate('break_focus')}
                   >
-                    {tShared('focPhone.running.endEarly')}
+                    {t('focPhone.running.endEarly')}
                   </Button>
                   <Button
                     variant="ghost"
                     className="border border-amber-500/40 text-status-warning-text"
                     onClick={() => armGate('relapse')}
                   >
-                    {tShared('focPhone.running.logRelapse')}
+                    {t('focPhone.running.logRelapse')}
                   </Button>
                 </div>
                 {/* What both buttons do, said once and in a person's words: the buttons used to
                     name the mechanism ("friction gate") instead of what pressing them does. */}
-                <p className="text-xs text-tertiary">{tShared('focPhone.running.gateNote')}</p>
+                <p className="text-xs text-tertiary">{t('focPhone.running.gateNote')}</p>
               </div>
             </MotionSurface>
           )}
@@ -1308,7 +1311,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           a heading that says what the row is, and the two that navigate carry an arrow. */}
       {activeTab === 'standard' && (
         <section className="space-y-2" data-testid="focus-tools">
-          <p className="label">{tShared('focPhone.tools.title')}</p>
+          <p className="label">{t('focPhone.tools.title')}</p>
           <div data-focus-entries className="grid grid-cols-3 gap-2">
             {showBreathing ? (
               <div className="col-span-3">
@@ -1321,7 +1324,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-neutral-200 px-1 py-2 text-center text-xs text-secondary transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)"
               >
                 <Wind className="h-4 w-4" aria-hidden />
-                {tShared('breathing.title')}
+                {t('breathing.title')}
               </button>
             )}
             <Link
@@ -1329,7 +1332,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-neutral-200 px-1 py-2 text-center text-xs text-secondary transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)"
             >
               <Sparkles className="h-4 w-4" aria-hidden />
-              {tShared('focPhone.draft.immersive')}
+              {t('focPhone.draft.immersive')}
               <ArrowUpRight className="h-3 w-3 text-tertiary" aria-hidden />
             </Link>
             <Link
@@ -1337,7 +1340,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-neutral-200 px-1 py-2 text-center text-xs text-secondary transition-colors hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)"
             >
               <Activity className="h-4 w-4" aria-hidden />
-              {tShared('focPhone.draft.pacer')}
+              {t('focPhone.draft.pacer')}
               <ArrowUpRight className="h-3 w-3 text-tertiary" aria-hidden />
             </Link>
           </div>
@@ -1354,19 +1357,19 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
         className="rounded-xl border border-neutral-200 px-4 py-3 dark:border-(--hub-border)"
       >
         <summary className="cursor-pointer text-sm font-medium text-secondary [@media(pointer:coarse)]:min-h-11">
-          {tShared('focPhone.block.more')}
+          {t('focPhone.block.more')}
         </summary>
-        <p className="mt-1 text-xs text-secondary">{tShared('focPhone.block.moreHint')}</p>
+        <p className="mt-1 text-xs text-secondary">{t('focPhone.block.moreHint')}</p>
         <div className="mt-4 flex flex-col gap-6">
           <section className="space-y-2" data-testid="focus-group-scene">
-            <h3 className="text-sm font-semibold text-strong">{tShared('focPhone.setup.scene')}</h3>
-            <p className="text-xs text-secondary">{tShared('focPhone.setup.sceneHint')}</p>
+            <h3 className="text-sm font-semibold text-strong">{t('focPhone.setup.scene')}</h3>
+            <p className="text-xs text-secondary">{t('focPhone.setup.sceneHint')}</p>
             {/* How the scene plays. It was a chip in the running block's header, where pressing it
             looked like doing something to the block; it is a view of the scene, so it sits here. */}
             <div
               className="inline-flex rounded-lg border border-neutral-200 p-0.5 dark:border-(--hub-border)"
               role="group"
-              aria-label={tShared('focPhone.setup.scene')}
+              aria-label={t('focPhone.setup.scene')}
               data-testid="focus-scene-view"
             >
               {(
@@ -1386,7 +1389,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                       : 'text-tertiary hover:text-strong'
                   }`}
                 >
-                  {tShared(key)}
+                  {t(key)}
                 </button>
               ))}
             </div>
@@ -1408,16 +1411,16 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           </section>
 
           <section className="space-y-2" data-testid="focus-group-sound">
-            <h3 className="text-sm font-semibold text-strong">{tShared('focPhone.setup.sound')}</h3>
-            <p className="text-xs text-secondary">{tShared('focPhone.setup.soundHint')}</p>
+            <h3 className="text-sm font-semibold text-strong">{t('focPhone.setup.sound')}</h3>
+            <p className="text-xs text-secondary">{t('focPhone.setup.soundHint')}</p>
             <div className="max-sm:order-2 empty:hidden">
               <MixerPanel />
             </div>
           </section>
 
           <section className="space-y-2" data-testid="focus-group-rules">
-            <h3 className="text-sm font-semibold text-strong">{tShared('focPhone.setup.rules')}</h3>
-            <p className="text-xs text-secondary">{tShared('focPhone.setup.rulesHint')}</p>
+            <h3 className="text-sm font-semibold text-strong">{t('focPhone.setup.rules')}</h3>
+            <p className="text-xs text-secondary">{t('focPhone.setup.rulesHint')}</p>
             {!running && lifecyclePhase === 'draft' && (
               // On a phone the summary's Start is the one control that starts a session, and the
               // task it starts on is the field in this panel: at phone width the panel comes first
@@ -1427,7 +1430,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                 <div className="panel space-y-4">
                   {subject !== null && (
                     <p className="text-xs text-tertiary" data-testid="focus-subject">
-                      {tShared('focBlockStart.subject', { label: subject.label })}
+                      {t('focBlockStart.subject', { label: subject.label })}
                     </p>
                   )}
                   {blockQuery.isError && (
@@ -1436,7 +1439,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                       className="text-xs text-tertiary"
                       data-testid="focus-block-failed"
                     >
-                      {tShared('focBlockStart.loadFailed')}
+                      {t('focBlockStart.loadFailed')}
                     </p>
                   )}
                   {planNote !== null && (
@@ -1467,13 +1470,13 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
                   <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
                     <p className="label mb-2 flex items-center gap-2">
-                      <Phone className="h-3.5 w-3.5" /> {tShared('focPhone.protocol.title')}
+                      <Phone className="h-3.5 w-3.5" /> {t('focPhone.protocol.title')}
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {phoneProtocolChecklist.map((item) => (
                         <Toggle
                           key={item.id}
-                          label={tShared(`focPhone.protocol.${item.id}`)}
+                          label={t(`focPhone.protocol.${item.id}`)}
                           checked={protocol[item.id] === true}
                           onChange={(checked) => setProtocol((p) => ({ ...p, [item.id]: checked }))}
                         />
@@ -1528,7 +1531,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               <div className="panel space-y-6 border-indigo-500/40 bg-gradient-to-b from-indigo-950/20 to-white dark:to-(--hub-panel) p-6 text-center">
                 <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-400">
                   <Shield className="h-4 w-4" />
-                  {tShared('focPhone.max.active')}
+                  {t('focPhone.max.active')}
                 </div>
 
                 <div>
@@ -1573,7 +1576,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                         key={a}
                         className="rounded bg-emerald-500/10 px-2 py-0.5 text-status-success-text border border-emerald-500/30"
                       >
-                        {tShared('focus.max.appPrefix', { name: a })}
+                        {t('focus.max.appPrefix', { name: a })}
                       </span>
                     ))}
                   </div>
@@ -1594,22 +1597,22 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     <IconTile icon={Shield} tone="accent" />
                     <div>
                       <h2 className="text-base font-bold text-strong">
-                        {tShared('focus.max.sessionTitle')}
+                        {t('focus.max.sessionTitle')}
                       </h2>
                       <p className="text-xs text-tertiary mt-0.5">
-                        {tShared('focus.max.sessionBody')}
+                        {t('focus.max.sessionBody')}
                       </p>
                     </div>
                   </div>
 
                   {/* Duration Picker */}
                   <div>
-                    <label className="label mb-1.5 block">{tShared('focus.max.duration')}</label>
+                    <label className="label mb-1.5 block">{t('focus.max.duration')}</label>
                     <ChipPicker
-                      label={tShared('focus.max.duration')}
+                      label={t('focus.max.duration')}
                       items={MAX_MINUTE_OPTIONS.map((m) => ({
                         value: String(m),
-                        label: tShared('focus.max.minutes', { minutes: m }),
+                        label: t('focus.max.minutes', { minutes: m }),
                       }))}
                       value={String(maxMinutes)}
                       onChange={(v) => setMaxMinutes(Number(v))}
@@ -1618,10 +1621,10 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
                   {/* Task Input */}
                   <div>
-                    <label className="label mb-1.5 block">{tShared('focus.max.task')}</label>
+                    <label className="label mb-1.5 block">{t('focus.max.task')}</label>
                     <input
                       className="input"
-                      placeholder={tShared('focus.max.taskPlaceholder')}
+                      placeholder={t('focus.max.taskPlaceholder')}
                       value={maxTask}
                       onChange={(e) => setMaxTask(e.target.value)}
                     />
@@ -1633,11 +1636,11 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   <ReadOutcome
                     state={readResultOf(allowlists)}
                     onRetry={() => void allowlists.refetch()}
-                    what={tShared('failure.what.allowlistPresets')}
+                    what={t('failure.what.allowlistPresets')}
                   >
                     {(answer) => (
                       <SelectField
-                        label={tShared('focus.max.preset')}
+                        label={t('focus.max.preset')}
                         value={selectedPresetId ?? ''}
                         onChange={(e) =>
                           setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
@@ -1645,12 +1648,12 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                       >
                         {answer.allowlists.map((p) => (
                           <option key={p.id} value={p.id}>
-                            {tShared('focus.max.presetOption', {
+                            {t('focus.max.presetOption', {
                               name: p.name,
                               domains: p.domains.length,
                               apps: p.apps.length,
                             })}
-                            {p.isDefault ? tShared('focus.max.presetDefault') : ''}
+                            {p.isDefault ? t('focus.max.presetDefault') : ''}
                           </option>
                         ))}
                       </SelectField>
@@ -1659,17 +1662,17 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
                   {/* Extra Domains */}
                   <div>
-                    <label className="label mb-1.5 block">{tShared('focus.max.extraSites')}</label>
+                    <label className="label mb-1.5 block">{t('focus.max.extraSites')}</label>
                     <div className="flex gap-2">
                       <input
                         className="input text-xs"
-                        placeholder={tShared('focus.max.extraSitesPlaceholder')}
+                        placeholder={t('focus.max.extraSitesPlaceholder')}
                         value={newDomain}
                         onChange={(e) => setNewDomain(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addDomain())}
                       />
                       <Button variant="ghost" className="text-xs" onClick={addDomain}>
-                        <Plus className="h-3.5 w-3.5" /> {tShared('focus.max.add')}
+                        <Plus className="h-3.5 w-3.5" /> {t('focus.max.add')}
                       </Button>
                     </div>
                     {extraDomains.length > 0 && (
@@ -1695,17 +1698,17 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
                   {/* Extra Apps */}
                   <div>
-                    <label className="label mb-1.5 block">{tShared('focus.max.extraApps')}</label>
+                    <label className="label mb-1.5 block">{t('focus.max.extraApps')}</label>
                     <div className="flex gap-2">
                       <input
                         className="input text-xs"
-                        placeholder={tShared('focus.max.extraAppsPlaceholder')}
+                        placeholder={t('focus.max.extraAppsPlaceholder')}
                         value={newApp}
                         onChange={(e) => setNewApp(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApp())}
                       />
                       <Button variant="ghost" className="text-xs" onClick={addApp}>
-                        <Plus className="h-3.5 w-3.5" /> {tShared('focus.max.add')}
+                        <Plus className="h-3.5 w-3.5" /> {t('focus.max.add')}
                       </Button>
                     </div>
                     {extraApps.length > 0 && (
@@ -1744,7 +1747,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3">
                     <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-strong">
                       <Phone className="h-3.5 w-3.5" />
-                      {tShared('focPhone.protocol.title')}
+                      {t('focPhone.protocol.title')}
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {phoneProtocolChecklist.map((item) => (
@@ -1757,7 +1760,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                               setProtocol((p) => ({ ...p, [item.id]: e.target.checked }))
                             }
                           />
-                          <span>{tShared(`focPhone.protocol.${item.id}`)}</span>
+                          <span>{t(`focPhone.protocol.${item.id}`)}</span>
                         </label>
                       ))}
                     </div>
@@ -1777,7 +1780,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     onClick={() => startMaxSessionMutation.mutate()}
                   >
                     <Shield className="h-4 w-4 me-1.5" />
-                    {tShared('focPhone.max.engage', { minutes: maxMinutes })}
+                    {t('focPhone.max.engage', { minutes: maxMinutes })}
                   </Button>
                 </div>
 
@@ -1787,7 +1790,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     a person configures once, not two things to read before every session. */}
                 <details className="rounded-xl border border-neutral-200 px-4 py-3 dark:border-(--hub-border)">
                   <summary className="cursor-pointer text-xs font-semibold text-secondary">
-                    {tShared('focus.max.allowlistSites')}
+                    {t('focus.max.allowlistSites')}
                   </summary>
                   <div className="mt-3 space-y-3">
                     <MaxFocusAllowlistEditor />
@@ -1802,16 +1805,16 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   <div className="flex items-center justify-between">
                     <div className="font-semibold text-strong flex items-center gap-2">
                       <Monitor className="h-4 w-4 text-indigo-400" />
-                      {tShared('focus.extension.title')}
+                      {t('focus.extension.title')}
                     </div>
                     {bridge.data?.lastHeartbeatAt ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-status-success-text border border-emerald-500/30">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        {tShared('focus.extension.connected')}
+                        {t('focus.extension.connected')}
                       </span>
                     ) : (
                       <span className="text-tertiary text-xs">
-                        {tShared('focus.extension.awaiting')}
+                        {t('focus.extension.awaiting')}
                       </span>
                     )}
                   </div>
@@ -1826,24 +1829,24 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     />
                   ) : null}
                   <p className="text-tertiary text-xs leading-relaxed">
-                    {tShared('focus.extension.installA')}{' '}
+                    {t('focus.extension.installA')}{' '}
                     <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
                       apps/extension/dist
                     </code>{' '}
-                    {tShared('focus.extension.installB')}
+                    {t('focus.extension.installB')}
                   </p>
                   <div className="flex items-center gap-2">
                     <input
                       type="password"
                       readOnly
                       className="input text-xs font-mono"
-                      value={bridge.data?.pairingToken ?? tShared('focus.extension.loadingToken')}
+                      value={bridge.data?.pairingToken ?? t('focus.extension.loadingToken')}
                     />
                     <Button variant="ghost" className="shrink-0 text-xs" onClick={copyToken}>
                       <Copy className="h-3.5 w-3.5 me-1" />
                       {copiedToken
-                        ? tShared('focus.extension.copied')
-                        : tShared('focus.extension.copy')}
+                        ? t('focus.extension.copied')
+                        : t('focus.extension.copy')}
                     </Button>
                   </div>
                 </div>
@@ -1871,7 +1874,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
             <div className="panel space-y-3">
               <SectionHeader
                 icon={Timer}
-                title={tShared('focus.history.title')}
+                title={t('focus.history.title')}
                 count={history.data?.sessions.length}
               />
               {history.isLoading ? (
@@ -1889,9 +1892,9 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               ) : sessions.length === 0 ? (
                 <EmptyState
                   icon={<Timer className="h-6 w-6" aria-hidden />}
-                  title={tShared('focus.history.empty')}
+                  title={t('focus.history.empty')}
                 >
-                  {tShared('focus.history.emptyBody')}
+                  {t('focus.history.emptyBody')}
                 </EmptyState>
               ) : (
                 <>
@@ -1915,7 +1918,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   <SessionHistoryRows
                     sessions={sessions}
                     hideTitles={sharedOn || hideTitleOn}
-                    hiddenLabel={tShared('focus.shared.titleHidden')}
+                    hiddenLabel={t('focus.shared.titleHidden')}
                   />
                   <FocusDayTotals
                     sessions={sessions.map((row) => ({

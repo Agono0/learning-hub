@@ -22,7 +22,11 @@ const ARABIC = /[\u0600-\u06FF]/
 
 describe('the focus mode tabs', () => {
   it('takes both labels from the catalog instead of carrying the words', () => {
-    for (const key of KEYS) expect(PAGE).toContain(`tShared('${key}')`)
+    for (const key of KEYS) expect(PAGE).toContain(`t('${key}')`)
+    // One name for the one translator. The generator and the surface lane gate read literal
+    // `t('...')` calls, so a second alias for the same function is a key no manifest can see -
+    // which is why the page's other 71 keys were attributed to nothing.
+    expect(PAGE).not.toContain('tShared')
     // The words themselves are gone from the page: a label in the source is a label that cannot
     // change language.
     expect(PAGE).not.toContain(laneEn['focPhone.page.tabStandard'])
