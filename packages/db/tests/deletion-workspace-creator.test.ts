@@ -96,10 +96,12 @@ describe('the workspace an account created', () => {
     expect(row.state).toBe('active')
   })
 
-  it('keeps a workspace it was the last member of and marks it read-only-deleting', () => {
+  it('keeps a workspace it was the last member of, marks it, and hides the account id', () => {
     expect(result.workspacesLeftOwnerless).toBe(1)
     const row = q("SELECT * FROM workspaces WHERE id = 'ws-own'")[0]
-    expect(row.created_by).toBe('u-gone')
+    // The ref, not the account id: the id must not survive the deletion, and the ref is what a
+    // restore matches the row by when the person comes back.
+    expect(row.created_by).toBe(accountRef('u-gone'))
     expect(row.state).toBe('read-only-deleting')
     expect(row.deleted_at).toBeNull()
   })
