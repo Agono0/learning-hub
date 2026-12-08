@@ -5,6 +5,8 @@
  * and maintains the append-only audit trail for dispatched notifications and user clicks.
  */
 import { rowLimit } from '../limits'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 import { and, desc, eq, gte, lte, sql } from 'drizzle-orm'
 import { planReminders, type ReminderCandidate, type ReminderKind, type ReminderSettings, type UserFacts } from '@learning-hub/core/reminders'
 
@@ -69,7 +71,7 @@ export function updateReminderSettings(
   return getReminderSettings(conn)
 }
 
-export function collectUserFacts(database?: LearningHubDB): UserFacts {
+export function collectUserFacts(database?: LearningHubDB, scope?: ContentScope): UserFacts {
   const conn = database ?? getDb()
   const now = new Date()
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString()
@@ -78,7 +80,13 @@ export function collectUserFacts(database?: LearningHubDB): UserFacts {
   const [dueCardsRow] = conn
     .select({ count: sql<number>`count(*)` })
     .from(cards)
-    .where(and(lte(cards.due, now.toISOString()), eq(cards.suspended, false)))
+    .where(
+      and(
+        lte(cards.due, now.toISOString()),
+        eq(cards.suspended, false),
+        scope ? inCurriculumWorkspace(cards.workspaceId, scope.workspaceId) : undefined,
+      ),
+    )
     .all()
   const dueReviewsCount = dueCardsRow?.count ?? 0
 
@@ -86,7 +94,12 @@ export function collectUserFacts(database?: LearningHubDB): UserFacts {
   const [reviewCountRow] = conn
     .select({ count: sql<number>`count(*)` })
     .from(revlog)
-    .where(gte(revlog.reviewedAt, todayStart))
+    .where(
+      and(
+        gte(revlog.reviewedAt, todayStart),
+        scope ? inCurriculumWorkspace(revlog.workspaceId, scope.workspaceId) : undefined,
+      ),
+    )
     .all()
   const reviewedTodayCount = reviewCountRow?.count ?? 0
 

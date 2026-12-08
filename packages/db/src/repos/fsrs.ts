@@ -21,6 +21,8 @@ import { pausedDeckIds } from './deck-pause'
 import { latestActiveRevlogByCard } from './review-recent'
 import { withTransaction } from '../transaction'
 import { FSRS_DEFAULT_RETENTION } from './fsrs-config'
+import type { ContentScope } from './content-scope'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 /** Snapshot of card FSRS fields restored by an Undo operation. */
 export interface PreReviewSnapshot {
@@ -469,6 +471,11 @@ export interface DueQueueOptions {
   now?: Date
   /** Override the database handle (tests). */
   db?: LearningHubDB
+  /**
+   * Whose queue (#7089). Omitted means every workspace, which is what the CLI and MCP ask for because
+   * they have no request to take one from; a route passes the caller's scope.
+   */
+  scope?: ContentScope
 }
 
 /**
@@ -497,6 +504,7 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
     lte(cards.due, new Date(now.getTime() + 7 * DAY_MS).toISOString()),
   ]
   if (opts.deckId !== undefined) filters.push(eq(cards.deckId, opts.deckId))
+  if (opts.scope) filters.push(inCurriculumWorkspace(cards.workspaceId, opts.scope.workspaceId))
   // A paused deck is out of the queue for its span (spec 10.35 CFD-002): a filter, so no card row and
   // no due date is touched, and the deck rejoins by itself the day it comes back.
   const pausedIds = pausedDeckIds(todayKey(now), database)
