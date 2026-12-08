@@ -28,7 +28,7 @@ interface Explanation {
 
 export function CardExplanation({ cardId }: { cardId: number }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   const [state, setState] = useState<
     { kind: 'loading' } | { kind: 'ready'; data: Explanation } | { kind: 'failed' }
   >({ kind: 'loading' })
