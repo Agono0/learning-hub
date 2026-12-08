@@ -653,6 +653,22 @@ export default function BoardsPage() {
         title={t('boards.sheet.title')}
         showHandle
       >
+        {/* Both lists are suggestions in the capture form. Without this, a read that never
+            answered drew an empty suggestion list, which reads as "you have no tags yet". */}
+        {tagsQuery.isError ? (
+          <LocalizedLoadFailure
+            error={tagsQuery.error}
+            what={t('failure.what.taskTags')}
+            onRetry={() => void tagsQuery.refetch()}
+          />
+        ) : null}
+        {projectsQuery.isError ? (
+          <LocalizedLoadFailure
+            error={projectsQuery.error}
+            what={t('failure.what.taskProjects')}
+            onRetry={() => void projectsQuery.refetch()}
+          />
+        ) : null}
         <AddTaskBar
           todayIso={today === '' ? null : today}
           tags={tagsQuery.data?.tags ?? []}
