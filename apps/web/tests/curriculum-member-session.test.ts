@@ -122,7 +122,8 @@ describe('the curriculum routes that refused a member at the door', () => {
     expect(enrol.status).not.toBe(403)
     expect(enrolBody.code).not.toBe('not_owner')
 
-    // `publish` changes the course itself: it stays on `study.state` with no member door.
+    // `publish` changes the course itself, so it asks the staff capability: a member is refused on
+    // the capability behind the door rather than at the door.
     const publish = await ENROL.POST(
       member.request('/api/curriculum/enrolments', {
         method: 'POST',
@@ -130,7 +131,7 @@ describe('the curriculum routes that refused a member at the door', () => {
       }),
     )
     expect(publish.status).toBe(403)
-    expect(((await publish.json()) as { code?: string }).code).toBe('not_owner')
+    expect(((await publish.json()) as { code?: string }).code).toBe('capability_missing')
   })
 
   it("refuses a key the learner actions, whatever scope it carries", async () => {

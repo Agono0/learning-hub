@@ -102,7 +102,7 @@ export const POST = withRoute(async (req: Request) => {
       message:
         "An API key cannot change enrolment. Enrolling and leaving are the learner's own row, so they take a signed-in session, and no key scope makes one.",
     })
-  else requirePrincipal(req, { capability: 'study.state' })
+  else requirePrincipal(req, { capability: 'courses.staff', allowMember: true })
   const LEARNER = (await courseActor(req, 'content.read')).actorId
   const now = Date.now()
   const fail = (code: string) =>
