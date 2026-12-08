@@ -270,7 +270,6 @@ export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>
   'src/components/DualCodingAnalyzer.tsx': { 'english-name-needs-lang': 1 },
   'src/components/EmergencyDialerTile.tsx': { 'english-name-needs-lang': 1 },
   'src/components/PlatformCapabilitiesPanel.tsx': { 'english-name-needs-lang': 4 },
-  'src/components/PlatformLinksPanel.tsx': { 'english-name-needs-lang': 1 },
   'src/components/PretestingLab.tsx': { 'english-name-needs-lang': 2 },
   'src/components/TonightConsolidationPanel.tsx': { 'english-name-needs-lang': 3 },
   'src/components/VaultSearch.tsx': { 'english-name-needs-lang': 1 },

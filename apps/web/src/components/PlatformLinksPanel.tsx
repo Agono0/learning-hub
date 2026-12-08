@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Link2, Share2 } from 'lucide-react'
 import { Button, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
@@ -42,19 +43,43 @@ interface ShareInspection {
   limits: Record<string, number>
 }
 
+type ShareKind = 'text' | 'url' | 'image' | 'file'
+
+/** How each share kind is named in the reader's language. */
+const KIND_KEYS: Record<ShareKind, string> = {
+  text: 'platform.links.share.kind.text',
+  url: 'platform.links.share.kind.url',
+  image: 'platform.links.share.kind.image',
+  file: 'platform.links.share.kind.file',
+}
+
 export function PlatformLinksPanel() {
+  const { t } = useAppTranslator()
   const router = useRouter()
   const [actions, setActions] = useState<LinkAction[] | null>(null)
   const [actionsError, setActionsError] = useState<{ cause: unknown } | null>(null)
   const [link, setLink] = useState('learninghub://focus')
   const [inspection, setInspection] = useState<LinkInspection | null>(null)
   const [linkError, setLinkError] = useState<string | null>(null)
-  const [kind, setKind] = useState<'text' | 'url' | 'image' | 'file'>('file')
+  const [kind, setKind] = useState<ShareKind>('file')
   const [mime, setMime] = useState('application/pdf')
   const [size, setSize] = useState('2048')
   const [sample, setSample] = useState('{"title":"Lesson","deviceId":"abc","content":"..."}')
   const [share, setShare] = useState<ShareInspection | null>(null)
   const [shareError, setShareError] = useState<string | null>(null)
+  const [badSample, setBadSample] = useState(false)
+
+  /** A share kind is a code on the wire; the reader sees the word for it. */
+  const kindLabel = (value: string | undefined): string => {
+    if (!value) return ''
+    return value in KIND_KEYS ? t(KIND_KEYS[value as ShareKind]) : value
+  }
+
+  /** A list joined the reader's way, and a word for an empty one. */
+  const joinList = (values: readonly string[]): string =>
+    values.length === 0
+      ? t('platform.links.share.nothing')
+      : values.join(t('platform.links.share.listSeparator'))
 
   useEffect(() => {
     let live = true
@@ -92,11 +117,12 @@ export function PlatformLinksPanel() {
 
   const checkShare = useCallback(async () => {
     setShareError(null)
+    setBadSample(false)
     let parsedSample: unknown = null
     try {
       parsedSample = sample.trim() === '' ? null : JSON.parse(sample)
     } catch {
-      setShareError('The sample is not valid JSON, so only the size and type are checked.')
+      setBadSample(true)
       parsedSample = null
     }
     try {
@@ -117,12 +143,9 @@ export function PlatformLinksPanel() {
       <div>
         <h2 id="platform-links-heading" className="flex items-center gap-2 text-lg font-semibold">
           <Link2 aria-hidden className="size-5 text-tertiary" />
-          Links and shares
+          {t('platform.links.title')}
         </h2>
-        <p className="mt-1 max-w-2xl text-sm text-tertiary">
-          Every deep link the app answers to, and what the intake layer decides about a link or a
-          share before it is captured. A link that fails here is a link the app refuses.
-        </p>
+        <p className="mt-1 max-w-2xl text-sm text-tertiary">{t('platform.links.subtitle')}</p>
       </div>
 
       {actionsError ? <LoadFailure error={actionsError.cause} what="failure.what.this" /> : null}
@@ -138,19 +161,19 @@ export function PlatformLinksPanel() {
                   scope="col"
                   className="p-2 text-start text-xs uppercase tracking-wider text-tertiary"
                 >
-                  Action
+                  {t('platform.links.col.action')}
                 </th>
                 <th
                   scope="col"
                   className="p-2 text-start text-xs uppercase tracking-wider text-tertiary"
                 >
-                  Opens
+                  {t('platform.links.col.opens')}
                 </th>
                 <th
                   scope="col"
                   className="p-2 text-start text-xs uppercase tracking-wider text-tertiary"
                 >
-                  Example
+                  {t('platform.links.col.example')}
                 </th>
                 <th scope="col" className="p-2" />
               </tr>
@@ -162,13 +185,13 @@ export function PlatformLinksPanel() {
                   <td className="p-2 font-mono text-xs">
                     {action.path}
                     {action.confirmRequired ? (
-                      <span className="ms-2 text-tertiary">asks first</span>
+                      <span className="ms-2 text-tertiary">{t('platform.links.asksFirst')}</span>
                     ) : null}
                   </td>
                   <td className="p-2 font-mono text-xs text-tertiary">{action.example}</td>
                   <td className="p-2 text-end">
                     <Button size="sm" variant="secondary" onClick={() => router.push(action.path)}>
-                      Open
+                      {t('platform.links.open')}
                     </Button>
                   </td>
                 </tr>
@@ -179,16 +202,16 @@ export function PlatformLinksPanel() {
       ) : null}
 
       <div className="panel space-y-2 p-4">
-        <h3 className="text-sm font-semibold">Check a link</h3>
+        <h3 className="text-sm font-semibold">{t('platform.links.checkLink.title')}</h3>
         <div className="flex flex-wrap items-end gap-2">
           <input
             className="w-80 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 font-mono text-sm"
             value={link}
             onChange={(event) => setLink(event.target.value)}
-            aria-label="Link to check"
+            aria-label={t('platform.links.checkLink.label')}
           />
           <Button size="sm" variant="secondary" onClick={() => void checkLink()}>
-            Check
+            {t('platform.links.checkLink.action')}
           </Button>
         </div>
         {linkError ? (
@@ -201,17 +224,20 @@ export function PlatformLinksPanel() {
             {inspection.ok ? (
               <>
                 <p>
-                  Opens <span className="font-mono text-xs">{inspection.route}</span>
-                  {inspection.confirmRequired ? ', after a confirmation' : ''}
-                  {inspection.needsAccount ? ', and needs an account' : ''}.
+                  {t('platform.links.inspect.opens', { route: inspection.route ?? '' })}
+                  {inspection.confirmRequired ? t('platform.links.inspect.afterConfirm') : ''}
+                  {inspection.needsAccount ? t('platform.links.inspect.needsAccount') : ''}.
                 </p>
                 <p className="mt-1 text-xs text-tertiary">
-                  {inspection.bytes} of {inspection.limitBytes} bytes.
+                  {t('platform.links.inspect.size', {
+                    bytes: inspection.bytes,
+                    limitBytes: inspection.limitBytes,
+                  })}
                 </p>
               </>
             ) : (
               <>
-                <p>The app refuses this link.</p>
+                <p>{t('platform.links.inspect.refused')}</p>
                 <p className="mt-1 font-mono text-xs text-tertiary">{inspection.reason}</p>
               </>
             )}
@@ -222,24 +248,24 @@ export function PlatformLinksPanel() {
       <div className="panel space-y-2 p-4">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <Share2 aria-hidden className="size-4 text-tertiary" />
-          Check an incoming share
+          {t('platform.links.share.title')}
         </h3>
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1 text-xs text-tertiary">
-            Kind
+            {t('platform.links.share.kind')}
             <select
               className="rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
               value={kind}
               onChange={(event) => setKind(event.target.value as typeof kind)}
             >
-              <option value="text">text</option>
-              <option value="url">url</option>
-              <option value="image">image</option>
-              <option value="file">file</option>
+              <option value="text">{t(KIND_KEYS.text)}</option>
+              <option value="url">{t(KIND_KEYS.url)}</option>
+              <option value="image">{t(KIND_KEYS.image)}</option>
+              <option value="file">{t(KIND_KEYS.file)}</option>
             </select>
           </label>
           <label className="flex flex-col gap-1 text-xs text-tertiary">
-            Type
+            {t('platform.links.share.type')}
             <input
               className="w-48 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 font-mono text-sm"
               value={mime}
@@ -247,7 +273,7 @@ export function PlatformLinksPanel() {
             />
           </label>
           <label className="flex flex-col gap-1 text-xs text-tertiary">
-            Bytes
+            {t('platform.links.share.bytes')}
             <input
               className="w-28 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
               type="number"
@@ -257,17 +283,22 @@ export function PlatformLinksPanel() {
             />
           </label>
           <Button size="sm" variant="secondary" onClick={() => void checkShare()}>
-            Check
+            {t('platform.links.share.action')}
           </Button>
         </div>
         <label className="flex flex-col gap-1 text-xs text-tertiary">
-          Sample payload (what the capture flow would keep)
+          {t('platform.links.share.sample')}
           <textarea
             className="h-20 w-full rounded-md border border-(--ac-soft) bg-transparent p-2 font-mono text-xs"
             value={sample}
             onChange={(event) => setSample(event.target.value)}
           />
         </label>
+        {badSample ? (
+          <p dir="auto" className="text-sm">
+            {t('platform.links.share.badSample')}
+          </p>
+        ) : null}
         {shareError ? (
           <p dir="auto" className="text-sm">
             {shareError}
@@ -277,24 +308,30 @@ export function PlatformLinksPanel() {
           <div className="rounded-lg border border-(--ac-soft)/70 p-3 text-sm">
             <p>
               {share.decision.accept
-                ? `Accepted as ${share.decision.kind}.`
-                : `Refused: ${share.decision.reason}${share.decision.limitBytes ? ` (limit ${share.decision.limitBytes} bytes)` : ''}.`}
+                ? t('platform.links.share.accepted', { kind: kindLabel(share.decision.kind) })
+                : share.decision.limitBytes
+                  ? t('platform.links.share.refusedLimit', {
+                      reason: share.decision.reason ?? '',
+                      limit: share.decision.limitBytes,
+                    })
+                  : t('platform.links.share.refused', { reason: share.decision.reason ?? '' })}
             </p>
             {share.preview ? (
               <>
                 <p className="mt-1 text-xs text-tertiary">
-                  Kept: {share.preview.kept.join(', ') || 'nothing'}
+                  {t('platform.links.share.kept', { list: joinList(share.preview.kept) })}
                 </p>
                 <p className="mt-1 text-xs text-tertiary">
-                  Dropped before sending: {share.preview.dropped.join(', ') || 'nothing'}
+                  {t('platform.links.share.dropped', { list: joinList(share.preview.dropped) })}
                 </p>
               </>
             ) : null}
             <p className="mt-1 text-xs text-tertiary">
-              Limits:{' '}
-              {Object.entries(share.limits)
-                .map(([key, value]) => `${key} ${value}`)
-                .join(', ')}
+              {t('platform.links.share.limits', {
+                list: Object.entries(share.limits)
+                  .map(([key, value]) => `${key} ${value}`)
+                  .join(t('platform.links.share.listSeparator')),
+              })}
             </p>
           </div>
         ) : null}
