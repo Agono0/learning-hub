@@ -75,6 +75,16 @@ describe('GET /api/notes/import/:id', () => {
     expect(res.status).toBe(404)
   })
 
+  it('answers a pre-change job on an install with one actor', async () => {
+    // Every job written before the route passed the principal says 'local'. On an install with one
+    // actor there is exactly one possible owner, so it is admitted; on any other install it is not,
+    // because 'local' would name every caller at once.
+    const { jobId } = jobWithNote('local')
+    const H = await import('@/server/handlers/notes/import/[id]/route')
+    const res = await H.GET(owner.request(`/api/notes/import/${jobId}`), segment(jobId))
+    expect(res.status).toBe(200)
+  })
+
   it('answers the job the caller asked for', async () => {
     const { jobId } = jobWithNote(owner.actorId)
     const H = await import('@/server/handlers/notes/import/[id]/route')
