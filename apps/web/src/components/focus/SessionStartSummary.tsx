@@ -198,7 +198,12 @@ export function SessionStartSummary({
           />
         )}
 
-        <ul className="order-first mb-3 space-y-2 text-sm">
+        {/* Two columns once the panel is wide enough to read as a table with missing columns: at
+            1280 the card is the whole content width, and a label at the left edge with its control
+            at the right edge is nine hundred pixels of nothing between them. The pair stays close
+            in a column instead, and the order is still the rule's: the grid wraps DOM order rather
+            than rearranging it. Below lg it is the single column a phone already reads well. */}
+        <ul className="order-first mb-3 grid gap-x-8 gap-y-2 text-sm lg:grid-cols-2">
           {SUMMARY_LINE_ORDER.map((id) => (
             <Fragment key={id}>
               {rows[id]}
