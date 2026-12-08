@@ -4,11 +4,6 @@ import { verifyBackfill } from '@learning-hub/core/integrity/backfill-check'
 import { countWords } from '@learning-hub/core/word-count'
 
 /**
- * PROVISIONAL NUMBER. 761 is a placeholder, not an assignment: the integration lead has held all
- * migration numbers and has not sent one for this change yet. Do not merge this file until he does.
- * When he does, the renumber is this filename, the `id` below, one import line and one registry
- * line in `index.ts` - nothing else in the tree refers to the number.
- *
  * The length of a reading source in words, stored on the row (#5806).
  *
  * The shelf shows a document's size, and the only place that number came from was the body
