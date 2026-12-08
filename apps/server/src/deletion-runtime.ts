@@ -15,9 +15,10 @@
  * deletion must not depend on automations being wired, and because the two have nothing to say to
  * each other.
  *
- * The sender is the web-push path the reminders already use (`./push`). This repo has no mail stack,
- * and this file does not add one: a host with VAPID keys configured delivers the copy, and a host
- * without them sends nothing, because `sendPushToAll` returns early.
+ * The sender is the two channels core orders for every host (`createDeletionNotifier`): web-push to
+ * every stored browser subscription first, then mail to the owner's own address (#3808). A host with
+ * no VAPID pair and no provider configured delivers nothing and says so, which is what puts the
+ * reminder claim back for the next sweep instead of spending it.
  */
 import {
   deletionRemindersDue,
@@ -25,8 +26,34 @@ import {
   type DeletionRunSummary,
 } from '@learning-hub/db/repos/account-deletion'
 import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
-import type { DeletionNotice } from '@learning-hub/core/deletion/notify'
+import type { DeletionChannel, DeletionNotice } from '@learning-hub/core/deletion/notify'
 import { startDeletionSweepTimer } from '@learning-hub/core/deletion/sweep'
+
+/**
+ * The sweep's notifier, built on the first notice rather than at import.
+ *
+ * This module has to stay importable in a checkout without the push dependency, and a sweep with
+ * nothing to send must not load a sender at all, so both channels and the chain between them are
+ * resolved the first time there is a notice to deliver.
+ */
+function lazyDeletionNotifier(): (notice: DeletionNotice) => Promise<{ channel: DeletionChannel }> {
+  let chain: ((notice: DeletionNotice) => Promise<{ channel: DeletionChannel }>) | null = null
+  return async (notice) => {
+    if (!chain) {
+      const [{ createDeletionNotifier }, { createDeletionPushNotifier }, { createServerMailNotifier }] =
+        await Promise.all([
+          import('@learning-hub/core/deletion/notify'),
+          import('./push'),
+          import('./mail'),
+        ])
+      chain = createDeletionNotifier({
+        push: createDeletionPushNotifier(),
+        mail: createServerMailNotifier(),
+      })
+    }
+    return chain(notice)
+  }
+}
 
 export interface DeletionRuntime {
   stop: () => void
@@ -47,19 +74,7 @@ export function setupDeletionRuns(
   const now = opts.now ?? (() => new Date().toISOString())
   const run = opts.run ?? runDueDeletions
   const reminders = opts.reminders ?? deletionRemindersDue
-  // Loaded on first notice rather than at import: this module must be importable in a checkout
-  // without the push dependency, and a sweep that has nothing to send must not load a sender.
-  const notify =
-    opts.notify ??
-    (async (notice: DeletionNotice) => {
-      const { sendPushToAll } = await import('./push')
-      await sendPushToAll({
-        title: notice.title,
-        body: notice.body,
-        url: notice.url,
-        tag: notice.tag,
-      })
-    })
+  const notify = opts.notify ?? lazyDeletionNotifier()
   const timer = startDeletionSweepTimer({
     intervalMs: opts.sweepMs,
     run: () => run({ now: now(), aliasFor: () => ownerHandle() }),

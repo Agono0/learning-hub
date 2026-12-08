@@ -1,7 +1,8 @@
 /**
  * The Node-runtime half of `instrumentation.ts`: pinned fetch and sender, catalogs, the mail token
- * check, the coin-mint key warning and the backup ticker. Only `instrumentation.ts` imports it,
- * behind its `NEXT_RUNTIME === 'nodejs'` test, so the Edge compilation never reaches it.
+ * check, the coin-mint key warning, the backup ticker and the account-deletion sweep. Only
+ * `instrumentation.ts` imports it, behind its `NEXT_RUNTIME === 'nodejs'` test, so the Edge
+ * compilation never reaches it.
  */
 type RunDueBackups = typeof import('./server/backup-due').runDueBackups
 
@@ -36,6 +37,28 @@ export async function registerNodeRuntime(): Promise<void> {
   // same resolver and the same refusal with a body.
   setPinnedSender(pin.createPinnedNodePost())
   startBackupTicker(runDueBackups)
+  await startDeletionSweep()
+}
+
+/**
+ * The account-deletion sweep, in the process that owns the database.
+ *
+ * `./server/deletion-sweep` existed and nothing started it, so a deployment that runs the web app
+ * and not the headless server accepted a deletion request and never ran one - the same broken
+ * promise that file was written to fix, one level up (#3808). The mail leg depends on the same
+ * thing: a reminder nobody sweeps is never mailed. `LH_DELETION_TICK=off` turns it off for an
+ * install that drives the sweep another way, the same switch the backup ticker has.
+ *
+ * The address is the owner member's own (`ownerMailAddress`), resolved on every notice rather than
+ * once at boot, so a deletion filed before the owner row existed still mails once it does.
+ */
+async function startDeletionSweep(): Promise<void> {
+  if (process.env.LH_DELETION_TICK === 'off') return
+  const [{ startDeletionSweep: start }, { ownerMailAddress }] = await Promise.all([
+    import('./server/deletion-sweep'),
+    import('@learning-hub/db/repos/owner-contact'),
+  ])
+  start({ mailAddress: () => ownerMailAddress() })
 }
 
 const BACKUP_TICK_MS = 60_000
