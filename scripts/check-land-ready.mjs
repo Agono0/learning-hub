@@ -86,7 +86,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { outputNamesFinding } from './lib/finding-location.mjs'
+import { inheritRows, outputNamesFinding } from './lib/finding-location.mjs'
 
 
 const here = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -751,21 +751,23 @@ function touchedFiles() {
 }
 
 /**
- * Run one section-4 gate on a throwaway worktree of the base.
+ * Run one section-4 gate on a throwaway worktree of the base, and keep what it printed.
  *
- * Used only when a gate went red without naming a file this landing touches. It answers the one
- * question the landing tree cannot answer about itself: was this red already there. 'red' means the
- * base is red too and the landing merely arrived on top of it, 'green' means the landing introduced
- * it, and 'unknown' means no base worktree could be made - a could-not-run, not a verdict.
+ * It answers the one question the landing tree cannot answer about itself: which of these findings
+ * was already there. The verdict alone is not the answer - a gate that is red on the base for one
+ * row is red on the base for every row, and inheriting the verdict let a landing introduce a second
+ * row behind the first one. So the base run's output comes back with it, and the caller compares
+ * rows: `'red'` means the base is red too, `'green'` means the landing introduced the red, and
+ * `'unknown'` means no base worktree could be made - a could-not-run, not a verdict.
  */
 function gateOnBase(gate) {
   const resolved = run('git', ['rev-parse', '--verify', `${base}^{commit}`])
-  if (resolved.status !== 0) return 'unknown'
+  if (resolved.status !== 0) return { verdict: 'unknown', output: '' }
   const tree = mkdtempSync(join(tmpdir(), 'land-ready-base-'))
   let added = false
   try {
     const add = run('git', ['worktree', 'add', '--detach', '--quiet', tree, resolved.stdout.trim()])
-    if (add.status !== 0) return 'unknown'
+    if (add.status !== 0) return { verdict: 'unknown', output: '' }
     added = true
     try {
       symlinkSync(join(root, 'node_modules'), join(tree, 'node_modules'), 'dir')
@@ -774,7 +776,7 @@ function gateOnBase(gate) {
     }
     const script = join(tree, gate.script)
     // A gate that is new on this landing cannot have been red on the base.
-    if (!existsSync(script)) return 'green'
+    if (!existsSync(script)) return { verdict: 'green', output: '' }
     const HOOK = join(tree, 'scripts', 'lib', 'ts-extensionless.mjs')
     const PACKAGES = join(tree, 'scripts', 'lib', 'workspace-packages.mjs')
     const packages = existsSync(PACKAGES) ? ['--import', PACKAGES] : []
@@ -791,12 +793,14 @@ function gateOnBase(gate) {
     ]
     if (existsSync(tsx)) rungs.push({ command: tsx, args: [] })
     let unloadable = false
+    let lastSaid = ''
     for (const rung of rungs) {
       // No gate arguments here: `--changed-since` describes this landing's diff and means nothing
       // on the base, so the base run reads the whole tree.
       const result = run(rung.command, [...rung.args, script], { cwd: tree })
-      if (result.status === 0) return 'green'
+      if (result.status === 0) return { verdict: 'green', output: '' }
       const said = `${result.stdout ?? ''}${result.stderr ?? ''}`
+      lastSaid = said
       const loadFailure =
         result.status === 2 ||
         Boolean(result.signal) ||
@@ -807,9 +811,9 @@ function gateOnBase(gate) {
         unloadable = true
         continue
       }
-      return 'red'
+      return { verdict: 'red', output: said }
     }
-    return unloadable ? 'unknown' : 'red'
+    return unloadable ? { verdict: 'unknown', output: '' } : { verdict: 'red', output: lastSaid }
   } finally {
     if (added) run('git', ['worktree', 'remove', '--force', tree])
     else rmSync(tree, { recursive: true, force: true })
@@ -995,32 +999,58 @@ function checkTemplateGates() {
       couldNotRun.push(`${gate.label}: could not run - ${named || 'exited 2'} (${gate.script})`)
       continue
     }
-    // A red the gate names in a file this landing does not touch belongs to the base. A landing is
-    // answerable for its own files, not for main: the same rule section 3 already keeps for a
-    // duplicate that was there before.
-    // A red that names none of this landing's files is either the base's or a gate breaking in a way
-    // it cannot describe. Running the same gate on the base tells them apart: red there too and the
-    // landing merely arrived on top of it, which is the line this door must keep; green there and
-    // this landing introduced it, so it refuses. Inheriting an unnamed failure unconditionally made
-    // "the gate broke in a way it cannot explain" the one failure a landing could never be stopped by.
-    if (!touched.some((file) => outputNamesFinding(output, file))) {
-      const onBase = gateOnBase(gate)
-      if (onBase === 'red') {
-        inherited.push(`${gate.label}: ${first || `exited ${result.status}`}`)
-        continue
-      }
-      if (onBase === 'green') {
-        failures.push(
-          `${gate.label}: ${first || `exited ${result.status}`} (${gate.script}) - green on the base and red here, and its output names none of this landing's files`,
+    // A red the gate names in a file this landing does not touch usually belongs to the base, and a
+    // landing is answerable for its own files rather than for main. But "usually" was the defect: the
+    // base was consulted only when the red named none of this landing's files, and then only for a
+    // verdict. One red row on the base made the base run exit non-zero, and every row that gate
+    // printed here was filed as inherited - including a row this landing introduced, and including a
+    // row in a file it touched. The base run's output is compared row by row now: a row it also prints
+    // is inherited, a row it does not print is this landing's whatever the base's exit code was.
+    const named = touched.some((file) => outputNamesFinding(output, file))
+    const onBase = gateOnBase(gate)
+    if (onBase.verdict === 'red') {
+      const rows = inheritRows(output, onBase.output)
+      if (rows.inherited.length + rows.introduced.length === 0) {
+        // No row named a location, so there is nothing to compare per finding. Falling back to the
+        // verdict is the old behaviour, and it says so rather than implying a row it never matched.
+        inherited.push(
+          `${gate.label}: ${first || `exited ${result.status}`} - no row named a location, so the whole run was compared`,
         )
         continue
       }
-      couldNotRun.push(
-        `${gate.label}: could not tell a red on the base from one this landing introduced - no worktree at ${base} could be made (${gate.script})`,
+      if (rows.introduced.length > 0) {
+        failures.push(
+          `${gate.label}: ${rows.introduced[0]} (${gate.script}) - not on the base, which is red for ${rows.inherited.length} other row(s) this landing leaves alone`,
+        )
+        for (const row of rows.introduced.slice(1, 5)) failures.push(`${gate.label}: ${row} (${gate.script})`)
+        continue
+      }
+      for (const row of rows.inherited.slice(0, 10)) inherited.push(`${gate.label}: ${row}`)
+      if (rows.inherited.length > 10)
+        inherited.push(
+          `${gate.label}: and ${rows.inherited.length - 10} more row(s) the base is red for`,
+        )
+      continue
+    }
+    if (onBase.verdict === 'green') {
+      failures.push(
+        `${gate.label}: ${first || `exited ${result.status}`} (${gate.script}) - green on the base and red here${
+          named ? '' : ", and its output names none of this landing's files"
+        }`,
       )
       continue
     }
-    failures.push(`${gate.label}: ${first || `exited ${result.status}`} (${gate.script})`)
+    // 'unknown': no worktree could be made, so nobody can tell a base red from one this landing
+    // introduced. That is a could-not-run and never a pass - except for a row this landing's own
+    // files are named for, which needs no base to see.
+    if (named) {
+      failures.push(`${gate.label}: ${first || `exited ${result.status}`} (${gate.script})`)
+      continue
+    }
+    couldNotRun.push(
+      `${gate.label}: could not tell a red on the base from one this landing introduced - no worktree at ${base} could be made (${gate.script})`,
+    )
+    continue
   }
   const verdict = failures.length > before ? 'FAIL' : couldNotRun.length ? 'COULD-NOT-RUN' : 'ok'
   lines.push(
