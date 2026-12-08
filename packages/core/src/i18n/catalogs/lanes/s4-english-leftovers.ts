@@ -304,7 +304,7 @@ export const en: Record<string, string> = {
   's4.el.backup.download.preparing': 'preparing…',
   's4.el.backup.download': 'Download backup',
   's4.el.backup.vault.note':
-    'Your private vault is not in this file. Its own encrypted copy comes down from the vault page.',
+    'Your secrets are not in this file. Their own encrypted copy comes down from the Secrets page.',
   's4.el.backup.sync.title': 'Free Cloud Sync',
   's4.el.backup.sync.lastSynced': 'Last synced {when}',
   's4.el.backup.sync.notSynced': 'Not synced yet — choose a free provider below',

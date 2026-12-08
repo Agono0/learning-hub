@@ -42,7 +42,7 @@ export const en: Record<string, string> = {
     'Restore inheritance and change {count, plural, zero {no rows} one {# row} two {# rows} few {# rows} many {# rows} other {# rows}}?',
   'share.inheritance.broken-line': 'This page no longer follows its parent page.',
   'share.link.vault-blocks-anyone':
-    'This page holds a private vault item, so it cannot be opened by link.',
+    'This page holds a Secrets item, so it cannot be opened by link.',
   'share.link.anyone-warning':
     'Anyone with this link can open the page. The link can be forwarded.',
   'share.link.state-unavailable': 'That link state is not available for this page.',
