@@ -299,6 +299,18 @@
       "measured": "2026-12-08",
       "compared": "per-entry"
     },
+    "scripts/plural-coverage-baseline.json": {
+      "quantity": "entries in scripts/plural-allowlist.json, listed so the coverage gate enforces forward from the day it landed instead of against a measurement nothing had made",
+      "unit": "entries",
+      "shape": "entries",
+      "path": "stale",
+      "count": 1039,
+      "measuredBy": "scripts/check-plural-coverage.mjs",
+      "command": "node scripts/check-plural-coverage.mjs --write-baseline",
+      "measured": "2026-12-08",
+      "compared": "per-entry",
+      "note": "A grandfather list, not a measured stale set: it holds every key the allowlist exempted when the gate landed, copied from that file, because no workflow in this tree runs and nothing had run the instrument. A superset is the safe direction - an entry the baseline lacks reds main, an entry that is not stale is harmless and drops out. node scripts/check-plural-coverage.mjs --write-baseline replaces it with the measured set, and the count falls from there."
+    },
     "scripts/route-bytes-baseline.json": {
       "quantity": "route payload size in KB per route, with the accepted tolerance",
       "unit": "routes",

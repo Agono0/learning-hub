@@ -79,6 +79,25 @@ export function replacePlannedBlocks(
     // A row a person moved is not the template's to delete. It stays where it was moved to, and the
     // rebuild fills the rest of that day around it rather than putting the block back.
     const movedSlots = new Set<string>()
+    // A block moved out of this range is not in `inRange`, so nothing below would keep the template
+    // out of the slot it left (#5598): a block moved to another week comes back here as a second
+    // copy. Its origin is honoured wherever the row now sits.
+    const origins = tx
+      .select()
+      .from(plannedBlocks)
+      .where(
+        and(
+          isNotNull(plannedBlocks.movedFromDate),
+          gte(plannedBlocks.movedFromDate, range.from),
+          lte(plannedBlocks.movedFromDate, range.to),
+        ),
+      )
+      .all()
+    for (const row of origins) {
+      const origin = row.movedFromDate
+      if (origin !== null && row.movedFromStartMinute !== null)
+        movedSlots.add(stateKey(origin, row.movedFromStartMinute))
+    }
     for (const row of tx.select().from(plannedBlocks).where(inRange).all()) {
       if (row.movedFromDate !== null) {
         // Both slots matter: the one the row now occupies (the template must not place a second

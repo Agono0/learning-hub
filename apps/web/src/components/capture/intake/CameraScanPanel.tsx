@@ -60,6 +60,7 @@ import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
 import { formatAppPercent } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../capture-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** The shape the browser's own detector returns; it is not in the DOM lib yet. */
 interface DetectedBlock {
@@ -438,7 +439,7 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
 
       {/* Our own sentence first, then the browser's permission (rule 1); denied keeps the file path. */}
       {camera === 'asking' && (
-        <div className="panel space-y-2 p-3" data-testid="camera-permission">
+        <GlassPanel radius={18} className="space-y-2 p-3" data-testid="camera-permission">
           <p className="text-sm">{t(permissionPrompt(uploadOptIn).template)}</p>
           <div className="flex gap-2">
             <Button
@@ -461,7 +462,7 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
               {t('capture.camera.notNow')}
             </Button>
           </div>
-        </div>
+        </GlassPanel>
       )}
       {camera === 'declined' && (
         <div className="flex flex-wrap items-center gap-2" data-testid="camera-declined">

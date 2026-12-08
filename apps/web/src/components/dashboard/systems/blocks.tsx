@@ -11,6 +11,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { formatAppNumber } from '@/lib/format'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import {
   ArrowRight,
   Check,
@@ -34,7 +35,6 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { BUILT_IN_WIDGETS } from '../widgets'
 import { systemControlLabel, systemRule } from './copy'
 import type { BlockId, DashboardSystem } from './types'
-import { GlassPanel } from '@/components/ui/glass-panel'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
