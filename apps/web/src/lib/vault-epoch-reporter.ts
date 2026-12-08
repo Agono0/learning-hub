@@ -36,7 +36,7 @@ export function revealFailureMessageKey(
 ): string {
   return error === 'wrap_older_than_content'
     ? 'vaultepoch.reveal.behind'
-    : 'privatevault.error.locked'
+    : 'secrets.error.locked'
 }
 
 /**

@@ -4,18 +4,18 @@
  * unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'privatevault.offline.state': 'You are offline. Last synced {when}.',
-  'privatevault.offline.dayLong': 'This device has not synced in a day. Last synced {when}.',
-  'privatevault.offline.mayHaveChanged': 'This may have changed since {when}.',
-  'privatevault.offline.rotationPending': 'This item is waiting on a key rotation.',
-  'privatevault.offline.needsConnection': 'Connect to open this item.',
-  'privatevault.offline.deviceStatusUnknown':
+  'secrets.offline.state': 'You are offline. Last synced {when}.',
+  'secrets.offline.dayLong': 'This device has not synced in a day. Last synced {when}.',
+  'secrets.offline.mayHaveChanged': 'This may have changed since {when}.',
+  'secrets.offline.rotationPending': 'This item is waiting on a key rotation.',
+  'secrets.offline.needsConnection': 'Connect to open this item.',
+  'secrets.offline.deviceStatusUnknown':
     'This device is unknown to Secrets until it reconnects.',
-  'privatevault.queue.unsent': 'Not sent yet.',
-  'privatevault.error.network': 'No connection. Your changes are safe on this device.',
-  'privatevault.error.service': 'The service is not responding. Try again in a moment.',
-  'privatevault.error.refused': 'The service refused this request. Contact support.',
-  'privatevault.status.serviceTrouble': 'Some Secrets features may be slow right now.',
-  'privatevault.resume.done': 'Back online. Everything is synced.',
-  'privatevault.ceremony.incomplete': 'Setting up your secrets was interrupted. Try again.',
+  'secrets.queue.unsent': 'Not sent yet.',
+  'secrets.error.network': 'No connection. Your changes are safe on this device.',
+  'secrets.error.service': 'The service is not responding. Try again in a moment.',
+  'secrets.error.refused': 'The service refused this request. Contact support.',
+  'secrets.status.serviceTrouble': 'Some Secrets features may be slow right now.',
+  'secrets.resume.done': 'Back online. Everything is synced.',
+  'secrets.ceremony.incomplete': 'Setting up your secrets was interrupted. Try again.',
 }

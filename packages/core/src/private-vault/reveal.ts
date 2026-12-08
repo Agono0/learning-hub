@@ -44,4 +44,4 @@ export function revealOutcome(input: {
 }
 
 /** A refused reveal is the same sentence as any locked surface (ENC-098 rule 3). */
-export const REVEAL_REFUSED_KEY = 'privatevault.error.locked'
+export const REVEAL_REFUSED_KEY = 'secrets.error.locked'

@@ -36,25 +36,25 @@ export function retryIntervalMs(facts: OfflineFacts): number {
 }
 
 export interface OfflineState {
-  template: 'privatevault.offline.state'
+  template: 'secrets.offline.state'
   lastSyncAt: number | null
 }
 
 /** ENC-430 rule 4: one offline state, with the last successful sync time. */
 export function vaultOfflineState(facts: OfflineFacts): OfflineState | null {
   if (facts.outageStartedAt === null) return null
-  return { template: 'privatevault.offline.state', lastSyncAt: facts.lastSyncAt }
+  return { template: 'secrets.offline.state', lastSyncAt: facts.lastSyncAt }
 }
 
 /** The two offline notices: the ordinary state, and the day long one. */
 export type OfflineNotice =
-  OfflineState | { template: 'privatevault.offline.dayLong'; lastSyncAt: number | null }
+  OfflineState | { template: 'secrets.offline.dayLong'; lastSyncAt: number | null }
 
 /** ENC-435 rule 2: a day long outage says so, and still names the last sync time. */
 export function dayLongOffline(facts: OfflineFacts): OfflineNotice | null {
   if (facts.outageStartedAt === null) return null
   return outageMs(facts) >= OFFLINE_DAY_MS
-    ? { template: 'privatevault.offline.dayLong', lastSyncAt: facts.lastSyncAt }
+    ? { template: 'secrets.offline.dayLong', lastSyncAt: facts.lastSyncAt }
     : null
 }
 
@@ -77,10 +77,10 @@ export function firstUnlockNeedsService(hasUnlockedOnThisDeviceBefore: boolean):
 
 /** ENC-437 rule 1: every shared item carries its last synced time and a marker. */
 export function sharedItemMarker(lastSyncedAt: number): {
-  template: 'privatevault.offline.mayHaveChanged'
+  template: 'secrets.offline.mayHaveChanged'
   lastSyncedAt: number
 } {
-  return { template: 'privatevault.offline.mayHaveChanged', lastSyncedAt }
+  return { template: 'secrets.offline.mayHaveChanged', lastSyncedAt }
 }
 
 /** ENC-437 rule 4: nothing is ever called up to date while offline. */
@@ -89,8 +89,8 @@ export function claimsUpToDateOffline(): false {
 }
 
 /** ENC-437 rule 6: an item blocked by a rotation during the outage says so. */
-export function rotationBlockedRow(): { template: 'privatevault.offline.rotationPending' } {
-  return { template: 'privatevault.offline.rotationPending' }
+export function rotationBlockedRow(): { template: 'secrets.offline.rotationPending' } {
+  return { template: 'secrets.offline.rotationPending' }
 }
 
 /** ENC-437 rule 7: the app never asks the person to stop editing during an outage. */

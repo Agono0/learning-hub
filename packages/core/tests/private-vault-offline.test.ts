@@ -93,7 +93,7 @@ describe('offline state', () => {
   it('shows one state with the last sync time, and nothing while online', () => {
     expect(vaultOfflineState(offline(T0 + HOUR, null))).toBeNull()
     expect(vaultOfflineState(offline(T0 + HOUR, T0))).toEqual({
-      template: 'privatevault.offline.state',
+      template: 'secrets.offline.state',
       lastSyncAt: T0,
     })
   })
@@ -105,7 +105,7 @@ describe('offline state', () => {
   it('says a day has passed only after a day, and keeps the last sync time', () => {
     expect(dayLongOffline(offline(T0 + OFFLINE_DAY_MS - 1, T0))).toBeNull()
     expect(dayLongOffline(offline(T0 + OFFLINE_DAY_MS, T0))).toEqual({
-      template: 'privatevault.offline.dayLong',
+      template: 'secrets.offline.dayLong',
       lastSyncAt: T0,
     })
     expect(dayLongOffline(offline(T0 + OFFLINE_DAY_MS, null))).toBeNull()
@@ -145,7 +145,7 @@ describe('offline state', () => {
 describe('shared items during an outage', () => {
   it('marks every shared item with its last synced time', () => {
     expect(sharedItemMarker(T0)).toEqual({
-      template: 'privatevault.offline.mayHaveChanged',
+      template: 'secrets.offline.mayHaveChanged',
       lastSyncedAt: T0,
     })
   })
@@ -155,7 +155,7 @@ describe('shared items during an outage', () => {
   })
 
   it('names a rotation blocked item and never asks the person to stop editing', () => {
-    expect(rotationBlockedRow()).toEqual({ template: 'privatevault.offline.rotationPending' })
+    expect(rotationBlockedRow()).toEqual({ template: 'secrets.offline.rotationPending' })
     expect(advisesStopEditing()).toBe(false)
   })
 
@@ -188,7 +188,7 @@ describe('what waits and what does not', () => {
 
   it('shows waiting as waiting, never as a failure', () => {
     expect(waitingIsFailure()).toBe(false)
-    expect(unsentMarker()).toEqual({ template: 'privatevault.queue.unsent' })
+    expect(unsentMarker()).toEqual({ template: 'secrets.queue.unsent' })
   })
 
   it('keeps every row below the cap', () => {
@@ -237,7 +237,7 @@ describe('key state without the service', () => {
   })
 
   it('names a connection as the next step for an unknown epoch', () => {
-    expect(epochRefusalTemplate()).toBe('privatevault.offline.needsConnection')
+    expect(epochRefusalTemplate()).toBe('secrets.offline.needsConnection')
   })
 
   it('never claims the device is active while it cannot reach the service', () => {
@@ -245,7 +245,7 @@ describe('key state without the service', () => {
     expect(deviceStatus(false)).toBe('unknown')
     expect(claimsActive()).toBe(false)
     expect(unknownStatusLine()).toEqual({
-      template: 'privatevault.offline.deviceStatusUnknown',
+      template: 'secrets.offline.deviceStatusUnknown',
       once: true,
     })
   })
@@ -287,7 +287,7 @@ describe('telling an outage from an error', () => {
     expect(statusLine('ok')).toBeNull()
     expect(statusLine('unknown')).toBeNull()
     expect(statusLine('trouble')).toEqual({
-      template: 'privatevault.status.serviceTrouble',
+      template: 'secrets.status.serviceTrouble',
       source: 'health',
       state: 'trouble',
     })
@@ -333,7 +333,7 @@ describe('coming back after an outage', () => {
   it('sends one notice when it completes and none while it runs', () => {
     expect(noticesWhileRunning()).toBe(0)
     expect(noticesOnCompletion()).toBe(1)
-    expect(completionNotice()).toEqual({ template: 'privatevault.resume.done' })
+    expect(completionNotice()).toEqual({ template: 'secrets.resume.done' })
   })
 
   it('backs the retry off and caps it at a minute', () => {
@@ -390,7 +390,7 @@ describe('an outage during the key ceremony', () => {
 
   it('shows one message that offers the retry', () => {
     expect(incompleteMessage()).toEqual({
-      template: 'privatevault.ceremony.incomplete',
+      template: 'secrets.ceremony.incomplete',
       retryAction: true,
     })
   })

@@ -16,18 +16,18 @@ import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 type T = (key: string, vars?: Record<string, string | number>) => string
 
 const LABEL: Record<AccessAction, string> = {
-  unlock: 'privatevault.activity.unlock',
-  unlock_failed: 'privatevault.activity.unlockFailed',
-  lock: 'privatevault.activity.lock',
-  copy: 'privatevault.activity.copy',
-  clipboard_clear: 'privatevault.activity.clipboardClear',
-  item_created: 'privatevault.activity.itemCreated',
-  item_updated: 'privatevault.activity.itemUpdated',
-  item_deleted: 'privatevault.activity.itemDeleted',
-  export: 'privatevault.activity.export',
-  import: 'privatevault.activity.import',
-  reveal: 'privatevault.activity.reveal',
-  recovery_confirmed: 'privatevault.activity.recoveryConfirmed',
+  unlock: 'secrets.activity.unlock',
+  unlock_failed: 'secrets.activity.unlockFailed',
+  lock: 'secrets.activity.lock',
+  copy: 'secrets.activity.copy',
+  clipboard_clear: 'secrets.activity.clipboardClear',
+  item_created: 'secrets.activity.itemCreated',
+  item_updated: 'secrets.activity.itemUpdated',
+  item_deleted: 'secrets.activity.itemDeleted',
+  export: 'secrets.activity.export',
+  import: 'secrets.activity.import',
+  reveal: 'secrets.activity.reveal',
+  recovery_confirmed: 'secrets.activity.recoveryConfirmed',
 }
 
 export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
@@ -48,9 +48,9 @@ export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T })
   return (
     <section className="space-y-2" aria-labelledby="pv-activity-h" data-testid="vault-activity">
       <h4 id="pv-activity-h" className="text-sm font-semibold text-strong">
-        {t('privatevault.activity.heading')}
+        {t('secrets.activity.heading')}
       </h4>
-      <p className="text-xs text-tertiary">{t('privatevault.activity.retention', { days: 90 })}</p>
+      <p className="text-xs text-tertiary">{t('secrets.activity.retention', { days: 90 })}</p>
       <div aria-live="polite" aria-busy={rows === null}>
         {recent === null ? (
           <Skeleton className="h-12 w-full" />
@@ -59,7 +59,7 @@ export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T })
             className="panel-inset rounded-2xl px-4 py-3 text-sm text-secondary"
             data-testid="vault-activity-empty"
           >
-            {t('privatevault.activity.empty')}
+            {t('secrets.activity.empty')}
           </p>
         ) : (
           <ul className="divide-y divide-neutral-200 dark:divide-[var(--hub-border)]">

@@ -18,7 +18,7 @@ export type CaptureLimit = (typeof CAPTURE_LIMIT_IDS)[number]
 
 /** Message key for one limit, in the lane catalog. */
 export function captureLimitKey(limit: CaptureLimit): string {
-  return `privatevault.capture.limit.${CAPTURE_LIMIT_IDS.indexOf(limit) + 1}`
+  return `secrets.capture.limit.${CAPTURE_LIMIT_IDS.indexOf(limit) + 1}`
 }
 
 /** Every limit key, in the order the note renders them (the same order in Arabic). */
