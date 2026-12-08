@@ -51,9 +51,6 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_p2_page_building } from '@learning-hub/core/i18n/catalogs/lanes/p2-page-building'
 
-import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
-import { en as en_p2_page_building } from '@learning-hub/core/i18n/catalogs/lanes/p2-page-building'
-
 registerLaneCatalogs({
   'a3-pages-workspace': en_a3_pages_workspace,
   'a4-external-links': en_a4_external_links,
@@ -77,7 +74,6 @@ registerLaneCatalogs({
   'l4c-collab': en_l4c_collab,
   'l4d-p10-collab': en_l4d_p10_collab,
   'l5-security-vault': en_l5_security_vault,
-  'l6-learning-capture': en_l6_learning_capture,
   'l7-forms-export': en_l7_forms_export,
   'm1-state-messages': en_m1_state_messages,
   'p2-page-building': en_p2_page_building,
@@ -88,5 +84,4 @@ registerLaneCatalogs({
   'p4-page-trash': en_p4_page_trash,
   's6am-surgery-prefs': en_s6am_surgery_prefs,
   's6d-page-shell': en_s6d_page_shell,
-  'p2-page-building': en_p2_page_building,
 })
