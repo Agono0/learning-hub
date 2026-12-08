@@ -22,8 +22,8 @@ import {
   blockMinutes,
   blocksInTimeOrder,
   conflictMarks,
-  formatMinuteOfDay,
 } from '@/lib/planner-day-blocks'
+import { formatAppClock } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
 
@@ -129,8 +129,8 @@ export function DayBlockList({
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                   <span className="font-mono text-xs text-secondary" dir="ltr">
                     {t('planner.day.blocksRange', {
-                      from: formatMinuteOfDay(block.startMinute),
-                      to: formatMinuteOfDay(block.endMinute),
+                      from: formatAppClock(block.startMinute),
+                      to: formatAppClock(block.endMinute),
                     })}
                   </span>
                   <span className="text-xs text-tertiary">
@@ -154,8 +154,8 @@ export function DayBlockList({
                     <span
                       className="flex items-center gap-1 text-xs text-secondary"
                       aria-label={t('planner.day.blocksMovedLong', {
-                        from: formatMinuteOfDay(mark.fromStartMinute ?? block.startMinute),
-                        to: formatMinuteOfDay(mark.toStartMinute ?? block.startMinute),
+                        from: formatAppClock(mark.fromStartMinute ?? block.startMinute),
+                        to: formatAppClock(mark.toStartMinute ?? block.startMinute),
                       })}
                     >
                       <CalendarClock aria-hidden className="h-3.5 w-3.5" />
@@ -163,7 +163,7 @@ export function DayBlockList({
                       {/* The two clock times are isolated and read left to right, so an Arabic sentence
                         does not flip them into "09:30 to 09:00". */}
                       <bdi dir="ltr" className="font-mono">
-                        {`${formatMinuteOfDay(mark.fromStartMinute ?? block.startMinute)}\u2013${formatMinuteOfDay(
+                        {`${formatAppClock(mark.fromStartMinute ?? block.startMinute)}\u2013${formatAppClock(
                           mark.toStartMinute ?? block.startMinute,
                         )}`}
                       </bdi>
