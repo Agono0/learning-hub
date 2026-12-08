@@ -116,6 +116,9 @@ function fill(text: string, params?: Record<string, string | number>): string {
   return params ? text.replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? '')) : text
 }
 
+/** Both locales, in the shape `scripts/check-arabic-quality.mjs` reads a copy module in. */
+export const MARKETPLACE_OFFLINE_COPY: Record<OfflineLang, typeof EN> = { en: EN, ar: AR }
+
 /** Every string, for the guard that offline copy never says "not found" (MKT-905 rule 7). */
 export function allOfflineStrings(lang: OfflineLang): string[] {
   const table: Copy = lang === 'ar' ? AR : EN

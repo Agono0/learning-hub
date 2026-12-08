@@ -43,7 +43,30 @@ const LANES = join(root, 'packages', 'core', 'src', 'i18n', 'catalogs', 'lanes')
  * the same rules as every lane value: no English prose in the Arabic, no number written into the
  * sentence.
  */
-const SIDE_BY_SIDE = ['packages/core/src/crash-client/index.ts']
+const SIDE_BY_SIDE = [
+  { file: 'packages/core/src/crash-client/index.ts', export: 'CRASH_COPY' },
+  // The whole-file copy modules: the sources in the inventory whose entire file is a string map
+  // rather than a map inside a component. Each exports one object with `en` and `ar` beside each
+  // other, so its Arabic can be read the way a lane pair's is. The maps inside .tsx components are
+  // not here: pulling values out of JSX-bearing files is a different parser and a different risk,
+  // and this list should not grow a shape nobody has read the findings for.
+  { file: 'apps/web/src/lib/form-strings.ts', export: 'FORM_STRINGS' },
+  { file: 'apps/web/src/components/quality-checks-copy.ts', export: 'QUALITY_COPY' },
+  { file: 'apps/web/src/components/pages/aliases-strings.ts', export: 'ALIAS_STRINGS' },
+  { file: 'apps/web/src/components/backup/legacy-scan-strings.ts', export: 'LEGACY_SCAN_STRINGS' },
+  { file: 'apps/web/src/components/backup/safety-strings.ts', export: 'SAFETY_STRINGS' },
+  { file: 'apps/web/src/lib/skill-graph-copy.ts', export: 'SKILL_GRAPH_COPY' },
+  { file: 'apps/web/src/lib/marketplace-offline-copy.ts', export: 'MARKETPLACE_OFFLINE_COPY' },
+  { file: 'apps/web/app/settings/sections/pause-precheck-copy.ts', export: 'PAUSE_PRECHECK_COPY' },
+  {
+    file: 'apps/web/src/components/reading/reading-direction-copy.ts',
+    export: 'READING_DIRECTION_COPY',
+  },
+  {
+    file: 'apps/web/src/components/reading/reading-direction-copy.ts',
+    export: 'RESURFACE_DIRECTION_COPY',
+  },
+]
 
 const ARABIC = /[\u0600-\u06FF]/
 /**
@@ -432,13 +455,16 @@ function flattenCopy(value, prefix = '', out = {}) {
  * the shape it is listed for is a failure, not a skip: a source that silently contributes nothing
  * would make this list a decoration.
  */
-export async function loadSideBySide(files = SIDE_BY_SIDE, base = root) {
+export async function loadSideBySide(sources = SIDE_BY_SIDE, base = root) {
   const rows = []
-  for (const rel of files) {
+  for (const source of sources) {
+    // A bare path still means the crash module, which is what this list held before it grew.
+    const rel = typeof source === 'string' ? source : source.file
+    const name = typeof source === 'string' ? 'CRASH_COPY' : source.export
     const mod = await import(pathToFileURL(join(base, rel)).href)
-    const copy = mod.CRASH_COPY
+    const copy = mod[name]
     if (!copy?.en || !copy?.ar) {
-      throw new Error(`${rel}: expected a CRASH_COPY with en and ar maps, found none`)
+      throw new Error(`${rel}: expected ${name} with en and ar maps, found none`)
     }
     rows.push({ file: rel, en: flattenCopy(copy.en), ar: flattenCopy(copy.ar) })
   }
