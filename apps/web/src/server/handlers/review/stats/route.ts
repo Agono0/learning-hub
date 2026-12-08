@@ -23,10 +23,12 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.read' })
   // The caller's workspace, not the install's totals (#7089): every number below is a count of rows
   // somebody owns, and a route that answers for the whole install tells one workspace about another's
-  // reviews. `getTrueRetention` is the exception and stays install-wide: it reads `v_true_retention`,
-  // a view with no workspace column, so scoping it is a schema change and not a predicate here.
+  // reviews. Retention was the last one still answering install-wide, because `v_true_retention` has
+  // no workspace column to filter on; it is scoped now that migration 786 has backfilled
+  // `revlog.workspace_id`, and `getTrueRetention` applies the view's own aggregate to the caller's
+  // rows (#7771).
   const scope = writeScope(principal)
-  const retention = getTrueRetention()
+  const retention = getTrueRetention({ scope })
   const today = getTodayReviewTallies({ scope })
   const forecast = getDueForecast({ scope })
 
