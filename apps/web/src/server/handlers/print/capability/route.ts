@@ -13,12 +13,19 @@
  *
  * The workspace is the printed object's own, never one named in the query: a URL can be pasted into
  * a tab whose console selection says something else, so the only answer that means anything is the
- * one about the row. `printedObjectOwner` is that lookup, and a row that does not exist gets the same
- * 404 an unreadable one does, so an id cannot be probed.
+ * one about the row. `printedObjectOwner` is that lookup.
  *
- * A refusal is a 403 with `capability_missing`, which is what the print page treats as "off". It is
- * not a redirect and not an empty body: the page has one sentence to show and this is what tells it
- * to show that sentence.
+ * Three answers, and only one of them is about a row the caller may know exists. A row they may not
+ * reach answers exactly what a row that does not exist answers - the same 404, the same body - so an
+ * id cannot be probed; the first cut of this route answered 403 for "exists, but not yours", which
+ * told a caller which ids exist in workspaces they cannot enter, and `deckId` is an integer, so that
+ * was a walk from one upward. The house rule is the same one `requireSeat` states: id-addressed
+ * resources keep their own 404, where "not yours" and "does not exist" are indistinguishable.
+ *
+ * A caller who is a member of that workspace and lacks the power gets a 403 with
+ * `capability_missing`, which is what the print page treats as "off". It is not a redirect and not an
+ * empty body: the page has one sentence to show and this is what tells it to show that sentence. The
+ * 403 says nothing a member does not already know - it is their own workspace, and their own seat.
  */
 import { z } from 'zod'
 import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
@@ -47,23 +54,35 @@ type ActingPrincipal = Parameters<typeof requireWorkspaceMember>[0]
  * to - the same reading `sourceFor` does for the reading family. A key was translated from its
  * scopes when the principal was resolved, so it is asked about itself.
  */
-function mayExport(principal: ActingPrincipal, workspaceId: string): boolean {
-  if (principal.isOwner) return true
+type ExportAnswer =
+  /** The caller may export this object. */
+  | 'allow'
+  /** The caller is a member here and their seat lacks the power: a 403 the page reads as "off". */
+  | 'refuse'
+  /** The caller may not reach this workspace, so this row is not theirs to know about: a 404. */
+  | 'hidden'
+
+function exportAnswer(principal: ActingPrincipal, workspaceId: string): ExportAnswer {
+  if (principal.isOwner) return 'allow'
   if (workspaceId === LOCAL_WORKSPACE_ID) {
     // The install's own workspace has no `workspaces` row, so there is no seat to read: an unpinned
     // principal acts there, a key pinned to a tenant workspace does not.
     return principal.workspaceId === null || principal.workspaceId === LOCAL_WORKSPACE_ID
+      ? 'allow'
+      : 'hidden'
   }
   try {
     requireWorkspaceMember(principal, workspaceId)
   } catch {
-    return false
+    return 'hidden'
   }
   if (principal.via === 'session') {
     const seat = loadMemberCapabilities(workspaceId, memberIdForActor(workspaceId, principal.actorId))
     return seat.active && hasCapability({ capabilities: seat.capabilities }, PRINT_CAPABILITY)
+      ? 'allow'
+      : 'refuse'
   }
-  return hasCapability(principal, PRINT_CAPABILITY)
+  return hasCapability(principal, PRINT_CAPABILITY) ? 'allow' : 'refuse'
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -76,8 +95,9 @@ export const GET = withRoute(async (req: Request) => {
   if (owner === null) throw new ApiError(404, 'not found', undefined, 'not_found')
 
   const workspaceId = owner.workspaceId ?? LOCAL_WORKSPACE_ID
-  if (!mayExport(principal, workspaceId))
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  const answer = exportAnswer(principal, workspaceId)
+  if (answer === 'hidden') throw new ApiError(404, 'not found', undefined, 'not_found')
+  if (answer === 'refuse') throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
 
   return Response.json({ allowed: true, capability: PRINT_CAPABILITY, workspaceId })
 })

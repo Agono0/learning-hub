@@ -87,6 +87,32 @@ describe('the print surface asks for content.export', () => {
     expect(res.status).toBe(404)
   })
 
+  it('answers a page in another workspace exactly as it answers a missing page', async () => {
+    // The key is pinned to the first workspace. A page in a second one is a row it may not reach:
+    // if that answer differs from the missing one by a status, a code or a field, then walking the
+    // ids tells a caller which ones exist somewhere they cannot enter.
+    const { workspace: elsewhere } = await (
+      await workspaces.POST(
+        asOwner('/api/workspaces', 'POST', { action: 'create', name: 'Elsewhere' }),
+      )
+    ).json()
+    const { page: unreachable } = await (
+      await pages.POST(
+        asOwner(`/api/pages?workspaceId=${elsewhere.id}`, 'POST', {
+          title: 'Unreachable',
+          markdown: '# Unreachable',
+        }),
+      )
+    ).json()
+    const unreachableRes = await capability.GET(
+      asKey(`/api/print/capability?pageId=${unreachable.id}`),
+    )
+    const missingRes = await capability.GET(asKey('/api/print/capability?pageId=no-such-page'))
+    expect(unreachableRes.status).toBe(404)
+    expect(missingRes.status).toBe(404)
+    expect(await unreachableRes.json()).toEqual(await missingRes.json())
+  })
+
   it('refuses a request that names neither a page nor a deck', async () => {
     const res = await capability.GET(asOwner('/api/print/capability'))
     expect(res.status).toBe(400)
