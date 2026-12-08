@@ -17,6 +17,7 @@ import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useTasksText } from './use-tasks-text'
 import { formatDayKey } from './format-day'
 import './tasks-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** One repeat-config row as the handlers return it. */
 export interface RepeatCfgRow {
@@ -227,7 +228,7 @@ export function RepeatConfigDialog({
         <div className="space-y-1.5">
           <p className="label">{t('taskspanels.repeat-skip')}</p>
           <div className="flex gap-2">
-            <input
+            <TemporalInput
               type="date"
               className="input h-9 flex-1"
               value={skipInput}

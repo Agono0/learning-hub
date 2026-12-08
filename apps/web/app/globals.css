@@ -2795,3 +2795,19 @@ html[data-lh-tier='off'] .lh-star-border {
 .dark {
   --glass-rim-strength: 0.5;
 }
+
+/* TemporalInput (src/components/ui/temporal-input.tsx): in Arabic, an empty native date/time control
+   that is not focused hides the browser's Latin pattern and shows the Arabic prompt beside it. Only
+   Chromium and Safari expose the pattern text as ::-webkit-datetime-edit; where that does not
+   exist the native text stays and the prompt stays hidden, so the two never overlap. */
+.temporal-hint {
+  display: none;
+}
+@supports selector(::-webkit-datetime-edit) {
+  input[data-temporal-idle]::-webkit-datetime-edit {
+    color: transparent;
+  }
+  input[data-temporal-idle] ~ .temporal-hint {
+    display: flex;
+  }
+}

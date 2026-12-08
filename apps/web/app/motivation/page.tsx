@@ -37,6 +37,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import './motivation-lane-catalogs'
 import { MotionSurface } from '@/motion'
 import '../shell-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface StreakResponse {
   streak: {
@@ -337,7 +338,7 @@ export default function MotivationPage() {
             <label className="label" htmlFor="motivation-goal-due">
               Due date
             </label>
-            <input
+            <TemporalInput
               id="motivation-goal-due"
               className="input w-full"
               type="date"

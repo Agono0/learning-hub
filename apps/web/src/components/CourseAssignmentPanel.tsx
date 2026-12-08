@@ -12,6 +12,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 import { readerZone } from '@/lib/reader-day'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export interface AssignmentView {
   id: number
@@ -228,7 +229,7 @@ export function CourseAssignmentPanel({
         <div className="flex flex-wrap gap-2">
           <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
             {t.t('l9.asg.due')}
-            <input
+            <TemporalInput
               type="datetime-local"
               value={due}
               onChange={(e) => setDue(e.target.value)}

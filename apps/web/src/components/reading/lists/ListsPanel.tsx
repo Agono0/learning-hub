@@ -24,6 +24,7 @@ import { useLists } from './use-lists'
 import { dueDayLabel } from './due-day'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import '../reading-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 /** Pages are not stored on a source, so a page count is the reader's progress applied to an estimate. */
 function progressOf(source: {
@@ -204,7 +205,7 @@ export function ListsPanel({ className }: { className?: string }) {
                             lists.note(selected.id, item.docId, event.target.value)
                           }
                         />
-                        <input
+                        <TemporalInput
                           className="input w-32"
                           type="date"
                           value={day ?? ''}

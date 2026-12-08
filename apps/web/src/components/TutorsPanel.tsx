@@ -15,6 +15,7 @@ import { currentLocale, currentNumerals } from '@/lib/format'
 import { formatClockMinute } from '@learning-hub/core/i18n/format-dates'
 import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 import '@/ui/lane-catalogs/subsets/src-components--l9d-tutor-lifecycle'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export interface TutorWindowView {
   id: string
@@ -486,7 +487,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
               </label>
               <label className="space-y-1 text-xs text-faint">
                 {t.t('l9.tutor.start')}
-                <input
+                <TemporalInput
                   type="time"
                   value={from}
                   onChange={(e) => setFrom(e.target.value)}
@@ -495,7 +496,7 @@ export function TutorsPanel({ locale: requestedLocale }: { locale?: string }) {
               </label>
               <label className="space-y-1 text-xs text-faint">
                 {t.t('l9.tutor.end')}
-                <input
+                <TemporalInput
                   type="time"
                   value={to}
                   onChange={(e) => setTo(e.target.value)}

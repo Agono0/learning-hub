@@ -11,6 +11,7 @@ import { periodicNotes } from '@/lib/notes-system-api'
 import { localDateString } from './DailyNotes'
 import { useNotesText } from './useNotesText'
 import './pages-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 interface Props {
   workspaceId: string
@@ -129,7 +130,7 @@ export function PeriodicNotes({
         ))}
       </div>
       <div className="my-2 flex flex-wrap items-center gap-2">
-        <input
+        <TemporalInput
           type="date"
           aria-label={t('notes.periodic.date')}
           className={classes}

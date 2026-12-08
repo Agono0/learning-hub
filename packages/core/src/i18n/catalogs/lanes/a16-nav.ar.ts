@@ -1,4 +1,9 @@
 export const ar: Record<string, string> = {
+  'ui.temporal.date': 'اختر التاريخ',
+  'ui.temporal.time': 'اختر الوقت',
+  'ui.temporal.datetime': 'اختر التاريخ والوقت',
+  'ui.temporal.month': 'اختر الشهر',
+  'ui.temporal.week': 'اختر الأسبوع',
   'nav.history.back': 'رجوع',
   'nav.history.forward': 'تقدّم',
   'nav.recent.title': 'الأخيرة والمثبّتة',

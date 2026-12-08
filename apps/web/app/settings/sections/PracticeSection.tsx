@@ -21,6 +21,7 @@ import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
 import { GlassPanel } from '@/components/ui/glass-panel'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 export function PracticeSection() {
   const locale = useStoredSetting<string>('language.locale')
@@ -134,7 +135,7 @@ export function PracticeSection() {
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="block space-y-1">
               <span className="label">{t(def('practice.ramadan-from').labelKey)}</span>
-              <input
+              <TemporalInput
                 className="input"
                 type="date"
                 value={from}
@@ -143,7 +144,7 @@ export function PracticeSection() {
             </label>
             <label className="block space-y-1">
               <span className="label">{t(def('practice.ramadan-to').labelKey)}</span>
-              <input
+              <TemporalInput
                 className="input"
                 type="date"
                 value={to}

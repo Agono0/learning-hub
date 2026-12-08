@@ -13,6 +13,7 @@ import {
 import { PageFooterLine } from './designer/PageFooterLine'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 const FALLBACK: Record<string, string> = {
   'identity.title': 'Page look',
@@ -224,7 +225,7 @@ export function IdentityView({
       {onSaveHeaderDate ? (
         <label className="block text-xs" htmlFor="identity-header-date">
           {t('designer.header.dateLabel')}
-          <input
+          <TemporalInput
             id="identity-header-date"
             type="date"
             className="mt-1 block min-h-11 rounded border px-2 text-sm"

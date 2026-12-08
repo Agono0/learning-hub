@@ -26,6 +26,7 @@ import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 import { currentNumerals } from '@/lib/format'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }
 
@@ -205,7 +206,7 @@ export function SessionHistory({ locale }: { locale: string }) {
       <div className="mt-3 flex flex-wrap items-end gap-2 text-xs">
         <label className="flex flex-col">
           {t('focus.history.from')}
-          <input
+          <TemporalInput
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
@@ -214,7 +215,7 @@ export function SessionHistory({ locale }: { locale: string }) {
         </label>
         <label className="flex flex-col">
           {t('focus.history.to')}
-          <input
+          <TemporalInput
             type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}

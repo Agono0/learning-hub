@@ -31,6 +31,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
+import { TemporalInput } from '@/components/ui/temporal-input'
 
 type Hours = { start: string; end: string }
 
@@ -63,7 +64,7 @@ export function ChannelDetails({
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
                 <span>{t('notifications.extras.channels.hours')}</span>
-                <input
+                <TemporalInput
                   type="time"
                   aria-label={t('notif.quiet.from')}
                   className="input min-h-11"
@@ -73,7 +74,7 @@ export function ChannelDetails({
                   }
                 />
                 <span>{t('notifications.extras.channels.hoursTo')}</span>
-                <input
+                <TemporalInput
                   type="time"
                   aria-label={t('notif.quiet.until')}
                   className="input min-h-11"
