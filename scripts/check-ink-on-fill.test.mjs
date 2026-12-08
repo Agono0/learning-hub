@@ -42,13 +42,45 @@ const MARK_CLASS: Record<DayMark, string> = {
   )
 })
 
-test('a variable whose name does not say CLASS is not read as a class list', () => {
+test('a map whose name does not say CLASS is read, because the name is not the evidence', () => {
+  // The first mechanism keyed on the variable name: a map was read only when the name contained
+  // CLASS. That is the same promise the header used to make, one level down - `MARK_LABEL` reads
+  // exactly like `MARK_CLASS` to the compiler, and a gate that trusted the name stayed green on the
+  // fill inside it. This case used to assert that silence; it now asserts the finding.
   const source = `
 const MARK_LABEL: Record<DayMark, string> = {
   amulet: 'bg-violet-500 text-white',
 }
 `
-  assert.deepEqual(scanned(source), [])
+  const hits = scanned(source)
+  assert.deepEqual(
+    hits.map((hit) => [hit.line, hit.token, hit.kind, hit.element]),
+    [[3, 'bg-violet-500', 'ink-under-aa', 'MARK_LABEL']],
+  )
+})
+
+test('a class string in a plain constant is read, not only one in a map', () => {
+  // `apps/web/app/free-recall/page.tsx:112` holds `const btn = '... bg-neutral-900 ... text-white'`
+  // and `apps/web/src/components/settings/HistoryRetentionSection.tsx:33` holds `const chipOn`. Both
+  // are class strings the gate never read, and both pass today only because neutral-900 measures
+  // 17.77:1: one step changed to a 500 or a 600 and the gate would still have read green.
+  const source = `
+const btn = 'rounded bg-amber-600 px-3 text-white'
+`
+  assert.deepEqual(
+    scanned(source).map((hit) => [hit.line, hit.token, hit.element]),
+    [[2, 'bg-amber-600', 'btn']],
+  )
+})
+
+test('a className literal is reported once, not once per rule', () => {
+  const source = `
+export const Card = () => <div className="bg-amber-600 text-white">no</div>
+`
+  assert.deepEqual(
+    scanned(source).map((hit) => [hit.line, hit.token, hit.element]),
+    [[2, 'bg-amber-600', 'div']],
+  )
 })
 
 test('one step darker is clean, which is the fix the sweep applied', () => {
