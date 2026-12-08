@@ -47,7 +47,7 @@
   "apps/web/src/components/RepresentationalFluencyStudio.tsx": 9,
   "apps/web/src/components/SchemaDistillationStudio.tsx": 34,
   "apps/web/src/components/SelfExplanationStudio.tsx": 34,
-  "apps/web/src/components/SelfRegulatedLearningStudio.tsx": 35,
+  "apps/web/src/components/SelfRegulatedLearningStudio.tsx": 0,
   "apps/web/src/components/SessionRegionStudio.tsx": 0,
   "apps/web/src/components/SessionsStudio.tsx": 0,
   "apps/web/src/components/SkillsStudio.tsx": 23,
