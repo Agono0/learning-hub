@@ -197,7 +197,6 @@ export const INLINE_COPY_SOURCES: readonly InlineCopySource[] = [
   { path: 'src/components/PlatformFailurePanel.tsx', count: 10 },
   { path: 'src/components/PlatformRefusalPanel.tsx', count: 11 },
   { path: 'src/components/PlatformRuntimePanel.tsx', count: 8 },
-  { path: 'src/components/PlatformRuntimeSurfacePanel.tsx', count: 2 },
   { path: 'src/components/PlatformSurfacePanel.tsx', count: 7 },
   { path: 'src/components/PretestingLab.tsx', count: 15 },
   { path: 'src/components/ProductiveFailureStudio.tsx', count: 54 },

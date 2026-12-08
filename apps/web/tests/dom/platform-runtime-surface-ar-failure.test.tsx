@@ -1,0 +1,68 @@
+/**
+ * A failure on an Arabic page is Arabic, and the panel's own copy with it.
+ *
+ * The panel already said its battery-reading failure in the reader's language, but the report
+ * failure fell through to the English `LoadFailure` with a raw `failure.what.this` slug, so an Arabic
+ * page showed an English sentence under an Arabic heading. That is the shape this sweep exists to
+ * remove: a translated key over an untranslated failure looks right until the request fails.
+ *
+ * So this file does not assert a key swap. It fails the request and asserts the sentence the reader
+ * actually gets: the catalog's own load-failure line, with the Arabic name of the thing that did not
+ * load, and no raw key anywhere on the page.
+ *
+ * Not run tonight: local runs are stopped by the owner's order. Written to be run later; the PR body
+ * says it was not run.
+ */
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+import { PlatformRuntimeSurfacePanel } from '../../src/components/PlatformRuntimeSurfacePanel'
+import { ar as c6Ar } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server.ar'
+import { en as c6En } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server'
+import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers.ar'
+
+vi.mock('@/lib/transport', () => ({
+  apiGet: vi.fn(async () => {
+    throw new Error('boom')
+  }),
+  apiSend: vi.fn(async () => {
+    throw new Error('boom')
+  }),
+}))
+
+beforeEach(() => {
+  window.localStorage.clear()
+  window.localStorage.setItem('language.locale', JSON.stringify('ar'))
+})
+
+afterEach(() => {
+  cleanup()
+  window.localStorage.clear()
+})
+
+it('says the report failure in Arabic, naming the thing in Arabic', async () => {
+  render(<PlatformRuntimeSurfacePanel />)
+
+  const failures = await screen.findAllByTestId('localized-load-failure')
+  expect(failures.length).toBeGreaterThan(0)
+
+  const said = failures.map((node) => node.textContent ?? '').join(' ')
+  // The catalog's line, with this panel's own Arabic name for what failed.
+  const expected = s4Ar['s4.el.failure.loadTitle'].replace('{what}', c6Ar['c6.platform.runtime.reportWhat'])
+  expect(said).toContain(expected)
+  expect(said).not.toContain(c6En['c6.platform.runtime.reportWhat'])
+  expect(said).not.toContain('failure.what.this')
+})
+
+it('leaves no raw key or English heading on the page', async () => {
+  render(<PlatformRuntimeSurfacePanel />)
+  await screen.findAllByTestId('localized-load-failure')
+
+  const text = document.body.textContent ?? ''
+  expect(text).not.toContain('s4.el.failure')
+  expect(text).not.toContain('c6.platform.runtime')
+  expect(text).not.toContain('failure.what')
+  expect(text).toContain(c6Ar['c6.platform.runtime.title'])
+  expect(text).not.toContain(c6En['c6.platform.runtime.title'])
+  expect(screen.queryByLabelText('Refresh report')).toBeNull()
+})

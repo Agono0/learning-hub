@@ -119,4 +119,22 @@ export const ar: Record<string, string> = {
   'c6.direction.numberParse.value':
     'بيتحلّل لـ{value}، وبيتخزّن بصيغة معيارية مش بالصيغة اللي اتكتب بيها.',
   'c6.direction.numberParse.none': 'مش رقم: بيتحلّل لولا حاجة بدل ما يخمّن.',
+  'c6.platform.runtime.title':
+    'ما سيفعله هذا الجهاز',
+  'c6.platform.runtime.subtitle':
+    'كل سطر هو جواب وحدة القاعدة نفسها لهذا الجهاز. البطارية والاتصال يأتيان من المتصفح؛ ولا يُحفظ شيء هنا.',
+  'c6.platform.runtime.refresh':
+    'حدّث التقرير',
+  'c6.platform.runtime.refresh.aria':
+    'أعد تحميل تقرير التشغيل',
+  'c6.platform.runtime.reportWhat':
+    'تقرير المنصة',
+  'c6.platform.runtime.battery':
+    'البطارية',
+  'c6.platform.runtime.thermal':
+    'الحرارة',
+  'c6.platform.runtime.locale':
+    'اللغة',
+  'c6.platform.runtime.unknown':
+    'غير مُبلَّغ عنه',
 }

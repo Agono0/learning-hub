@@ -129,4 +129,22 @@ export const en: Record<string, string> = {
   'c6.direction.numberParse.value':
     'Parses to {value}, and is stored canonically rather than in the format it was typed.',
   'c6.direction.numberParse.none': 'Not a number: it parses to nothing rather than to a guess.',
+  'c6.platform.runtime.title':
+    'What this device will do',
+  'c6.platform.runtime.subtitle':
+    'Each line is the rule module\'s own answer for this device. Battery and connection come from the browser; nothing here is stored.',
+  'c6.platform.runtime.refresh':
+    'Refresh the report',
+  'c6.platform.runtime.refresh.aria':
+    'Reload the runtime report',
+  'c6.platform.runtime.reportWhat':
+    'the platform report',
+  'c6.platform.runtime.battery':
+    'battery',
+  'c6.platform.runtime.thermal':
+    'thermal',
+  'c6.platform.runtime.locale':
+    'locale',
+  'c6.platform.runtime.unknown':
+    'not reported',
 }

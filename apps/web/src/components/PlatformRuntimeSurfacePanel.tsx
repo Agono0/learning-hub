@@ -22,7 +22,6 @@ import { Button } from '@/ui/Button'
 import dynamic from 'next/dynamic'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet } from '@/lib/transport'
-import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
 
@@ -192,20 +191,17 @@ export function PlatformRuntimeSurfacePanel() {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">
-            <Activity className="size-4" aria-hidden /> What this device will do
+            <Activity className="size-4" aria-hidden /> {t('c6.platform.runtime.title')}
           </h2>
-          <p className="mt-1 text-xs text-tertiary">
-            Each line is the rule module's own answer for this device. Battery and connection come
-            from the browser; nothing here is stored.
-          </p>
+          <p className="mt-1 text-xs text-tertiary">{t('c6.platform.runtime.subtitle')}</p>
         </div>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void loadReport()}
-          aria-label="Refresh report"
+          aria-label={t('c6.platform.runtime.refresh.aria')}
         >
-          <RefreshCw className="size-4" aria-hidden /> Refresh
+          <RefreshCw className="size-4" aria-hidden /> {t('c6.platform.runtime.refresh')}
         </Button>
       </header>
 
@@ -222,15 +218,19 @@ export function PlatformRuntimeSurfacePanel() {
           <Badge tone={report.connection === 'online' ? 'success' : 'neutral'}>
             {report.connection}
           </Badge>
-          battery {report.input.batteryLevel ?? 'unknown'}% · thermal {report.input.thermal} ·
-          locale {report.input.locale}
+          {t('c6.platform.runtime.battery')}{' '}
+          {report.input.batteryLevel ?? t('c6.platform.runtime.unknown')}% ·{' '}
+          {t('c6.platform.runtime.thermal')} {report.input.thermal} ·{' '}
+          {t('c6.platform.runtime.locale')} {report.input.locale}
         </p>
       ) : null}
 
       {reportError ? (
-        <LoadFailure
+        // The battery reading already fails in the reader's language; the report failing in English
+        // beside it is the defect this panel was fixed for.
+        <LocalizedLoadFailure
           error={reportError.cause}
-          what="failure.what.this"
+          what={t('c6.platform.runtime.reportWhat')}
           onRetry={() => void loadReport()}
         />
       ) : null}
