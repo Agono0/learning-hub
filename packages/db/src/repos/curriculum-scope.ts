@@ -17,9 +17,18 @@ import { installScopeMatches } from './install-scope'
  * A null workspace is the install's own curriculum: a single-device install holds no workspace row and
  * its rows carry null, so null matches null rather than matching nothing - `eq(column, null)` compiles
  * and never matches, which is the quiet way to lose every row.
+ *
+ * The install's own scope answers to two spellings while the backfill is pending: `null`, and the
+ * `'local'` sentinel the reading and exam families wrote before 816. This asked `isNull` for a null
+ * scope, so it matched the null rows and left out every `'local'`-written one - the miss #8494 and
+ * #8524 each found in a count that came back short with no error, and the reason #8534 counted 136
+ * call sites instead of one predicate. It asks `installScopeMatches` now, the predicate every other
+ * scope filter uses and whose own doc says a filter asks it instead of `eq(column, scope)`: a tenant
+ * scope compiles to the same comparison it did before, and the install's own scope matches both
+ * spellings.
  */
 export function inCurriculumWorkspace(column: SQLiteColumn, workspaceId: string | null) {
-  return workspaceId === null ? isNull(column) : eq(column, workspaceId)
+  return installScopeMatches(column, workspaceId)
 }
 
 /** Who is asking, for a course read: the workspace they read in and their actor id. */
