@@ -9,7 +9,7 @@ import { z } from 'zod'
 import { createCustomRole, listCustomRoles } from '@learning-hub/db/repos/workspace-admin'
 import { BUILTIN_ROLE_CAPABILITIES, roleChecklist } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertMemberClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
@@ -23,9 +23,11 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  // Owner-only, by the maintainer's ruling on #3196 row 2: `requirePrincipal` is called without
+  // `allowMember`, so a member session is refused `not_owner` here and never reaches a seat lookup.
+  // The seat check that used to sit on the next line could not fire for that reason, so it is gone.
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
-  requireWorkspaceMember(principal, workspaceId)
   // The role catalogue is a settings surface, so it asks the PRINCIPAL for `settings.roles` (#4880).
   // Membership alone was the only check here, and a key minted by the owner is a member.
   requirePrincipal(req, { capability: 'settings.roles', workspaceId })
