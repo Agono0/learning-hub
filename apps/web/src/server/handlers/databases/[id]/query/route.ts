@@ -14,7 +14,7 @@ import {
 export const access = {
   public: false,
   scope: 'workspace-member',
-  capabilities: ['row.read', 'row.write'],
+  capabilities: ['row.read'],
 } as const
 
 const schema = z
