@@ -142,10 +142,26 @@ export const POST = withRoute(async (req: Request) => {
       { ok: false, error: error.code, detail: { ...error, code: error.code } },
       { status: STATUS[error.code] ?? 400 },
     )
+  // #8272: the marker, the adjudicator and the corrector are the verified caller, never a field. A
+  // body that names another account is refused rather than quietly replaced, which is the rule
+  // `grading` and `marks` already make. This is not only attribution: `recordMark` refuses
+  // self-marking by comparing the marker id, so a marker id taken from the body decides whether that
+  // rule applies at all - a staff learner could mark their own work under a colleague's name.
+  const named =
+    'markerId' in body
+      ? body.markerId
+      : 'adjudicatorId' in body
+        ? body.adjudicatorId
+        : 'actorId' in body
+          ? body.actorId
+          : undefined
+  if (named !== undefined && named !== actor.actorId) {
+    throw new ApiError(403, 'The caller is always you', undefined, 'actor_mismatch')
+  }
   switch (body.action) {
     case 'mark': {
       const res = recordMark(body.submissionId, {
-        markerId: body.markerId,
+        markerId: actor.actorId,
         kind: body.kind,
         value: body.value,
         comments: body.comments,
@@ -154,7 +170,7 @@ export const POST = withRoute(async (req: Request) => {
     }
     case 'adjudicate': {
       const res = adjudicate(body.submissionId, {
-        adjudicatorId: body.adjudicatorId,
+        adjudicatorId: actor.actorId,
         value: body.value,
         reason: body.reason,
       })
@@ -165,7 +181,7 @@ export const POST = withRoute(async (req: Request) => {
         newValue: body.newValue,
         reason: body.reason,
         note: body.note,
-        actorId: body.actorId,
+        actorId: actor.actorId,
       })
       return res.ok ? Response.json({ ok: true, ...res.result }) : fail(res)
     }
