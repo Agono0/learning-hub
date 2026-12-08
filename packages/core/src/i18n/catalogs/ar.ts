@@ -1180,7 +1180,7 @@ export const ar: Record<string, string> = {
   'palette.review': 'ابدأ جلسة مراجعة',
   'palette.focus': 'ابدأ جلسة تركيز',
   'palette.capture': 'التقط فكرة (الواجهة السريعة)',
-  'palette.decks': 'تصفّح كل الحزم',
+  'palette.decks': 'تصفّح كل المجموعات',
   'palette.label': 'لوحة الأوامر العامة',
   'palette.placeholder': 'ابحث أو انتقل… ⁨(⌘K)⁩',
   'palette.commandsHint': 'اكتب > للبحث في الأوامر فقط',
