@@ -53,6 +53,7 @@ beforeAll(async () => {
     terms: await import('@/server/handlers/terms/route'),
     vaultMarks: await import('@/server/handlers/vault/health/marks/route'),
     workspaceMe: await import('@/server/handlers/workspaces/[id]/me/route'),
+    courseAuthoring: await import('@/server/handlers/course-authoring/route'),
   })
   owner = await makeTestOwner()
   workspaceId = db.createWorkspace({
@@ -167,5 +168,28 @@ describe('a member reads their own rows on the seat alone, and that is pinned', 
     const res = await H.planCopy.GET(member.request('/api/share/plan/copy'))
     expect(res.status).toBe(200)
     expect(((await res.json()) as { plans: unknown[] }).plans).toEqual([])
+  })
+})
+
+describe('the course authoring route splits: the learner keeps their own rows, the author needs the capability', () => {
+  it('refuses a capability-less member on the author side', async () => {
+    const res = await H.courseAuthoring.GET(
+      member.request(`/api/course-authoring?workspaceId=${workspaceId}`),
+    )
+    expect(res.status).toBe(403)
+    expect(((await res.json()) as { code?: string }).code).toBe('capability_missing')
+  })
+
+  it('answers the same member on the learner view', async () => {
+    // The learner branch reads `learnerId` from the principal's own actor id, never from the query,
+    // so a member can only ever be answered about themselves. This pins that the branch is still
+    // reachable for a member whose role carries nothing, which is the baseline the split relies on.
+    const res = await H.courseAuthoring.GET(
+      member.request(`/api/course-authoring?workspaceId=${workspaceId}&view=learner`),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { notes: unknown[]; outcomes: unknown[] }
+    expect(body.notes).toEqual([])
+    expect(body.outcomes).toEqual([])
   })
 })
