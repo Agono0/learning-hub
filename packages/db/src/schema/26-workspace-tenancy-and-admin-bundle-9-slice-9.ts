@@ -193,8 +193,14 @@ export const workspaceInvites = table(
     acceptedByActorId: text('accepted_by_actor_id'),
     /** The `workspace_members.id` the acceptance created or restored. */
     acceptedMemberId: text('accepted_member_id'),
-    /** 'verified' | 'backfilled' | 'unresolved'; NULL on an invite nobody accepted. */
-    acceptedBySource: text('accepted_by_source').$type<'verified' | 'backfilled' | 'unresolved'>(),
+    /**
+     * Where `accepted_by` came from: 'verified' (an acceptance that compared the caller's own
+     * address), 'token' (the seat was claimed by whoever held the link - a session carries no
+     * address to verify, #7820), 'backfilled' or 'unresolved'. NULL on an invite nobody accepted.
+     */
+    acceptedBySource: text('accepted_by_source').$type<
+      'verified' | 'token' | 'backfilled' | 'unresolved'
+    >(),
     revokedAt: text('revoked_at'),
     resendCount: integer('resend_count').notNull().default(0),
     lastSentAt: text('last_sent_at'),

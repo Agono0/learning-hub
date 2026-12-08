@@ -15,14 +15,17 @@
  *
  * Refusal paths this module decides:
  *
- * - a second use of the same token grants nothing and says who joined
- *   (INV-001 rule 2);
- * - a token opened while signed in as a DIFFERENT address is refused with
- *   the invited address masked (INV-001 rule 3);
+ * - a second use of the same token by anyone other than the account that
+ *   accepted it grants nothing and says who joined (INV-001 rule 2, #7844);
  * - a workspace deleted between invite and acceptance creates nothing and
  *   says so plainly (rule 7);
  * - a person already in the workspace under a different address gets no
  *   second membership (rule 8).
+ *
+ * The invite's address is not compared to the caller, and rule 3's refusal on a different address
+ * is gone with that comparison (#7820). A session carries an account id and no address, so the only
+ * address a comparison could use is one the client sent, which is not evidence of anything. What an
+ * acceptance proves is control of the link, which is what the invite row records.
  *
  * The expiry pauses while the sign-up form is open (rule 3): the accept
  * handler calls {@link planSignupExpiryPause} when the form opens, up to a
@@ -68,12 +71,11 @@ export type AcceptDecision =
   | { ok: false; reason: string; alreadyJoinedBy?: string }
 
 /**
- * Decide an acceptance. `signedInEmail` is the session's address, or null
- * when the person has no session (the new-account path).
+ * Decide an acceptance. `callerActorId` is the account the request is signed in as: the server knows
+ * no address for a session, so the account is the whole of what it knows about the caller.
  */
 export function decideInviteAccept(input: {
   invite: InviteForAccept
-  signedInEmail: string | null
   /** The account the request is signed in as, or null when there is none to name. */
   callerActorId?: string | null
   now: string
@@ -111,16 +113,10 @@ export function decideInviteAccept(input: {
   if (Date.parse(input.now) > Date.parse(invite.expiresAt)) {
     return { ok: false, reason: 'this invite has expired; ask the workspace for a new one' }
   }
-  if (input.signedInEmail && input.signedInEmail.toLowerCase() !== invite.email.toLowerCase()) {
-    return {
-      ok: false,
-      reason: `this invite is for ${maskAddress(invite.email)}; sign in with that address to accept it`,
-    }
-  }
   if (input.alreadyMemberUnderAnotherAddress) {
     return { ok: false, reason: 'you are already a member of this workspace under another address' }
   }
-  const outcome = input.signedInEmail ? 'joined-existing-account' : 'joined-new-account'
+  const outcome = input.callerActorId ? 'joined-existing-account' : 'joined-new-account'
   return {
     ok: true,
     outcome,
