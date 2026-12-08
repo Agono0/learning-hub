@@ -121,7 +121,11 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     merged on GitHub, delete the branch locally (`git branch -d <branch>` or
     `git branch -D <branch>`) to save space and keep the repository clean.
     Never delete branches on GitHub â€” only clean up the local clone, leaving
-    `main` as the sole persistent local branch.
+    `main` as the sole persistent local branch. The reason is that a remote
+    branch is the only pointer to its commits if a merge is later reverted, a
+    squash is redone, or someone needs the original shape of a change; a stale
+    branch costs nothing, and deleting one through the API is irreversible. A
+    cleanup instruction that does not say local means local.
 20. **A filter that can match everything proves nothing.** When a check filters on a field that can be
     null or empty, the empty value matches every row and the check clears work it never looked at.
     Confirm the filter can tell the two apart before you trust what it cleared. Example: `git log
