@@ -554,6 +554,19 @@ The board now carries twenty-eight ticks in one place: these sixteen, C1, and th
 | B2 | wrong | the row says nothing in the tree produces a document, and one does: `packages/core/src/billing/invoice-document.ts:216` renders it and `apps/web/src/server/handlers/billing/invoices/[id]/document/route.ts` serves it. The row is still right about mail: `records.ts:693` words delivery from a `MAIL_TRANSPORT_CONNECTED` flag and there is no sender in the tree. |
 | B3 | missing | still true, and the routes say it themselves: `apps/web/src/server/handlers/billing/settlements/route.ts:19` and `subscription/route.ts:20` both note that no fresh proof of identity sits in front of the write, and nothing under `handlers/billing` calls step-up. |
 | B6 | built | the meters have a screen: `apps/web/src/components/billing/BillingUsageSection.tsx:78-79` reads `GET /api/usage` and `GET /api/usage/warnings`, and dismisses at `:126`. |
+| C1 | built | the duplicate-identifier cause is gone: `apps/web/src/components/exam-profiles/ExamPacksStudio.tsx` no longer carries a second `@/ui` import block, and the route the row names first imports `requirePrincipal` once (`apps/web/src/server/handlers/tasks-time/route.ts:11`, used at `:25`). The full proof is a typecheck, which is not run here. |
+| C2 | built | `/exam-sim/statistics` exists: `apps/web/app/exam-sim/statistics/page.tsx:4` renders `ExamStatisticsStudio` under the ARE-142 tag, and the weakness module the row anchors on is read by a route (`apps/web/src/server/handlers/curriculum/skills/route.ts:15`). |
+| C3 | built | `packages/core/src/exam-dates/reminders.ts` exists beside `dates.ts`, `validate.ts` and `types.ts`. |
+| C4 | built | `packages/core/src/exam-profiles/dispute.ts`, the `exam_disputes` table at `packages/db/src/schema/58-exam-disputes-question-flags-and-certificate.ts`, and migration `packages/db/src/migrations/626-exam-disputes.ts`. |
+| C5 | built | `packages/core/src/exam-profiles/oral.ts` and `rubric.ts`, beside the speech helpers the row named. |
+| C6 | built | `apps/web/src/server/handlers/exam-profiles/import/route.ts` answers the import with a preview before any write, and `.../templates/` sits beside it. |
+| C7 | built | `packages/core/src/exam-profiles/integrity.ts`, with the consent and collection rules the row asked for. |
+| C8 | built | `/exam-sim/board` exists (`apps/web/app/exam-sim/board/page.tsx` over `ExamBoardStudio.tsx`) with `apps/web/src/server/handlers/exams/board` behind it. |
+| C9 | built | the drill is on the hub (`apps/web/app/exam-sim/page.tsx:1012`), the resume banner is mounted (`apps/web/app/exam-sim/page.tsx:28`, `profiles/page.tsx:10`), and `apps/web/app/api/exam-attempts/drill/route.ts` exists. |
+| C10 | built | `/exam-sim/result` exists with `page.tsx` and `print.css`, and certificates have their own route (`apps/web/app/api/exam-attempts/certificates/route.ts`). |
+| D2 | built | the epoch section the row asked for is on the removal screen: `apps/web/app/settings/vault-erasure/vault-epoch-section.tsx`, mounted at `page.tsx:2`, listing the epoch, the wraps per person and device, and the four limits. |
+
+**Section 3 is complete: fifteen built, one needs a run** (E1, whose claim is a set of 360 shots). One caveat belongs with it: C2 to C10 each count rules against a spec folder that is no longer in the tree, so what these verdicts settle is that the surface each row says is absent now exists. Whether every rule in each block is answered is a different question, and answering it means reading the recovered page rather than counting ids.
 
 **Section 2 is complete: of its eleven rows, nine are built, one is missing and one is wrong.** The missing one is B3, the only money write in the tree with a session cookie as its proof of identity. The wrong one is B2, whose document half shipped; what it is still right about is mail.
 
