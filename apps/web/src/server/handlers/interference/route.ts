@@ -4,6 +4,10 @@
  * learner's decisions. POST actions: confirm, dismiss, clear (a pair),
  * drill (build a discrimination drill), drill-log, order (spread a queue).
  * Cards, schedules and reviews are never changed here.
+ *
+ * Every answer and every action is scoped to the caller's workspace: the audit by its card filter
+ * (#8461), the decisions, the drill totals and the pairs named in a body by the cards each row
+ * names (#8466).
  */
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
@@ -47,8 +51,11 @@ export const GET = withRoute(async (req: Request) => {
   })
   return Response.json({
     ...run,
-    decisions: listPairDecisions(),
-    drills: listDrillSummaries(30),
+    // Both lists are scoped the way the audit is: by the cards each row names (#8466). Neither
+    // table carries a workspace, and one copied onto a pair could disagree with the cards it points
+    // at, so the scope is the subquery over `cards` rather than a column filter.
+    decisions: listPairDecisions(undefined, workspaceId),
+    drills: listDrillSummaries(30, new Date(), undefined, workspaceId),
   })
 })
 
@@ -90,7 +97,10 @@ function guard<T>(fn: () => T): T {
 
 /** POST /api/interference { action: confirm | dismiss | clear | drill | drill-log | order }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  // A pair named in the body is scoped by its cards exactly like a read: a pair whose cards are in
+  // another workspace is not a pair this caller can decide, drill or log (#8466).
+  const workspaceId = sourcesWorkspace(principal)
   const body = await readJson(req, bodySchema)
   switch (body.action) {
     case 'confirm':
@@ -101,30 +111,33 @@ export const POST = withRoute(async (req: Request) => {
           body.b,
           body.action === 'confirm' ? 'confirmed' : 'dismissed',
           body.note,
+          undefined,
+          undefined,
+          workspaceId,
         ),
       )
       if (!ok) throw new ApiError(404, 'Card not found')
       return Response.json({ ok: true })
     }
     case 'clear': {
-      if (!guard(() => setPairStatus(body.a, body.b, null)))
+      if (!guard(() => setPairStatus(body.a, body.b, null, undefined, undefined, undefined, workspaceId)))
         throw new ApiError(404, 'Card not found')
       return Response.json({ ok: true })
     }
     case 'drill': {
-      const drill = guard(() => getPairDrill(body.a, body.b))
+      const drill = guard(() => getPairDrill(body.a, body.b, undefined, workspaceId))
       if (!drill) throw new ApiError(404, 'Both cards must exist and have a question and an answer')
       return Response.json({ drill })
     }
     case 'drill-log': {
-      const r = guard(() => logPairDrill(body))
+      const r = guard(() => logPairDrill({ ...body, workspaceId }))
       if (!r) throw new ApiError(404, 'Card not found')
       return Response.json(r)
     }
     case 'order': {
       const ids = [...new Set(body.ids)]
       return Response.json({
-        ids: planSeparatedSession(ids, { gap: body.gap, deckId: body.deckId }),
+        ids: planSeparatedSession(ids, { gap: body.gap, deckId: body.deckId, workspaceId }),
       })
     }
   }
