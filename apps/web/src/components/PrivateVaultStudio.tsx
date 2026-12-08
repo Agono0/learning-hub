@@ -57,8 +57,28 @@ import '@/ui/lane-catalogs/subsets/src-components--vlt-epoch'
 import { VaultArchivePanel } from './VaultArchivePanel'
 import { VaultHistoryPanel } from './VaultHistoryPanel'
 import { type VersionRecord } from '@learning-hub/core/private-vault/versions'
-import { errorCopy, type OutageKind } from '@learning-hub/core/private-vault/errors'
+import { type OutageKind } from '@learning-hub/core/private-vault/errors'
 import { formatAppSize } from '@/lib/format'
+
+/**
+ * The sentence for an outage case (ENC-433), as three literal lookups.
+ *
+ * Written out rather than `t(errorCopy(kind).template)` for a reason that cost a day: the surface
+ * catalog generator attributes the keys a component paints by reading `t('...')` literals, so a key
+ * that arrives through a variable is painted and invisible at once, and the lane that owns it is
+ * never added to this surface. A key with no registration renders as itself. If a fourth case is ever
+ * added, it goes here as a literal too.
+ */
+function outageSentence(t: (key: string) => string, kind: OutageKind): string {
+  switch (kind) {
+    case 'network':
+      return t('secrets.error.network')
+    case 'service':
+      return t('secrets.error.service')
+    case 'refused':
+      return t('secrets.error.refused')
+  }
+}
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
 import { VaultTotpCode } from './VaultTotpCode'
@@ -975,12 +995,12 @@ function Editor({
       {revealed && <VaultTotpCode body={body} />}
       {historyOutage ? (
         <p role="status" data-testid="pv-history-outage" className="text-sm text-[var(--danger-text)]">
-          {t(errorCopy(historyOutage).template)}
+          {outageSentence(t, historyOutage)}
         </p>
       ) : null}
       {syncOutage ? (
         <p role="status" data-testid="pv-sync-outage" className="text-sm text-[var(--danger-text)]">
-          {t(errorCopy(syncOutage).template)}
+          {outageSentence(t, syncOutage)}
         </p>
       ) : null}
       {id && serverHistory === null ? (
