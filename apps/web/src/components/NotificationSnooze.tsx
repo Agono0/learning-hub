@@ -103,7 +103,7 @@ export function SnoozedPanel() {
     queryFn: () => apiGet<{ snoozes: Snooze[] }>('/api/notifications/snooze'),
   })
   const cancel = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your snooze'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.snooze'),
     mutationFn: (id: number) => apiSend(`/api/notifications/snooze?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: KEY }),
   })

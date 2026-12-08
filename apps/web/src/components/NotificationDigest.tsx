@@ -112,7 +112,7 @@ export function DigestPanel({
   })
   const status = statusQ.data?.digest ?? undefined
   const sendNow = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that digest setting'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.digestSetting'),
     mutationFn: () =>
       apiSend<DigestRunPayload>(digestUrl(ws.data as string), 'POST', { action: 'send-now' }),
     onSuccess: (res) => {

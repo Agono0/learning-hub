@@ -71,7 +71,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   })
 
   const balanceMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your workload plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.workloadPlan'),
     mutationFn: async () => {
       return apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'balance',
@@ -90,7 +90,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   })
 
   const catchUpMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your workload plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.workloadPlan'),
     mutationFn: async () => {
       return apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'catch_up',

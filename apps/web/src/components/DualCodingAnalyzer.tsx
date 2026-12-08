@@ -43,7 +43,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
   })
 
   const deep = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your analysis'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.analysis'),
     mutationFn: () =>
       apiSend<{ ok: boolean; analysis: Analysis }>('/api/cognitive/dual-coding', 'POST', {
         text: text.slice(0, 2000),

@@ -109,7 +109,7 @@ export function ExamResumeBanner() {
     refetchOnWindowFocus: false,
   })
   const discard = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that resume'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.resume'),
     mutationFn: (id: number) => apiSend(`/api/exam-attempts?id=${id}`, 'DELETE'),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['exam-resume'] }),
   })

@@ -59,7 +59,7 @@ export function SceneSwitcherBody({
   const [hiddenOpen, setHiddenOpen] = useState(false)
   const queryClient = useQueryClient()
   const show = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that scene'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.scene'),
     mutationFn: (id: string) =>
       apiSend<{ ok: boolean }>(`/api/scenes/${encodeURIComponent(id)}`, 'PATCH', { hidden: false }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['scenes'] }),

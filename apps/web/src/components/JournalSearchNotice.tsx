@@ -27,7 +27,7 @@ export function JournalSearchNotice({ locale }: { locale?: string }) {
     queryFn: () => apiGet<JournalPrivacyState>('/api/journal/privacy'),
   })
   const dismiss = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that journal search'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.journalSearch'),
     mutationFn: () =>
       apiSend<JournalPrivacyState>('/api/journal/privacy', 'POST', { noticeSeen: true }),
     onSuccess: (state) => client.setQueryData(JOURNAL_PRIVACY_KEY, state),

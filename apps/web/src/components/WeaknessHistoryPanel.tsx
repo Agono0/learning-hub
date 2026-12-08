@@ -146,7 +146,7 @@ export function WeaknessHistoryPanel({ locale }: { locale?: string }) {
     queryFn: () => apiGet('/api/curriculum/skills/weakness-history'),
   })
   const record = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that weakness history'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.weaknessHistory'),
     mutationFn: () => apiSend('/api/curriculum/skills/weakness-history', 'POST', {}),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEY })

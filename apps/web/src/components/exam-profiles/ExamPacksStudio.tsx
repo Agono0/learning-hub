@@ -72,7 +72,7 @@ export function ExamPacksStudio() {
   })
 
   const deletePack = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam pack'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.examPacks'),
     mutationFn: (id: number) => apiSend(`/api/exam-packs/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeleting(null)

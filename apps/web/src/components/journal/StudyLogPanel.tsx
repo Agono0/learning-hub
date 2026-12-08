@@ -94,7 +94,7 @@ export function StudyLogPanel() {
   })
 
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your study log'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.studyLog'),
     mutationFn: (id: string) => apiSend(`/api/sessions/${id}`, 'DELETE'),
     onSuccess: invalidate,
   })
