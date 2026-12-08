@@ -374,9 +374,9 @@ export const ar: Record<string, string> = {
   'l7.decks.error.save': 'البطاقة ما اتحفظش. جرب تاني.',
   'l7.review.insights': 'ما قاسته هذه الجلسة',
   'l7.review.insights.hint': 'الحمل والمعايرة والثقة، محسوبة من إجاباتك',
-  'l7.pretest.guess.aria': 'تخمينك قبل الاختبار',
+  'l7.pretest.guess.aria': 'تخمينك قبل ما تختبر',
   'l7.leitner.boxes.aria': 'صناديق Leitner',
-  'l7.pretest.retest.aria': 'إجابة الاختبار المُعاد',
+  'l7.pretest.retest.aria': 'إجابتك لما تعيد الاختبار',
 }
 
 
