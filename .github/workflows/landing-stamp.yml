@@ -9,6 +9,10 @@ name: landing-stamp
 # Enforcement begins after CUTOVER_SHA. Everything at or before it landed before this rule reached the
 # door that pushed it and is not ours to restamp; the constant moves forward only to a commit that
 # carries the four trailers, never ahead of one.
+#
+# The window after it is handled by name rather than by moving the constant: EXEMPT_UNSTAMPED lists the
+# lane merges that reached main between the cutover and the rule reaching the lanes, and that list is
+# closed.
 on:
   push:
     branches: [main]
@@ -38,6 +42,29 @@ env:
   #      the push itself is unstamped. From there the only red is a landing that skipped the lander.
   CUTOVER_SHA: 9b6ae40fc3989614ba5250f80af8d5fc30a6969a
 
+  # The lane-merge window, closed. A lane that merges its own PR never passes through the lander that
+  # writes the four trailers, and the rule that tells it to write them itself (AGENTS.md rule 13) landed
+  # after these did. Each sha below is on main, carries none of the four lines, and is exempt by name.
+  #
+  # The list is closed and its count is the record: twelve, closed at main `ed69b8aac` on 2026-12-08
+  # 13:28 EET. A sha is added only in a commit whose message names a date and a cause, and the count
+  # moves in that same commit. An exemption list that grows quietly is worse than a red job, because it
+  # looks green - so the job refuses an entry that is not a commit, refuses an entry that carries its
+  # trailers anyway, and refuses a count that does not match the list.
+  EXEMPT_UNSTAMPED: |
+    c2676d145682c505e09960954a5912957aaedab2
+    7b593e2151746088a050c999dc582ceaad56e9f4
+    e0d4c5cb78917d53166a3204c9adb32826ec6ba2
+    5d97919c13a32edbb5f76e4ec7ba6cb6e22bcb63
+    4fa1ff391db4c528151991f26241135945ba8f5f
+    5ffa42e0795c744b259b5547a2a0be37bab72cbe
+    0d7ff4079426da68723902b3e3cd459baacb3b85
+    7c6f4030e7b692986168020532beebd4df40520d
+    6b875054ff6ee5cf8844811897be7c14cb38f963
+    52aad634ae02b6617ee43d618c623feecd6dc71d
+    48a2d3d6442a5a2cb5c13cccc42e3cb0aff4cd11
+    ed69b8aac2a8987e281d37b632d829222d8bd774
+
 jobs:
   stamp:
     runs-on: ubuntu-latest
@@ -52,10 +79,29 @@ jobs:
           base="${CUTOVER_SHA}"
           git cat-file -e "${base}^{commit}"
           fail=0
+          exempt=""
+          for e in $EXEMPT_UNSTAMPED; do
+            if ! git cat-file -e "${e}^{commit}" 2>/dev/null; then
+              echo "::error::EXEMPT_UNSTAMPED names $e, which is not a commit in this repository"
+              fail=1
+              continue
+            fi
+            if git log -1 --format=%B "$e" | grep -q '^Landed-By:'; then
+              echo "::error::EXEMPT_UNSTAMPED names $e, which carries its landing trailers; remove it"
+              fail=1
+            fi
+            exempt="${exempt} ${e}"
+          done
+          exempt_listed=$(printf '%s\n' $EXEMPT_UNSTAMPED | wc -l | tr -d ' ')
+          if [ "${exempt_listed}" != "12" ]; then
+            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_listed} entries; the recorded count is 12 and the list is closed"
+            fail=1
+          fi
           unstamped=""
           # Only the first-parent chain: a merge landing brings the branch's own commits with it, and
           # those are the lane's work, not landings. What arrives on main is the merge itself.
           for sha in $(git rev-list --reverse --first-parent "${base}..HEAD"); do
+            case " ${exempt} " in *" ${sha} "*) continue ;; esac
             body=$(git log -1 --format=%B "$sha")
             subject=$(git log -1 --format=%s "$sha")
             parents=$(( $(git rev-list --parents -n1 "$sha" | wc -w) - 1 ))
@@ -99,6 +145,11 @@ jobs:
             for sha in $unstamped; do
               echo "  $(git log -1 --format='%h %ci %s' "$sha")"
             done
+            exit 1
+          fi
+          # Every ::error:: above sets fail; before this line nothing read it, so a mismatched subject or
+          # second parent printed an error and the job still went green.
+          if [ "${fail}" = "1" ]; then
             exit 1
           fi
           exit 0
