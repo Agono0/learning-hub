@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 623 CREATE TABLE, 683 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 624 CREATE TABLE, 684 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4932,6 +4932,13 @@ CREATE TABLE IF NOT EXISTS `saved_exam_plans` (
   `assumptions_json` text NOT NULL,
   `accepted_at` text
 );
+CREATE TABLE IF NOT EXISTS `saved_search_runs` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `actor_id` text NOT NULL,
+  `name` text NOT NULL,
+  `ran_at` integer NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `saved_searches` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `name` text NOT NULL,
@@ -5357,6 +5364,7 @@ CREATE TABLE IF NOT EXISTS `sources` (
   `title` text NOT NULL,
   `url` text,
   `content` text NOT NULL,
+  `word_count` integer NOT NULL DEFAULT 0,
   `priority` real NOT NULL DEFAULT 50,
   `position` integer NOT NULL DEFAULT 0,
   `position_word` integer,
@@ -7185,6 +7193,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `row_templates_default_idx` ON `row_templates`
 CREATE UNIQUE INDEX IF NOT EXISTS `rubrics_assignment_idx` ON `rubrics` (`assignment_id`);
 CREATE INDEX IF NOT EXISTS `safeguarding_reports_open_idx` ON `safeguarding_reports` (`resolved_at`, `filed_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `saved_exam_plans_exam_uq` ON `saved_exam_plans` (`exam_id`);
+CREATE INDEX IF NOT EXISTS `saved_search_runs_workspace_ran_idx` ON `saved_search_runs` (`workspace_id`, `ran_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `saved_searches_name_key_uq` ON `saved_searches` (`name_key`) WHERE "deleted_at" IS NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS `saved_selections_name_idx` ON `saved_selections` (`name`);
 CREATE INDEX IF NOT EXISTS `scene_prefs_hidden_idx` ON `scene_prefs` (`hidden`);

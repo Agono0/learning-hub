@@ -2130,6 +2130,9 @@ add('search/result-link', l4cSearchResultLink)
 // Lane L4c: saved shared searches (spec 09 COL-125).
 import * as l4cSearchSaved from '../server/handlers/search/saved/route'
 add('search/saved', l4cSearchSaved)
+// Lane L4c: running one saved search, counted against the workspace's monthly cap (COL-435).
+import * as l4cSearchSavedRun from '../server/handlers/search/saved/run/route'
+add('search/saved/run', l4cSearchSavedRun)
 import * as l4cSearchExport from '../server/handlers/search/export/route'
 add('search/export', l4cSearchExport)
 import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'

@@ -477,6 +477,7 @@ import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
 import { mergeReportErrorCodeMigration } from './758-merge-report-error-code'
 import { scenesWorkspaceDimensionMigration } from './760-scenes-workspace-dimension'
 import { sourcesWordCountMigration } from './762-sources-word-count'
+import { savedSearchRunsMigration } from './765-saved-search-runs'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1162,6 +1163,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // comment refers to `feature_flags` taking it and another lane was about to take it for the
   // `planned_blocks` marker; a contested number is worse than a skipped one.
   sourcesWordCountMigration,
+  // The table that counts saved-search runs, so a saved search cannot be replayed without end
+  // (#6819, COL-435, USE-001). Number 765: the draft carried 758, which main uses for
+  // `merge-report-error-code`; 763 and 764 were free and this took the number the batch plan
+  // recorded, so no head can be holding it in a conversation.
+  savedSearchRunsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

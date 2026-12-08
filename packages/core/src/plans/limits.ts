@@ -129,6 +129,22 @@ export const LIMITS: readonly PlanLimit[] = [
     note: 'automation runs served per calendar month',
   },
   {
+    key: 'saved_search_runs_monthly',
+    unit: 'requests',
+    free: 200,
+    paid: 200,
+    hard: true,
+    behavior: 'throttle',
+    hosted: true,
+    nearPercent: 80,
+    status: 'proposal',
+    // The cap exists to stop an unbounded loop, not to ration a feature people use daily: 200 runs a
+    // month is far past what a real study habit produces and far below what a script produces. The
+    // paid figure repeats 200 deliberately - there is no usage data yet that argues for a tier, and
+    // this table is where that argument gets made when there is.
+    note: 'saved-search runs served per workspace per calendar month',
+  },
+  {
     key: 'automations_enabled',
     unit: 'count',
     free: 5,
