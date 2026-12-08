@@ -130,14 +130,21 @@ export function FindingList({
 }
 
 export function SummaryBadges({ report }: { report: CourseReport }) {
+  const { t } = useAppTranslator()
   const s = report.summary
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="summary">
-      <Badge tone="warning">{`${s.bySeverity.warning} warning`}</Badge>
-      <Badge tone="accent">{`${s.bySeverity.notice} notice`}</Badge>
-      <Badge>{`${s.bySeverity.info} info`}</Badge>
+      <Badge tone="warning">
+        {t('a14.report.severity.warning', { count: s.bySeverity.warning })}
+      </Badge>
+      <Badge tone="accent">
+        {t('a14.report.severity.notice', { count: s.bySeverity.notice })}
+      </Badge>
+      <Badge>{t('a14.report.severity.info', { count: s.bySeverity.info })}</Badge>
       {report.ignoredCount > 0 && (
-        <span className="text-xs opacity-80">{`${report.ignoredCount} hidden by ignored rules`}</span>
+        <span className="text-xs opacity-80">
+          {t('a14.report.ignoredHidden', { count: report.ignoredCount })}
+        </span>
       )}
     </div>
   )
@@ -170,10 +177,17 @@ export function IgnoredRules({
 }
 
 export function StatsLine({ report }: { report: CourseReport }) {
+  const { t } = useAppTranslator()
   const s = report.stats
   return (
     <p className="text-sm" data-testid="stats">
-      {`${s.modules} modules, ${s.lessons} lessons, ${s.exercises} exercises, ${s.skills} skills, ${s.projects} projects.`}
+      {t('a14.report.stats', {
+        modules: s.modules,
+        lessons: s.lessons,
+        exercises: s.exercises,
+        skills: s.skills,
+        projects: s.projects,
+      })}
     </p>
   )
 }
@@ -241,24 +255,28 @@ export function AlignmentTable({ matrix }: { matrix: AlignmentMatrix }) {
 }
 
 export function OutcomeTable({ matrix }: { matrix: AlignmentMatrix }) {
+  const { t } = useAppTranslator()
   if (matrix.outcomes.length === 0)
-    return <p className="text-sm opacity-80">This course lists no outcomes.</p>
+    return <p className="text-sm opacity-80">{t('a14.report.noOutcomes')}</p>
   return (
     <ul className="space-y-2 text-sm" data-testid="outcomes">
-      {matrix.outcomes.map((o) => (
-        <li key={o.path} className="rounded-[16px] border border-border-subtle p-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={o.covered ? 'success' : 'warning'}>
-              {o.covered ? 'matched' : 'no lesson'}
-            </Badge>
-            <span>{o.outcome}</span>
-          </div>
-          <p className="text-xs opacity-80">
-            {o.lessons.length > 0 ? `Lessons: ${o.lessons.map((l) => l.slug).join(', ')}. ` : ''}
-            {`Exam items: ${o.examMatches.length}.`}
-          </p>
-        </li>
-      ))}
+      {matrix.outcomes.map((o) => {
+        const lessons = o.lessons.map((l) => l.slug).join(', ')
+        return (
+          <li key={o.path} className="rounded-[16px] border border-border-subtle p-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={o.covered ? 'success' : 'warning'}>
+                {o.covered ? t('a14.report.matched') : t('a14.report.noLesson')}
+              </Badge>
+              <span>{o.outcome}</span>
+            </div>
+            <p className="text-xs opacity-80">
+              {o.lessons.length > 0 ? `${t('a14.report.lessonsList', { list: lessons })} ` : ''}
+              {t('a14.report.examItems', { count: o.examMatches.length })}
+            </p>
+          </li>
+        )
+      })}
     </ul>
   )
 }
