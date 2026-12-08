@@ -28,8 +28,7 @@ import {
   generatedPathMatches,
   verdictInputsFrom,
   verdictReuseBlockers,
-  land,
-} from './land.mjs'
+  land, trailingNumberIsIssue } from './land.mjs'
 
 test('a trailer line is removed, whatever its case or indentation', () => {
   const message = [
@@ -94,6 +93,34 @@ test('a subject names the pull request it lands, and only its own', () => {
     () => composeSquashMessage({ ...base, title: 'a title (#99)' }),
     /this is pull request #12/,
   )
+  // An issue reference is not a claim about which pull request landed: the subject keeps it and
+  // gains its own number, so both facts are on the line.
+  assert.equal(
+    composeSquashMessage({ ...base, title: 'a title (#99)', trailingIssue: true }).title,
+    'a title (#99) (#12)',
+  )
+})
+
+test('a trailing number is an issue only when the API says so', async () => {
+  const seen = []
+  const api = async (_token, path) => {
+    seen.push(path)
+    if (path.endsWith('/issues/99')) return { number: 99 }
+    if (path.endsWith('/issues/98')) return { number: 98, pull_request: { url: 'x' } }
+    throw new Error('404')
+  }
+  assert.equal(await trailingNumberIsIssue({ api, token: 't', title: 'a title (#99)', number: 12 }), true)
+  assert.equal(await trailingNumberIsIssue({ api, token: 't', title: 'a title (#98)', number: 12 }), false)
+  // The pull request's own number never costs a lookup, and a title with no trailing number never does either.
+  seen.length = 0
+  assert.equal(await trailingNumberIsIssue({ api, token: 't', title: 'a title (#12)', number: 12 }), false)
+  assert.equal(await trailingNumberIsIssue({ api, token: 't', title: 'a title', number: 12 }), false)
+  assert.deepEqual(seen, [])
+  // An unreadable answer is a pull request, which refuses rather than rewrites.
+  const broken = async () => {
+    throw new Error('network')
+  }
+  assert.equal(await trailingNumberIsIssue({ api: broken, token: 't', title: 'a title (#97)', number: 12 }), false)
 })
 
 test('the door refuses a head the lane did not push, and says where the pull request points', () => {
