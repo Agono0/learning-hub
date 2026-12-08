@@ -49,7 +49,7 @@ import { installScopeMatches } from './install-scope'
 export interface ExamDisputeOptions {
   db?: LearningHubDB
   now?: Date
-  workspaceId?: string | null
+  workspaceId?: string
 }
 
 const nowIso = (opts: ExamDisputeOptions) => (opts.now ?? new Date()).toISOString()

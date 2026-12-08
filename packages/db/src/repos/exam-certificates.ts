@@ -33,7 +33,7 @@ import { installScopeMatches } from './install-scope'
 export interface ExamCertificateOptions {
   db?: LearningHubDB
   now?: Date
-  workspaceId?: string | null
+  workspaceId?: string
 }
 
 const nowIso = (opts: ExamCertificateOptions) => (opts.now ?? new Date()).toISOString()
