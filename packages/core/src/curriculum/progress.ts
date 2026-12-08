@@ -87,7 +87,11 @@ export interface CertificateInput {
   hasFinalExam: boolean
   /** Best final-exam score so far (0..1), null if never taken. */
   bestExamScore: number | null
-  examPassScore: number
+  /**
+   * The mark in force for the exam, or null when the course states none (3956). With no mark, sitting
+   * the exam completes it: the certificate never asks for a threshold nobody chose.
+   */
+  examPassScore: number | null
   stagesTotal: number
   stagesCompleted: number
 }
@@ -104,7 +108,7 @@ export function certificateEligibility(input: CertificateInput): {
   }
   if (input.rules.requireFinalExam && input.hasFinalExam) {
     if (input.bestExamScore === null) missing.push('Take the final exam')
-    else if (input.bestExamScore < input.examPassScore)
+    else if (input.examPassScore !== null && input.bestExamScore < input.examPassScore)
       missing.push(`Pass the final exam (${Math.round(input.examPassScore * 100)}% needed)`)
   }
   if (input.rules.requireProjects && input.stagesCompleted < input.stagesTotal) {

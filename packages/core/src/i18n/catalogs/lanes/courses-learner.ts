@@ -123,7 +123,7 @@ export const en: Record<string, string> = {
   'cls.course.projects': 'Projects',
   'cls.course.stage': 'Stage {n}',
   'cls.course.examMeta':
-    '{count, plural, one {# question} other {# questions}} · pass with {pass}%',
+    '{count, plural, one {# question} other {# questions}}{pass, select, none {} other { · pass with {pass}%}}',
   'cls.course.best': 'Best score: {score}% ({count, plural, one {# attempt} other {# attempts}})',
   'cls.course.retakeExam': 'Retake exam',
   'cls.course.takeExam': 'Take the exam',

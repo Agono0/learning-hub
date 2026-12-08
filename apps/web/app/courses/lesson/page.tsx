@@ -578,7 +578,10 @@ function Lesson() {
           <p className="text-xs text-faint">
             {t.t('cls.exam.subtitle', {
               count: data.exam.questions,
-              pass: String(Math.round(data.exam.passScore * 100)),
+              pass:
+                data.exam.passScore === null
+                  ? 'none'
+                  : String(Math.round(data.exam.passScore * 100)),
             })}
             {data.exam.minutes
               ? ` · ${t.t('cls.exam.aboutMinutes', { n: data.exam.minutes })}`

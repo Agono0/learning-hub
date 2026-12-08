@@ -123,7 +123,7 @@ export const ar: Record<string, string> = {
   'cls.course.projects': 'المشاريع',
   'cls.course.stage': 'المرحلة {n}',
   'cls.course.examMeta':
-    '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}} · النجاح من {pass}%',
+    '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}{pass, select, none {} other { · النجاح من {pass}%}}',
   'cls.course.best':
     'أفضل نتيجة: {score}% ({count, plural, zero {بلا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولةً} other {# محاولة}})',
   'cls.course.retakeExam': 'أعد الاختبار',

@@ -8,7 +8,6 @@
  */
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
-  PASS_SCORE_DEFAULT,
   certificateCode,
   certificateEligibility,
   courseProgress,
@@ -277,7 +276,8 @@ export interface CourseOverview {
   }[]
   exam: {
     questions: number
-    passScore: number
+    /** The mark in force, or null when the course states none (3956). */
+    passScore: number | null
     minutes: number | null
     bestScore: number | null
     attempts: number
@@ -351,7 +351,7 @@ export function getCourseOverview(
     hasFinalExam: Boolean(spec?.finalExam),
     bestExamScore: bestExamScore(db, courseId, learner),
     examPassScore:
-      effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db) ?? PASS_SCORE_DEFAULT,
+      effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db),
     stagesTotal,
     stagesCompleted,
   })
@@ -388,8 +388,7 @@ export function getCourseOverview(
     exam: spec?.finalExam
       ? {
           questions: spec.finalExam.exercises.length,
-          passScore:
-            effectivePassMark(courseId, spec.finalExam.passScore, db) ?? spec.finalExam.passScore,
+          passScore: effectivePassMark(courseId, spec.finalExam.passScore ?? null, db),
           minutes: spec.finalExam.minutes ?? null,
           bestScore: best,
           attempts,
@@ -425,7 +424,8 @@ export interface LessonView {
   /** The course's final exam, or null when the course has none. Entry is never gated on lessons here. */
   exam: {
     questions: number
-    passScore: number
+    /** The mark in force, or null when the course states none (3956). */
+    passScore: number | null
     minutes: number | null
     attempts: number
     bestScore: number | null
@@ -519,7 +519,7 @@ function lessonExamSummary(
   const best = bestExamScore(db, courseId, learner)
   return {
     questions: finalExam.exercises.length,
-    passScore: effectivePassMark(courseId, finalExam.passScore, db) ?? finalExam.passScore,
+    passScore: effectivePassMark(courseId, finalExam.passScore ?? null, db),
     minutes: finalExam.minutes ?? null,
     attempts,
     bestScore: best,

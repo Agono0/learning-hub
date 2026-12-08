@@ -413,7 +413,8 @@ function Course() {
               <p className="text-sm text-tertiary">
                 {t.t('cls.course.examMeta', {
                   count: exam.questions,
-                  pass: Math.round(exam.passScore * 100),
+                  pass:
+                    exam.passScore === null ? 'none' : String(Math.round(exam.passScore * 100)),
                 })}
                 {exam.minutes ? ` · ${t.t('cls.course.minutes', { n: exam.minutes })}` : ''}
               </p>

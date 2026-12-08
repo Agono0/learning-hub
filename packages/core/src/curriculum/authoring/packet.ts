@@ -82,6 +82,20 @@ nav ol{padding-left:1.2rem}
 
 const slugId = (s: string) => s.replace(/[^a-z0-9-]+/gi, '-')
 
+/**
+ * The exam's meta line: the pass score only when the author stated one (3956).
+ *
+ * The schema used to fill in 0.8, so this line printed a threshold the packet's own course document
+ * does not contain. With no mark the line keeps whatever the author did write, such as a time limit.
+ */
+function examMeta(exam: NonNullable<LhcfCourse['finalExam']>): string {
+  const parts = [
+    exam.passScore === undefined ? null : `Pass score ${Math.round(exam.passScore * 100)}%`,
+    exam.minutes ? `author-entered limit ${exam.minutes} min` : null,
+  ].filter((part): part is string => part !== null)
+  return parts.length ? `<p class="meta">${parts.join(' · ')}</p>` : ''
+}
+
 function exerciseHtml(e: Exercise, n: number, includeAnswers: boolean): string {
   const t = exerciseToText(e)
   const parts: string[] = [
@@ -274,7 +288,7 @@ export function buildPacket(course: LhcfCourse, options: PacketOptions = {}): Pa
   if (includeExam && course.finalExam) {
     toc.push('<li><a href="#exam">Final exam</a></li>')
     body.push(
-      `<h2 id="exam">Final exam</h2><p class="meta">Pass score ${Math.round(course.finalExam.passScore * 100)}%${course.finalExam.minutes ? ` · author-entered limit ${course.finalExam.minutes} min` : ''}</p>`,
+      `<h2 id="exam">Final exam</h2>${examMeta(course.finalExam)}`,
     )
     course.finalExam.exercises.forEach((e, i) => body.push(exerciseHtml(e, i + 1, includeAnswers)))
     sections += 1
