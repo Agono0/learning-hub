@@ -11,7 +11,7 @@
     "programs": 330
   },
   "programs": 330,
-  "sourceModules": 9916,
+  "sourceModules": 9915,
   "sourceModulesCovered": 6634,
   "uncovered": [
     "apps/server/src/automation-runtime.ts",
@@ -2507,7 +2507,6 @@
     "packages/core/src/blocks/recent-kinds.ts",
     "packages/core/src/blocks/selection.ts",
     "packages/core/src/blocks/steps.ts",
-    "packages/core/src/blocks/text-schema.ts",
     "packages/core/src/blueprint.ts",
     "packages/core/src/blueprint/directory.ts",
     "packages/core/src/blueprint/history.ts",
