@@ -253,6 +253,7 @@ import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_p4_page_trash } from './p4-page-trash'
+import { en as en_pages_aliases } from './pages-aliases'
 import { en as en_pln_export } from './pln-export'
 import { en as en_pln_import } from './pln-import'
 import { en as en_pln_page } from './pln-page'
@@ -578,6 +579,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_p1_designer_panels,
   en_p2_page_building,
   en_p4_page_trash,
+  en_pages_aliases,
   en_pln_export,
   en_pln_import,
   en_pln_page,

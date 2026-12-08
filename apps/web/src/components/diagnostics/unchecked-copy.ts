@@ -45,7 +45,6 @@ export const UNCHECKED_COPY_SOURCES: readonly UncheckedCopySource[] = [
   { path: 'src/components/diagnostics/TranslationLintReport.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/pages/EmbedTreePanel.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/pages/SnapshotScopeNote.tsx', shape: 'en-ar-properties' },
-  { path: 'src/components/pages/aliases-strings.ts', shape: 'en-ar-properties' },
   { path: 'src/components/pages/blocks/CardEmbedBlock.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/planner/ReminderReconcileCard.tsx', shape: 'en-ar-properties' },
   { path: 'src/components/quality-checks-copy.ts', shape: 'en-ar-consts' },
