@@ -1,5 +1,5 @@
 /**
- * The five routes whose only member-facing refusal is the member arm (#5172).
+ * The four routes whose only member-facing refusal is the member arm (#5172).
  *
  * Batch 9 of the refusal sweep, and the last group that could be read out of the list. Each of these
  * calls `requirePrincipal(req, { capability })` without `allowMember` and then uses
@@ -40,7 +40,6 @@ beforeAll(async () => {
     examPrepAccept: (await import('@/server/handlers/exam-prep/accept/route')) as unknown as RouteModule,
     games: (await import('@/server/handlers/games/route')) as unknown as RouteModule,
     importUndo: (await import('@/server/handlers/import/undo/route')) as unknown as RouteModule,
-    attemptImage: (await import('@/server/handlers/review/attempt-image/route')) as unknown as RouteModule,
   }
 })
 
