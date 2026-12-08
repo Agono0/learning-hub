@@ -410,6 +410,7 @@ registerLaneCatalogs({
     "l9.deps.import.title": "What this course needs",
     "l9.deps.track.clear": "The order matches every prerequisite.",
     "l9.deps.track.learnerOrder": "The order a learner walks",
+    "l9.deps.track.mismatch": "\"{course}\" needs \"{requires}\", but the track places \"{requires}\" later. Learners reach it first.",
     "l9.deps.track.title": "Track order",
     "l9.enforce.appeal": "Appeal",
     "l9.enforce.appealBody": "Why this should be reconsidered",

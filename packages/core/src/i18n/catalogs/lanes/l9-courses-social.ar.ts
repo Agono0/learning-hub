@@ -1881,6 +1881,8 @@ export const ar: Record<string, string> = {
   'l9.deps.track.title': 'ترتيب المسار',
   'l9.deps.track.clear': 'الترتيب يوافق كل متطلب سابق.',
   'l9.deps.track.learnerOrder': 'الترتيب الذي يسلكه المتعلم',
+  'l9.deps.track.mismatch':
+    '"{course}" يحتاج "{requires}"، لكن المسار يضع "{requires}" في موضع لاحق. المتعلّمون يصلون إليه أولًا.',
   'l9.deps.error': 'تعذر تحميل هذا العرض. حاول بعد قليل.',
   'l9.mod.blocker.first_mark': 'العلامة الأولى لم تُرصد بعد.',
   'l9.mod.blocker.second_mark': 'العلامة الثانية لم تُرصد بعد.',

@@ -85,7 +85,7 @@ describe('DeckReachPanel', () => {
 describe('TrackOrderPanel', () => {
   it('states the mismatch and shows the prerequisite first', () => {
     const out = html(React.createElement(TrackOrderPanel, { view, t }))
-    expect(out).toContain('comes before')
+    expect(out).toContain('Learners reach it first.')
     const list = out.slice(out.indexOf('track-order-list'))
     expect(list.indexOf('Advanced')).toBeLessThan(list.indexOf('Basics'))
   })

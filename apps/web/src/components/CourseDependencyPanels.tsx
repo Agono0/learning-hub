@@ -103,7 +103,10 @@ export function TrackOrderPanel({ view, t }: { view: TrackOrderView; t: Translat
               data-testid="track-order-mismatch"
               className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm"
             >
-              {m.message}
+              {t.t('l9.deps.track.mismatch', {
+                course: m.courseTitle,
+                requires: m.requiresTitle,
+              })}
             </li>
           ))}
         </ul>
