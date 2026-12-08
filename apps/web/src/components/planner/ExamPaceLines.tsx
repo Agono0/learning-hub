@@ -49,7 +49,10 @@ export function ExamPaceLines({
       radius={18}
       className="p-4 mb-4"
     >
-      <div className="label mb-2">Coverage pace</div>
+      {/* The key is the one this section already paints as its aria-label two lines up, so the
+          visible label and the name a screen reader reads are the same words in the same language
+          (#8018). */}
+      <div className="label mb-2">{t('planner.day.coveragePace')}</div>
       <ul className="space-y-2">
         {paces.map((p) => {
           const line = paceLine(p)
