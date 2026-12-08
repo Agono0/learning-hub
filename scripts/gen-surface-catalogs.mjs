@@ -343,6 +343,74 @@ ${pairs}
   }
 }
 
+/**
+ * A lane named in the wrong manifest is a silent loss, and this is the shape it takes.
+ *
+ * It happened here: a lane was added to `src/components/shared-lanes.ts`, which is the manifest for
+ * files directly under `src/components`, while its keys were painted by `src/components/share/`,
+ * which has its own `share-lanes.ts`. The collection skips a key whose lane the surface does not
+ * declare, so no subset was written for it, the run reported every subset current, and the panel
+ * would have painted dotted keys in both languages. "0 rewritten" beside a non-zero lane count was
+ * the only signal, and a person had to notice it.
+ *
+ * The test is narrow on purpose. A manifest may name a lane that nothing under it paints for good
+ * reasons (a lane a nested surface owns, a lane kept for a helper), and a check that fails on those
+ * would be turned off within a day. What cannot be right is a lane named by a manifest whose keys are
+ * painted by a *nested* surface that does not name it: that lane is one directory too high, and the
+ * surface that paints it will render the key.
+ */
+const keysNamedIn = (text) => {
+  const named = new Set()
+  for (const re of CALLS) {
+    re.lastIndex = 0
+    let m
+    while ((m = re.exec(text)) !== null) named.add(m[1])
+  }
+  for (const key of keyMapKeys(text)) named.add(key)
+  return named
+}
+
+const misplaced = []
+for (const [dir, lanes] of surfaces) {
+  const set = wanted.get(dir) ?? new Map()
+  const nested = files.filter((file) => file !== dir && file.startsWith(dir + sep) && owner(file) !== dir)
+  if (nested.length === 0) continue
+  // Keyed by the nested surface that paints it, so a lane both manifests declare is not an offender:
+  // the nested subset carries it and the empty parent one costs nothing.
+  const paintedBy = new Map()
+  for (const file of nested) {
+    const nestedOwner = owner(file)
+    const named = keysNamedIn(readFileSync(file, 'utf8'))
+    if (named.size === 0) continue
+    const bucket = paintedBy.get(nestedOwner) ?? new Set()
+    for (const key of named) bucket.add(key)
+    paintedBy.set(nestedOwner, bucket)
+  }
+  for (const lane of lanes) {
+    if ((set.get(lane)?.size ?? 0) > 0) continue
+    const map = LANE_FILES[lane]?.en ?? {}
+    for (const [nestedOwner, named] of paintedBy) {
+      if ((surfaces.get(nestedOwner) ?? []).includes(lane)) continue
+      const painted = [...named].filter((key) => key in map)
+      if (painted.length === 0) continue
+      misplaced.push({ dir, lane, nestedOwner, painted: painted.slice(0, 3) })
+      break
+    }
+  }
+}
+if (misplaced.length > 0) {
+  console.error(
+    `surface catalogs: ${misplaced.length} lane(s) are named one manifest too high - nothing was written`,
+  )
+  for (const row of misplaced) {
+    console.error(
+      `  ${relative(root, row.dir)} names ${row.lane}, but ${relative(root, row.nestedOwner)} paints ${row.painted.join(', ')} and does not name it`,
+    )
+  }
+  console.error('  Move the lane to the nested surface manifest, and mirror it in that surface lane-catalog module.')
+  process.exit(1)
+}
+
 const check = process.argv.includes('--check')
 const stale = []
 // A committed subset this run would not write is not a subset any more: the surface stopped painting
