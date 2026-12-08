@@ -13,6 +13,17 @@ export interface MovedSession {
   subject: string | null
   breakIntervalMin: number
   breakLengthMin: number | null
+  /**
+   * How long the session was planned to run. It travels because the length **is** the session: a
+   * 25-minute block that comes back as 50 on the other device is not the same session, and the person
+   * who asked to continue it did not ask for a different one. The scene, the sound and the volume stay
+   * behind because they are the room rather than the session, and notes stay behind because they were
+   * written where they were written.
+   *
+   * Null is the length of a move published before this field existed, and only that: nothing writes
+   * null, and the receiving device falls back to its own draft length rather than inventing one.
+   */
+  plannedMinutes: number | null
 }
 
 /** Rule 3: what stays on the device that receives the move. */
@@ -23,12 +34,15 @@ export function movedSession(input: {
   subject: string | null
   breakIntervalMin: number
   breakLengthMin: number | null
+  plannedMinutes: number | null
 }): MovedSession {
   return {
     elapsedSeconds: Math.max(0, Math.floor(input.elapsedSeconds)),
     subject: input.subject,
     breakIntervalMin: input.breakIntervalMin,
     breakLengthMin: input.breakLengthMin,
+    plannedMinutes:
+      input.plannedMinutes === null ? null : Math.max(1, Math.floor(input.plannedMinutes)),
   }
 }
 
@@ -113,11 +127,12 @@ export function notesFollowSession(): false {
  */
 export function resumeFromMove(
   move: MovedSession,
-  local: { breakIntervalMin: number; breakLengthMin: number | null },
+  local: { breakIntervalMin: number; breakLengthMin: number | null; plannedMinutes: number },
   nowMs: number,
 ): {
   snapshot: FocusSessionSnapshot
   breaks: { breakIntervalMin: number; breakLengthMin: number | null }
+  plannedMinutes: number
   note: string | null
 } {
   const breaks = reconcileBreaks(move, local)
@@ -141,6 +156,8 @@ export function resumeFromMove(
       nextBreakAtFocused: breaks.breakIntervalMin > 0 ? breaks.breakIntervalMin * 60 : null,
     },
     breaks: { breakIntervalMin: breaks.breakIntervalMin, breakLengthMin: breaks.breakLengthMin },
+    // The session's own length, unless the move predates the field and has none to give.
+    plannedMinutes: move.plannedMinutes ?? Math.max(1, Math.floor(local.plannedMinutes)),
     note: breaks.note,
   }
 }

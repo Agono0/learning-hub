@@ -119,6 +119,8 @@ interface MoveFrame {
   subject: string | null
   breakIntervalMin: number
   breakLengthMin: number | null
+  /** The session's own length; null only on a move published before the field existed. */
+  plannedMinutes: number | null
   publishedAtMs: number
 }
 
@@ -922,6 +924,8 @@ export function FocusLifecycle({
       taskLabel: move.subject ?? undefined,
       breakIntervalMin: resumed.breaks.breakIntervalMin,
       breakLengthMin: resumed.breaks.breakLengthMin,
+      // The length is the session's: a 25-minute block does not become a 50-minute one by moving.
+      plannedMinutes: resumed.plannedMinutes,
       // A move carries a position, not a countdown: the session is already under way here.
       countdownSeconds: 0,
     }
@@ -935,7 +939,7 @@ export function FocusLifecycle({
     setMoveBusy(false)
     setPhase('running')
     onResumeMoved?.({
-      minutes: next.plannedMinutes,
+      minutes: resumed.plannedMinutes,
       task: next.taskLabel ?? null,
       startedAtMs,
     })
@@ -957,6 +961,7 @@ export function FocusLifecycle({
         subject: draft.taskLabel ?? null,
         breakIntervalMin: draft.breakIntervalMin,
         breakLengthMin: draft.breakLengthMin,
+        plannedMinutes: draft.plannedMinutes,
       })
     } catch (err) {
       setMoveBusy(false)

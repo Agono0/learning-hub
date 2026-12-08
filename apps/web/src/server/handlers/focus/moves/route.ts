@@ -6,7 +6,7 @@
  * and a **different frame**, which is the whole point of a separate endpoint. The pairing carries
  * `running`, `ended` and `plannedEndMs`; this carries `MovedSession` from
  * `packages/core/src/focus/resume/device-move.ts` - `elapsedSeconds`, `subject`, `breakIntervalMin`,
- * `breakLengthMin` - and nothing else. A pairing frame with a subject in it would be the leak
+ * `breakLengthMin`, `plannedMinutes` - and nothing else. A pairing frame with a subject in it would be the leak
  * `privacy.ts` refuses, and a move frame carrying `running` would be a second place deciding what a
  * session is.
  *
@@ -30,6 +30,8 @@ const publishSchema = z.object({
   subject: z.string().trim().max(200).nullable().optional(),
   breakIntervalMin: z.number().int().min(1).max(180),
   breakLengthMin: z.number().int().min(1).max(60).nullable().optional(),
+  // The session's own length, so it does not change when it changes device.
+  plannedMinutes: z.number().int().min(1).max(180),
 })
 
 /** GET /api/focus/moves - the move this person has not taken yet, or null. */
@@ -62,6 +64,7 @@ export const POST = withRoute(async (req: Request) => {
     subject: body.subject ?? null,
     breakIntervalMin: body.breakIntervalMin,
     breakLengthMin: body.breakLengthMin ?? null,
+    plannedMinutes: body.plannedMinutes,
   })
   const move = publishMove({
     id: crypto.randomUUID(),
