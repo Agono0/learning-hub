@@ -42,7 +42,6 @@ export const en: Record<string, string> = {
   'l6c.cs.forget.confirm': 'Forget card',
   'l6c.cs.forget.done': 'Card forgotten. It is back in the new queue.',
   'l6c.cs.undo': 'Undo',
-  'l6c.cs.undone': 'Undone. The card is back as it was.',
   'l6c.cs.cancel': 'Cancel',
   'l6c.cs.close': 'Close',
   'l6c.cs.err.nothing_to_forget': 'This card is new and has nothing to forget.',

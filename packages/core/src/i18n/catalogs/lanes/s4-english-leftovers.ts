@@ -224,7 +224,6 @@ export const en: Record<string, string> = {
   's4.el.probe.field.method': 'Method',
   's4.el.probe.field.status': 'A webhook answers with status',
   's4.el.probe.field.origin': 'Origin to compare',
-  's4.el.probe.error': 'The probe could not be answered.',
   's4.el.probe.exposure.q': 'Is this server reachable from outside this machine?',
   's4.el.probe.exposure.bound': 'Bound to ⁨{host}:{port}⁩',
   's4.el.probe.exposure.exposed': 'beyond loopback, so another machine can reach this port',

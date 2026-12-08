@@ -26,8 +26,6 @@ export const ar: Record<string, string> = {
   'focPhone.running.sanctuary': 'الملاذ ثلاثي الأبعاد ←',
   // الاتجاه الأول: بلوك واحد.
   'focPhone.block.title': 'التركيز',
-  'focPhone.block.subtitle':
-    'بلوك واحد في المرة: اكتب ما ستعمل عليه، اختر المدة، وبعدها تتحول الصفحة إلى ساعة.',
   'focPhone.block.task': 'على ماذا ستعمل (اختياري)',
   'focPhone.block.taskPlaceholder': 'مثال: تمارين الفصل الرابع',
   'focPhone.block.lengths': 'المدة',

@@ -37,7 +37,6 @@ export const ar: Record<string, string> = {
   'l6c.cs.forget.confirm': 'نسيان البطاقة',
   'l6c.cs.forget.done': 'تم نسيان البطاقة. عادت إلى قائمة البطاقات الجديدة.',
   'l6c.cs.undo': 'تراجع',
-  'l6c.cs.undone': 'تم التراجع. عادت البطاقة كما كانت.',
   'l6c.cs.cancel': 'إلغاء',
   'l6c.cs.close': 'إغلاق',
   'l6c.cs.err.nothing_to_forget': 'هذه البطاقة جديدة ولا شيء فيها لتنساه.',

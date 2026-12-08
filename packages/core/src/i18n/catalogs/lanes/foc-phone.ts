@@ -28,8 +28,6 @@ export const en: Record<string, string> = {
   'focPhone.running.sanctuary': '3D Sanctuary →',
   // Direction 1, "One block" (docs/renders/focus-directions.md).
   'focPhone.block.title': 'Focus',
-  'focPhone.block.subtitle':
-    'One block at a time: write what you are working on, pick a length, and this page becomes the clock.',
   'focPhone.block.task': 'What you are working on (optional)',
   'focPhone.block.taskPlaceholder': 'e.g. Chapter 4 problem set',
   'focPhone.block.lengths': 'How long',
