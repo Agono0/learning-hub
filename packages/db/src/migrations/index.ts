@@ -497,6 +497,7 @@ import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { readingPrefsPerWorkspaceMigration } from './785-reading-prefs-per-workspace'
 import { commitmentsOwnerMigration } from './793-commitments-owner'
+import { taskItemsWontDoColumnMigration } from './794-task-items-wont-do-column'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1345,6 +1346,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // NULL owner is the install's own and only a caller with no workspace seat edits it.
   // Recorded in docs/migrations/reserved.md.
   commitmentsOwnerMigration,
+
+  // 794: the "won't do" column says the word it means (#3204). 031 shipped it as `wonthado` and
+  // #7439 fixed the model without the column, so this renames the stored column to `wont_do`. Bytes
+  // are kept, no row is copied, and the legacy JSON read in `taskItemSchema` stays for trash
+  // snapshots written under the old spelling. Recorded in docs/migrations/reserved.md.
+  taskItemsWontDoColumnMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

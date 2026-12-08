@@ -5811,7 +5811,7 @@ CREATE TABLE IF NOT EXISTS `task_items` (
   `deadline` text,
   `is_done` integer NOT NULL DEFAULT false,
   `done_at` text,
-  `wonthado` integer NOT NULL DEFAULT false,
+  `wont_do` integer NOT NULL DEFAULT false,
   `repeat_cfg_id` integer,
   `section_id` integer,
   `order` integer NOT NULL DEFAULT 0,
