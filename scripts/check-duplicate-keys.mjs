@@ -1,22 +1,58 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 
 import { loadTypeScript } from './lib/typescript-tool.mjs'
 
 const ts = await loadTypeScript()
-const roots = ['apps', 'packages']
+
+/**
+ * The two source trees are TypeScript and the tooling tree is JavaScript, so the roots do not carry
+ * the same extension set.
+ *
+ * `scripts` is a root because the two lists that decide which gates run are object literals in
+ * `scripts/run-checks.mjs` - `MEMBERS` and `NOT_IN_RUNNER` - and a duplicate property there is not
+ * an error in JavaScript: the later entry wins and the earlier reason disappears from the map that
+ * `run-checks.test.mjs` reads and that `gate-map.mjs` generates. Nothing in the runner reported one
+ * until eslint ran on the touched files at the door, which is not where the runner runs (#8582).
+ */
+const roots = [
+  { dir: 'apps', pattern: /\.(ts|tsx|mts|cts)$/ },
+  { dir: 'packages', pattern: /\.(ts|tsx|mts|cts)$/ },
+  { dir: 'scripts', pattern: /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/ },
+]
 const skip = new Set(['node_modules', '.next', 'dist', '.turbo', 'coverage', '.git'])
+/**
+ * `scripts/fixtures` holds files that are deliberately broken - one that does not parse and one with
+ * a type error - and `eslint.config.mjs` ignores the directory for that reason. A parser handed a
+ * file that does not parse answers about the fixture rather than about the tree.
+ */
+const skipPaths = new Set(['scripts/fixtures'])
 const files = []
-function walk(dir) {
+function walk(dir, pattern) {
   for (const name of readdirSync(dir)) {
     if (skip.has(name)) continue
     const p = join(dir, name)
+    if (skipPaths.has(p.split(sep).join('/'))) continue
     const st = statSync(p)
-    if (st.isDirectory()) walk(p)
-    else if (/\.(ts|tsx|mts|cts)$/.test(name) && !/\.d\.ts$/.test(name)) files.push(p)
+    if (st.isDirectory()) walk(p, pattern)
+    else if (pattern.test(name) && !/\.d\.ts$/.test(name)) files.push(p)
   }
 }
-for (const r of roots) walk(r)
+for (const { dir, pattern } of roots) {
+  // A checkout without one of the trees is not a finding: the gate's own test builds a scratch tree
+  // with only the directories a case needs, and a root that is not there has no duplicate in it.
+  try {
+    walk(dir, pattern)
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error
+  }
+}
+
+const scriptKindOf = (file) => {
+  if (/\.(js|mjs|cjs)$/.test(file)) return ts.ScriptKind.JS
+  if (/\.(jsx|tsx)$/.test(file)) return ts.ScriptKind.TSX
+  return ts.ScriptKind.TS
+}
 
 const hits = []
 for (const file of files) {
@@ -26,7 +62,7 @@ for (const file of files) {
     text,
     ts.ScriptTarget.Latest,
     true,
-    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+    scriptKindOf(file),
   )
   const keyOf = (n) => {
     const name = n.name
