@@ -14,9 +14,28 @@ One section of the master issue. Every task below was checked against the tree a
 
 ---
 
+## What is already in the tree (verified at main `45e7c6884`, 2026-12-08 11:40 EET)
+
+Six tasks were closed after this section was written, four of them after the 08:24 audit that was still handing them out as gaps. **Read this table before opening any task below.** A lane that starts from the task text alone rebuilds work that is already on main, and that has now happened three times in this section.
+
+| Task | State | Commit | PR | Proof in the tree |
+| --- | --- | --- | --- | --- |
+| F1 one start control | built | `ed275ef0a` (08:28) | #7384 | `apps/web/app/focus/page.tsx` renders one start: `FocusBlockCard`'s `onStart` presses `beginRef.current.begin()`, and `startSession.mutate(` appears once, inside `onRequestLegacyStart`, which `FocusLifecycle` calls after `begin()`. The legacy panel, its Start button and its preset block are gone. `apps/web/tests/focus-start-summary.test.ts:86` asserts one start control and one `startSession.mutate` call site. |
+| F2 one length | built | `ed275ef0a` (08:28) | #7384 | the draft is what the legacy start receives: `page.tsx` passes `draft.plannedMinutes` and `draft.taskLabel` into `startSession.mutate`. `apps/web/tests/focus-start-summary.test.ts:99` asserts the payload carries the summary's length, not the page's copy. |
+| F18 the suggestion | built | squashed into the plan-strip work; no single commit to name | - | `FocusPlanSuggestion` in `apps/web/src/components/focus/FocusPlanStrip.tsx`, mounted in `page.tsx` with `userScope` and `dayHasAnyBlock`; counter, switch and the two-ignore rule from `packages/core/src/focus/plan-handoff/suggestion.ts`. Unit tests in `apps/web/tests/focus-suggestion.test.ts`; the draft frame in `apps/web/tests/ui/focus-session-states.spec.ts` shoots it and drives the accept path. The ignore path is covered by the unit test, not by a shot. |
+| F19 planned versus done week | built, except its shots | squashed into the section PRs | #2083, note #7389 | `packages/core/src/focus/plan-handoff/weekly-view.ts`; `apps/web/src/components/planner/PlannedVersusDone.tsx`; mounted at `apps/web/app/focus/review/page.tsx`; nav entry `apps/web/src/components/nav.ts:624`; parity test `apps/web/tests/weekly-review-parity.test.ts`. **Open:** the two shots its Verify line asks for (empty week, busy week) do not exist. |
+| F22 moving a session | display half built, transport absent | `16657303e` (08:28) | #7385 | `MovedSessionNotice` on `/focus` reads `MOVE_NOTICE_KEY` and clears it, so the resumed tab says it moved once; `packages/core/tests/focus-device-move.test.ts`; `apps/web/tests/dom/focus-moved-session.test.tsx`. Nothing writes that flag in production, because no transport exists. |
+| F25 empty and broken states | built | `48bda532b` (08:30) | #7387 | the four states are in `apps/web/tests/ui/focus-session-states.spec.ts`: a day with no plan (315), no notes and no history (326), a scene that no longer exists (342), a block deleted mid-session (356). |
+
+What is left in this section is F20 and F21, and both need a transport rather than a task. F20's transport is decided below; F21 rides the same one.
+
+---
+
 ## Group 1 - broken or half wired
 
 ### F1. One start control: pressing Start never runs the session lifecycle
+
+**In the tree.** Built at `ed275ef0a` (#7384); see the table above. The text below is the record of what was done, not work still to do.
 
 **Why.** `apps/web/app/focus/page.tsx` renders two start buttons in the same draft state. `FocusLifecycle` renders `SessionStartSummary` with its own Start button (which calls `begin()`), and the page also renders its legacy panel whenever `!running && lifecyclePhase === 'draft'` (`page.tsx:912-990`) with a second "Start session" button that calls `startSession.mutate()` only. Pressing the page's button starts the legacy `/api/focus` session and never starts the core machine, so `finish()` returns early (`FocusLifecycle.tsx:361`, `if (!controller) return`) and the user gets no record, no wrap-up, no reflection. This breaks AMB-2700 rule 6 in the opposite direction: nothing starts on its own, but two controls start two different things.
 
@@ -29,6 +48,8 @@ One section of the master issue. Every task below was checked against the tree a
 **Depends on.** Nothing. **Size.** S, one PR.
 
 ### F2. One length: the summary's length and the timer's length are two different numbers
+
+**In the tree.** Built at `ed275ef0a` (#7384), with the test at `apps/web/tests/focus-start-summary.test.ts:99`; see the table above.
 
 **Why.** The draft mirrors into the lifecycle from props (`FocusLifecycle.tsx:329-337`, `plannedMinutes: minutes`) but the reverse never happens. Edit the length inside the start summary to 50 and press Start: the core machine records `plannedMinutes: 50`, while `armTimer` in `page.tsx:481` runs the legacy timer for the page's `minutes` (say 25) because `startSession` reads page state. The session then ends at 25 minutes, `finish()` computes the wrap-up from the machine, and the record and the timer disagree about what the user asked for. Same divergence for the task field.
 
@@ -239,6 +260,8 @@ Note a real defect to fix in the same PR: `visibleBlocks` in `plan-cap.ts` filte
 
 ### F18. A suggestion when the day has no block
 
+**In the tree.** Built; `FocusPlanSuggestion` in `apps/web/src/components/focus/FocusPlanStrip.tsx`. See the table above for the proof, including what is not shot.
+
 **Why.** `plan-handoff/suggestion.ts` has no reader. A learner with an empty plan gets nothing from the app at the moment they most need a nudge, while their own history holds the answer. AMB-1803.
 
 **What to change.** One line on the `/focus` draft state, built by `suggest()` from the user's own past sessions (read `/api/sessions?from=<30 days ago>&to=today`, derive `hour` from `startedAt`), with the basis stated ("based on your last 6 sessions"). Accept prefills the start summary and starts nothing. Two ignores hide it (`IGNORES_BEFORE_HIDDEN`), the counter and the on/off switch live per user (`offSwitchScope()`), and nothing is offered on a day with any block or under five past sessions.
@@ -267,6 +290,16 @@ Note a real defect to fix in the same PR: `visibleBlocks` in `plan-cap.ts` filte
 
 **Why.** All seven `partner/*` modules have no readers and there is no pairing surface anywhere: `pairing.ts` (two devices confirm, three facts shared, the pairing ends with the session), `timing.ts` (a fixed shared second, each device counting in its own language, no length ever changed by the pairing), `privacy.ts` (only running, ended and the planned end time cross the wire), `early-end.ts` (one line, no reason, the other session untouched), `membership.ts` (workspace membership is the only route in), `shared-device.ts` (hidden until sign in, no name on a shared display), `claims.ts` (no accountability promise, no shared goal, no history of the other person). This is a whole feature, not a fix, and it is the one that needs a decision before code: the only realtime transport in the tree is the `StudyRoom` Durable Object in `apps/worker/src/study-room.ts` (seats, presence, chat, an authoritative `SharedTimer`), and nothing in the repo shows the worker deployed. Confirm that before building on it.
 
+**Decision (2026-12-08): option 2, pairing over the app's own HTTP API with short polling.** Taken by the repo owner after the three options below were put to him, so this is a product decision, not a lane's choice.
+
+1. Reuse the `StudyRoom` Durable Object as a two-seat room: uncomment the Durable Object bindings in `apps/worker/wrangler.toml`, deploy the worker, and pair over the presence frames the object already validates. Richest option and it also gives F21 its transport, but it needs a Cloudflare account and a deploy before any of it is code, and a live service to own.
+2. Pair over the app's own HTTP API with short polling. **Chosen.**
+3. LAN or local sync between the two devices. Matches the LAN-sync direction in the product vision, but that transport does not exist yet, so it is a project rather than a section.
+
+Why 2: the Durable Object bindings in `apps/worker/wrangler.toml` are commented out ("Commented out for crash-reporter-only mode"), so the worker cannot host a room today and nothing in the repo shows it deployed. Option 2 needs no new service: a `focus_pairings` table (workspace, two actors, state, planned end, expiry), invite/confirm/end routes, and a poll of a few seconds while paired. The shared start moment is an instant the server names in the confirm response, so both devices count to the same moment instead of both pressing at once, which is what "one start moment" means and what the polling granularity would otherwise break.
+
+The one contract that has to be right now, because it is what lets option 1 replace the transport later without touching the surface: **the three facts cross the wire through a single serializer** (`running`, `ended`, `plannedEnd`, and nothing else). One module builds the payload, one module reads it, and the frame shape is asserted in a test. Anything that needs a fourth fact is a new decision, not a field.
+
 **What to change.** A "Study with someone" action on the `/focus` draft state, listing workspace members; a pairing request the other person confirms; a shared start moment with `ROOM_COUNTDOWN_SECONDS` (3) counted per device; three facts on the wire and nothing else; an early end that shows one neutral line; the pairing torn down when the session ends. Server side: a small presence channel (reuse the room object with a two-seat room, or a sibling object) carrying exactly `running`, `ended` and `plannedEnd`. No names on a shared display, no reason on an early end, no history of the other person afterwards.
 
 **Done when.** Two signed-in workspace members can pair, start within the same second, see each other as running or ended, and have their sessions end independently; a stranger outside the workspace cannot be invited; nothing but the three facts appears in the payload (assert on the frame shape); the pairing leaves no trace after the session.
@@ -276,6 +309,8 @@ Note a real defect to fix in the same PR: `visibleBlocks` in `plan-cap.ts` filte
 **Depends on.** A deployed realtime endpoint (prerequisite, not a task here). **Size.** L, several PRs.
 
 ### F21. A room should be a session
+
+**In the tree.** Not built. It rides the transport F20 decided on (option 2, the app's own API), so it is the next PR after F20's pairing lands, and it must not open a second transport of its own.
 
 **Why.** Rooms exist and sessions do not meet them. `/rooms/[code]` renders seats, the queue, mute, host handover and chat from `apps/web/src/components/rooms/RoomScreen.tsx`, the room object owns an authoritative shared timer (`apps/worker/src/study-room.ts`, `core/ambient/shared-timer.ts`, `StudyRoomState.timer`), and `RoomScreen` never reads `room.timer`, so the shared timer has no client at all. Meanwhile `/focus` keeps its "room" in `localStorage` (`focus.lock.room`, `joinRoom`/`leaveRoom` from `core/focus-lock/room-lock`, page lines 51 and 400): joining a room there sets a local flag and nothing else, and `focus_session_records.room_id` is accepted by `POST /api/sessions` but never sent by any caller (grep `roomId` across `apps/web/src` finds only the route). `room-start.ts`, `room-clock.ts`, `room-breaks.ts` and `room-presence.ts` have no readers. So the five room rules that exist describe a room the app does not have.
 
@@ -330,6 +365,8 @@ Note a real defect to fix in the same PR: `visibleBlocks` in `plan-cap.ts` filte
 **Depends on.** F1, F2, F23. **Size.** M.
 
 ### F25. The empty and broken states nobody has rendered
+
+**In the tree.** Built at `48bda532b` (#7387): the four states are shot in `apps/web/tests/ui/focus-session-states.spec.ts`, at lines 315, 326, 342 and 356.
 
 **Why.** Four states have no design and no shot: a day with no plan (the strip must render nothing, AMB-1800 rule 4), a user with no notes and no history (both lists are inside `<details>` and show whatever their empty branch does), a scene that no longer exists (the restore fallback, F10), and a block deleted mid-session (F17). Each has a rule that says what it must not do, and none has been seen.
 
