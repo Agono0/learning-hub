@@ -13,7 +13,11 @@
  * composition check, host parity, and the policy the app would apply.
  */
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
-import { resolveServerConfig, baseUrl } from '@learning-hub/core/platform-server/config-policy'
+import {
+  resolveServerConfig,
+  baseUrl,
+  isLoopback,
+} from '@learning-hub/core/platform-server/config-policy'
 import {
   resolveDbPathDecision,
   declaresWorkspaces,
@@ -135,11 +139,10 @@ export async function serverSurface(
 
   return {
     config: { ...config, url: baseUrl(config) },
-    // The token is not optional any more (#7810), so the bind no longer decides this: with no token the
-    // headless server refuses to start wherever it was told to listen.
-    bindWarning: env['LEARNING_HUB_API_TOKEN']
-      ? null
-      : 'No LEARNING_HUB_API_TOKEN is set: the headless server refuses to start without one, on any bind.',
+    bindWarning:
+      isLoopback(config.host) || env['LEARNING_HUB_API_TOKEN']
+        ? null
+        : 'This bind is reachable beyond this machine and no LEARNING_HUB_API_TOKEN is set: the server refuses to start. Set a token, bind loopback, or set LEARNING_HUB_ALLOW_UNAUTHENTICATED=1.',
     areas: {
       sizes: areaSizes(AREA_TABLES),
       shadows: crossAreaShadows(AREA_TABLES),
