@@ -28,7 +28,11 @@ import {
   generatedPathMatches,
   verdictInputsFrom,
   verdictReuseBlockers,
-  land, trailingNumberIsIssue } from './land.mjs'
+  land, trailingNumberIsIssue,
+  lockBreakReason,
+  readLandingLock,
+  LOCK_MAX_AGE_MS,
+} from './land.mjs'
 
 test('a trailer line is removed, whatever its case or indentation', () => {
   const message = [
@@ -231,7 +235,9 @@ test('a tree identical to main is refused: the commit would describe a change it
 test('land() checks the tree before it writes the commit', () => {
   const source = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
   const guard = source.indexOf('assertTreeChanges(tree, git(')
-  const commit = source.indexOf("'commit-tree'")
+  // The landing commit, not the lock's: the lock is committed before the gate and is a different
+  // commit-tree call entirely.
+  const commit = source.indexOf("'commit-tree', tree, '-p', mainSha")
   assert.ok(guard > -1, 'land() does not call assertTreeChanges')
   assert.ok(commit > -1, 'land() has no commit-tree call')
   assert.ok(guard < commit, 'the tree check runs after the commit is written')
@@ -353,7 +359,8 @@ test('a reconciled branch lands, and the override prints what it overrides and t
 test('land() asks the stale-base guard before it pushes', () => {
   const source = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
   const guard = source.indexOf('assertBaseIsCurrent({ repo, mainSha, headSha, reconciled, log })')
-  const push = source.indexOf("'push', '--quiet'")
+  // The push to main specifically: the landing lock also pushes, and it is taken before the gate.
+  const push = source.indexOf('${commit}:refs/heads/main')
   assert.ok(guard > -1, 'land() does not call assertBaseIsCurrent')
   assert.ok(push > -1, 'land() has no push call')
   assert.ok(guard < push, 'the stale-base guard runs after the push')
@@ -583,4 +590,38 @@ test('a landing that reaches main returns success, and main carries the squash',
   git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'], work)
   assert.equal(git(['rev-parse', 'refs/remotes/origin/main'], work), result.commit)
   assert.equal(git(['log', '-1', '--format=%s', 'refs/remotes/origin/main'], work), 'feat(x): add x (#1)')
+})
+
+test('a lock is breakable only when it is too old or unreadable', () => {
+  const now = Date.parse('2026-12-08T03:00:00Z')
+  assert.equal(lockBreakReason({ date: '2026-12-08T02:50:00Z', now }), '')
+  // The limit is 45 minutes because a gate pass is eleven and a legitimately held lock must not be
+  // broken seconds before its own push.
+  assert.equal(LOCK_MAX_AGE_MS, 45 * 60 * 1000)
+  assert.match(lockBreakReason({ date: '2026-12-08T02:10:00Z', now }), /50 minutes ago/)
+  assert.match(lockBreakReason({ date: '', now }), /no readable time/)
+  assert.match(lockBreakReason({ date: 'not a date', now }), /no readable time/)
+})
+
+test('the lock is read from the remote, and its absence is not an error', async () => {
+  const api = async (_token, path) => {
+    if (path.endsWith('/git/ref/heads/landing-lock')) return { object: { sha: 'a'.repeat(40) } }
+    if (path.endsWith('/git/commits/' + 'a'.repeat(40))) return { committer: { date: '2026-12-08T02:50:00Z' } }
+    throw new Error(`GET ${path} -> 404: Not Found`)
+  }
+  assert.deepEqual(await readLandingLock({ api, token: 't' }), {
+    sha: 'a'.repeat(40),
+    date: '2026-12-08T02:50:00Z',
+    message: '',
+    parent: '',
+  })
+  const missing = async () => {
+    throw new Error('GET /repos/x/git/ref/heads/landing-lock -> 404: Not Found')
+  }
+  assert.equal(await readLandingLock({ api: missing, token: 't' }), null)
+  // A failure that is not "there is no lock" must not be read as "the lock is free".
+  const broken = async () => {
+    throw new Error('GET /repos/x -> 500: boom')
+  }
+  await assert.rejects(() => readLandingLock({ api: broken, token: 't' }), /500/)
 })

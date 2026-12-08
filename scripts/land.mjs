@@ -309,6 +309,135 @@ export function assertMainUnmoved(builtFrom, current, remote = 'origin') {
 }
 
 /**
+ * The landing lock.
+ *
+ * Two doors landing at once lose to each other: both build against a main that moves, both push, one
+ * wins and the other reports a race it cannot win. The lock is a branch, because a branch is the one
+ * ref a create-only push can make atomically: `--force-with-lease=refs/heads/landing-lock:` with an
+ * empty expected value succeeds only when the ref does not exist, so two doors racing cannot both
+ * believe they hold it. Its tip is the main sha the gates ran against, which is all freshness needs.
+ *
+ * It is held from just before the gate to just after the push - the eight minutes that would
+ * otherwise be spent building a verdict about a main that has moved. Everything slow that does not
+ * depend on main standing still (merge tree, regeneration) happens before it is taken.
+ *
+ * Release is the REST delete, not `git push --delete`: git refuses to delete a ref outside
+ * refs/heads and refs/tags, and a lock that cannot be released is a lock that wedges main until it
+ * expires. Both break rules are checked here rather than trusted to the other side: a lock older
+ * than LOCK_MAX_AGE_MS, or one whose sha is no longer an ancestor of main, is broken and the break is
+ * logged so the landing comment can say it happened.
+ */
+export const LOCK_BRANCH = 'landing-lock'
+export const LOCK_MAX_AGE_MS = 45 * 60 * 1000
+
+export function lockBreakReason({ date, now = Date.now(), maxAgeMs = LOCK_MAX_AGE_MS }) {
+  const takenAt = Date.parse(date)
+  if (!Number.isFinite(takenAt)) return 'the lock carries no readable time, so its age cannot be trusted'
+  if (now - takenAt > maxAgeMs) {
+    return `it was taken ${Math.round((now - takenAt) / 60000)} minutes ago, past the ${maxAgeMs / 60000}-minute limit`
+  }
+  return ''
+}
+
+export async function readLandingLock({ api, token }) {
+  try {
+    const ref = await api(token, `/repos/${REPO}/git/ref/heads/${LOCK_BRANCH}`)
+    const sha = ref?.object?.sha
+    if (!sha) return null
+    const commit = await api(token, `/repos/${REPO}/git/commits/${sha}`)
+    // The payload is the lock's commit message: `<side> <utc> <head-sha>`. The commit's parent is
+    // the main sha the lock was taken against, which is what freshness is judged on - a lock's own
+    // sha is by construction never an ancestor of main.
+    return {
+      sha,
+      date: commit?.committer?.date ?? commit?.author?.date ?? '',
+      message: String(commit?.message ?? '').trim(),
+      parent: commit?.parents?.[0]?.sha ?? '',
+    }
+  } catch (err) {
+    // No lock is the common answer, and it arrives as a 404.
+    if (/-> 404|not found/i.test(String(err.message))) return null
+    throw err
+  }
+}
+
+export async function releaseLandingLock({ api, token, log = () => {} }) {
+  try {
+    await api(token, `/repos/${REPO}/git/refs/heads/${LOCK_BRANCH}`, { method: 'DELETE' })
+    log(`landing lock: released ${LOCK_BRANCH}`)
+  } catch (err) {
+    // Already gone is the state we wanted; anything else is worth a line but must not mask the
+    // landing that just happened.
+    if (/-> 404|-> 422/.test(String(err.message))) return
+    log(`landing lock: could not release ${LOCK_BRANCH} - ${String(err.message).slice(0, 200)}`)
+  }
+}
+
+export async function acquireLandingLock({
+  api,
+  token,
+  repo,
+  remote = 'origin',
+  creds = [],
+  mainSha,
+  headSha = '',
+  number,
+  side = 'instinct',
+  log = () => {},
+}) {
+  const held = await readLandingLock({ api, token })
+  if (held) {
+    const stale = lockBreakReason({ date: held.date })
+    const onMain =
+      Boolean(held.parent) &&
+      spawnSync('git', ['merge-base', '--is-ancestor', held.parent, 'refs/remotes/origin/main'], { cwd: repo }).status === 0
+    if (stale || !onMain) {
+      log(
+        `landing lock: breaking the one held at ${held.sha.slice(0, 10)} (${held.message || 'no payload'}) - ${
+          stale || `the main sha it was taken against (${held.parent.slice(0, 10)}) is no longer on main`
+        }`,
+      )
+      await releaseLandingLock({ api, token, log })
+    } else {
+      throw new Error(
+        `another door holds the landing lock at ${held.sha.slice(0, 10)} (taken ${held.date || 'at an unreadable time'}). Nothing was gated or pushed; land again when it releases.`,
+      )
+    }
+  }
+  // The lock's tip is a commit whose parent is the main sha the gates ran against and whose message
+  // is the payload both doors read: `<side> <utc> <head-sha>`. A ref cannot carry content, and a
+  // commit is the smallest thing a create-only push can make that can.
+  const lockCommit = git(
+    [
+      'commit-tree',
+      git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }),
+      '-p',
+      mainSha,
+      '-m',
+      `${side} ${new Date().toISOString()} ${headSha}`,
+    ],
+    {
+      cwd: repo,
+      env: {
+        GIT_AUTHOR_NAME: OWNER_NAME,
+        GIT_AUTHOR_EMAIL: OWNER_EMAIL,
+        GIT_COMMITTER_NAME: OWNER_NAME,
+        GIT_COMMITTER_EMAIL: OWNER_EMAIL,
+      },
+    },
+  )
+  try {
+    // Empty expected value: this succeeds only if the ref does not exist, which is the whole point.
+    git([...creds, 'push', '--quiet', `--force-with-lease=refs/heads/${LOCK_BRANCH}:`, remote, `${lockCommit}:refs/heads/${LOCK_BRANCH}`], { cwd: repo })
+  } catch (err) {
+    throw new Error(
+      `the landing lock was taken between the read and the push (${String(err.message).slice(0, 160)}); nothing was gated or pushed`,
+    )
+  }
+  log(`landing lock: taken for #${number} at main ${mainSha.slice(0, 10)} (payload "${side} ${new Date().toISOString()} ${headSha}")`)
+}
+
+/**
  * The files a branch touches, and what main did to them since the branch was cut.
  *
  * One row per file that main moved after the merge base, with the commits that moved it and the
@@ -731,6 +860,7 @@ export async function land({
   let regenerated = []
   const attemptLog = []
   let landedOnAttempt = 0
+  let lockHeld = false
   let cheapNext = false
   // Read inside the loop before the push and again after it, on what the remote now holds. The
   // post-landing check used to name a `record` that only existed inside the loop, so every landing
@@ -817,6 +947,10 @@ export async function land({
     // and checked, so a red stops the landing rather than reporting on one that already happened.
     // A gate-only run has to tell a refusal apart from a run that never finished: a refusal writes a
     // verdict that says refused and exits 2, while a run that is killed leaves no verdict at all.
+    // The lock goes on here: everything above (merge tree, regeneration) is independent of main
+    // standing still, everything below is not. Held through the push.
+    await acquireLandingLock({ api, token, repo, remote, creds, mainSha, headSha, number, log })
+    lockHeld = true
     if (!cheapNext) {
       phase('gate starting')
       try {
@@ -829,6 +963,8 @@ export async function land({
           refusalPath,
           `${JSON.stringify({ schemaVersion: 1, number, headSha, mainSha, tree, commit, verdict: 'refused', reason: String(err.message || err), gatedAt: new Date().toISOString() }, null, 2)}\n`,
         )
+        await releaseLandingLock({ api, token, log })
+        lockHeld = false
         log(`gate-only: REFUSED #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)}: ${String(err.message || err).slice(0, 300)}`)
         log(`verdict written to ${refusalPath}`)
         process.exit(2)
@@ -848,12 +984,16 @@ export async function land({
         gatedAt: new Date().toISOString(),
       }
       writeFileSync(verdictPath, `${JSON.stringify(verdict, null, 2)}\n`)
+      await releaseLandingLock({ api, token, log })
+      lockHeld = false
       log(`gate-only: PASS #${number} head=${headSha.slice(0, 10)} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
       log(`verdict written to ${verdictPath}`)
       return { ...message, commit, tree, mainSha, headSha, verdict: 'pass', verdictPath }
     }
 
     if (dryRun) {
+      await releaseLandingLock({ api, token, log })
+      lockHeld = false
       log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
       log(`title: ${message.title}`)
       log(`body:\n${message.body}`)
@@ -866,6 +1006,8 @@ export async function land({
     git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
       pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
     if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+    await releaseLandingLock({ api, token, log })
+    lockHeld = false
     // The push is verified: this is the attempt that landed, and the loop is done. Without this the
     // loop went on to rebuild onto the commit it had just pushed, the base check refused because
     // main had moved to it, and every successful landing ended in "landing did not complete an
@@ -875,6 +1017,10 @@ export async function land({
     } catch (err) {
       // Only a race is worth another attempt. A refusal about the tree - a stale artefact that would
       // not regenerate, a lost line, a red gate - is a finding about the branch and is thrown as is.
+      if (lockHeld) {
+        await releaseLandingLock({ api, token, log })
+        lockHeld = false
+      }
       const raced = /main moved|main is at .*expected|expected .*main is at|cannot lock ref|is at [0-9a-f]+ but expected/i.test(err.message)
       attemptLog.push({ attempt, main: mainSha.slice(0, 10), refused: err.message.slice(0, 200) })
       if (!raced || attempt === attempts) {
