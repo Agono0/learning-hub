@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -27,6 +27,7 @@ import {
   generatedPathMatches,
   verdictInputsFrom,
   verdictReuseBlockers,
+  land,
 } from './land.mjs'
 
 test('a trailer line is removed, whatever its case or indentation', () => {
@@ -455,4 +456,77 @@ test('the verdict inputs are read out of the three files, not written here', () 
   assert.deepEqual(inputs.generatorScripts, ['scripts/g.mjs'])
   assert.deepEqual(inputs.baselines, ['scripts/x-baseline.json'])
   assert.deepEqual(inputs.gateSources.sort(), ['scripts/check-x.mjs', 'scripts/check-y.mjs'])
+})
+
+test('the attempt that pushed is the one that landed, and the loop ends there', () => {
+  // The push site records its attempt and leaves the loop, so the post-loop "did not complete an
+  // attempt" guard cannot fire on a landing that already reached main (#86fbf595, where both halves
+  // went missing).
+  const src = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
+  const push = src.indexOf('`${commit}:refs/heads/main`')
+  assert.ok(push > 0, 'the push site is where this test expects it')
+  const rest = src.slice(push)
+  const record = rest.indexOf('landedOnAttempt = attempt')
+  const leave = rest.indexOf('break')
+  const caught = rest.indexOf('} catch (err) {')
+  assert.ok(record > 0, 'the push site records the attempt that pushed')
+  assert.ok(record < caught, 'the record is inside the attempt, before its catch')
+  assert.ok(leave > 0 && leave < caught, 'the loop ends on the attempt that landed')
+  assert.match(src, /if \(!landedOnAttempt\) throw new Error\('landing did not complete an attempt'\)/)
+})
+
+test('a landing that reaches main returns success, and main carries the squash', async () => {
+  // The success path, driven end to end through the real git operations: a bare origin, a clone, a
+  // pull-request ref, and the push. The three things a test cannot run here are injected - the
+  // GitHub API, land-ready, and the generator pass - and everything else is the script's own code.
+  // Before this, nothing had ever driven the path that lands, which is how it reported failure after
+  // a successful push (#86fbf595).
+  const root = mkdtempSync(join(tmpdir(), 'land-e2e-'))
+  const origin = join(root, 'origin.git')
+  const work = join(root, 'work')
+  const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  const identity = ['-c', `user.name=${OWNER_NAME}`, '-c', `user.email=${OWNER_EMAIL}`]
+
+  git(['init', '--bare', '-q', origin], root)
+  git(['init', '-q', '-b', 'main', work], root)
+  mkdirSync(join(work, 'scripts'), { recursive: true })
+  writeFileSync(join(work, 'scripts', 'land.mjs'), readFileSync(new URL('./land.mjs', import.meta.url)))
+  writeFileSync(join(work, 'README.md'), 'base\n')
+  git([...identity, 'add', '-A'], work)
+  git([...identity, 'commit', '-q', '-m', 'base'], work)
+  git(['remote', 'add', 'origin', origin], work)
+  git(['push', '-q', 'origin', 'main'], work)
+  git(['checkout', '-q', '-b', 'feat-x'], work)
+  writeFileSync(join(work, 'x.txt'), 'the change\n')
+  git([...identity, 'add', '-A'], work)
+  git([...identity, 'commit', '-q', '-m', 'feat(x): add x'], work)
+  git(['push', '-q', 'origin', 'feat-x:refs/pull/1/head'], work)
+  git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'], work)
+  const headSha = git(['rev-parse', 'feat-x'], work)
+
+  const api = async (token, path, opts = {}) => {
+    if (path.includes('/commits?per_page=100')) {
+      return [{ sha: headSha, parents: [], commit: { message: 'feat(x): add x\n' } }]
+    }
+    if (opts.method === 'POST' || opts.method === 'PATCH') return {}
+    return { number: 1, title: 'feat(x): add x', draft: false, state: 'open', head: { sha: headSha } }
+  }
+
+  const result = await land({
+    number: 1,
+    token: 'test',
+    repo: work,
+    remote: 'origin',
+    api,
+    gate: () => {},
+    regenerate: ({ tree }) => ({ tree }),
+    log: (line) => process.stderr.write(`[land] ${line}\n`),
+  })
+
+  assert.equal(result.closed, true)
+  assert.match(result.title, /feat\(x\): add x \(1\)/)
+  // And the push really happened: origin/main is the squashed commit, not the base.
+  git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'], work)
+  assert.equal(git(['rev-parse', 'refs/remotes/origin/main'], work), result.commit)
+  assert.equal(git(['log', '-1', '--format=%s', 'refs/remotes/origin/main'], work), 'feat(x): add x (1)')
 })

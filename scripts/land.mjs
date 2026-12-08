@@ -612,10 +612,15 @@ export async function land({
   landerOverride = '',
   remote = 'origin',
   log = console.log,
+  // Injected so the success path can be driven without network, credentials or the real gate; the
+  // defaults are the real functions, so nothing about a production landing changes.
+  api = call,
+  gate = assertLandReady,
+  regenerate = regenerateGeneratedFiles,
 }) {
-  const pr = await call(token, `/repos/${REPO}/pulls/${number}`)
+  const pr = await api(token, `/repos/${REPO}/pulls/${number}`)
   assertNotDraft(pr, { allowDraft })
-  const commits = await call(token, `/repos/${REPO}/pulls/${number}/commits?per_page=100`)
+  const commits = await api(token, `/repos/${REPO}/pulls/${number}/commits?per_page=100`)
   const message = composeSquashMessage({ number, title: pr.title, commits })
   assertNoTrailer(message.title, 'the title')
   assertNoTrailer(message.body, 'the body')
@@ -636,7 +641,7 @@ export async function land({
     log(`fetched head ${headSha.slice(0, 10)} is not the pull request head ${pr.head.sha.slice(0, 10)}; fetching again`)
     fetchRefs()
     ;({ mainSha, headSha } = readShas())
-    const now = await call(token, `/repos/${REPO}/pulls/${number}`)
+    const now = await api(token, `/repos/${REPO}/pulls/${number}`)
     assertHeadIsFetched(headSha, now.head?.sha)
   }
   // Before any tree is built and before anything is pushed: what did main do to the files this
@@ -657,6 +662,11 @@ export async function land({
   const attemptLog = []
   let landedOnAttempt = 0
   let cheapNext = false
+  // Read inside the loop before the push and again after it, on what the remote now holds. The
+  // post-landing check used to name a `record` that only existed inside the loop, so every landing
+  // that did reach main threw there, logged "bookkeeping did not complete" and returned `closed:
+  // false` with the pull request still open (#86fbf595).
+  const record = ['%an', '%ae', '%cn', '%ce', '%B'].join('\n')
   let reusedVerdict = null
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     if (attempt > 1) {
@@ -700,7 +710,7 @@ export async function land({
     // commit or below `assertLandReady` because it looks tidier there.
       regenerated = []
     if (!cheapNext) {
-      ;({ tree } = regenerateGeneratedFiles({
+      ;({ tree } = regenerate({
       repo,
       tree,
       mainSha,
@@ -729,12 +739,11 @@ export async function land({
 
     // The commit exists and is not pushed yet: this is the last place a wrong identity can be caught
     // without touching main.
-    const record = ['%an', '%ae', '%cn', '%ce', '%B'].join('\n')
     assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
 
     // And the last content gate before main moves: the tree that is about to be pushed, checked out
     // and checked, so a red stops the landing rather than reporting on one that already happened.
-    if (!cheapNext) assertLandReady(commit, mainSha, log, repo)
+    if (!cheapNext) gate(commit, mainSha, log, repo)
 
     if (dryRun) {
       log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
@@ -749,6 +758,12 @@ export async function land({
     git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
       pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
     if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+    // The push is verified: this is the attempt that landed, and the loop is done. Without this the
+    // loop went on to rebuild onto the commit it had just pushed, the base check refused because
+    // main had moved to it, and every successful landing ended in "landing did not complete an
+    // attempt" - a door reporting failure after it had already landed (#86fbf595).
+    landedOnAttempt = attempt
+    break
     } catch (err) {
       // Only a race is worth another attempt. A refusal about the tree - a stale artefact that would
       // not regenerate, a lost line, a red gate - is a finding about the branch and is thrown as is.
@@ -844,10 +859,10 @@ export async function land({
     })
     assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
     await retrying('landed comment', () =>
-      call(token, `/repos/${REPO}/issues/${number}/comments`, { method: 'POST', body: { body: note } }),
+      api(token, `/repos/${REPO}/issues/${number}/comments`, { method: 'POST', body: { body: note } }),
     )
     await retrying('pull request close', () =>
-      call(token, `/repos/${REPO}/pulls/${number}`, { method: 'PATCH', body: { state: 'closed' } }),
+      api(token, `/repos/${REPO}/pulls/${number}`, { method: 'PATCH', body: { state: 'closed' } }),
     )
   } catch (err) {
     log(`LANDING SUCCEEDED: ${commit} is on main. The bookkeeping after it did not complete: ${err.message}`)
