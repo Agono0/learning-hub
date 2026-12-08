@@ -18,6 +18,11 @@ import { getDb, type LearningHubDB } from '../client'
 import { CardNotFoundError, ValidationError } from '../review-service'
 import { cards, decks, revlog, revlogUndos, userSettings } from '../schema'
 import { pausedDeckIds } from './deck-pause'
+import {
+  installHoldsOneSeat,
+  overlaySeatSchedule,
+  seatDueAtMost,
+} from './card-learner-state'
 import { latestActiveRevlogByCard } from './review-recent'
 import { withTransaction } from '../transaction'
 import { FSRS_DEFAULT_RETENTION } from './fsrs-config'
@@ -509,6 +514,12 @@ export interface DueQueueOptions {
    * they have no request to take one from; a route passes the caller's scope.
    */
   scope?: ContentScope
+  /**
+   * Whose queue, by seat (#6794). Omitted means the install's own schedule, which is the card's
+   * columns; a route passes the caller's seat and gets the due dates and memory state that seat's
+   * rows hold.
+   */
+  seat?: string | null
 }
 
 /**
@@ -529,12 +540,18 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
   const database = opts.db ?? getDb()
   const now = opts.now ?? new Date()
   const limit = Math.max(1, opts.limit ?? 20)
+  const seat = opts.seat ?? null
+  const upperIso = new Date(now.getTime() + 7 * DAY_MS).toISOString()
+  const singleSeat = seat === null ? true : installHoldsOneSeat(database)
 
   // Candidates: everything due or newer — buildSession filters precisely per
   // mode ('normal' keeps only cards due at `now`).
   const filters = [
     eq(cards.suspended, false),
-    lte(cards.due, new Date(now.getTime() + 7 * DAY_MS).toISOString()),
+    // A seat's due date is its own row's, and a card it has never graded is due now: the filter has
+    // to be the overlay's expression, not `cards.due`, or the cards this seat has never seen are
+    // filtered out before the overlay can call them new (#6794).
+    seat === null ? lte(cards.due, upperIso) : seatDueAtMost({ seat, upperIso, singleSeat }),
   ]
   if (opts.deckId !== undefined) filters.push(eq(cards.deckId, opts.deckId))
   if (opts.scope) filters.push(inCurriculumWorkspace(cards.workspaceId, opts.scope.workspaceId))
@@ -548,17 +565,22 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
     .where(and(...filters))
     .limit(1000)
     .all()
+  const rows =
+    seat === null
+      ? candidateRows
+      : overlaySeatSchedule(candidateRows, { seat, singleSeat, now, handle: database })
 
   // Most recent ACTIVE revlog entry per card — hypercorrection signal that
   // excludes undone reviews (append-only tombstones, ADR 0004), scoped to the
-  // candidates so the cost follows the queue, not the whole review history.
+  // candidates so the cost follows the queue, not the whole review history. A
+  // seat's own reviews only: another seat's last grade is not this person's lapse.
   const recentByCard = latestActiveRevlogByCard(
-    candidateRows.map((row) => row.id),
-    { db: database },
+    rows.map((row) => row.id),
+    { db: database, actorId: seat ?? undefined },
   )
 
   const session = buildSession({
-    rows: candidateRows.map((row) => ({
+    rows: rows.map((row) => ({
       id: row.id,
       deckId: row.deckId,
       due: row.due,
@@ -580,7 +602,7 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
     asOf: now,
   })
 
-  const byId = new Map(candidateRows.map((c) => [c.id, c]))
+  const byId = new Map(rows.map((c) => [c.id, c]))
   return session
     .map((r) => byId.get(r.id))
     .filter((c): c is typeof cards.$inferSelect => c !== undefined)

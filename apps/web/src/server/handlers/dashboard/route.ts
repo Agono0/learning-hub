@@ -44,6 +44,7 @@ import { dayKey, isWeekend } from '@learning-hub/core/streaks'
 import { guardSection } from '@learning-hub/core/agenda'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { seatActor } from '@/server/seat-scope'
 import { worldUserId } from '@/server/handlers/world/owner'
 import { writeScope } from '@/server/write-scope'
 
@@ -144,7 +145,14 @@ export const GET = withRoute(async (req: Request) => {
   const failed: string[] = []
 
   // Shared stats repo: the same aggregations MCP/CLI/the headless server serve.
-  const dueCount = await guardSection('reviews', () => getDueCardCount({ now, scope }), 0, failed)
+  // The number on this page is the reader's own (#6794): a card they have never graded is due for
+  // them even when the install scheduled it months out.
+  const dueCount = await guardSection(
+    'reviews',
+    () => getDueCardCount({ now, scope, seat: seatActor(principal) }),
+    0,
+    failed,
+  )
   const streakRow = await guardSection('streak', () => getStreakRow({ now }), null, failed)
   const { total: xpTotal, today: xpToday } = await guardSection(
     'xp',

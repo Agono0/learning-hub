@@ -24,6 +24,12 @@ import type { Migration, MigrationContext } from './runner'
  * own entry in `docs/migrations/reserved.md` records that the per-learner row takes the next free
  * number above 777. Recorded there.
  *
+ * `bury_until` was added to this file minutes after it landed, and that is safe for one reason: 795
+ * has never been applied anywhere - not in CI, not locally, not on any database - so there is no
+ * install whose table lacks the column, and a second migration adding one column to a table created
+ * minutes earlier would only make a reader reconstruct what happened. Burying is per learner for the
+ * same reason the memory state is: it records what one person saw in one sitting.
+ *
  * The client runs `ensureSchemaTables` before this registry, so on a fresh database the table already
  * exists and the CREATE is a no-op. It is written anyway because a database opened by an older client
  * reaches this file with no table at all.
@@ -48,7 +54,8 @@ export const cardLearnerStateMigration: Migration = {
       "lapses" INTEGER NOT NULL DEFAULT 0,
       "state" INTEGER NOT NULL DEFAULT 0,
       "last_review" TEXT,
-      "learning_step" INTEGER NOT NULL DEFAULT 0
+      "learning_step" INTEGER NOT NULL DEFAULT 0,
+      "bury_until" TEXT
     );`)
     ctx.raw.exec(
       `CREATE UNIQUE INDEX IF NOT EXISTS "card_learner_state_uq" ON "card_learner_state" ("card_id", "learner_id");`,

@@ -16,6 +16,7 @@ import { dayKey } from '@learning-hub/core/streaks'
 import { forecastNext30Days } from '@learning-hub/core/fsrs'
 import { getDb, type LearningHubDB } from '../client'
 import type { ContentScope } from './content-scope'
+import { installHoldsOneSeat, seatDueAtMost } from './card-learner-state'
 import { cards, decks, streaks, xpEvents } from '../schema'
 
 /** Options every function here accepts (tests may inject a database handle). */
@@ -32,6 +33,13 @@ export interface StatsQueryOptions {
    * caller's scope and gets that workspace's rows, with null meaning the install's own content.
    */
   scope?: ContentScope
+  /**
+   * Whose due dates to count, by seat (#6794). Omitted counts the install's own schedule, which is
+   * what the CLI, the headless server and MCP ask for. A route that shows a member their own number
+   * passes their seat, because a card they have never graded is due for them even when the install
+   * scheduled it months out.
+   */
+  seat?: string | null
 }
 
 /**
@@ -58,12 +66,15 @@ const sameDeckWorkspace = (workspaceId: string | null) =>
 export function getDueCardCount(options: StatsQueryOptions = {}): number {
   const db = options.database ?? getDb()
   const now = (options.now ?? new Date()).toISOString()
+  const seat = options.seat ?? null
   const [row] = db
     .select({ count: sql<number>`count(*)` })
     .from(cards)
     .where(
       and(
-        lte(cards.due, now),
+        seat === null
+          ? lte(cards.due, now)
+          : seatDueAtMost({ seat, upperIso: now, singleSeat: installHoldsOneSeat(db) }),
         eq(cards.suspended, false),
         options.scope ? sameCardWorkspace(options.scope.workspaceId) : undefined,
       ),

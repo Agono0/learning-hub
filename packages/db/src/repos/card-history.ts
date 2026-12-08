@@ -8,7 +8,7 @@
  * page of twenty rows can hold an undo from any point in the card's life and the set is tiny next
  * to the review rows themselves.
  */
-import { count, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq } from 'drizzle-orm'
 import { historyPage, type ReviewEvent } from '@learning-hub/core/stats/history'
 import { getDb, type LearningHubDB } from '../client'
 import { revlog, revlogUndos } from '../schema'
@@ -23,10 +23,22 @@ export interface CardHistoryPage {
 
 export function listCardReviews(
   cardId: number,
-  options: { limit?: number; offset?: number; database?: LearningHubDB } = {},
+  options: {
+    limit?: number
+    offset?: number
+    database?: LearningHubDB
+    /**
+     * One seat's reviews of this card (#6794). Omitted means every review of the card, which is the
+     * same list on an install with one seat and is what every caller without a seat wants; a member
+     * on an install with more passes their own, because another person's grades of a card are not
+     * their study history.
+     */
+    actorId?: string
+  } = {},
 ): CardHistoryPage {
   const db = options.database ?? getDb()
   const { limit, offset } = historyPage(options.limit, options.offset)
+  const seat = options.actorId === undefined ? undefined : eq(revlog.actorId, options.actorId)
 
   const rows = db
     .select({
@@ -39,7 +51,7 @@ export function listCardReviews(
       reviewedAt: revlog.reviewedAt,
     })
     .from(revlog)
-    .where(eq(revlog.cardId, cardId))
+    .where(and(eq(revlog.cardId, cardId), seat))
     .orderBy(desc(revlog.reviewedAt), desc(revlog.id))
     .limit(limit)
     .offset(offset)
@@ -48,7 +60,7 @@ export function listCardReviews(
   const [{ value: total } = { value: 0 }] = db
     .select({ value: count() })
     .from(revlog)
-    .where(eq(revlog.cardId, cardId))
+    .where(and(eq(revlog.cardId, cardId), seat))
     .all()
 
   const undoneIds = db
