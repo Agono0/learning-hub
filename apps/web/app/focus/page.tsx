@@ -308,7 +308,7 @@ export function DistractionAppsPanel() {
       <p className="text-xs text-tertiary">{t('focusRoute.distraction.body')}</p>
       <div className="flex gap-2">
         <input
-          className="input h-9 flex-1 text-sm"
+          className="input h-9 flex-1 text-sm [@media(pointer:coarse)]:min-h-11"
           placeholder={t('focusRoute.distraction.placeholder')}
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
@@ -1629,7 +1629,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                         <label key={item.id} className="flex items-center gap-2 text-sm">
                           <input
                             type="checkbox"
-                            className="h-4 w-4 accent-(--ac-accent)"
+                            className="h-6 w-6 accent-(--ac-accent) [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                             checked={protocol[item.id] === true}
                             onChange={(e) => setProtocol((p) => ({ ...p, [item.id]: e.target.checked }))}
                           />
