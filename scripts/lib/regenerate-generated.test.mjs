@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { regenerateGeneratedFiles } from './regenerate-generated.mjs'
@@ -185,6 +185,74 @@ test('a regenerated surface manifest names the lanes that moved, not the line co
     })
     const said = logs.join('\n')
     assert.match(said, /regenerated lib-lanes\.ts: \+1 -0; 23 to 24 lanes, added vault-items/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a generator whose imports need the resolver hook runs under the strip-types rung', () => {
+  // A `.mjs` generator importing a sibling TypeScript module with no extension: plain node cannot load
+  // it, and the repo's own hook can. That is the shape that left six artefacts unregenerated on a box
+  // with no tsx (#8402), and the ladder is what makes them run there instead of being skipped.
+  const dir = mkdtempSync(join(tmpdir(), 'regen-ladder-'))
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: 'T',
+    GIT_AUTHOR_EMAIL: 't@e',
+    GIT_COMMITTER_NAME: 'T',
+    GIT_COMMITTER_EMAIL: 't@e',
+  }
+  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', env }).trim()
+  const commit = (message) => {
+    git('add', '-A')
+    git('commit', '-q', '-m', message)
+    return git('rev-parse', 'HEAD')
+  }
+  try {
+    git('init', '-q', '-b', 'main')
+    mkdirSync(join(dir, 'scripts', 'lib'), { recursive: true })
+    writeFileSync(
+      join(dir, 'scripts', 'generated-paths.json'),
+      JSON.stringify({ files: [{ path: 'out.txt', generator: 'scripts/gen-ts.mjs' }] }, null, 2),
+    )
+    // The real hook, not a stand-in: the rung under test is the one that loads it.
+    writeFileSync(
+      join(dir, 'scripts', 'lib', 'ts-extensionless.mjs'),
+      readFileSync(new URL('./ts-extensionless.mjs', import.meta.url)),
+    )
+    writeFileSync(join(dir, 'scripts', 'helper.ts'), "export const WORD = 'from the typescript helper'\n")
+    writeFileSync(
+      join(dir, 'scripts', 'gen-ts.mjs'),
+      [
+        "import { readFileSync, writeFileSync } from 'node:fs'",
+        "import { WORD } from './helper'",
+        "const out = `${WORD}\\n`",
+        'const mode = process.argv[2]',
+        'if (mode === "--check") {',
+        "  const current = (() => { try { return readFileSync('out.txt', 'utf8') } catch { return null } })()",
+        '  if (current !== out) { console.error("out.txt is stale"); process.exit(1) }',
+        '  process.exit(0)',
+        '}',
+        "writeFileSync('out.txt', out)",
+      ].join('\n'),
+    )
+    const mainSha = commit('base')
+    const tree = git('rev-parse', `${mainSha}^{tree}`)
+    const out = regenerateGeneratedFiles({
+      repo: dir,
+      tree,
+      mainSha,
+      headSha: mainSha,
+      generators: [{ label: 'ts', script: 'scripts/gen-ts.mjs', via: 'node' }],
+      log: () => {},
+    })
+    assert.deepEqual(out.skipped, [], 'the generator ran rather than being skipped')
+    assert.equal(out.regenerated[0].file, 'out.txt')
+    const body = execFileSync('git', ['show', `${out.tree}:out.txt`], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
+    assert.match(body, /from the typescript helper/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
