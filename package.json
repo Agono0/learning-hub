@@ -15,6 +15,7 @@
   "scripts": {
     "worker:deploy": "bun run --filter @learning-hub/worker deploy",
     "gen:manifest": "tsx scripts/write-manifest.ts",
+    "gen:inline-copy": "tsx scripts/gen-inline-copy-inventory.ts",
     "motion-map": "node scripts/motion-map.mjs --write",
     "check:access-declarations": "node scripts/check-access-declarations.mjs",
     "check:build": "node scripts/build-hub-worker.mjs --check",

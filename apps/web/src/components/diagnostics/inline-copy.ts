@@ -15,6 +15,10 @@
  * What it is not: a verdict. A match is a string that reads like copy; whether a person sees it, and
  * whether it should be a catalog key, is a reading of the file. The inventory exists so that reading
  * starts from a number instead of an estimate.
+ *
+ * `INLINE_COPY_SOURCES` below is generated: `npm run gen:inline-copy` rewrites it from the tree with
+ * this module's own scanner, and `--check` fails when the two disagree. A conflict in that list is
+ * therefore never resolved by hand - run the generator, which is what the test would have asked for.
  */
 
 /** One source file and how many copy-looking strings the scanner finds in it. */
