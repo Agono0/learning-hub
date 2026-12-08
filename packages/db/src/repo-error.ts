@@ -48,10 +48,17 @@ export const REPO_ERROR_STATUS: Readonly<Record<string, number>> = {
   tournament_complete: 409,
   tournament_conflict: 409,
   session_in_progress: 409,
+  // A user action the session's own state refuses: nothing open, an exit already pending, a cooldown
+  // still running. These answered 500 until #7908 - the mirror of #6599, the caller's mistake read as
+  // an incident.
+  session_not_active: 409,
+  session_exit_pending: 409,
+  session_exit_cooldown: 409,
   // The request's own values were refused.
   invalid_duel: 400,
   invalid_deck: 400,
   invalid_tournament: 400,
+  session_invalid_state: 400,
 }
 
 /** The status a code answers with, or null when the code is not one a route may map. */

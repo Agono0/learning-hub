@@ -231,10 +231,10 @@ export function extendMaxFocusSession(
   return withTransaction((tx) => {
     const session = getOpenFocusSession(tx)
     if (!session || session.mode !== 'max') {
-      throw new Error('No active Max Focus session to extend.')
+      repoError('session_not_active', 'No active Max Focus session to extend.')
     }
     if (session.exitRequestedAt) {
-      throw new Error('Cannot extend while an early exit is pending — cancel or finish it first.')
+      repoError('session_exit_pending', 'Cannot extend while an early exit is pending — cancel or finish it first.')
     }
 
     const startedMs = Date.parse(session.startedAt)
@@ -679,7 +679,7 @@ export function requestMaxFocusEarlyExit(database?: LearningHubDB): { lock: Focu
     const session = getOpenFocusSession(tx)
 
     if (!session || session.endedAt || session.mode !== 'max') {
-      throw new Error('No active Max Focus session to exit.')
+      repoError('session_not_active', 'No active Max Focus session to exit.')
     }
 
     const nowIso = new Date().toISOString()
@@ -708,7 +708,7 @@ export function confirmMaxFocusEarlyExit(
     const session = getOpenFocusSession(tx)
 
     if (!session || session.endedAt || session.mode !== 'max') {
-      throw new Error('No active Max Focus session to exit.')
+      repoError('session_not_active', 'No active Max Focus session to exit.')
     }
 
     const now = new Date()
@@ -723,13 +723,14 @@ export function confirmMaxFocusEarlyExit(
     )
 
     if (gate.state === 'cooldown') {
-      throw new Error(
+      repoError(
+        'session_exit_cooldown',
         `Early exit cooldown active (${gate.remainingCooldownSec}s remaining). Take a moment to reflect before confirming.`,
       )
     }
 
     if (gate.state !== 'can_confirm') {
-      throw new Error('Invalid early exit state.')
+      repoError('session_invalid_state', 'Invalid early exit state.')
     }
 
     const startedMs = new Date(session.startedAt).getTime()
