@@ -84,6 +84,22 @@ describe('pairing session', () => {
     expect(session.confirm('ABCD2345', T0 + 2000)).toEqual({ type: 'failed', reason: 'expired' })
   })
 
+  it('answers whether it holds a given code, and spends no attempt saying so', () => {
+    const session = sessionAt()
+    expect(session.matches('ABCD-2345')).toBe(true)
+    expect(session.matches('abcd2345')).toBe(true)
+    expect(session.matches('ABCD2346')).toBe(false)
+    expect(session.matches('nonsense')).toBe(false)
+    // Asking is not an attempt: the budget is untouched, so the right code still confirms at once
+    // and the session is closed to a second entry afterwards.
+    expect(session.snapshot(T0).attemptsRemaining).toBe(PAIRING_MAX_ATTEMPTS)
+    expect(session.confirm('ABCD2345', T0)).toEqual({
+      type: 'confirmed',
+      pairSecret: expect.any(String),
+    })
+    expect(session.matches('ABCD2345')).toBe(false)
+  })
+
   it('keeps the session open on a wrong entry while tries remain', () => {
     const session = sessionAt()
     for (let attempt = 1; attempt < PAIRING_MAX_ATTEMPTS; attempt += 1) {

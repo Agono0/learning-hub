@@ -1043,9 +1043,15 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
   const [peers, setPeers] = useState<PeerRow[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [sheet, setSheet] = useState<'closed' | 'choose' | 'show'>('closed')
+  const [sheet, setSheet] = useState<'closed' | 'choose' | 'show' | 'enter'>('closed')
   const [session, setSession] = useState<PairingSnapshot | null>(null)
   const [pairError, setPairError] = useState<string | null>(null)
+  // The guest side: the code (or pairing link) this device was given, and the identity it reports
+  // when it confirms, which is what the other device's list will show (#4456). The identity is read
+  // when the sheet opens rather than at render, so the server and the first client paint agree.
+  const [joinCode, setJoinCode] = useState('')
+  const [joinName, setJoinName] = useState('')
+  const [joinDeviceId, setJoinDeviceId] = useState('')
   const [now, setNow] = useState(() => Date.now())
   const [busy, setBusy] = useState(false)
   const [revoking, setRevoking] = useState<PeerRow | null>(null)
@@ -1392,6 +1398,15 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     return () => clearInterval(timer)
   }, [sheet])
 
+  // Fill the guest's own identity once the enter sheet is open, and only where the field is empty, so
+  // a name the person typed is never overwritten by the stored one.
+  useEffect(() => {
+    if (sheet !== 'enter') return
+    const identity = getDeviceIdentity()
+    setJoinName((current) => current || identity.name)
+    setJoinDeviceId((current) => current || identity.deviceId)
+  }, [sheet])
+
   const startShowing = useCallback(async () => {
     setBusy(true)
     setPairError(null)
@@ -1408,6 +1423,35 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       setBusy(false)
     }
   }, [t])
+
+  /**
+   * The guest side of a pairing: this device holds only the code, so it names no session. The route
+   * matches the code against the session the other device opened, and writes the pair on success.
+   */
+  const joinWithCode = useCallback(async () => {
+    const code = joinCode.trim()
+    const name = joinName.trim()
+    const deviceId = joinDeviceId.trim()
+    if (!code || !name || !deviceId) return
+    setBusy(true)
+    setPairError(null)
+    try {
+      await apiSend('/api/nearby/pairing', 'POST', {
+        action: 'join',
+        code,
+        peerDeviceId: deviceId,
+        peerName: name,
+      })
+      setJoinCode('')
+      setSheet('closed')
+      setSessionNotice({ tone: 'success', text: t('nearby.pair.confirmed', { name }) })
+      loadPeers()
+    } catch {
+      setPairError(t('nearby.pair.error'))
+    } finally {
+      setBusy(false)
+    }
+  }, [joinCode, joinDeviceId, joinName, loadPeers, t])
 
   const cancelSession = useCallback(async () => {
     // Closing the sheet is how a person cancels, so a cancel that never reached the server must not
@@ -1623,6 +1667,48 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             <Button onClick={() => void startShowing()} disabled={busy}>
               {t('nearby.pair.show')}
             </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setPairError(null)
+                setSheet('enter')
+              }}
+              disabled={busy}
+            >
+              {t('nearby.pair.enter')}
+            </Button>
+          </div>
+        ) : null}
+
+        {sheet === 'enter' ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-secondary">{t('nearby.pair.enter.title')}</p>
+            <TextField
+              label={t('nearby.pair.enter.code')}
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value)}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              required
+            />
+            <TextField
+              label={t('nearby.pair.enter.name')}
+              hint={t('nearby.pair.enter.nameHint')}
+              value={joinName}
+              onChange={(e) => setJoinName(e.target.value)}
+              required
+            />
+            <TextField
+              label={t('nearby.pair.enter.deviceId')}
+              hint={t('nearby.pair.enter.deviceIdHint')}
+              value={joinDeviceId}
+              onChange={(e) => setJoinDeviceId(e.target.value)}
+              required
+            />
+            <Button onClick={() => void joinWithCode()} disabled={busy || !joinCode.trim()}>
+              {t('nearby.pair.enter.action')}
+            </Button>
           </div>
         ) : null}
 
@@ -1649,6 +1735,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         ) : null}
 
         {sheet === 'show' && pairError ? <Callout tone="danger">{pairError}</Callout> : null}
+        {sheet === 'enter' && pairError ? <Callout tone="danger">{pairError}</Callout> : null}
       </Sheet>
 
       <Sheet

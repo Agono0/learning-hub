@@ -215,6 +215,20 @@ export class PairingSession {
   }
 
   /**
+   * Does this session belong to the code a guest holds? A device that was only told the code has no
+   * session id to name, so the route asks each live session this question and confirms the one that
+   * answers yes (#4456). The comparison is the same constant-time one `confirm` uses, and it counts
+   * nothing: an entry that matches no session must not spend the attempts of a session it was not
+   * aimed at. Expiry is left to `confirm`, so a code that has run out still answers "expired"
+   * rather than looking like a code nobody ever showed.
+   */
+  matches(input: string): boolean {
+    if (!this.isOpen) return false
+    const candidate = normalizePairingCode(input)
+    return candidate !== null && codesMatch(this.code, candidate)
+  }
+
+  /**
    * Hands the pair secret to the caller exactly once, at confirmation. Callers keep it in
    * memory for the live session and never persist or log it.
    */
