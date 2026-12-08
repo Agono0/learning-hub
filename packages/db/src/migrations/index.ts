@@ -505,6 +505,7 @@ import { promoCodesMigration } from './798-promo-codes'
 import { spendingCapMigration } from './799-spending-cap'
 import { refundRequestsMigration } from './800-refund-requests'
 import { chargeDisputesMigration } from './801-charge-disputes'
+import { priceChangeAnnouncementsMigration } from './802-price-changes'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { captureMailAddressOwnerMigration } from './789-capture-mail-address-owner'
@@ -1406,6 +1407,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // Nothing writes `invoices.dispute_open`: the disputed mark is read from these rows, because that
   // column was read by two surfaces and written by nothing. Recorded in docs/migrations/reserved.md.
   chargeDisputesMigration,
+
+  // 802: price change announcements (spec 15.99). One table holding only what a change states - the two
+  // amounts, the notice days, the cancel URL - and deliberately no current price, no unique key per plan
+  // and no `current` flag, so it cannot become the price book PLN-005 refuses by accretion. The
+  // effective instant and the first affected renewal are computed, not stored. Recorded in
+  // docs/migrations/reserved.md.
+  priceChangeAnnouncementsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
