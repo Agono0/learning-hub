@@ -533,6 +533,19 @@ function baselineAtMergeBase(root, ref) {
   }
 }
 
+/**
+ * The exit code for a run, from what it measured. Pure, and exported so a test can assert it without
+ * a checkout: `main()` returns 1 from every finding and baseline branch before it reaches here, so
+ * the ordering that matters - a finding is exit 1 even when the same run could not judge other
+ * calls, and only a run with no finding and an unjudged call is the could-not-run - is the whole of
+ * this function. Exit 2 is what `run-checks.mjs:567` reports as COULD-NOT-RUN rather than a pass.
+ */
+export function verdictFor({ findings = 0, unjudged = 0 }) {
+  if (findings > 0) return 1
+  if (unjudged > 0) return 2
+  return 0
+}
+
 function main() {
   const argv = process.argv.slice(2)
   const flag = (name) => {
@@ -700,13 +713,11 @@ function main() {
     )
     return 1
   }
-  // A call this gate could not judge is not a pass (#7560). Until now the list was printed and the run
-  // returned 0, so a green covered every call whose scope the scanner could not establish. It exits 2 -
-  // this repo's could-not-run code, which `run-checks.mjs:567` reports as COULD-NOT-RUN rather than a
-  // pass - and every finding and baseline error above returns 1 first, so a red stays the loudest thing
-  // the run prints.
-  if (scan.unjudged.length > 0) return 2
-  return 0
+  // A call this gate could not judge is not a pass (#7560). Every finding and baseline error above
+  // returns 1 first, so a red stays the loudest thing the run prints and only a run with no finding
+  // and an unjudged call is the could-not-run. `verdictFor` is that whole decision, kept pure so a
+  // test can assert it.
+  return verdictFor({ unjudged: scan.unjudged.length })
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

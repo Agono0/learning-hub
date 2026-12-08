@@ -20,6 +20,7 @@ import {
   compare,
   explainedMap,
   scanBodyRowScope,
+  verdictFor,
   writerExplanations,
 } from './check-body-row-scope.mjs'
 
@@ -152,4 +153,14 @@ test('a baseline may only shrink', () => {
   const grew = { count: 2, unscoped: ['POST /api/cards', 'POST /api/decks'] }
   assert.deepEqual(baselineGrowth(grew, base).grew, ['POST /api/decks'])
   assert.deepEqual(baselineGrowth(base, base).grew, [])
+})
+
+test('a finding outranks a could-not-run, and only an unjudged call is exit 2', () => {
+  // The ordering `main()` relies on: every finding and baseline branch returns 1 before the run
+  // reaches the unjudged count, so a red is never softened into "I could not look", and a run that
+  // judged everything it found exits 0 (#7560, #7998, docs/checks-without-install.md).
+  assert.equal(verdictFor({ findings: 1, unjudged: 3 }), 1)
+  assert.equal(verdictFor({ unjudged: 3 }), 2)
+  assert.equal(verdictFor({ findings: 2 }), 1)
+  assert.equal(verdictFor({}), 0)
 })
