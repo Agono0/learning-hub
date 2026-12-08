@@ -80,6 +80,7 @@ export function notionDate(raw: string): string {
   if (!m[4]) return date
   let hour = Number(m[4]) % 12
   if (m[6].toUpperCase() === 'PM') hour += 12
+  // An ISO timestamp being assembled for the database, not text on a screen: Latin digits.
   return `${date}T${String(hour).padStart(2, '0')}:${m[5]}`
 }
 

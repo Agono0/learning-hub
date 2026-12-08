@@ -59,6 +59,7 @@ function isHeld(now: number): boolean {
   if (dndRemainingMs(prefs, new Date(now)) > 0) return true
   if (!prefs.quietHours.enabled) return false
   const at = new Date(now)
+  // Compared against the stored quiet-hours strings and never shown: it stays Latin.
   const hhmm = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
   return isQuietHours(hhmm, prefs.quietHours.start, prefs.quietHours.end)
 }

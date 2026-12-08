@@ -11,7 +11,8 @@
  * claim of religious merit and no ruling, only a one minute tolerance note.
  */
 import { useEffect, useState } from 'react'
-import { PRACTICE_CITIES, PRACTICE_METHODS, findCity, formatPrayerMinutes, prayerTimes, PRAYER_NAMES, validatePracticeProfile, type PracticeMethod, type PracticeProfile } from '@learning-hub/core/practices/prayer'
+import { PRACTICE_CITIES, PRACTICE_METHODS, findCity, prayerTimes, PRAYER_NAMES, validatePracticeProfile, type PracticeMethod, type PracticeProfile } from '@learning-hub/core/practices/prayer'
+import { formatAppClock } from '@/lib/format'
 import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -49,7 +50,7 @@ export function PracticeSection() {
     setTimes(
       PRAYER_NAMES.map((p) => ({
         name: t(`habits.practice.prayer.${p}`),
-        value: result[p] === null ? '-' : formatPrayerMinutes(result[p]!),
+        value: result[p] === null ? '-' : formatAppClock(result[p]!),
       })),
     )
     // t is stable per locale; the other inputs are the real dependencies.
