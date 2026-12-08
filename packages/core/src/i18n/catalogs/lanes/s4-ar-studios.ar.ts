@@ -882,6 +882,13 @@ export const ar: Record<string, string> = {
   's4m.anchored.23': 'مثال: approve_mission، delay_departure، reroute_to_depot',
   's4m.anchored.24': 'بيّن كيف تُثبت المعاملات المستخرجة تحقق القيود...',
   's4m.anchored.25': 'جارٍ تحليل القيود الموضعية وتبعيات الأهداف الفرعية.',
+  's4m.anchored.difficulty': 'الصعوبة:',
+  's4m.anchored.value': 'القيمة:',
+  's4m.anchored.formula': 'الصيغة:',
+  's4m.anchored.expected': 'المتوقع:',
+  's4m.anchored.margin': 'الهامش:',
+  's4m.anchored.deck': 'الحزمة:',
+  's4m.anchored.stabilityScaled': 'الثبات مقدَّرًا بـ',
   's4m.inquiry.01': 'استوديو الاستقصاء العلمي والاكتشاف ثنائي الفضاء',
   's4m.inquiry.02':
     'كلار ودنبار (1988) SDDS · تشن وكلار (1999) VOTAT · تشِن وبروير (1993) البيانات الشاذة',

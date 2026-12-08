@@ -882,6 +882,13 @@ export const en: Record<string, string> = {
   's4m.anchored.23': 'e.g. approve_mission, delay_departure, reroute_to_depot',
   's4m.anchored.24': 'Articulate how extracted parameters prove constraint satisfaction...',
   's4m.anchored.25': 'Analyzing situated constraints and sub-goal dependencies.',
+  's4m.anchored.difficulty': 'Difficulty:',
+  's4m.anchored.value': 'Value:',
+  's4m.anchored.formula': 'Formula:',
+  's4m.anchored.expected': 'Expected:',
+  's4m.anchored.margin': 'Margin:',
+  's4m.anchored.deck': 'Deck:',
+  's4m.anchored.stabilityScaled': 'Stability scaled to',
   's4m.inquiry.01': 'Scientific Inquiry & Dual-Space Discovery Studio',
   's4m.inquiry.02':
     'Klahr & Dunbar (1988) SDDS · Chen & Klahr (1999) VOTAT · Chinn & Brewer (1993) Anomalous Data',
