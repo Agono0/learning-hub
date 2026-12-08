@@ -639,7 +639,7 @@ export default function ExamSimulatorPage() {
                       isCur
                         ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-ac-text dark:bg-indigo-950/80 dark:text-indigo-300'
                         : isFlg
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
+                          ? 'bg-amber-100 text-status-warning-text dark:bg-amber-950/60'
                           : hasAns
                             ? 'bg-emerald-100 text-status-success-text dark:bg-emerald-950/60'
                             : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-faint'
@@ -868,7 +868,7 @@ export default function ExamSimulatorPage() {
             <Panel className="p-4 bg-amber-50/60 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900/40">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                  <h3 className="text-sm font-bold text-status-warning-text">
                     {t('examsim.misses.title')}
                   </h3>
                   <p className="text-xs text-status-warning-text">
@@ -894,7 +894,7 @@ export default function ExamSimulatorPage() {
                     href={`/voice-tutor?topic=${encodeURIComponent(
                       `Missed exam questions remediation: ${gradedReport.missedCards[0]?.front ?? ''}`,
                     )}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-xs hover:bg-white dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200 [@media(pointer:coarse)]:min-h-11"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-status-warning-text shadow-xs hover:bg-white dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200 [@media(pointer:coarse)]:min-h-11"
                   >
                     <Mic className="h-3.5 w-3.5" />
                     {t('examsim.misses.voiceDrill')}

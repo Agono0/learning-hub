@@ -164,7 +164,7 @@ export function ReflectiveEquilibriumHUD({
           </div>
         </div>
       ) : (
-        <div className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
+        <div className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs leading-relaxed text-status-warning-text">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-status-warning-text">

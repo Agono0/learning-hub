@@ -24,6 +24,8 @@ import {
   OWNER_EMAIL,
   OWNER_NAME,
   regeneratedNote,
+  regenerationSkipNote,
+  gateSkipNote,
   staleBaseCollisions,
   stripCoAuthors,
   generatedPathMatches,
@@ -450,6 +452,28 @@ test('the landing comment names the regenerated file and the lanes that moved', 
 
 test('a landing that regenerated nothing says nothing about regenerating', () => {
   assert.deepEqual(regeneratedNote([]), [])
+})
+
+test('the landing comment names every generator that could not run, and counts them', () => {
+  const note = regenerationSkipNote([
+    'surface catalogs: could not run - node_modules/.bin/tsx is missing (--write failed)',
+    'lane catalogs: Cannot find package (--write failed)',
+  ]).join('\n')
+  assert.match(note, /2 of them could not run/)
+  assert.match(note, /surface catalogs: could not run - node_modules\/\.bin\/tsx is missing/)
+  assert.match(note, /lane catalogs: Cannot find package/)
+  assert.match(note, /A generator that could not run is named rather than assumed/)
+})
+
+test('a landing where every generator ran says nothing about generators that did not', () => {
+  assert.deepEqual(regenerationSkipNote([]), [])
+})
+
+test('a reused verdict still carries the skips the gate printed on the earlier attempt', () => {
+  const note = gateSkipNote('land-ready: skipped - 5 gate(s) could not run: check:arabic: could not run')
+  assert.match(note, /could not run 5 gate\(s\) could not run: check:arabic/)
+  assert.doesNotMatch(note, /Every template gate/)
+  assert.match(gateSkipNote(null), /Every template gate in the landing door ran on this tree/)
 })
 
 test("a file main moved is not a collision when the branch already carries main's copy", () => {

@@ -31,7 +31,7 @@
     "library": "React Bits",
     "path": "apps/web/src/components/reactbits/Magnet/Magnet.tsx",
     "source": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/ts-tailwind/Animations/Magnet/Magnet.tsx",
-    "sha256": "b8e3893d435018446d00a8fb606729a27a1ebcb8ee6c5aeae5ea63f6ecbac3d3",
+    "sha256": "806829a176601ec55ab4b4cb08bfccac63d58b51ae687daaf403d1f9de8887f9",
     "adapted": true,
     "adaptedWhy": "rewritten on the repo's @/motion re-exports instead of a direct framer import, per check-motion-adoption"
   }

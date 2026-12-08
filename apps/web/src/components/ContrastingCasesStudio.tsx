@@ -504,7 +504,7 @@ export function ContrastingCasesStudio() {
             {/* Why Intuitive Rules Fail vs How Theory Coordinates */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-lg border border-amber-200 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/20 p-3 space-y-1">
-                <h4 className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1">
+                <h4 className="text-xs font-semibold text-status-warning-text flex items-center gap-1">
                   <HelpCircle className="h-3.5 w-3.5" />
                   {t('s4m.contrastingcases.23')}
                 </h4>

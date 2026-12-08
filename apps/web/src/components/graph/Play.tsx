@@ -140,7 +140,7 @@ export function Play({ t, onStep, onReset }: PlayProps) {
         <button
           type="button"
           onClick={toggle}
-          className="rounded border border-amber-500 px-2 py-0.5 text-amber-700 dark:text-amber-400"
+          className="rounded border border-amber-500 px-2 py-0.5 text-status-warning-text"
         >
           {t('graph.history.continue')}
         </button>

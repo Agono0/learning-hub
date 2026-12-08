@@ -556,7 +556,7 @@ export function GenerationPracticeModal({
                 </div>
 
                 {showHint && (
-                  <div className="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 text-xs text-amber-800 dark:text-status-warning-text animate-fade-in">
+                  <div className="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 text-xs text-status-warning-text animate-fade-in">
                     {ladder.hint}
                   </div>
                 )}

@@ -26,7 +26,8 @@ const WEEK_MS = 7 * 86_400_000
 export const GET = withRoute(async (req: Request) => {
   // The catalog, the prereq edges and the mastery table are the caller's own: each read carries the
   // workspace the principal is working in, so a second workspace's skills stay out of this page.
-  const workspaceId = writeScope(requirePrincipal(req, { capability: 'content.read' })).workspaceId
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = writeScope(principal).workspaceId
   const { cards, revlog } = await import('@learning-hub/db/schema/01-content')
   const { mastery, skills, skillEdges } = await import('@learning-hub/db/schema/04-curriculum')
   // Three independent reads, started together, each carrying only the columns this page renders:
@@ -84,11 +85,20 @@ export const GET = withRoute(async (req: Request) => {
   })
 
   // weakness radar: weakest skills + leeches + confident-wrong count
+  // #8234: the two card numbers carry the same scopes the weakness-history snapshot records - the
+  // leeches are the workspace's cards, the confident-wrong count is this caller's own reviews. Both
+  // were the whole install's here, so a member's radar read every workspace's leeches and every
+  // seat's misses as their own weakness, and the snapshot beside it then recorded those numbers.
   const leechRows = await db
     .select({ id: cards.id, lapses: cards.lapses, type: cards.type, content: cards.content })
     .from(cards)
     // One leech threshold for every surface (spec 46.06 MTC-605): the same constant weakness-v2 uses.
-    .where(gte(cards.lapses, LEECH_LAPSE_THRESHOLD))
+    .where(
+      and(
+        gte(cards.lapses, LEECH_LAPSE_THRESHOLD),
+        inCurriculumWorkspace(cards.workspaceId, workspaceId),
+      ),
+    )
     .limit(10)
   const [overconfident] = await db
     .select({ n: sql<number>`count(distinct ${revlog.cardId})` })
@@ -97,6 +107,8 @@ export const GET = withRoute(async (req: Request) => {
       and(
         eq(revlog.confidence, 1),
         eq(revlog.rating, 1),
+        eq(revlog.actorId, principal.actorId),
+        inCurriculumWorkspace(revlog.workspaceId, workspaceId),
         gte(revlog.reviewedAt, new Date(Date.now() - 4 * WEEK_MS).toISOString()),
         notUndoneReview(revlog.id),
       ),

@@ -222,3 +222,86 @@ describe('restoring a deleted account from a backup', () => {
     expect(report.notInBackup).not.toContain(DELETE_TABLE)
   })
 })
+
+/** A `workspaces` row with the id, creator and state a case needs. */
+function workspaceRowFor(
+  id: string,
+  createdBy: string,
+  state: string,
+): Record<string, unknown> {
+  const row = rowFor('workspaces', 'created_by', createdBy)
+  row.id = id
+  row.state = state
+  row.slug = `slug-${id}`
+  return row
+}
+
+const workspaceRow = (id: string) =>
+  raw
+    .prepare('SELECT created_by AS createdBy, state AS state FROM workspaces WHERE id = ?')
+    .get(id) as { createdBy: string; state: string } | undefined
+
+/**
+ * The workspace #6163 kept for the window (#8156).
+ *
+ * A workspace whose creator was the last member is not in `DELETION_INVENTORY`: the deletion kept the
+ * row, marked it `read-only-deleting` and replaced `created_by` with the ref. A restore has to revert
+ * exactly those two things, and only on a row that still carries them - a workspace marked for any
+ * other reason is not this deletion's to clear.
+ */
+describe('the workspace a deletion kept for the window (#8156)', () => {
+  it('hands the owner back and clears the marker the deletion wrote', () => {
+    recordDeletion()
+    insertRow('workspaces', workspaceRowFor('ws-kept-1', REF, 'read-only-deleting'))
+    const backup = bundle({
+      tables: {
+        workspaces: [workspaceRowFor('ws-kept-1', ACCOUNT, 'active')],
+        [DELETE_TABLE]: [rowFor(DELETE_TABLE, 'user_id', ACCOUNT)],
+      },
+    })
+
+    const report = restoreAccountFromBackup({ ref: REF, bundle: backup, raw })
+
+    expect(report.refused).toBeNull()
+    const line = report.restored.find((entry) => entry.table === 'workspaces')
+    expect([line?.rows, line?.skipped]).toEqual([1, 0])
+    expect(workspaceRow('ws-kept-1')).toEqual({ createdBy: ACCOUNT, state: 'active' })
+  })
+
+  it('leaves a workspace marked for another reason exactly as it was', () => {
+    recordDeletion()
+    insertRow('workspaces', workspaceRowFor('ws-other-marker', OTHER, 'read-only-deleting'))
+    const backup = bundle({
+      tables: {
+        workspaces: [workspaceRowFor('ws-other-marker', ACCOUNT, 'active')],
+        [DELETE_TABLE]: [rowFor(DELETE_TABLE, 'user_id', ACCOUNT)],
+      },
+    })
+
+    const report = restoreAccountFromBackup({ ref: REF, bundle: backup, raw })
+
+    const line = report.restored.find((entry) => entry.table === 'workspaces')
+    expect([line?.rows, line?.skipped]).toEqual([0, 1])
+    expect(workspaceRow('ws-other-marker')).toEqual({
+      createdBy: OTHER,
+      state: 'read-only-deleting',
+    })
+  })
+
+  it('writes nothing on a dry run, and a kept workspace is enough for the restore to run at all', () => {
+    recordDeletion()
+    insertRow('workspaces', workspaceRowFor('ws-kept-2', REF, 'read-only-deleting'))
+    const backup = bundle({
+      tables: { workspaces: [workspaceRowFor('ws-kept-2', ACCOUNT, 'active')] },
+    })
+
+    const report = restoreAccountFromBackup({ ref: REF, bundle: backup, raw, dryRun: true })
+
+    // Without the workspace line this backup holds no row in any registry table, which the plan
+    // would refuse as `no-account-data`.
+    expect(report.refused).toBeNull()
+    expect(report.dryRun).toBe(true)
+    expect(report.restored.map((entry) => entry.table)).toContain('workspaces')
+    expect(workspaceRow('ws-kept-2')).toEqual({ createdBy: REF, state: 'read-only-deleting' })
+  })
+})

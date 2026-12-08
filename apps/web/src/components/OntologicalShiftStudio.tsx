@@ -547,7 +547,7 @@ export function OntologicalShiftStudio() {
           {/* Naive Belief Anchor Card */}
           <div className="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-amber-900 dark:text-status-warning-text flex items-center gap-1.5">
+              <span className="text-xs font-bold text-status-warning-text flex items-center gap-1.5">
                 <AlertCircle className="w-4 h-4 text-status-warning-text" />
                 {t('s4m.ontologicalshift.08')}
               </span>
@@ -734,7 +734,7 @@ export function OntologicalShiftStudio() {
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-amber-950 dark:text-amber-200">
+                <span className="text-xs font-bold text-status-warning-text">
                   {t('s4m.ontologicalshift.23')}
                 </span>
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
@@ -793,7 +793,7 @@ export function OntologicalShiftStudio() {
           {syntheticCompromiseRisk > 0.45 && selectedBranch !== 'emergent_process' && (
             <div className="p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-900/50 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-status-warning-text flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4 text-status-warning-text" />
                   {t('s4m.ontologicalshift.29')}
                 </span>

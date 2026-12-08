@@ -553,7 +553,7 @@ export function MetacognitionStudio({
                     lastFeedback.isCorrect
                       ? 'bg-emerald-500/10 text-status-success-text'
                       : lastFeedback.isHypercorrection
-                        ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200 border border-amber-500/40'
+                        ? 'bg-amber-500/15 text-status-warning-text border border-amber-500/40'
                         : 'bg-rose-500/10 text-danger-text'
                   }`}
                 >

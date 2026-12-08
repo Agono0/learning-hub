@@ -337,7 +337,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
       <p className="text-11 text-tertiary">{t('audio.volume.limitNote')}</p>
 
       {tonalLowered && (
-        <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-11 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+        <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-11 text-status-warning-text dark:bg-amber-950/40 dark:text-amber-300">
           {t('audio.mixer.loweredForTonal')}
         </p>
       )}
@@ -444,7 +444,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
 
       {/* 9th-channel choice: which playing sound should be replaced. */}
       {pendingAdd && (
-        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-11 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-11 text-status-warning-text dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
           <p className="mb-1.5">
             {t('audio.mixer.replacePrompt', {
               max: MIXER_LIMITS.maxChannels,
@@ -469,7 +469,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   )
                   setPendingAdd(null)
                 }}
-                className="rounded bg-white px-2 py-0.5 h-6 [@media(pointer:coarse)]:min-h-11 text-amber-900 shadow-sm hover:bg-amber-100 dark:bg-neutral-800 dark:text-amber-200"
+                className="rounded bg-white px-2 py-0.5 h-6 [@media(pointer:coarse)]:min-h-11 text-status-warning-text shadow-sm hover:bg-amber-100 dark:bg-neutral-800 dark:text-amber-200"
               >
                 {t(SOUND_GENERATORS.find((g) => g.id === c.sound)?.nameKey ?? c.sound)}
               </button>

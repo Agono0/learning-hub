@@ -64,7 +64,7 @@ interface HealthPayload {
 
 const STATE_TONE: Record<HealthRow['state'], string> = {
   healthy: 'text-status-success-text',
-  attention: 'text-amber-700 dark:text-amber-300',
+  attention: 'text-status-warning-text',
   unavailable: 'text-tertiary',
 }
 
