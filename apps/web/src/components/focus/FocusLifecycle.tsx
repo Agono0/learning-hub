@@ -74,7 +74,7 @@ import {
   repeatedInterruptionNote,
 } from '@learning-hub/core/focus/end/interrupted-end'
 import { restoredSession, untrackedNote } from '@learning-hub/core/focus/resume/restore-notes'
-import { recordMove, resumeFromMove } from '@learning-hub/core/focus/resume/device-move'
+import { MOVE_NOTICE_KEY, recordMove, resumeFromMove } from '@learning-hub/core/focus/resume/device-move'
 import { isAppSpeaking, isInBackground, playAppCue, readDeviceSound } from '@/lib/session-cues'
 import { isNoteShortcut } from '@/lib/session-notes-client'
 import { type BreakState, startBreak } from '@learning-hub/core/focus/breaks/break-state'
@@ -1001,6 +1001,10 @@ export function FocusLifecycle({
     onRequestLegacyEnd()
     setMoveBusy(false)
     setMoveLine(t('focPhone.moved.line'))
+    // Said once, here. The flag exists for a tab that never reached this line - a crash or a close
+    // between the 201 and the paint - so the next visit's notice can say it instead; once this tab
+    // has said it, the flag is cleared and the sentence is not owed a second time.
+    removeDeviceStorage(MOVE_NOTICE_KEY)
     setPhase('draft')
   }, [draft, moveBusy, onRequestLegacyEnd, t])
 

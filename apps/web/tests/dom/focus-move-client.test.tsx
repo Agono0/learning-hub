@@ -253,8 +253,10 @@ describe('the tab that gives the session away (F22)', () => {
       'plannedMinutes',
       'subject',
     ])
-    // Rule 5: the tab that lost the session records it, so its next visit says it moved - once.
-    expect(window.localStorage.getItem(MOVE_NOTICE_KEY)).toBe('1')
+    // Rule 5, said once: the tab that lost the session paints the sentence itself, so the flag the
+    // notice reads is cleared here rather than left to be said again on the next visit. This case
+    // used to expect '1', which encoded the double sentence as correct.
+    expect(window.localStorage.getItem(MOVE_NOTICE_KEY)).toBeNull()
     // And it stops: the session is on the other device, so no record is written here.
     await waitFor(() => expect(p.onRequestLegacyEnd).toHaveBeenCalled())
     expect(posted('/api/sessions')).toBeUndefined()
