@@ -14,4 +14,10 @@ export const ar: Record<string, string> = {
   'palette.searching': 'جارٍ البحث…',
   'palette.searchUnavailable': 'البحث غير متاح الآن.',
   'palette.noMatches': 'لا نتائج، جرّب كلمات أقل.',
+  'palette.groupSearch': 'بحث',
+  'palette.groupRecent': 'الأحدث',
+  'palette.groupActions': 'إجراءات',
+  'palette.searchAllFor': 'ابحث عن كل شيء يطابق «{query}»',
+  'palette.resultsFullText': 'النتائج · نص كامل',
+  'palette.resultsSubstring': 'النتائج · بحث جزئي',
 }
