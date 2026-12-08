@@ -5,7 +5,7 @@
  */
 import { stringify } from 'yaml'
 import { slugify } from '@learning-hub/core/curriculum'
-import { exportCurriculum } from '@learning-hub/db/repos/curriculum'
+import { courseWorkspaceId, exportCurriculum } from '@learning-hub/db/repos/curriculum'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { classroomStaff } from '@/server/classroom'
@@ -23,7 +23,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // refused the course they teach. `post` is the authoring power: a co-teacher holds it and an
   // assistant does not.
   await classroomStaff(req, id, 'post')
-  const course = exportCurriculum(id)
+  const course = exportCurriculum({ workspaceId: courseWorkspaceId(id) }, id)
   if (!course) return notFound('course')
   const yaml = new URL(req.url).searchParams.get('format') === 'yaml'
   const body = yaml ? stringify(course, { lineWidth: 0 }) : JSON.stringify(course, null, 2) + '\n'

@@ -27,6 +27,7 @@ import { exerciseSchema } from '@learning-hub/core/practice'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { routeId, type IdContext } from '../../_shared'
+import { writeScope } from '@/server/write-scope'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
@@ -66,7 +67,7 @@ function messageFor(error: BankError): string {
 async function ownBank(req: Request, ctx: IdContext) {
   const id = await routeId(ctx)
   const actor = await courseActor(req, 'courses.staff')
-  const bank = id ? getBank(id) : null
+  const bank = id ? getBank(writeScope(actor.principal), id) : null
   if (!id || !bank || bank.ownerId !== actor.actorId) throw new ApiError(404, 'Not found')
   return { id, actor, bank }
 }
@@ -80,21 +81,21 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const { id, actor, bank } = await ownBank(req, ctx)
   const body = await readCourseJson(req, bodySchema, 'courses.staff')
   if (body.action === 'preview') {
-    const res = previewBankItemEdit(id, body.key, body.exercise)
+    const res = previewBankItemEdit(writeScope(actor.principal), id, body.key, body.exercise)
     if (!res.ok) throw refusal(res.error)
     return Response.json({ ok: true, ...res.decision })
   }
   if (body.action === 'add') {
-    const res = addBankItem(id, body.exercise, actor.actorId)
+    const res = addBankItem(writeScope(actor.principal), id, body.exercise, actor.actorId)
     if (!res.ok) throw refusal(res.error)
     return Response.json({ ok: true, key: res.key, version: res.version }, { status: 201 })
   }
   if (body.action === 'edit') {
-    const res = editBankItem(id, body.key, body.exercise, actor.actorId)
+    const res = editBankItem(writeScope(actor.principal), id, body.key, body.exercise, actor.actorId)
     if (!res.ok) throw refusal(res.error)
     return Response.json({ ok: true, version: res.version, reach: res.decision.reach })
   }
-  const res = archiveBankItem(id, body.key, actor.actorId)
+  const res = archiveBankItem(writeScope(actor.principal), id, body.key, actor.actorId)
   if (!res.ok) throw refusal(res.error)
   return Response.json({ ok: true, version: res.version, versionBefore: bank.version })
 })

@@ -140,7 +140,15 @@ function snapshotNow(
   ruleVersion: number,
   contentVersion: number,
 ) {
-  const overview = getCourseOverview(courseId, learner, db)
+  // The course names its own workspace (#7074): the caller was authorized on this course by the
+  // route, so the snapshot reads the workspace the course lives in rather than a second scope the
+  // caller would have to pass through every recertification path.
+  const owner = db
+    .select({ workspaceId: courses.workspaceId })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .get()
+  const overview = getCourseOverview({ workspaceId: owner?.workspaceId ?? null }, courseId, learner, db)
   if (!overview) return null
   return {
     title: overview.course.title,

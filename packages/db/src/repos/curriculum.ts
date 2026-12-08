@@ -90,6 +90,24 @@ export function listCurriculumTree(
   }
 }
 
+/**
+ * The workspace a course row names (#7074).
+ *
+ * For a route that was authorized on the course itself - a teacher exporting it, a share link that
+ * names it - the course is what decides the scope, not the caller: the read is scoped to the
+ * workspace the course lives in. Everywhere else the caller's own workspace is the scope, and a
+ * course from another workspace is then not found at all.
+ */
+export function courseWorkspaceId(courseId: number, database?: LearningHubDB): string | null {
+  const db = database ?? getDb()
+  const row = db
+    .select({ workspaceId: courses.workspaceId })
+    .from(courses)
+    .where(eq(courses.id, courseId))
+    .get()
+  return row?.workspaceId ?? null
+}
+
 /** What an import changed — shown to the learner after importing. */
 export interface CurriculumImportReport {
   courseId: number
@@ -219,6 +237,7 @@ export function importCurriculum(
       .where(and(eq(courses.slug, course.slug), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
       .get()
     const courseValues = {
+      workspaceId,
       trackId,
       title: course.title,
       description: course.description ?? null,
@@ -233,7 +252,10 @@ export function importCurriculum(
     }
     let courseId: number
     if (existing) {
-      tx.update(courses).set(courseValues).where(eq(courses.id, existing.id)).run()
+      tx.update(courses)
+        .set(courseValues)
+        .where(and(eq(courses.id, existing.id), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+        .run()
       courseId = existing.id
     } else {
       const [row] = tx
@@ -245,7 +267,10 @@ export function importCurriculum(
     }
     const deckId = ensureDeck(tx, course, existing?.deckId ?? null, workspaceId)
     if (existing?.deckId !== deckId)
-      tx.update(courses).set({ deckId }).where(eq(courses.id, courseId)).run()
+      tx.update(courses)
+        .set({ deckId })
+        .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+        .run()
 
     // LMS-167: an import is an authoring change, so it leaves one row: created or updated,
     // whichever the upsert did. Written inside the same transaction as the import itself, so a
@@ -324,7 +349,7 @@ export function importCurriculum(
         if (from === undefined || from === to) continue
         const result = tx
           .insert(skillEdges)
-          .values({ fromSkillId: from, toSkillId: to })
+          .values({ workspaceId, fromSkillId: from, toSkillId: to })
           .onConflictDoNothing()
           .run()
         report.skills.edges += result.changes
@@ -554,9 +579,18 @@ export function importCurriculum(
  * document (exact round-trip); legacy courses are rebuilt from their rows.
  * Returns null when the course does not exist.
  */
-export function exportCurriculum(courseId: number, database?: LearningHubDB): LhcfCourse | null {
+export function exportCurriculum(
+  scope: ContentScope,
+  courseId: number,
+  database?: LearningHubDB,
+): LhcfCourse | null {
+  const workspaceId = requireContentScope(scope, 'exportCurriculum')
   return withTransaction((tx) => {
-    const course = tx.select().from(courses).where(eq(courses.id, courseId)).get()
+    const course = tx
+      .select()
+      .from(courses)
+      .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+      .get()
     if (!course) return null
     if (course.spec) return course.spec
 
@@ -564,7 +598,7 @@ export function exportCurriculum(courseId: number, database?: LearningHubDB): Lh
     const courseUnits = tx
       .select()
       .from(units)
-      .where(eq(units.courseId, courseId))
+      .where(and(eq(units.courseId, courseId), inCurriculumWorkspace(units.workspaceId, workspaceId)))
       .orderBy(units.order)
       .all()
     const slugger = new Set<string>()
@@ -578,7 +612,7 @@ export function exportCurriculum(courseId: number, database?: LearningHubDB): Lh
       const rows = tx
         .select()
         .from(lessons)
-        .where(eq(lessons.unitId, u.id))
+        .where(and(eq(lessons.unitId, u.id), inCurriculumWorkspace(lessons.workspaceId, workspaceId)))
         .orderBy(lessons.order)
         .all()
       return {
@@ -628,9 +662,18 @@ export function exportCurriculum(courseId: number, database?: LearningHubDB): Lh
  * review history (and true-retention stats) survive. Skills are shared across
  * courses and are kept. Returns false when the course does not exist.
  */
-export function deleteCourse(courseId: number, database?: LearningHubDB): boolean {
+export function deleteCourse(
+  scope: ContentScope,
+  courseId: number,
+  database?: LearningHubDB,
+): boolean {
+  const workspaceId = requireContentScope(scope, 'deleteCourse')
   return withTransaction((tx) => {
-    const course = tx.select().from(courses).where(eq(courses.id, courseId)).get()
+    const course = tx
+      .select()
+      .from(courses)
+      .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+      .get()
     if (!course) return false
     if (!deleteGuard(courseRecords(courseId, tx)).ok) return false
     const edges = tx
@@ -643,7 +686,9 @@ export function deleteCourse(courseId: number, database?: LearningHubDB): boolea
         condition: row.condition,
       }))
     if (!canDeleteCourse(String(courseId), edges).allowed) return false
-    tx.delete(courses).where(eq(courses.id, courseId)).run()
+    tx.delete(courses)
+      .where(and(eq(courses.id, courseId), inCurriculumWorkspace(courses.workspaceId, workspaceId)))
+      .run()
     if (course.deckId !== null) tx.delete(decks).where(eq(decks.id, course.deckId)).run()
     return true
   }, database)

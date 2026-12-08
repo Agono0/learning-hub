@@ -21,7 +21,7 @@ import { eq } from 'drizzle-orm'
 
 import { getDb, type LearningHubDB } from '../client'
 import { cards } from '../schema'
-import { exportCurriculum } from './curriculum'
+import { courseWorkspaceId, exportCurriculum } from './curriculum'
 
 export interface PublishFromLibraryResult {
   ok: boolean
@@ -82,7 +82,11 @@ export function publishCourseAsChannel(input: {
   database?: LearningHubDB
 }): PublishFromLibraryResult {
   const database = input.database ?? getDb()
-  const spec = exportCurriculum(input.courseId, database)
+  const spec = exportCurriculum(
+    { workspaceId: courseWorkspaceId(input.courseId, database) },
+    input.courseId,
+    database,
+  )
   if (!spec) return { ok: false, error: `course ${input.courseId} not found` }
   const lessons: PublishableLesson[] = spec.modules.flatMap((m) =>
     m.lessons.map((l) => ({

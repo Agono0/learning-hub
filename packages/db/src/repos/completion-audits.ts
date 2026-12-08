@@ -26,6 +26,8 @@ import {
   units,
 } from '../schema'
 import { appendAuditEvent } from './workspace-audit-trail'
+import { courseWorkspaceId } from './curriculum'
+import { inCurriculumWorkspace } from './curriculum-scope'
 
 export interface RuleInput {
   minLessonCompletion: number
@@ -78,7 +80,12 @@ function courseLessons(courseId: number, db: LearningHubDB) {
     })
     .from(lessons)
     .innerJoin(units, eq(lessons.unitId, units.id))
-    .where(eq(units.courseId, courseId))
+    .where(
+      and(
+        eq(units.courseId, courseId),
+        inCurriculumWorkspace(units.workspaceId, courseWorkspaceId(courseId, db)),
+      ),
+    )
     .orderBy(asc(lessons.id))
     .all()
 }
@@ -236,6 +243,10 @@ export function runAudit(
         .where(
           and(
             eq(lessonProgress.userId, actor.id),
+            inCurriculumWorkspace(
+              lessonProgress.workspaceId,
+              courseWorkspaceId(courseId, db),
+            ),
             inArray(
               lessonProgress.lessonId,
               lessonRows.map((l) => l.id),
@@ -248,7 +259,12 @@ export function runAudit(
   const stages = db
     .select()
     .from(courseProjectStages)
-    .where(eq(courseProjectStages.courseId, courseId))
+    .where(
+      and(
+        eq(courseProjectStages.courseId, courseId),
+        inCurriculumWorkspace(courseProjectStages.workspaceId, courseWorkspaceId(courseId, db)),
+      ),
+    )
     .all()
   // Scoped to the runner, like the completed lessons above: the audit is a statement about one
   // learner, and course-wide attempts beside actor-scoped progress would let one learner's pass
@@ -264,6 +280,7 @@ export function runAudit(
         eq(courseExamAttempts.courseId, courseId),
         eq(courseExamAttempts.learnerId, actor.id),
         isNull(courseExamAttempts.deletedAt),
+        inCurriculumWorkspace(courseExamAttempts.workspaceId, courseWorkspaceId(courseId, db)),
       ),
     )
     .all()

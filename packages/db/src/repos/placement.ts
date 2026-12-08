@@ -28,6 +28,7 @@ import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../client'
 import { courses, lessons, placementResults, units } from '../schema'
 import { examItemsForCourse } from './question-banks'
+import { courseWorkspaceId } from './curriculum'
 
 export interface PlacementUnit {
   id: number
@@ -88,7 +89,7 @@ function openCourse(db: LearningHubDB, courseId: number) {
 
 /** The items this course's check draws, in course order, from the bank version it pinned. */
 function drawn(db: LearningHubDB, courseId: number, unitList: PlacementUnit[]) {
-  const bank = examItemsForCourse(courseId, db)
+  const bank = examItemsForCourse({ workspaceId: courseWorkspaceId(courseId, db) }, courseId, db)
   if (!bank) return null
   const slugs = unitList.map((u) => u.slug)
   const items = selectPlacementItems(eligiblePlacementItems(bank.items, slugs), slugs)

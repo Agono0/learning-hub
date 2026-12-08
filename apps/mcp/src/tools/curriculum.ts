@@ -60,14 +60,14 @@ export const curriculumTools: RegisteredTool[] = [
     'curriculum_list',
     'List all courses with progress, next lesson and certificate status.',
     {},
-    () => json({ courses: listCourses(LOCAL_LEARNER) }),
+    () => json({ courses: listCourses({ workspaceId: null }, LOCAL_LEARNER) }),
   ),
   tool(
     'curriculum_course',
     'Course overview: syllabus with lesson statuses and soft prerequisite locks, projects, final exam, certificate requirements.',
     { courseId: z.number().int().positive() },
     ({ courseId }) => {
-      const overview = getCourseOverview(courseId, LOCAL_LEARNER)
+      const overview = getCourseOverview({ workspaceId: null }, courseId, LOCAL_LEARNER)
       return json(overview ?? { error: 'course not found' })
     },
   ),
@@ -76,7 +76,7 @@ export const curriculumTools: RegisteredTool[] = [
     'The lesson the learner should study next (full theory, worked examples, key terms and exercises) — use it to tutor them. Without courseId, picks the most recently active course.',
     { courseId: z.number().int().positive().optional() },
     ({ courseId }) => {
-      const courses = listCourses(LOCAL_LEARNER)
+      const courses = listCourses({ workspaceId: null }, LOCAL_LEARNER)
       const course = courseId
         ? courses.find((c) => c.id === courseId)
         : courses
@@ -87,7 +87,7 @@ export const curriculumTools: RegisteredTool[] = [
         return json({ course: course.title, done: true, certified: course.certified })
       return json({
         course: { id: course.id, title: course.title, progress: course.progress },
-        lesson: getLessonView(course.nextLesson.id, LOCAL_LEARNER),
+        lesson: getLessonView({ workspaceId: null }, course.nextLesson.id, LOCAL_LEARNER),
       })
     },
   ),
@@ -95,6 +95,6 @@ export const curriculumTools: RegisteredTool[] = [
     'curriculum_export',
     'Export a course as LHCF JSON (to improve it with an AI and re-import — slugs keep the learner’s progress).',
     { courseId: z.number().int().positive() },
-    ({ courseId }) => json(exportCurriculum(courseId) ?? { error: 'course not found' }),
+    ({ courseId }) => json(exportCurriculum({ workspaceId: null }, courseId) ?? { error: 'course not found' }),
   ),
 ]

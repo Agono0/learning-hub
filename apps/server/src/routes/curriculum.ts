@@ -32,7 +32,7 @@ const courseIdQuerySchema = z.object({
 /** GET /curriculum/courses — courses with progress, next lesson and certificate status. */
 async function listCatalog(_req: IncomingMessage, res: ServerResponse): Promise<void> {
   // Shared catalog repo — identical rows to the web catalog and MCP curriculum_list.
-  sendJson(res, 200, { courses: listCourses(LOCAL_LEARNER) })
+  sendJson(res, 200, { courses: listCourses({ workspaceId: null }, LOCAL_LEARNER) })
 }
 
 /**
@@ -57,7 +57,7 @@ async function postImport(req: IncomingMessage, res: ServerResponse): Promise<vo
 /** GET /curriculum/course?id= — full course overview: syllabus with lesson statuses and soft prerequisite locks, projects, exam, certificate status. */
 async function getCourse(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const q = readQuery(url, courseIdQuerySchema)
-  const overview = getCourseOverview(q.id, LOCAL_LEARNER)
+  const overview = getCourseOverview({ workspaceId: null }, q.id, LOCAL_LEARNER)
   if (!overview) throw new ApiError(404, 'course not found')
   sendJson(res, 200, overview)
 }
@@ -69,7 +69,7 @@ async function getCourse(req: IncomingMessage, res: ServerResponse, url: URL): P
  */
 async function exportCourse(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const q = readQuery(url, courseIdQuerySchema)
-  const course = exportCurriculum(q.id)
+  const course = exportCurriculum({ workspaceId: null }, q.id)
   if (!course) throw new ApiError(404, 'course not found')
   sendJson(res, 200, course)
 }
@@ -95,7 +95,7 @@ async function postDeleteCourse(
     throw new ApiError(409, guard.code, { reasons: guard.reasons, summary: guard.summary })
   // Deleted between the lifecycle read above and this call: a conflict, not a missing course.
   // The 404 for an id that names nothing already ran; reaching here means it existed a moment ago.
-  if (!deleteCourse(q.id)) throw new ApiError(409, 'course_changed')
+  if (!deleteCourse({ workspaceId: null }, q.id)) throw new ApiError(409, 'course_changed')
   sendJson(res, 200, { ok: true, summary: guard.summary, line: guard.line })
 }
 

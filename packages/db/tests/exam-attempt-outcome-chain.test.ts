@@ -47,7 +47,7 @@ describe('an exam attempt on the learner chain', () => {
 
   it('records the outcome, keyed to the learner who sat it', () => {
     const c = course('Exam')
-    const res = L.recordExamAttempt(c, [1, 0.5], 0.6, {
+    const res = L.recordExamAttempt({ workspaceId: null }, c, [1, 0.5], 0.6, {
       database: db,
       questionCount: 2,
       learner,
@@ -75,8 +75,8 @@ describe('an exam attempt on the learner chain', () => {
 
   it('chains a second attempt onto the first', () => {
     const c = course('Retake')
-    L.recordExamAttempt(c, [1], 0.6, { database: db, questionCount: 1, learner })
-    L.recordExamAttempt(c, [0], 0.6, { database: db, questionCount: 1, learner })
+    L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, { database: db, questionCount: 1, learner })
+    L.recordExamAttempt({ workspaceId: null }, c, [0], 0.6, { database: db, questionCount: 1, learner })
     const rows = chainOf(learner).filter((r) => r.target === String(c))
     expect(rows).toHaveLength(2)
     expect(rows[1]!.newValue).toMatchObject({ score: 0, passed: false })
@@ -86,14 +86,14 @@ describe('an exam attempt on the learner chain', () => {
   it('stores an attempt with no learner and writes no row, and writes nothing for a refusal', () => {
     const c = course('Anonymous')
     const before = db.select().from(S.workspaceAuditLog).all().length
-    const anonymous = L.recordExamAttempt(c, [1], 0.6, { database: db, questionCount: 1 })
+    const anonymous = L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, { database: db, questionCount: 1 })
     expect(anonymous.ok).toBe(true)
     // The attempt is stored: the missing row is a missing key, not a missing attempt.
     expect(
       db.select().from(S.courseExamAttempts).where(eq(S.courseExamAttempts.courseId, c)).all(),
     ).toHaveLength(1)
     // A results array that does not match the question count is refused before anything is written.
-    const refused = L.recordExamAttempt(c, [1, 1], 0.6, {
+    const refused = L.recordExamAttempt({ workspaceId: null }, c, [1, 1], 0.6, {
       database: db,
       questionCount: 1,
       learner,
@@ -142,7 +142,7 @@ describe('the retake rules and the delete on their chains', () => {
 
   it('records a delete and its undo on the learner chain', () => {
     const c = course('Deleting')
-    L.recordExamAttempt(c, [1], 0.6, { database: db, questionCount: 1, learner })
+    L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, { database: db, questionCount: 1, learner })
     const del = E.deleteExamAttempts(c, null, learner, 5000, db)
     if (!del.ok) throw new Error('expected the delete to go through')
     const undo = E.undoDeleteExamAttempts(c, del.ids, learner, 6000, db)
@@ -160,7 +160,7 @@ describe('the retake rules and the delete on their chains', () => {
 
   it('writes no row when the delete names no learner', () => {
     const c = course('Unattributed')
-    L.recordExamAttempt(c, [1], 0.6, { database: db, questionCount: 1 })
+    L.recordExamAttempt({ workspaceId: null }, c, [1], 0.6, { database: db, questionCount: 1 })
     const before = db.select().from(S.workspaceAuditLog).all().length
     const del = E.deleteExamAttempts(c, null, null, 5000, db)
     expect(del.ok).toBe(true)

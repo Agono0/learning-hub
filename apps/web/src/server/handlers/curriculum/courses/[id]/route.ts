@@ -12,6 +12,7 @@ import { courseDeleteResponse } from '@/server/course-delete'
 import { requirePrincipal } from '@/lib/auth'
 import { courseActor } from '@/server/curriculum-identity'
 import { courseRoleOf } from '@/server/classroom'
+import { writeScope } from '@/server/write-scope'
 
 export const access = {
   public: false,
@@ -25,7 +26,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
   if (id) courseRoleOf(actor, id)
-  const overview = id ? getCourseOverview(id, actor.actorId) : null
+  const overview = id ? getCourseOverview(writeScope(actor), id, actor.actorId) : null
   return overview ? Response.json(overview) : notFound('course')
 })
 

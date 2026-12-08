@@ -21,6 +21,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../../_shared'
 import { courseActor } from '@/server/curriculum-identity'
 import { courseRoleOf } from '@/server/classroom'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
@@ -36,7 +37,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
   if (id) courseRoleOf(actor, id)
-  const overview = id ? getCourseOverview(id, actor.actorId) : null
+  const overview = id ? getCourseOverview(writeScope(actor), id, actor.actorId) : null
   if (!overview) return notFound('course')
 
   // The plan spends the weeks from the unit the learner was placed at; no lesson is dropped or locked.

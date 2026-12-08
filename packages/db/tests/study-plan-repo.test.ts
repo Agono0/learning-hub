@@ -91,12 +91,12 @@ describe('study-plan repository', () => {
   })
 
   it('generates and saves plan from current course catalog and exam dates', () => {
-    const courses = getPlanCourses({ learner: 'me' })
+    const courses = getPlanCourses({ learner: 'me', workspaceId: null })
     expect(Array.isArray(courses)).toBe(true)
 
     const { plan, record } = generateAndSaveStudyPlan(
       { weeklyMinutes: 200, restDay: 0 },
-      { learner: 'me' },
+      { learner: 'me', workspaceId: null },
     )
 
     expect(plan.weeklyMinutes).toBe(200)
@@ -134,7 +134,7 @@ describe('course pace (PLN-121)', () => {
       .run()
     const paces = getCoursePaces(
       { today: '2026-11-29', weeklyMinutes: 1400, restDay: null },
-      { db: testDb },
+      { db: testDb, workspaceId: null },
     )
     expect(paces).toHaveLength(1)
     expect(paces[0]).toMatchObject({

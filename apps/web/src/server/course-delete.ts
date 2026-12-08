@@ -4,7 +4,7 @@
  * require is refused with their identifiers; an empty course deletes with a count of what goes.
  */
 import { listCoursePrerequisites } from '@learning-hub/db/repos/course-dependencies'
-import { deleteCourse } from '@learning-hub/db/repos/curriculum'
+import { courseWorkspaceId, deleteCourse } from '@learning-hub/db/repos/curriculum'
 import { courseRecords, lifecycleOf } from '@learning-hub/db/repos/lifecycle'
 import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
 import { callerRefusal } from '@/server/authority'
@@ -41,7 +41,7 @@ export async function courseDeleteResponse(req: Request, courseId: number): Prom
       { status: 409 },
     )
   }
-  if (!deleteCourse(courseId)) {
+  if (!deleteCourse({ workspaceId: courseWorkspaceId(courseId) }, courseId)) {
     return Response.json({ ok: false, error: 'course_changed' }, { status: 409 })
   }
   return Response.json({ ok: true, summary: records, line: guard.line })

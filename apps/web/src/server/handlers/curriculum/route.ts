@@ -184,10 +184,10 @@ export const PATCH = withRoute(async (req: Request) => {
   // `firstTime` read the mirror the first tick had set. Completion goes through the same two
   // writers the lesson route uses, so the learner row is written and the mirror follows it.
   if (body.complete === false) {
-    reopenLesson(lesson.id, actorId)
+    reopenLesson(writeScope(principal), lesson.id, actorId)
     return Response.json({ ok: true, completed: false })
   }
-  const firstTime = completeLesson(lesson.id, actorId)
+  const firstTime = completeLesson(writeScope(principal), lesson.id, actorId)
   if (firstTime) {
     // Rule 7: XP via the canonical awardXp path (repos/xp.ts), keyed per lesson so a reopen and a
     // second completion are still one award.

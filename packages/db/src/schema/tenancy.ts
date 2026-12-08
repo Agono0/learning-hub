@@ -111,7 +111,7 @@ export const PENDING_DECISIONS: Readonly<
 
 /** The counts the check holds the tree to, and the numbers the programme reports in public. */
 export const TENANCY_COUNTS = {
-  tables: 624,
-  withWorkspace: 153,
-  withoutWorkspace: 471,
+  tables: 625,
+  withWorkspace: 224,
+  withoutWorkspace: 401,
 } as const

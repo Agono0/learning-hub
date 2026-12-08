@@ -153,7 +153,7 @@ export function insertGeneratedCourse(
         const fromId = idByName.get(reqName)
         if (!fromId || fromId === toId) continue
         try {
-          tx.insert(skillEdges).values({ fromSkillId: fromId, toSkillId: toId }).run()
+          tx.insert(skillEdges).values({ workspaceId, fromSkillId: fromId, toSkillId: toId }).run()
           edgeCount++
         } catch {
           // duplicate edge — ignore

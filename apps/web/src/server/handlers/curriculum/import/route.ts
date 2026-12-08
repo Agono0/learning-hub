@@ -19,6 +19,7 @@ import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
 
@@ -90,6 +91,6 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.dryRun) return Response.json(common)
-  const report = importCurriculum({ workspaceId: null }, course, undefined, principal.actorId)
+  const report = importCurriculum(writeScope(principal), course, undefined, principal.actorId)
   return Response.json({ ...common, report, dependencies })
 })
