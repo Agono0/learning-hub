@@ -509,7 +509,7 @@ function ReviewPageInner() {
   // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
   const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
   const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
-  const keys = useAppTranslator(locale ?? 'en')
+  const keys = useAppTranslator(locale ?? undefined)
   // A grade changes the card without a page load, so the outcome is spoken (WCAG 2.2 SC 4.1.3).
   const announce = useAnnounce()
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
