@@ -133,6 +133,29 @@ export function getImportJob(id: number, opts: { db?: LearningHubDB } = {}): Imp
   return row ?? null
 }
 
+/**
+ * The import job, only when it is the caller's (#7089).
+ *
+ * `import_jobs.requestedBy` records who asked for the dry run. Until the route passed the principal
+ * every job was written as 'local', so those rows belong to the install rather than to any one person
+ * and answer null here rather than to whoever asks: a predicate that admitted 'local' would admit
+ * everyone, which is the hole this function exists to close.
+ */
+export function getImportJobInScope(
+  scope: { actorId: string },
+  id: number,
+  opts: { db?: LearningHubDB } = {},
+): ImportJobRow | null {
+  const db = opts.db ?? getDb()
+  const [row] = db
+    .select()
+    .from(importJobs)
+    .where(and(eq(importJobs.id, id), eq(importJobs.requestedBy, scope.actorId)))
+    .limit(1)
+    .all()
+  return row ?? null
+}
+
 /** Newest first; a job list is a history, not a queue. */
 export function listImportJobs(limit = 20, opts: { db?: LearningHubDB } = {}): ImportJobRow[] {
   const db = opts.db ?? getDb()
@@ -516,6 +539,23 @@ export function rollbackImportJob(
       .all()
     return { removed, kept, job: updated! }
   }, db)
+}
+
+/**
+ * Undo one import job, only when it is the caller's (#7089).
+ *
+ * The rollback deletes the notes the job created, so an id from another caller is not a 404 to be
+ * reported politely: it must not reach the delete at all. A job that is not the caller's answers the
+ * same `ValidationError` a missing job does, and nothing is removed.
+ */
+export function rollbackImportJobInScope(
+  scope: { actorId: string },
+  id: number,
+  opts: { db?: LearningHubDB; nowIso?: string } = {},
+): RollbackResult {
+  const db = opts.db ?? getDb()
+  if (!getImportJobInScope(scope, id, { db })) throw new ValidationError(`import job ${id} not found`)
+  return rollbackImportJob(id, opts)
 }
 
 /** Provenance rows for a source kind, newest first (repeat-import matching). */
