@@ -168,8 +168,14 @@ export function AmbientFace({
           className="absolute inset-0 bg-gradient-to-b from-indigo-950 to-neutral-900"
         />
       ) : null}
+      {/* The face is a surface, and this box takes every tap inside it so it can scroll. It stops
+          at `bottom-24`, above the transport row (which sits at `bottom-6` and is 44px tall): a
+          surface that reached the bottom edge drew over the controls and swallowed all five of
+          them, so the whole row looked live and did nothing. Decoration never covers the
+          one place the screen can be acted on. */}
       <div
-        className={`absolute inset-x-0 ${empty ? 'top-4' : 'top-1/3'} bottom-0 z-10 pointer-events-auto flex flex-col items-center gap-3 overflow-y-auto px-2 pb-6 text-center ${''}`}
+        className={`absolute inset-x-0 ${empty ? 'top-4 bottom-0' : 'top-1/3 bottom-24'} z-10 pointer-events-auto flex flex-col items-center gap-3 overflow-y-auto px-2 pb-6 text-center`}
+        data-scene-face
         data-fallback={face.fallback ?? 'none'}
       >
         {/* Only what the scene shows is dimmed: the dismiss and settings controls stay full strength. */}
