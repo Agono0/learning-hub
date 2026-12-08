@@ -500,6 +500,8 @@ export function selectSteps(args, group = 'members') {
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
 export const NOT_IN_RUNNER = {
+  'check:branch-base':
+    "a pre-PR check by design, and AGENTS.md tells a lane to run it before opening one: it refuses a branch that is behind origin/main, and in CI that is the normal state of every branch whose base has moved since it was cut, so a step here would redden most pull requests for a condition nobody can keep at zero. The branch-versus-main question CI can answer is check:stale-deletions, which runs in the `added` job of pr-checks.yml",
   'check:land-ready':
     'runs on the tree a landing is about to push, from scripts/land.mjs, so it has no runner membership: a runner would check main after the landing, which is a different tree, and the checks it makes reach main through the landing itself',
   'check:identity':
