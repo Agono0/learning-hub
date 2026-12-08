@@ -519,12 +519,12 @@ it reports, and say in the PR body that both records moved.
 by hand, the key can be right while the file does not parse: a format string that forgets the
 trailing comma, or a `strip("'")` that removes the quotes from a subset value, both produce a green
 `sort -c` over a file no parser accepts, and on 2026-12-08 that reached `main` (#8351, fixed in
-#8403). Parse what you wrote before you push: import the lane module
+#8403). Where the toolchain may be run, parse what you wrote before you push: import the lane module
 (`node --experimental-strip-types -e "import('./packages/core/src/i18n/catalogs/lanes/<lane>.ts')"`),
 and for a subset extract its object body and JSON-parse it with the trailing commas removed. `sort -c`
 proves order, not syntax, and a green sort over a file that does not parse is the failure this rule
-exists to stop. The check is run where the toolchain exists; where it does not, the pull request body
-says which checks could not be run, so that no one claims a check they did not do.
+exists to stop. Where the toolchain may not be run, the pull request body says the file was not parsed
+and what was checked instead, so that no one claims a check they did not do.
 
 Prove it where the toolchain exists and local runs are allowed: `node scripts/gen-lane-catalogs.mjs
 --check` and `node scripts/gen-surface-catalogs.mjs --check` both exit 0; where either condition does
