@@ -10,8 +10,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l11b-planner-day": {
-    "planner.day.blocksCount": "{count} blocks, {minutes} min planned",
-    "planner.day.blocksCountOne": "{count} block, {minutes} min planned",
     "planner.day.blocksDeleteLabel": "Delete {label}",
     "planner.day.blocksEmpty": "Nothing planned for today.",
     "planner.day.blocksEmptyHint": "Build a weekly plan and its blocks appear here.",
