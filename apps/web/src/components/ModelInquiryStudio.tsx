@@ -1,6 +1,8 @@
 'use client'
 
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import { formatPercent } from '@learning-hub/core/i18n/index'
 import React, { useState } from 'react'
 import {
   GEDANKEN_SCENARIOS,
@@ -35,7 +37,14 @@ import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 
 export function ModelInquiryStudio() {
-  const { t } = useAppTranslator()
+  const { t, locale } = useAppTranslator()
+  // A percentage is the formatter's job, not the template's (#6951): the sign follows the reader's
+  // numerals setting, and formatPercent keeps the digits and the sign in one isolated run itself, so
+  // a template that typed the sign was deciding it for the reader instead.
+  const numerals = useStoredSetting<string>('language.numerals')
+  const percent = (fraction: number) =>
+    formatPercent(fraction, locale, { fractionDigits: 0 }, numerals)
+
   const [activeScenario, setActiveScenario] = useState<GedankenScenario>(GEDANKEN_SCENARIOS[0]!)
   const [activePhase, setActivePhase] = useState<
     'initial_model' | 'extreme_perturbation' | 'simulative_animation' | 'bridging_synthesis'
@@ -599,7 +608,7 @@ export function ModelInquiryStudio() {
               <div className="p-4 rounded-xl border border-sky-500/30 bg-sky-500/10 space-y-2 mt-4">
                 <div className="flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-300">
                   <span>{t('s4m.modelinquiry.26')}</span>
-                  <span>{t('s4m.modelinquiry.55', { n: simResults.fidelity })}</span>
+                  <span>{t('s4m.modelinquiry.55', { n: percent(simResults.fidelity / 100) })}</span>
                 </div>
                 <div className="text-xs text-secondary leading-relaxed">
                   {t('s4m.modelinquiry.56', { n: simResults.contradictions.length })}
