@@ -325,4 +325,5 @@ export const ar: Record<string, string> = {
   'billing.cap.paused': 'الرسوم المتغيرة موقوفة',
   'billing.cap.notPaused': 'الرسوم المتغيرة جارية',
   'billing.cap.thresholds': 'تنبيهات عند',
+  'billing.cap.spendIssue': 'ما الناقص ولماذا',
 }

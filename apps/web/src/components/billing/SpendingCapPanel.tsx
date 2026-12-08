@@ -27,6 +27,8 @@ interface CapSnapshot {
   toldThisPeriod: readonly number[]
   spentMinor: number
   spendNote: string
+  /** Where the missing ledger is tracked; the note above is its headline. */
+  spendIssue: string
   view: { visible: boolean; paused: boolean; pausedUntil: string | null }
 }
 
@@ -123,7 +125,17 @@ export function SpendingCapPanel({ workspaceId }: { workspaceId: string }) {
           <p className="mt-2 text-sm text-muted">
             {t('billing.cap.thresholds')}: {snapshot.thresholds.map((share) => `${share * 100}%`).join(' · ')}
           </p>
-          <p className="mt-1 text-sm text-muted">{snapshot.spendNote}</p>
+          <p className="mt-1 text-sm text-muted">
+            {snapshot.spendNote}{' '}
+            <a
+              className="underline"
+              href={snapshot.spendIssue}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('billing.cap.spendIssue')}
+            </a>
+          </p>
         </>
       ) : null}
 

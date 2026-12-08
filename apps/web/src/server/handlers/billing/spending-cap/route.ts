@@ -71,6 +71,9 @@ export const GET = withRoute(async (req: Request) => {
       ceilingTold: state.alerts.ceilingTold,
       spentMinor,
       spendNote: 'no ledger of variable charges exists in this tree yet, so spend reads zero',
+      // The panel routes the reader to the work rather than leaving the gap a mystery: the ledger
+      // that makes this figure a measurement is #8136, and the sentence above is its headline.
+      spendIssue: 'https://github.com/Agono0/learning-hub/issues/8136',
       view,
       pausesVariableCharges: pausedByCap({ generatesVariableCharges: true }, view),
     },
