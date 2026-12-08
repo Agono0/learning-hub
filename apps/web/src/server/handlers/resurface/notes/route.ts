@@ -13,7 +13,7 @@
  */
 import { z } from 'zod'
 import { getStudyState, putStudyState } from '@learning-hub/db/repos/learner-study-state'
-import { resurfaceNoteCandidates } from '@learning-hub/db/repos/resurface-notes'
+import { openResurfacePicks, resurfaceNoteCandidates } from '@learning-hub/db/repos/resurface-notes'
 import {
   RESURFACE_DAILY_MAX,
   RESURFACE_DAILY_MIN,
@@ -77,7 +77,11 @@ export const GET = withRoute(async (req: Request) => {
   let state = current.state
   let revision = current.revision
   if (state.day !== day) {
-    const candidates = resurfaceNoteCandidates(workspaceId, state.answers, now)
+    // The reader is passed down: a pick is a title on someone's screen, and the candidates the
+    // pick rules rank are only the pages this person may open.
+    const candidates = resurfaceNoteCandidates(workspaceId, state.answers, now, {
+      readerId: principal.actorId,
+    })
     const picks = pickResurface({ candidates, now, count, history: state.shown })
     const next = { ...state, day, picks }
     const result = putStudyState(principal.actorId, SURFACE, JSON.stringify(next), revision)
@@ -91,12 +95,16 @@ export const GET = withRoute(async (req: Request) => {
       revision = after.revision
     }
   }
+  // The day's list is fixed, so it can name a page that has since been trashed or that the reader
+  // can no longer open: the stored record keeps the day, and the answer hands out only the picks
+  // whose page is open to this person now.
+  const picks = openResurfacePicks(workspaceId, state.picks, principal.actorId)
   return Response.json({
     learnerId: principal.actorId,
     day: state.day,
-    picks: state.picks,
+    picks,
     excluded: excludedNotes(state, now),
-    state,
+    state: { ...state, picks },
     revision,
   })
 })
