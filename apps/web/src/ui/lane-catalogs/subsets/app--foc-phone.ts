@@ -31,7 +31,6 @@ registerLaneCatalogs({
     "focPhone.running.forest3d": "3D Forest",
     "focPhone.running.gateNote": "Either one asks you a question first.",
     "focPhone.running.logRelapse": "Log a slip",
-    "focPhone.running.sanctuary": "3D Sanctuary",
     "focPhone.running.tabSwitches": "Tab switches:",
     "focPhone.setup.rules": "Rules",
     "focPhone.setup.rulesHint": "What the app does when you get interrupted.",
