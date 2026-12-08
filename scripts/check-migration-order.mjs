@@ -22,6 +22,12 @@
  * of `packages/db/src/migrations/index.ts`, reads each migration's own `id`, and compares the
  * sequence. Node built-ins only, no typescript, no tsx, no node_modules.
  *
+ * It also holds each entry to its own file name. `778-revlog-actor-attribution.ts` must declare
+ * `id: 778`, because the number in the name and the `id` inside are two statements of one fact and
+ * nothing else compares them: the order check reads the array and the ids, and
+ * `check-migration-registry-ids` reads uniqueness. An entry moved by hand keeps its file, so a name
+ * that says one number over an `id` that says another is a hand edit nobody meant to keep.
+ *
  * ## It fails when it cannot answer
  *
  * An unreadable registry, an array element with no import, a migration module with no parseable
@@ -232,7 +238,19 @@ export function checkRegistry({ root }) {
       problems.push(`${identifier}: no parseable \`id\` in ${specifier}`)
       continue
     }
-    entries.push({ identifier, id, file: `${specifier.replace(/^\.\//, '')}.ts` })
+    const file = `${specifier.replace(/^\.\//, '')}.ts`
+    // The number in the file name and the `id` inside it are two statements of the same fact, and
+    // this is the only place that compares them.
+    const named = /^(\d+)-/.exec(file)
+    if (!named) {
+      problems.push(`${identifier}: ${file} carries no number in its file name`)
+      continue
+    }
+    if (Number(named[1]) !== id) {
+      problems.push(`${identifier}: ${file} declares id ${id}, but its file name says ${named[1]}`)
+      continue
+    }
+    entries.push({ identifier, id, file })
   }
   if (problems.length || unreadable.length)
     return { ok: false, entries, problems, unreadable, offender: null }
