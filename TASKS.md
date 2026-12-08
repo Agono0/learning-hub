@@ -5,6 +5,8 @@ Workers claim the FIRST open task whose deps are all `[x]` and whose files don't
 
 What `[x]` asserts (2026-12-07, #5660): a row is `[x]` only when its deliverable is reachable - some route, page or handler imports it and uses it - and its tests are green. Files written is not enough. A row whose code exists with no consumer carries `mounted: no` and a pointer to `docs/audits/unmounted-components.md`, or is `[!]` blocked with the missing consumer named. S3-46, S3-47, S3-48 and S3-51 were `[x]` for months while no route reached their components.
 
+Measured again on 2026-12-08 (#5660) at `bd51a70bf`: of the fourteen rows outside the four this rule was written for, three are reachable and eleven rows, twelve files, still have no consumer. The list, with the surface each belongs to, is `docs/audits/unmounted-components.md`.
+
 Decisions locked (Phase 1): Android Play+sideload (Play builds disable self-update); Windows NSIS + official updater; Nightly/Beta/Stable ask-first apply-on-restart; GitHub Releases hosting; Max Focus exit = PIN + hard cap 4h; Android Tier1 Owner + Tier2 fallback; Windows admin optional per session; SP scope = Core system only (integrations/sync/plugins/themes = skipped by user).
 
 ## Phase 0 — discovery docs
