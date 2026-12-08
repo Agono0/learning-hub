@@ -9,7 +9,15 @@ import { and, gte, asc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import { studyDays, type StudyDayRow } from '../schema'
 
-type Opts = { db?: LearningHubDB; now?: Date }
+type Opts = { db?: LearningHubDB; now?: Date; userId?: string | null }
+
+/**
+ * The id a study-day row belongs to (#787). `'default'` is the install owner's, which is what
+ * `worldUserId(principal)` gives them in the app. A row written before the column existed has NULL and
+ * belongs to nobody: it is not shown, because nothing on it says who wrote it.
+ */
+const DEFAULT_STUDY_DAY_OWNER = 'default'
+const ownerOf = (userId?: string | null): string => userId ?? DEFAULT_STUDY_DAY_OWNER
 
 const MAX_ANSWER = 500
 
@@ -18,7 +26,7 @@ export function listStudyDays(sinceDay: string, opts: Opts = {}): StudyDayRow[] 
   return db
     .select()
     .from(studyDays)
-    .where(gte(studyDays.day, sinceDay))
+    .where(and(gte(studyDays.day, sinceDay), eq(studyDays.userId, ownerOf(opts.userId))))
     .orderBy(asc(studyDays.day))
     .all()
 }
@@ -34,12 +42,18 @@ export interface DayNumbers {
 export function upsertDayNumbers(input: DayNumbers, opts: Opts = {}): StudyDayRow {
   const db = opts.db ?? getDb()
   const at = (opts.now ?? new Date()).toISOString()
-  const prev = db.select().from(studyDays).where(eq(studyDays.day, input.day)).get()
+  const owner = ownerOf(opts.userId)
+  const prev = db
+    .select()
+    .from(studyDays)
+    .where(and(eq(studyDays.day, input.day), eq(studyDays.userId, owner)))
+    .get()
   if (!prev) {
     return db
       .insert(studyDays)
       .values({
         day: input.day,
+        userId: owner,
         plannedMinutes: input.plannedMinutes,
         doneMinutes: input.doneMinutes,
         reviewsDone: input.reviewsDone,
@@ -62,7 +76,7 @@ export function upsertDayNumbers(input: DayNumbers, opts: Opts = {}): StudyDayRo
   return db
     .update(studyDays)
     .set({ plannedMinutes: planned, doneMinutes: done, reviewsDone: reviews, updatedAt: at })
-    .where(eq(studyDays.day, input.day))
+    .where(and(eq(studyDays.day, input.day), eq(studyDays.userId, owner)))
     .returning()
     .get()
 }
@@ -92,7 +106,7 @@ export function closeStudyDay(
       closedAt: at,
       updatedAt: at,
     })
-    .where(and(eq(studyDays.day, input.day)))
+    .where(and(eq(studyDays.day, input.day), eq(studyDays.userId, ownerOf(opts.userId))))
     .returning()
     .get()
   return { row: updated, written: true }

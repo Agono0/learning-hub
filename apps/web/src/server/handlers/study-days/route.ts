@@ -31,6 +31,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { inCallerWorkspace } from '@/server/deck-scope'
 import { writeScope } from '@/server/write-scope'
+import { worldUserId } from '@/server/handlers/world/owner'
 
 export const access = {
   public: false,
@@ -60,7 +61,12 @@ const postSchema = z.object({
  * ones their workspace holds, not the install's. The rows that cannot be narrowed say why where they
  * are read.
  */
-async function ledgerFor(zone: string, dayStartHour: number, workspaceId: string | null) {
+async function ledgerFor(
+  zone: string,
+  dayStartHour: number,
+  workspaceId: string | null,
+  userId: string,
+) {
   const today = studyDayInZone(new Date(), zone, dayStartHour)
   const first = addDayKeys(today, -(WINDOW_DAYS - 1))
   // Read two extra UTC days before the window, then bucket exactly in the zone.
@@ -93,11 +99,11 @@ async function ledgerFor(zone: string, dayStartHour: number, workspaceId: string
     dayStartHour,
   )
 
-  // Not narrowed, and not narrowable here: `study_days` carries no owner or workspace column and its
-  // day key is unique across the install, so every seat reads every seat's ledger and a second seat
-  // cannot keep one on a date already taken (#3936). The saved weekly template is one row per install
-  // by design, so there is nothing to scope it to either.
-  const stored: StudyDayRow[] = studyDaysRepo.listStudyDays(first)
+  // The caller's own days (#787): `study_days` carries an owner now, and the day key is unique per
+  // person rather than per install. A row written before the column has no owner and is shown to
+  // nobody. The saved weekly template is one row per install by design, so there is nothing to scope
+  // that one to.
+  const stored: StudyDayRow[] = studyDaysRepo.listStudyDays(first, { userId })
   const saved = getSavedStudyPlan()
   const plan = saved?.plan as { blocks?: { day: number; minutes: number }[] } | undefined
   const plannedByWeekday = Array.from({ length: 7 }, (_, d) =>
@@ -134,14 +140,24 @@ export const GET = withRoute(async (req: Request) => {
   const { zone, dayStartHour } = parsed.data
   if (!isValidZone(zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
   const workspaceId = writeScope(principal).workspaceId
-  return Response.json({ zone, dayStartHour, ...(await ledgerFor(zone, dayStartHour, workspaceId)) })
+  return Response.json({
+    zone,
+    dayStartHour,
+    ...(await ledgerFor(zone, dayStartHour, workspaceId, worldUserId(principal))),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   if (!isValidZone(body.zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
-  const ledger = await ledgerFor(body.zone, body.dayStartHour, writeScope(principal).workspaceId)
+  const userId = worldUserId(principal)
+  const ledger = await ledgerFor(
+    body.zone,
+    body.dayStartHour,
+    writeScope(principal).workspaceId,
+    userId,
+  )
   const snap = ledger.snapshots.find((s) => s.dayKey === body.day)
   if (!snap) return Response.json({ error: 'day is outside the tracked window' }, { status: 400 })
   if (body.status && body.day >= ledger.today) {
@@ -154,14 +170,17 @@ export const POST = withRoute(async (req: Request) => {
     reviewsDone: snap.reviewsDone,
   }
   if (!body.status) {
-    studyDaysRepo.upsertDayNumbers(numbers)
+    studyDaysRepo.upsertDayNumbers(numbers, { userId })
     return Response.json({ ok: true, closed: false })
   }
-  const { written } = studyDaysRepo.closeStudyDay({
-    ...numbers,
-    status: body.status,
-    promptId: body.promptId ?? 'none',
-    answer: body.answer,
-  })
+  const { written } = studyDaysRepo.closeStudyDay(
+    {
+      ...numbers,
+      status: body.status,
+      promptId: body.promptId ?? 'none',
+      answer: body.answer,
+    },
+    { userId },
+  )
   return Response.json({ ok: true, closed: true, written })
 })

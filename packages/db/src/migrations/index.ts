@@ -497,6 +497,7 @@ import { skillsCatalogKeysMigration } from './782-skills-catalog-keys'
 import { courseStaffGrantsMigration } from './777-course-staff-grants'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
 import { revlogWorkspaceBackfillMigration } from './786-revlog-workspace-backfill'
+import { studyDayOwnerMigration } from './787-study-day-owner'
 import { journalEntryOwnerMigration } from './783-journal-entry-owner'
 import { auditChainScopeMigration } from './767-audit-chain-scope'
 import { offlineExamPacksWorkspaceMigration } from './769-offline-exam-packs-workspace'
@@ -1299,6 +1300,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // card's deck's - the same COALESCE the review service resolves when it inserts), and stays NULL
   // when neither names one. Recorded in docs/migrations/reserved.md.
   revlogWorkspaceBackfillMigration,
+  // 787: whose study day it is (#7803). One nullable `user_id` and the day key split into a partial
+  // index per shape, no backfill because a pre-existing day carries nothing that says who wrote it
+  // and is shown to nobody rather than attributed by guess. Recorded in docs/migrations/reserved.md.
+  studyDayOwnerMigration,
+
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
