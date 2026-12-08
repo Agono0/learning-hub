@@ -7,6 +7,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { VaultSearch } from '@/components/VaultSearch'
 import { VAULT_LOCKED_MESSAGE } from '@learning-hub/core/vault/search'
+import { en as vaultEn } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
 
 const items = [
   { id: 'a', title: 'Bank account', body: 'IBAN and the branch code' },
@@ -55,6 +56,7 @@ describe('an unlocked vault', () => {
   })
 
   it('finds nothing in the body unless the person asked it to look there', () => {
-    expect(render({ initialQuery: 'IBAN' })).toContain('Nothing found.')
+    // The sentence is the catalog's, so a change to it is a change in one place.
+    expect(render({ initialQuery: 'IBAN' })).toContain(vaultEn['privatevault.search.nothing'])
   })
 })

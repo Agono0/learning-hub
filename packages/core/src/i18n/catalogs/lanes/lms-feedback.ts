@@ -84,4 +84,17 @@ export const en: Record<string, string> = {
     'Item {item}: {percent}% marked wrong over {attempts, plural, one {# attempt} other {# attempts}}',
   'lmsfb.insight.empty': 'No notes in this window.',
   'lmsfb.insight.export': 'Copy as plain text',
+  'lmsfb.hud.index': 'Feedback Quality Index',
+  'lmsfb.hud.analyzed':
+    '{count, plural, one {# statement analyzed} other {# statements analyzed}}',
+  'lmsfb.hud.formative.label': 'Formative alignment',
+  'lmsfb.hud.formative.hint':
+    "Adherence to Shute's (2008) formative feedback guidelines",
+  'lmsfb.hud.balance.label': 'Level balance',
+  'lmsfb.hud.balance.hint':
+    'Closeness to the Hattie & Timperley (2007) target level mix',
+  'lmsfb.hud.safety.label': 'Self-focus safety',
+  'lmsfb.hud.safety.hint':
+    '{full} minus Kluger & DeNisi (1996) self-attention risk load',
+  'lmsfb.hud.formulaNote': 'weights documented in the core engine.',
 }

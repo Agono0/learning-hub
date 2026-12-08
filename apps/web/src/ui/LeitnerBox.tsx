@@ -92,15 +92,19 @@ export function LeitnerProgression({
           </div>
           <div>
             <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-              Leitner Progression Conveyor
+              {t('l7.review.leitner.title')}
               {masteryPercentage >= 50 && (
                 <Badge tone="success" dot>
-                  <bdi dir="ltr">{masteryPercentage}%</bdi> Mastered
+                  {t('l7.review.leitner.mastered', { pct: masteryPercentage })}
                 </Badge>
               )}
             </h3>
             <p className="text-xs text-tertiary dark:text-faint">
-              {totalCards} total cards · {totalDue} due for review across 5 retention tiers
+              {t('l7.review.leitner.totals', {
+                cards: totalCards,
+                due: totalDue,
+                tiers: boxes.length,
+              })}
             </p>
           </div>
         </div>
@@ -108,10 +112,10 @@ export function LeitnerProgression({
         <div className="flex items-center gap-2">
           {totalDue > 0 ? (
             <Badge tone="danger" pulse>
-              {totalDue} Due Now
+              {t('l7.review.leitner.dueNow', { count: totalDue })}
             </Badge>
           ) : (
-            <Badge tone="neutral">All caught up</Badge>
+            <Badge tone="neutral">{t('l7.review.leitner.allCaughtUp')}</Badge>
           )}
         </div>
       </div>
@@ -128,7 +132,12 @@ export function LeitnerProgression({
               key={box.level}
               type="button"
               aria-pressed={isSelected}
-              aria-label={`Box ${box.level}, ${box.title}: ${box.count} cards${due > 0 ? `, ${due} due` : ''}, every ${box.interval}`}
+              aria-label={`${t('l7.review.leitner.boxChip', {
+                level: box.level,
+                title: box.title,
+                count: box.count,
+                interval: box.interval,
+              })}${due > 0 ? t('l7.review.leitner.dueSuffix', { count: due }) : ''}`}
               onClick={() => onSelectBox?.(box.level)}
               className={cx(
                 'flex min-h-11 flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-center',
@@ -138,9 +147,13 @@ export function LeitnerProgression({
                 isSelected ? 'bg-neutral-900/10 dark:bg-neutral-100/15' : 'bg-neutral-500/5',
               )}
             >
-              <span className={cx('text-11 font-semibold', accent.text)}>B{box.level}</span>
+              <span className={cx('text-11 font-semibold', accent.text)}>
+                {t('l7.review.leitner.boxShort', { level: box.level })}
+              </span>
               <span className="tnum text-base font-bold leading-tight">{box.count}</span>
-              <span className="text-10 text-danger-text">{due > 0 ? `${due} due` : '\u00a0'}</span>
+              <span className="text-10 text-danger-text">
+                {due > 0 ? t('l7.review.leitner.due', { count: due }) : '\u00a0'}
+              </span>
             </button>
           )
         })}
@@ -177,7 +190,7 @@ export function LeitnerProgression({
                       accent.text,
                     )}
                   >
-                    Box {box.level}
+                    {t('l7.review.leitner.boxLevel', { level: box.level })}
                   </span>
                   <span className="text-11 font-mono text-faint dark:text-tertiary">
                     {box.interval}
@@ -185,8 +198,7 @@ export function LeitnerProgression({
                 </div>
 
                 <div className="text-base font-bold text-neutral-900 dark:text-neutral-100 flex items-baseline gap-1.5">
-                  {box.count}
-                  <span className="text-xs font-normal text-tertiary dark:text-faint">cards</span>
+                  {t('l7.review.leitner.cards', { count: box.count })}
                 </div>
 
                 <div className="text-xs font-medium text-neutral-600 dark:text-secondary mt-0.5 truncate">
@@ -198,17 +210,18 @@ export function LeitnerProgression({
               <div className="mt-3 pt-2.5 border-t border-neutral-200/40 dark:border-neutral-800/60 flex items-center justify-between text-11">
                 {box.dueCount && box.dueCount > 0 ? (
                   <span className="text-danger-text dark:text-danger-text font-medium">
-                    {box.dueCount} due
+                    {t('l7.review.leitner.due', { count: box.dueCount })}
                   </span>
                 ) : (
                   <span className="text-faint flex items-center gap-1">
-                    <CheckCircle2 className="h-3 w-3 text-status-success-text" /> caught up
+                    <CheckCircle2 className="h-3 w-3 text-status-success-text" />
+                    {t('l7.review.leitner.caughtUp')}
                   </span>
                 )}
 
                 {retentionPct != null && (
                   <span className="text-faint dark:text-tertiary font-mono">
-                    <bdi dir="ltr">{retentionPct}%</bdi> ret.
+                    {t('l7.review.leitner.retention', { pct: retentionPct })}
                   </span>
                 )}
               </div>

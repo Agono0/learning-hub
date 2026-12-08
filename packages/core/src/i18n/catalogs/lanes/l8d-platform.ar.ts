@@ -527,4 +527,107 @@ export const ar: Record<string, string> = {
   'platform.browser.fact.tooling.value': 'رفع المتجر بييجي من {source}، والـ CLI {cli}.',
   'platform.browser.summary.heading': 'التثبيت والإضافة بيعملوا إيه',
   'platform.browser.summary.line': '{label}: {value} ({rule})',
+  'platform.links.title': 'الروابط والمشاركات',
+  'platform.links.subtitle':
+    'كل رابط عميق يستجيب له التطبيق، وما تقرره طبقة الاستقبال في الرابط أو المشاركة قبل حفظها. الرابط الذي يفشل هنا رابط يرفضه التطبيق.',
+  'platform.links.col.action': 'الإجراء',
+  'platform.links.col.opens': 'يفتح',
+  'platform.links.col.example': 'مثال',
+  'platform.links.asksFirst': 'يسأل أولًا',
+  'platform.links.open': 'فتح',
+  'platform.links.checkLink.title': 'تحقق من رابط',
+  'platform.links.checkLink.action': 'تحقق',
+  'platform.links.inspect.opens': 'يفتح {route}',
+  'platform.links.inspect.afterConfirm': '، بعد تأكيد',
+  'platform.links.inspect.needsAccount': '، ويحتاج إلى حساب',
+  'platform.links.inspect.size': '{bytes} من {limitBytes} بايت.',
+  'platform.links.inspect.refused': 'التطبيق يرفض هذا الرابط.',
+  'platform.links.share.title': 'تحقق من مشاركة واردة',
+  'platform.links.share.kind': 'النوع',
+  'platform.links.share.kind.text': 'نص',
+  'platform.links.share.kind.url': 'رابط',
+  'platform.links.share.kind.image': 'صورة',
+  'platform.links.share.kind.file': 'ملف',
+  'platform.links.share.type': 'الصيغة',
+  'platform.links.share.bytes': 'البايتات',
+  'platform.links.share.action': 'تحقق',
+  'platform.links.share.sample': 'نموذج المحتوى (ما تحتفظ به خطوة الحفظ)',
+  'platform.links.share.badSample': 'النموذج ليس JSON صالحًا، لذا يُفحص الحجم والصيغة فقط.',
+  'platform.links.share.accepted': 'مقبول كـ{kind}.',
+  'platform.links.share.refused': 'مرفوض: {reason}.',
+  'platform.links.share.refusedLimit': 'مرفوض: {reason} (الحد {limit} بايت).',
+  'platform.links.share.kept': 'المحفوظ: {list}',
+  'platform.links.share.dropped': 'المُسقط قبل الإرسال: {list}',
+  'platform.links.share.limits': 'الحدود: {list}',
+  'platform.links.share.nothing': 'لا شيء',
+  'platform.links.share.listSeparator': '، ',
+  'platform.outbox.title': 'صندوق الصادر على هذا الجهاز',
+  'platform.outbox.counts':
+    '{pending, plural, zero {لا كتابات منتظرة} one {كتابة واحدة منتظرة} two {كتابتان منتظرتان} few {# كتابات منتظرة} many {# كتابة منتظرة} other {# كتابة منتظرة}}، و{failed, plural, zero {لا مرفوضة} one {واحدة مرفوضة} two {اثنتان مرفوضتان} few {# مرفوضة} many {# مرفوضة} other {# مرفوضة}}',
+  'platform.outbox.countsStale':
+    '{pending, plural, zero {لا كتابات منتظرة} one {كتابة واحدة منتظرة} two {كتابتان منتظرتان} few {# كتابات منتظرة} many {# كتابة منتظرة} other {# كتابة منتظرة}}، و{failed, plural, zero {لا مرفوضة} one {واحدة مرفوضة} two {اثنتان مرفوضتان} few {# مرفوضة} many {# مرفوضة} other {# مرفوضة}}، و{stale, plural, zero {لا شيء أقدم من شهر} one {واحد أقدم من شهر} two {اثنان أقدم من شهر} few {# أقدم من شهر} many {# أقدم من شهر} other {# أقدم من شهر}}',
+  'platform.outbox.reading': 'جارٍ قراءة قائمة الانتظار…',
+  'platform.outbox.send': 'أرسل الآن',
+  'platform.outbox.sending': 'جارٍ الإرسال…',
+  'platform.outbox.sendLabel': 'أرسل الكتابات المنتظرة الآن',
+  'platform.outbox.empty':
+    'لا شيء في الانتظار. الكتابة التي تُجرى والاتصال منقطع تظهر هنا، مع سبب فشلها إن رفضها الخادم.',
+  'platform.outbox.refused': 'مرفوض: {reason}',
+  'platform.outbox.stale': 'أقدم من شهر',
+  'platform.outbox.state.pending': 'قيد الانتظار',
+  'platform.outbox.state.failed': 'فشلت',
+  'platform.caps.title':
+    'ما يفعله هذا الجهاز',
+  'platform.caps.preamble':
+    'كل سطر أدناه هو جواب القاعدة التي يشغّلها التطبيق على هذا الجهاز:',
+  'platform.caps.runningOn':
+    'يعمل على',
+  'platform.caps.notifications':
+    'الإشعارات',
+  'platform.caps.cardsDue':
+    'بطاقة مستحقة',
+  'platform.caps.reread':
+    'أعد القراءة',
+  'platform.caps.ask':
+    'اسأل القاعدة',
+  'platform.caps.readOnly':
+    'للقراءة فقط',
+  'platform.caps.benchNote':
+    'المنصة تسأل القواعد فقط؛ لا تحفظ شيئًا ولا ترسل شيئًا إلى أي مكان آخر.',
+  'platform.caps.bench.lock':
+    'جرّب قواعد القفل',
+  'platform.caps.field.idleMinutes':
+    'دقائق الخمول',
+  'platform.caps.field.idleFor':
+    'خامل منذ (دقيقة)',
+  'platform.caps.field.failedUnlocks':
+    'محاولات فتح فاشلة',
+  'platform.caps.bench.secret':
+    'افحص نصًا بحثًا عن سر',
+  'platform.caps.bench.navigation':
+    'أين يُفتح الرابط',
+  'platform.caps.bench.time':
+    'اقرأ وقتًا مكتوبًا',
+  'platform.caps.bench.date':
+    'اقرأ تاريخًا غامضًا',
+  'platform.caps.field.first':
+    'الأول',
+  'platform.caps.field.second':
+    'الثاني',
+  'platform.caps.bench.print':
+    'خطّط لملف PDF',
+  'platform.caps.field.pages':
+    'عدد الصفحات',
+  'platform.caps.bench.notification':
+    'هل يُرسل إشعار الآن؟',
+  'platform.caps.field.postedThisHour':
+    'أُرسل في هذه الساعة',
+  'platform.caps.bench.badge':
+    'شارة لعدد المستحق',
+  'platform.caps.field.dueCards':
+    'البطاقات المستحقة',
+  'platform.caps.bench.paste':
+    'الصق ترميزًا في حقل نص عادي',
+  'platform.caps.aria.markup':
+    'الترميز المطلوب لصقه',
 }

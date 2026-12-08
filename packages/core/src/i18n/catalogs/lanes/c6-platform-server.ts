@@ -134,6 +134,31 @@ export const en: Record<string, string> = {
   'c6.platform.links.link.aria': 'Link to check',
   'c6.platform.capabilities.typedTime.aria': 'Typed time',
   'c6.platform.capabilities.markup.aria': 'Markup to paste',
+  'c6.platform.runtime.title':
+    'What this device will do',
+  'c6.platform.runtime.subtitle':
+    'Each line is the rule module\'s own answer for this device. Battery and connection come from the browser; nothing here is stored.',
+  'c6.platform.runtime.refresh':
+    'Refresh the report',
+  'c6.platform.runtime.reportWhat':
+    'the platform report',
+  'c6.platform.runtime.battery':
+    'battery',
+  'c6.platform.runtime.thermal':
+    'thermal',
+  'c6.platform.runtime.locale':
+    'locale',
+  'c6.platform.runtime.unknown':
+    'not reported',
+  'c6.platform.runtime.connection.online': 'online',
+  'c6.platform.runtime.connection.offline': 'offline',
+  'c6.platform.runtime.connection.serverDown': 'server down',
+  'c6.platform.runtime.thermalState.nominal': 'nominal',
+  'c6.platform.runtime.thermalState.fair': 'fair',
+  'c6.platform.runtime.thermalState.serious': 'serious',
+  'c6.platform.runtime.thermalState.critical': 'critical',
+  'c6.platform.runtime.localeName.en': 'English',
+  'c6.platform.runtime.localeName.ar': 'Arabic',
 }
 
 

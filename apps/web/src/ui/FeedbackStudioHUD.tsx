@@ -16,6 +16,7 @@ import { Activity, Scale, ShieldCheck, Target } from 'lucide-react'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './lane-catalogs/subsets/src-ui--lms-feedback'
 
 export interface FeedbackStudioHUDProps {
   /** Feedback Quality Index, 0-100. */
@@ -83,11 +84,10 @@ function MetricBar(props: { label: string; value: number; icon: React.ReactNode;
  */
 export function FeedbackStudioHUD(props: FeedbackStudioHUDProps) {
   const t = useAppTranslator().t
-  const summaryLine = `${props.statementCount} statement${props.statementCount === 1 ? '' : 's'} analyzed`
+  const summaryLine = t('lmsfb.hud.analyzed', { count: props.statementCount })
   const fqi = Math.round(props.feedbackQualityIndex)
   return (
     <section
-      dir="ltr"
       aria-label={t('s54.feedback.quality.aria')}
       className={cx(
         'rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur-sm dark:border-neutral-700/60 dark:bg-neutral-900/40',
@@ -98,7 +98,7 @@ export function FeedbackStudioHUD(props: FeedbackStudioHUDProps) {
         <div className="mb-3 flex items-end justify-between">
           <div>
             <p className="text-xs uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-              Feedback Quality Index
+              {t('lmsfb.hud.index')}
             </p>
             <p className={cx('text-3xl font-bold tabular-nums', scoreTone(fqi))}>{fqi}</p>
           </div>
@@ -106,27 +106,30 @@ export function FeedbackStudioHUD(props: FeedbackStudioHUDProps) {
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <MetricBar
-            label="Formative alignment"
+            label={t('lmsfb.hud.formative.label')}
             value={Math.round(props.formativeAlignmentScore)}
             icon={<Target className="h-3.5 w-3.5" />}
-            hint="Adherence to Shute's (2008) formative feedback guidelines"
+            hint={t('lmsfb.hud.formative.hint')}
           />
           <MetricBar
-            label="Level balance"
+            label={t('lmsfb.hud.balance.label')}
             value={Math.round(props.levelBalanceScore)}
             icon={<Scale className="h-3.5 w-3.5" />}
-            hint="Closeness to the Hattie & Timperley (2007) target level mix"
+            hint={t('lmsfb.hud.balance.hint')}
           />
           <MetricBar
-            label="Self-focus safety"
+            label={t('lmsfb.hud.safety.label')}
             value={Math.round(props.selfFocusSafetyScore)}
             icon={<ShieldCheck className="h-3.5 w-3.5" />}
-            hint="100 minus Kluger & DeNisi (1996) self-attention risk load"
+            hint={t('lmsfb.hud.safety.hint', { full: 100 })}
           />
         </div>
         <p className="mt-3 inline-flex items-center gap-1.5 text-11 text-neutral-500 dark:text-neutral-400">
           <Activity className="h-3 w-3" />
-          FQI = 0.4·alignment + 0.3·balance + 0.3·safety — weights documented in the core engine.
+          <span dir="ltr" className="font-mono">
+            FQI = 0.4·alignment + 0.3·balance + 0.3·safety
+          </span>
+          <span>{t('lmsfb.hud.formulaNote')}</span>
         </p>
       </MotionSurface>
     </section>

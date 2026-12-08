@@ -80,4 +80,14 @@ export const ar: Record<string, string> = {
     'العنصر {item}: {percent}٪ صُحّح خطأً من {attempts, plural, zero {# محاولة} one {محاولة واحدة} two {محاولتين} few {# محاولات} many {# محاولة} other {# محاولة}}',
   'lmsfb.insight.empty': 'لا ملاحظات في هذه الفترة.',
   'lmsfb.insight.export': 'انسخ كنص عادي',
+  'lmsfb.hud.index': 'مؤشر جودة التغذية الراجعة',
+  'lmsfb.hud.analyzed':
+    '{count, plural, zero {لا عبارات محللة} one {عبارة واحدة محللة} two {عبارتان محللتان} few {# عبارات محللة} many {# عبارة محللة} other {# عبارة محللة}}',
+  'lmsfb.hud.formative.label': 'الاتساق التكويني',
+  'lmsfb.hud.formative.hint': 'الالتزام بإرشادات التغذية الراجعة التكوينية عند شوت (2008)',
+  'lmsfb.hud.balance.label': 'توازن المستويات',
+  'lmsfb.hud.balance.hint': 'القرب من مزيج المستويات المستهدفة عند هاتي وتيمبرلي (2007)',
+  'lmsfb.hud.safety.label': 'أمان التركيز على الذات',
+  'lmsfb.hud.safety.hint': '{full} ناقص حمل خطر الانتباه إلى الذات عند كلوغر ودنيزي (1996)',
+  'lmsfb.hud.formulaNote': 'الأوزان موثقة في محرك النواة.',
 }

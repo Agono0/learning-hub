@@ -21,8 +21,8 @@ import { Badge, Skeleton } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import dynamic from 'next/dynamic'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { formatAppNumber } from '@/lib/format'
 import { apiGet } from '@/lib/transport'
-import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
 
@@ -30,6 +30,37 @@ const PlatformOutboxSection = dynamic(
   () => import('@/components/PlatformOutboxSection').then((m) => m.PlatformOutboxSection),
   { ssr: false, loading: () => <Skeleton className="h-40" /> },
 )
+
+/**
+ * The values the report carries that have a known set, worded in the reader's language.
+ *
+ * Each map falls back to the value itself, so a state the app has not met yet still prints something
+ * true instead of an empty gap, which is also what the panel did before these maps existed.
+ */
+const THERMAL_KEY: Record<string, string> = {
+  nominal: 'c6.platform.runtime.thermalState.nominal',
+  fair: 'c6.platform.runtime.thermalState.fair',
+  serious: 'c6.platform.runtime.thermalState.serious',
+  critical: 'c6.platform.runtime.thermalState.critical',
+}
+
+const LOCALE_KEY: Record<string, string> = {
+  en: 'c6.platform.runtime.localeName.en',
+  ar: 'c6.platform.runtime.localeName.ar',
+}
+
+/** A report value through its map, or the value itself when the map has no row for it. */
+function worded(t: (key: string) => string, map: Record<string, string>, value: string): string {
+  const key = map[value]
+  return key ? t(key) : value
+}
+
+/** The report's connection state, which the badge prints: an enum from the server, worded here. */
+const CONNECTION_KEY: Record<RuntimeEnvelope['connection'], string> = {
+  online: 'c6.platform.runtime.connection.online',
+  offline: 'c6.platform.runtime.connection.offline',
+  server_down: 'c6.platform.runtime.connection.serverDown',
+}
 
 interface RuntimeItem {
   id: string
@@ -192,12 +223,9 @@ export function PlatformRuntimeSurfacePanel() {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">
-            <Activity className="size-4" aria-hidden /> What this device will do
+            <Activity className="size-4" aria-hidden /> {t('c6.platform.runtime.title')}
           </h2>
-          <p className="mt-1 text-xs text-tertiary">
-            Each line is the rule module's own answer for this device. Battery and connection come
-            from the browser; nothing here is stored.
-          </p>
+          <p className="mt-1 text-xs text-tertiary">{t('c6.platform.runtime.subtitle')}</p>
         </div>
         <Button
           variant="ghost"
@@ -205,7 +233,7 @@ export function PlatformRuntimeSurfacePanel() {
           onClick={() => void loadReport()}
           aria-label={t('c6.platform.runtime.refreshReport')}
         >
-          <RefreshCw className="size-4" aria-hidden /> Refresh
+          <RefreshCw className="size-4" aria-hidden /> {t('c6.platform.runtime.refresh')}
         </Button>
       </header>
 
@@ -220,17 +248,24 @@ export function PlatformRuntimeSurfacePanel() {
       {report ? (
         <p className="flex items-center gap-2 text-xs text-tertiary">
           <Badge tone={report.connection === 'online' ? 'success' : 'neutral'}>
-            {report.connection}
+            {t(CONNECTION_KEY[report.connection])}
           </Badge>
-          battery {report.input.batteryLevel ?? 'unknown'}% · thermal {report.input.thermal} ·
-          locale {report.input.locale}
+          {t('c6.platform.runtime.battery')}{' '}
+          {report.input.batteryLevel === null
+            ? t('c6.platform.runtime.unknown')
+            : formatAppNumber(report.input.batteryLevel)}
+          % ·{' '}
+          {t('c6.platform.runtime.thermal')} {worded(t, THERMAL_KEY, report.input.thermal)} ·{' '}
+          {t('c6.platform.runtime.locale')} {worded(t, LOCALE_KEY, report.input.locale)}
         </p>
       ) : null}
 
       {reportError ? (
-        <LoadFailure
+        // The battery reading already fails in the reader's language; the report failing in English
+        // beside it is the defect this panel was fixed for.
+        <LocalizedLoadFailure
           error={reportError.cause}
-          what="failure.what.this"
+          what={t('c6.platform.runtime.reportWhat')}
           onRetry={() => void loadReport()}
         />
       ) : null}

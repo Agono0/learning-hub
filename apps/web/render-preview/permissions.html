@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>permissions harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const q = new URLSearchParams(location.search)
+      if (q.get('lang') === 'ar') localStorage.setItem('language.locale', JSON.stringify('ar'))
+      else localStorage.removeItem('language.locale')
+      localStorage.removeItem('language.numerals')
+      window.fetch = async function () {
+        return {
+          ok: false,
+          status: 503,
+          headers: { get: () => 'application/json' },
+          json: async () => ({ error: 'unavailable' }),
+          text: async () => '{"error":"unavailable"}',
+        }
+      }
+    </script>
+    <script src="permissions-bundle.js"></script>
+  </body>
+</html>

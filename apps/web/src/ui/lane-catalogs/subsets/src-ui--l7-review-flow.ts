@@ -11,5 +11,18 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l7-review-flow": {
     "l7.leitner.boxes.aria": "Leitner boxes",
+    "l7.review.leitner.allCaughtUp": "All caught up",
+    "l7.review.leitner.boxChip": "Box {level}, {title}: {count, plural, one {# card} other {# cards}}, every {interval}",
+    "l7.review.leitner.boxLevel": "Box {level}",
+    "l7.review.leitner.boxShort": "B{level}",
+    "l7.review.leitner.cards": "{count, plural, one {# card} other {# cards}}",
+    "l7.review.leitner.caughtUp": "caught up",
+    "l7.review.leitner.due": "{count, plural, one {# due} other {# due}}",
+    "l7.review.leitner.dueNow": "{count, plural, one {# due now} other {# due now}}",
+    "l7.review.leitner.dueSuffix": "{count, plural, one {, # due} other {, # due}}",
+    "l7.review.leitner.mastered": "{pct}% mastered",
+    "l7.review.leitner.retention": "{pct}% retained",
+    "l7.review.leitner.title": "Leitner Progression Conveyor",
+    "l7.review.leitner.totals": "{cards, plural, one {# total card} other {# total cards}} · {due, plural, one {# due for review} other {# due for review}} across {tiers, plural, one {# retention tier} other {# retention tiers}}",
   },
 })

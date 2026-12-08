@@ -965,4 +965,186 @@ export const en: Record<string, string> = {
   's4.el.interrogation.extractionFailed': 'Extraction failed. Try again.',
   's4.el.interrogation.gradingFailed': 'Grading failed. Try again.',
   's4.el.interrogation.exportFailed': 'Export failed. Try again.',
+  's4.el.interrogation.title':
+    'Elaborative interrogation',
+  's4.el.interrogation.subtitle':
+    'Explain why each fact is true. Explaining beats re-reading.',
+  's4.el.interrogation.calibration':
+    'Calibration over {count, plural, one {# attempt} other {# attempts}}',
+  's4.el.interrogation.bias.mean':
+    'Mean bias',
+  's4.el.interrogation.bias.points':
+    'points',
+  's4.el.interrogation.bias.averageError':
+    'average error',
+  's4.el.interrogation.checks':
+    'Fact bank checks',
+  's4.el.interrogation.empty.none':
+    'Add some study text to begin',
+  's4.el.interrogation.empty.due':
+    'Nothing due. Come back later.',
+  's4.graph.title':
+    'Knowledge Graph',
+  's4.graph.subtitle':
+    'Notes, skills, and adaptive prerequisite DAGs as one navigable web.',
+  's4.graph.nav.constellation':
+    '3D Constellation',
+  's4.graph.nav.mindmap':
+    'Mind Map Studio',
+  's4.graph.view.label':
+    'Graph view',
+  's4.graph.view.web':
+    'Force Web',
+  's4.graph.view.prereq':
+    'Prerequisite DAG and remedial',
+  's4.graph.view.schema':
+    'Ausubel schema studio',
+  's4.graph.filters.hint':
+    'Click node to inspect',
+  's4.graph.kind.note':
+    'Note nodes',
+  's4.graph.kind.idea':
+    'Idea nodes',
+  's4.graph.kind.skill':
+    'Skill nodes',
+  's4.graph.kind.card':
+    'Card nodes',
+  's4.graph.empty.nodes.title':
+    'No nodes yet',
+  's4.graph.empty.nodes.body':
+    'Capture notes or curriculum skills first; they appear here automatically.',
+  's4.graph.prereq.heading':
+    'Adaptive prerequisite flow',
+  's4.graph.prereq.body':
+    'Concept dependencies make sure you master foundational material before advanced units. When prerequisite recall slips, remedial pauses protect deeper learning.',
+  's4.graph.prereq.placeholder.source':
+    'Prerequisite (e.g. Linear Algebra)',
+  's4.graph.prereq.placeholder.target':
+    'Target (e.g. Neural Networks)',
+  's4.graph.prereq.add':
+    'Add prerequisite',
+  's4.graph.prereq.error.title':
+    'Could not add dependency',
+  's4.graph.prereq.list':
+    'Registered concept prerequisite chains',
+  's4.graph.prereq.empty.title':
+    'No prerequisite chains yet',
+  's4.graph.prereq.empty.body':
+    'Add dependencies above to enable remedial pauses.',
+  's4.graph.prereq.remove.title':
+    'Remove dependency',
+  's4.graph.prereq.what':
+    'the prerequisite chains',
+  's4.graph.what.graph':
+    'the knowledge graph',
+  's4.graph.dialog.title':
+    'Remove this prerequisite chain?',
+  's4.graph.dialog.gates':
+    'will no longer gate',
+  's4.graph.dialog.pause':
+    'the remedial pause disappears with it.',
+  's4.graph.dialog.keep':
+    'Keep chain',
+  's4.graph.dialog.remove':
+    'Remove the chain',
+  's4.graph.remedial.heading':
+    'Remedial check',
+  's4.graph.remedial.below':
+    'Below',
+  's4.graph.remedial.body':
+    'mastery on a prerequisite blocks the target until you refresh the foundation.',
+  's4.graph.remedial.pick':
+    'Pick a concept…',
+  's4.graph.remedial.check':
+    'Run this check',
+  's4.graph.remedial.noChains':
+    'No prerequisite chains registered yet; add dependencies above to enable remedial checks.',
+  's4.graph.remedial.checking':
+    'Checking prerequisites…',
+  's4.graph.remedial.failed':
+    'The check could not answer, so nothing was changed. Try again.',
+  's4.graph.remedial.refresh':
+    'Refresh foundation',
+  's4.graph.remedial.openCourses':
+    'Open courses',
+  's4.graph.remedial.prereqs':
+    'Prerequisites:',
+  's4.graph.remedial.noData':
+    '(no data)',
+  's4.palace3d.title':
+    '3D Memory Palace',
+  's4.palace3d.subtitle':
+    'Walk the loci of your memory palaces in three dimensions. Each pedestal is one of your palace\'s places.',
+  's4.palace3d.viewMode.label':
+    'Palace view mode',
+  's4.palace3d.viewMode.studio':
+    'Studio Workbench',
+  's4.palace3d.viewMode.classic':
+    'Classic Walker',
+  's4.palace3d.loading.scene':
+    'Loading the 3D scene…',
+  's4.palace3d.placeholder.list':
+    'Showing the palace list from your last visit while it refreshes.',
+  's4.palace3d.what.palaces':
+    'your palaces',
+  's4.palace3d.what.scene':
+    'this palace scene',
+  's4.palace3d.defaultTitle':
+    'Memory Palace',
+  's4.palace3d.empty.palaces.title':
+    'No memory palaces yet',
+  's4.palace3d.empty.palaces.body':
+    'Create a palace and place a few loci in it, then walk it here in 3D.',
+  's4.palace3d.empty.palaces.action':
+    'Build a palace',
+  's4.palace3d.select.palace':
+    'Palace to walk',
+  's4.palace3d.select.room':
+    'Room style',
+  's4.palace3d.save':
+    'Save layout',
+  's4.palace3d.save.error.title':
+    'Layout not saved',
+  's4.palace3d.save.ok':
+    'Layout saved, including your current position as the start.',
+  's4.palace3d.save.preview':
+    'Preview, not saved yet.',
+  's4.palace3d.archetype.roman':
+    'Roman villa',
+  's4.palace3d.archetype.gallery':
+    'Modern gallery',
+  's4.palace3d.archetype.cyber':
+    'Cyber sanctum',
+  's4.palace3d.archetype.library':
+    'Renaissance library',
+  's4.palace3d.archetype.zen':
+    'Zen monastery',
+  's4.palace3d.meter.gain':
+    'gain',
+  's4.palace3d.meter.pan':
+    'pan',
+  's4.palace3d.controls.turnLeft':
+    'Turn left (Q)',
+  's4.palace3d.controls.forward':
+    'Step forward (W)',
+  's4.palace3d.controls.turnRight':
+    'Turn right (E)',
+  's4.palace3d.controls.left':
+    'Step left (A)',
+  's4.palace3d.controls.back':
+    'Step back (S)',
+  's4.palace3d.controls.right':
+    'Step right (D)',
+  's4.palace3d.loci.empty.title':
+    'This palace has no loci yet',
+  's4.palace3d.loci.empty.before':
+    'Add places to it on the',
+  's4.palace3d.loci.empty.link':
+    'palace page.',
+  's4.palace3d.loci.panel':
+    'Loci',
+  's4.palace3d.loci.card':
+    'Linked card',
+  's4.palace3d.loci.noCard':
+    'No card linked',
 }

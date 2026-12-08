@@ -124,6 +124,31 @@ export const ar: Record<string, string> = {
   'c6.platform.links.link.aria': 'الرابط المراد فحصه',
   'c6.platform.capabilities.typedTime.aria': 'الوقت المكتوب',
   'c6.platform.capabilities.markup.aria': 'الترميز المراد لصقه',
+  'c6.platform.runtime.title':
+    'ما سيفعله هذا الجهاز',
+  'c6.platform.runtime.subtitle':
+    'كل سطر هو جواب وحدة القاعدة نفسها لهذا الجهاز. البطارية والاتصال يأتيان من المتصفح؛ ولا يُحفظ شيء هنا.',
+  'c6.platform.runtime.refresh':
+    'حدّث التقرير',
+  'c6.platform.runtime.reportWhat':
+    'تقرير المنصة',
+  'c6.platform.runtime.battery':
+    'البطارية',
+  'c6.platform.runtime.thermal':
+    'الحرارة',
+  'c6.platform.runtime.locale':
+    'اللغة',
+  'c6.platform.runtime.unknown':
+    'غير مُبلَّغ عنه',
+  'c6.platform.runtime.connection.online': 'متصل',
+  'c6.platform.runtime.connection.offline': 'غير متصل',
+  'c6.platform.runtime.connection.serverDown': 'الخادم لا يستجيب',
+  'c6.platform.runtime.thermalState.nominal': 'طبيعية',
+  'c6.platform.runtime.thermalState.fair': 'مقبولة',
+  'c6.platform.runtime.thermalState.serious': 'خطيرة',
+  'c6.platform.runtime.thermalState.critical': 'حرجة',
+  'c6.platform.runtime.localeName.en': 'الإنجليزية',
+  'c6.platform.runtime.localeName.ar': 'العربية',
 }
 
 

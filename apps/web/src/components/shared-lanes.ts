@@ -57,6 +57,7 @@ export const SHARED_COMPONENT_LANES = [
   'l2-pages-collab',
   'l2-pages-graph',
   'l20-billing',
+  'l12-sleep-consolidation',
   'l3-designer-settings',
   'l4-sync-collab',
   'l47-debate-page',

@@ -27,7 +27,8 @@ import {
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Bidi, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
-import { LoadFailure } from '@/ui/LoadFailure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { formatAppNumber } from '@/lib/format'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -70,6 +71,15 @@ interface ConceptDependency {
   createdAt: string
 }
 
+/** Each node kind's name, as the key that says it. Appending an `s` to the kind id is an English
+ * pluralisation that ships "notes" and "skills" into an Arabic filter row. */
+const KIND_LABEL_KEY: Record<GraphNode['kind'], string> = {
+  note: 's4.graph.kind.note',
+  idea: 's4.graph.kind.idea',
+  skill: 's4.graph.kind.skill',
+  card: 's4.graph.kind.card',
+}
+
 const KIND_COLOR: Record<GraphNode['kind'], string> = {
   note: '#818cf8',
   idea: '#fbbf24',
@@ -99,6 +109,7 @@ interface RemedialResponse {
  */
 function RemedialCheckPanel({ targets }: { targets: string[] }) {
   const router = useRouter()
+  const { t } = useAppTranslator()
   const [concept, setConcept] = useState('')
   // A question, not a change: asking whether a concept is blocked reported a failed dependency
   // change when the read failed (#3132). A query with `enabled: false`, fired by refetch(), keeps
@@ -117,10 +128,10 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
     <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 space-y-3">
       <div className="flex items-center gap-2 text-sm font-semibold text-ac-text">
         <Sparkles className="h-4 w-4" />
-        Remedial check
+        {t('s4.graph.remedial.heading')}
       </div>
       <p className="text-xs text-faint">
-        Below 70% mastery on a prerequisite blocks the target until you refresh the foundation.
+        {t('s4.graph.remedial.below')} {formatAppNumber(70)}% {t('s4.graph.remedial.body')}
       </p>
       {targets.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -130,7 +141,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             onChange={(e) => setConcept(e.target.value)}
             aria-label={t('l6.graph.concept.aria')}
           >
-            <option value="">Pick a concept…</option>
+            <option value="">{t('s4.graph.remedial.pick')}</option>
             {targets.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -143,18 +154,20 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             disabled={!concept || check.isFetching}
             onClick={() => void check.refetch()}
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Check
+            <RefreshCw className="h-3.5 w-3.5" /> {t('s4.graph.remedial.check')}
           </button>
         </div>
       ) : (
         <p className="text-xs text-tertiary">
-          No prerequisite chains registered yet — add dependencies above to enable remedial checks.
+          {t('s4.graph.remedial.noChains')}
         </p>
       )}
-      {check.isFetching && <p className="text-xs text-tertiary">Checking prerequisites…</p>}
+      {check.isFetching && (
+        <p className="text-xs text-tertiary">{t('s4.graph.remedial.checking')}</p>
+      )}
       {check.error !== null && (
         <p role="alert" className="text-xs text-danger-text">
-          The check could not answer, so nothing was changed. Try again.
+          {t('s4.graph.remedial.failed')}
         </p>
       )}
       {r?.message && <p className="text-xs text-tertiary">{r.message}</p>}
@@ -175,17 +188,19 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             onClick={() => router.push(r.result!.blocked ? '/review' : '/courses')}
             className="btn-ghost shrink-0 text-xs"
           >
-            {r.result.blocked ? 'Refresh foundation' : 'Open courses'}
+            {r.result.blocked
+              ? t('s4.graph.remedial.refresh')
+              : t('s4.graph.remedial.openCourses')}
           </button>
         </div>
       )}
       {r?.prereqs && r.prereqs.length > 0 && (
         <p className="text-xs text-tertiary">
-          Prerequisites:{' '}
+          {t('s4.graph.remedial.prereqs')}{' '}
           {r.prereqs
             .map((p) =>
               p.masteryPct == null
-                ? `${p.name} (no data)`
+                ? `${p.name} ${t('s4.graph.remedial.noData')}`
                 : `${p.name} ${formatAppPercent(p.masteryPct)}`,
             )
             .join(' · ')}
@@ -296,8 +311,8 @@ export default function GraphPage() {
   return (
     <div ref={pageRef} className="space-y-4">
       <PageHeader
-        title="Knowledge Graph"
-        subtitle="Notes, skills, and adaptive prerequisite DAGs as one navigable web."
+        title={t('s4.graph.title')}
+        subtitle={t('s4.graph.subtitle')}
         actions={
           <div className="flex max-w-full flex-wrap items-center gap-2">
             <button
@@ -306,23 +321,23 @@ export default function GraphPage() {
               className="flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-ac-text transition-colors hover:bg-indigo-500/20 dark:text-indigo-300"
             >
               <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
-              <span>3D Constellation</span>
+              <span>{t('s4.graph.nav.constellation')}</span>
             </button>
             <button
               type="button"
               onClick={() => router.push('/mindmap')}
               className="flex items-center gap-1.5 rounded-lg border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) px-3 py-1.5 text-xs font-medium text-secondary transition-colors hover:text-strong"
             >
-              <span>Mind Map Studio</span>
+              <span>{t('s4.graph.nav.mindmap')}</span>
             </button>
             {/* View Switcher — kit ChipPicker (choose-one mode row) */}
             <ChipPicker<'web' | 'prereq' | 'schema_studio'>
-              label="Graph view"
+              label={t('s4.graph.view.label')}
               className="min-w-0 max-w-full"
               items={[
-                { value: 'web', label: 'Force Web', icon: <Network /> },
-                { value: 'prereq', label: 'Prerequisite DAG & Remedial', icon: <GitFork /> },
-                { value: 'schema_studio', label: 'Ausubel Schema Studio', icon: <Sparkles /> },
+                { value: 'web', label: t('s4.graph.view.web'), icon: <Network /> },
+                { value: 'prereq', label: t('s4.graph.view.prereq'), icon: <GitFork /> },
+                { value: 'schema_studio', label: t('s4.graph.view.schema'), icon: <Sparkles /> },
               ]}
               value={viewMode}
               onChange={setViewMode}
@@ -350,19 +365,19 @@ export default function GraphPage() {
                   onClick={() => setFilters((f) => ({ ...f, [k]: !f[k] }))}
                 >
                   <span className="h-2 w-2 rounded-full" style={{ background: KIND_COLOR[k] }} />
-                  {k}s
+                  {t(KIND_LABEL_KEY[k])}
                 </button>
               ))}
             </div>
-            <span className="text-xs text-tertiary">Click node to inspect</span>
+            <span className="text-xs text-tertiary">{t('s4.graph.filters.hint')}</span>
           </div>
 
           <div className="panel h-[65vh] overflow-hidden">
             {graphFailed ? (
               <div className="grid h-full place-items-center p-6">
-                <LoadFailure
+                <LocalizedLoadFailure
                   error={graphError}
-                  what="failure.what.graph"
+                  what={t('s4.graph.what.graph')}
                   onRetry={() => void refetchGraph()}
                 />
               </div>
@@ -372,8 +387,8 @@ export default function GraphPage() {
               </div>
             ) : graph.nodes.length === 0 ? (
               <div className="grid h-full place-items-center p-6">
-                <EmptyState title="No nodes yet">
-                  Capture notes or curriculum skills first — they appear here automatically.
+                <EmptyState title={t('s4.graph.empty.nodes.title')}>
+                  {t('s4.graph.empty.nodes.body')}
                 </EmptyState>
               </div>
             ) : (
@@ -400,10 +415,9 @@ export default function GraphPage() {
           <div className="panel space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold">Adaptive Prerequisite Flow</h2>
+                <h2 className="text-base font-semibold">{t('s4.graph.prereq.heading')}</h2>
                 <p className="text-xs text-faint">
-                  Concept dependencies ensure you master foundational material before advanced
-                  units. When prerequisite recall slips, remedial pauses protect deeper learning.
+                  {t('s4.graph.prereq.body')}
                 </p>
               </div>
             </div>
@@ -424,7 +438,7 @@ export default function GraphPage() {
               <div className="flex flex-1 items-center gap-2 min-w-[280px]">
                 <input
                   type="text"
-                  placeholder="Prerequisite (e.g. Linear Algebra)"
+                  placeholder={t('s4.graph.prereq.placeholder.source')}
                   value={sourceConcept}
                   onChange={(e) => setSourceConcept(e.target.value)}
                   className="input text-xs"
@@ -432,7 +446,7 @@ export default function GraphPage() {
                 <ArrowRight className="h-4 w-4 text-tertiary shrink-0 rtl:-scale-x-100" />
                 <input
                   type="text"
-                  placeholder="Target (e.g. Neural Networks)"
+                  placeholder={t('s4.graph.prereq.placeholder.target')}
                   value={targetConcept}
                   onChange={(e) => setTargetConcept(e.target.value)}
                   className="input text-xs"
@@ -446,12 +460,12 @@ export default function GraphPage() {
                 }
                 className="btn text-xs py-2 px-3 [@media(pointer:coarse)]:min-h-11"
               >
-                <Plus className="h-3.5 w-3.5" /> Add Prerequisite
+                <Plus className="h-3.5 w-3.5" /> {t('s4.graph.prereq.add')}
               </button>
             </form>
 
             {edgeError && (
-              <Callout tone="danger" title="Could not add dependency">
+              <Callout tone="danger" title={t('s4.graph.prereq.error.title')}>
                 <Bidi>{edgeError}</Bidi>
               </Callout>
             )}
@@ -459,13 +473,13 @@ export default function GraphPage() {
             {/* Dependencies Table */}
             <div className="space-y-2 pt-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-faint">
-                Registered Concept Prerequisite Chains ({deps.length})
+                {t('s4.graph.prereq.list')} ({formatAppNumber(deps.length)})
               </h3>
 
               {prereqQuery.isError ? (
-                <LoadFailure
+                <LocalizedLoadFailure
                   error={prereqQuery.error}
-                  what="failure.what.prerequisiteChains"
+                  what={t('s4.graph.prereq.what')}
                   onRetry={() => void prereqQuery.refetch()}
                 />
               ) : prereqQuery.isPending ? (
@@ -474,8 +488,8 @@ export default function GraphPage() {
                   <Skeleton className="h-12 w-full" />
                 </div>
               ) : deps.length === 0 ? (
-                <EmptyState title="No prerequisite chains yet">
-                  Add dependencies above to enable remedial pauses.
+                <EmptyState title={t('s4.graph.prereq.empty.title')}>
+                  {t('s4.graph.prereq.empty.body')}
                 </EmptyState>
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -494,7 +508,7 @@ export default function GraphPage() {
                       <button
                         onClick={() => setEdgeToRemove(d)}
                         className="btn-ghost text-xs text-tertiary hover:text-danger-text [@media(pointer:coarse)]:min-h-11"
-                        title="Remove dependency"
+                        title={t('s4.graph.prereq.remove.title')}
                       >
                         Remove
                       </button>
@@ -519,14 +533,14 @@ export default function GraphPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove this prerequisite chain?</AlertDialogTitle>
+            <AlertDialogTitle>{t('s4.graph.dialog.title')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {edgeToRemove?.sourceConcept} will no longer gate {edgeToRemove?.targetConcept} — the
-              remedial pause disappears with it.
+              {edgeToRemove?.sourceConcept} {t('s4.graph.dialog.gates')}{' '}
+              {edgeToRemove?.targetConcept} — {t('s4.graph.dialog.pause')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep chain</AlertDialogCancel>
+            <AlertDialogCancel>{t('s4.graph.dialog.keep')}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               // A slow delete could be fired twice from this dialog; the mutation owns the state,
@@ -536,7 +550,7 @@ export default function GraphPage() {
                 if (edgeToRemove) deleteEdgeMutation.mutate(edgeToRemove.id)
               }}
             >
-              Remove
+              {t('s4.graph.dialog.remove')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

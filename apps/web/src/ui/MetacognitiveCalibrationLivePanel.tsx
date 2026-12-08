@@ -43,13 +43,14 @@ export interface MetacognitiveCalibrationLivePanelProps {
   onRefresh?: () => void
 }
 
-const STATUS_LABELS: Record<MetacognitiveCalibrationProfile['status'], string> = {
-  no_evidence: 'No evidence yet',
-  expertly_calibrated: 'Expertly calibrated',
-  mild_overconfidence: 'Mild overconfidence',
-  severe_fluency_illusion: 'Severe fluency illusion',
-  underconfident_impostor: 'Underconfident (impostor bias)',
-  uncalibrated_guessing: 'Uncalibrated guessing',
+/** The status word the reader sees; the status itself is a code the profile carries. */
+const STATUS_KEYS: Record<MetacognitiveCalibrationProfile['status'], string> = {
+  no_evidence: 'metacog.live.status.noEvidence',
+  expertly_calibrated: 'metacog.live.status.expertlyCalibrated',
+  mild_overconfidence: 'metacog.live.status.mildOverconfidence',
+  severe_fluency_illusion: 'metacog.live.status.severeFluencyIllusion',
+  underconfident_impostor: 'metacog.live.status.underconfident',
+  uncalibrated_guessing: 'metacog.live.status.uncalibrated',
 }
 
 const STATUS_TONES: Record<
@@ -81,10 +82,10 @@ export function MetacognitiveCalibrationLivePanel({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Brain className="h-4 w-4 text-ac-text" />
-          <h3 className="text-xs font-bold text-strong">From your review log</h3>
+          <h3 className="text-xs font-bold text-strong">{t('metacog.live.title')}</h3>
           {state.kind === 'ready' && (
             <Badge tone={STATUS_TONES[state.profile.status]}>
-              {STATUS_LABELS[state.profile.status]}
+              {t(STATUS_KEYS[state.profile.status])}
             </Badge>
           )}
         </div>
@@ -93,16 +94,16 @@ export function MetacognitiveCalibrationLivePanel({
             variant="ghost"
             onClick={onRefresh}
             disabled={state.kind === 'loading'}
-            aria-label="Reload the calibration profile"
+            aria-label={t('metacog.live.reloadLabel')}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Reload</span>
+            <span>{t('metacog.live.reload')}</span>
           </Button>
         )}
       </div>
 
       {state.kind === 'loading' && (
-        <p className="text-xs text-tertiary">Reading your review log…</p>
+        <p className="text-xs text-tertiary">{t('metacog.live.loading')}</p>
       )}
 
       {state.kind === 'error' && (
@@ -114,12 +115,12 @@ export function MetacognitiveCalibrationLivePanel({
 
       {state.kind === 'ready' && !hasCalibrationEvidence(state.sampleSize) && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-strong">
-            Not enough data yet: no calibration score is shown.
-          </p>
+          <p className="text-xs font-semibold text-strong">{t('metacog.live.notEnough')}</p>
           <p className="text-xs text-tertiary">
-            {state.sampleSize} of {MIN_CALIBRATION_TRIALS} reviews with a confidence rating. Rate
-            your confidence on a few more reviews and the profile appears here.
+            {t('metacog.live.sampleFloor', {
+              sampleSize: state.sampleSize,
+              floor: MIN_CALIBRATION_TRIALS,
+            })}
           </p>
           <ProgressBar value={state.sampleSize / MIN_CALIBRATION_TRIALS} />
         </div>
@@ -130,7 +131,7 @@ export function MetacognitiveCalibrationLivePanel({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
               <div className="text-10 font-semibold uppercase tracking-wide text-tertiary">
-                Calibration index
+                {t('metacog.live.metric.index')}
               </div>
               <div className="text-lg font-bold text-strong">
                 {state.profile.metacognitiveCalibrationIndex}
@@ -139,7 +140,7 @@ export function MetacognitiveCalibrationLivePanel({
             </div>
             <div>
               <div className="text-10 font-semibold uppercase tracking-wide text-tertiary">
-                Brier
+                {t('metacog.live.metric.brier')}
               </div>
               <div className="text-lg font-bold text-strong">
                 {state.profile.brierScore.toFixed(3)}
@@ -147,7 +148,7 @@ export function MetacognitiveCalibrationLivePanel({
             </div>
             <div>
               <div className="text-10 font-semibold uppercase tracking-wide text-tertiary">
-                Gamma
+                {t('metacog.live.metric.gamma')}
               </div>
               <div className="text-lg font-bold text-strong">
                 {state.profile.goodmanKruskalGamma.toFixed(2)}
@@ -155,7 +156,7 @@ export function MetacognitiveCalibrationLivePanel({
             </div>
             <div>
               <div className="text-10 font-semibold uppercase tracking-wide text-tertiary">
-                Bias
+                {t('metacog.live.metric.bias')}
               </div>
               <div className="text-lg font-bold text-strong">
                 {pct(state.profile.absoluteOverconfidenceBias)}
@@ -165,14 +166,16 @@ export function MetacognitiveCalibrationLivePanel({
 
           <div className="flex flex-wrap items-center gap-2 text-11 text-tertiary">
             <span>
-              {state.sampleSize} reviews · accuracy {pct(state.profile.overallAccuracy)} ·
-              confidence {pct(state.profile.meanConfidence)}
+              {t('metacog.live.sampleLine', {
+                count: state.sampleSize,
+                accuracy: pct(state.profile.overallAccuracy),
+                confidence: pct(state.profile.meanConfidence),
+              })}
             </span>
             {state.drillCount > 0 && (
               <span className="inline-flex items-center gap-1 text-status-warning-text">
                 <Target className="h-3.5 w-3.5" />
-                {state.drillCount} confident {state.drillCount === 1 ? 'miss' : 'misses'} waiting
-                for a correction drill
+                {t('metacog.live.drillsWaiting', { count: state.drillCount })}
               </span>
             )}
           </div>

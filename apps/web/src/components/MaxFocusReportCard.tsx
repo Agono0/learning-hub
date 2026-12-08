@@ -113,14 +113,14 @@ export function MaxFocusReportCard() {
         )}
         <div className="min-w-0">
           <p className="text-sm font-semibold text-strong">
-            {byBattery ? 'Session ended early — low battery' : 'Session complete'}
+            {byBattery ? t('focus.report.titleBattery') : t('focus.report.titleTimer')}
           </p>
           <p className="mt-1 text-sm text-secondary">
             {byBattery
-              ? 'The battery was running low, so Max Focus let go to protect your device. Your progress is saved — you can start again any time.'
+              ? t('focus.report.bodyBattery')
               : minutes !== null
-                ? `You stayed for the full ${minutes} minute${minutes === 1 ? '' : 's'}. Deep work banked — pick your next move when ready.`
-                : 'You stayed for the whole session. Deep work banked — pick your next move when ready.'}
+                ? t('focus.report.bodyMinutes', { minutes })
+                : t('focus.report.bodyWhole')}
           </p>
         </div>
       </div>
@@ -135,7 +135,7 @@ export function MaxFocusReportCard() {
       {/* Keep the dismiss action reachable as a button too (law: ≥44px touch). */}
       <div className="mt-3">
         <Button variant="ghost" onClick={() => setReport(null)}>
-          Done
+          {t('focus.report.done')}
         </Button>
       </div>
     </section>

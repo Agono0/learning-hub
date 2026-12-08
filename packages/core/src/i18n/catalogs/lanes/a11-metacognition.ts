@@ -90,5 +90,26 @@ export const en: Record<string, string> = {
   'mtc.calib.drill.missed': 'Missed',
   'mtc.calib.drill.recalled': 'Recalled',
   'a11.calibration.live.aria': 'Calibration from your review log',
+  'metacog.live.title': 'From your review log',
+  'metacog.live.reloadLabel': 'Reload the calibration profile',
+  'metacog.live.reload': 'Reload',
+  'metacog.live.loading': 'Reading your review log…',
+  'metacog.live.notEnough': 'Not enough data yet: no calibration score is shown.',
+  'metacog.live.sampleFloor':
+    '{sampleSize} of {floor, plural, one {# review} other {# reviews}} with a confidence rating. Rate your confidence on a few more reviews and the profile appears here.',
+  'metacog.live.metric.index': 'Calibration index',
+  'metacog.live.metric.brier': 'Brier',
+  'metacog.live.metric.gamma': 'Gamma',
+  'metacog.live.metric.bias': 'Bias',
+  'metacog.live.sampleLine':
+    '{count, plural, one {# review} other {# reviews}} · accuracy {accuracy} · confidence {confidence}',
+  'metacog.live.drillsWaiting':
+    '{count, plural, one {# confident miss waiting for a correction drill} other {# confident misses waiting for a correction drill}}',
+  'metacog.live.status.noEvidence': 'Not enough evidence yet',
+  'metacog.live.status.expertlyCalibrated': 'Expertly calibrated',
+  'metacog.live.status.mildOverconfidence': 'Mild overconfidence',
+  'metacog.live.status.severeFluencyIllusion': 'Severe fluency illusion',
+  'metacog.live.status.underconfident': 'Underconfident (impostor bias)',
+  'metacog.live.status.uncalibrated': 'Uncalibrated guessing',
 }
 

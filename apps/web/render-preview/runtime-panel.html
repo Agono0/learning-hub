@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>platform runtime panel harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const q = new URLSearchParams(location.search)
+      if (q.get('lang') === 'ar') localStorage.setItem('language.locale', JSON.stringify('ar'))
+      else localStorage.removeItem('language.locale')
+      if (q.get('theme') === 'dark') localStorage.setItem('theme.mode', JSON.stringify('dark'))
+      else localStorage.removeItem('theme.mode')
+      const envelope = {
+        ok: true,
+        connection: 'online',
+        sections: [],
+        input: {
+          locale: q.get('lang') === 'ar' ? 'ar' : 'en',
+          batteryLevel: 62,
+          batteryCharging: false,
+          thermal: 'nominal',
+          platformOnline: true,
+          probeReachable: true,
+          apiReachable: true,
+        },
+      }
+      window.fetch = async () => ({
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/json' },
+        json: async () => envelope,
+        text: async () => JSON.stringify(envelope),
+      })
+    </script>
+    <script src="runtime-panel-bundle.js"></script>
+  </body>
+</html>

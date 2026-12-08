@@ -533,4 +533,108 @@ export const en: Record<string, string> = {
   'platform.browser.fact.tooling.value': 'Store uploads come from {source}, and the CLI {cli}.',
   'platform.browser.summary.heading': 'What the browser install and the extension do',
   'platform.browser.summary.line': '{label}: {value} ({rule})',
+  'platform.links.title': 'Links and shares',
+  'platform.links.subtitle':
+    'Every deep link the app answers to, and what the intake layer decides about a link or a share before it is captured. A link that fails here is a link the app refuses.',
+  'platform.links.col.action': 'Action',
+  'platform.links.col.opens': 'Opens',
+  'platform.links.col.example': 'Example',
+  'platform.links.asksFirst': 'asks first',
+  'platform.links.open': 'Open',
+  'platform.links.checkLink.title': 'Check a link',
+  'platform.links.checkLink.action': 'Check',
+  'platform.links.inspect.opens': 'Opens {route}',
+  'platform.links.inspect.afterConfirm': ', after a confirmation',
+  'platform.links.inspect.needsAccount': ', and needs an account',
+  'platform.links.inspect.size': '{bytes} of {limitBytes} bytes.',
+  'platform.links.inspect.refused': 'The app refuses this link.',
+  'platform.links.share.title': 'Check an incoming share',
+  'platform.links.share.kind': 'Kind',
+  'platform.links.share.kind.text': 'text',
+  'platform.links.share.kind.url': 'url',
+  'platform.links.share.kind.image': 'image',
+  'platform.links.share.kind.file': 'file',
+  'platform.links.share.type': 'Type',
+  'platform.links.share.bytes': 'Bytes',
+  'platform.links.share.action': 'Check',
+  'platform.links.share.sample': 'Sample payload (what the capture flow would keep)',
+  'platform.links.share.badSample':
+    'The sample is not valid JSON, so only the size and type are checked.',
+  'platform.links.share.accepted': 'Accepted as {kind}.',
+  'platform.links.share.refused': 'Refused: {reason}.',
+  'platform.links.share.refusedLimit': 'Refused: {reason} (limit {limit} bytes).',
+  'platform.links.share.kept': 'Kept: {list}',
+  'platform.links.share.dropped': 'Dropped before sending: {list}',
+  'platform.links.share.limits': 'Limits: {list}',
+  'platform.links.share.nothing': 'none',
+  'platform.links.share.listSeparator': ', ',
+  'platform.outbox.title': 'Outbox on this device',
+  'platform.outbox.counts':
+    '{pending, plural, one {# write waiting} other {# writes waiting}}, {failed, plural, one {# refused} other {# refused}}',
+  'platform.outbox.countsStale':
+    '{pending, plural, one {# write waiting} other {# writes waiting}}, {failed, plural, one {# refused} other {# refused}}, {stale, plural, one {# older than a month} other {# older than a month}}',
+  'platform.outbox.reading': 'Reading the queue…',
+  'platform.outbox.send': 'Send now',
+  'platform.outbox.sending': 'Sending…',
+  'platform.outbox.sendLabel': 'Send the queued writes now',
+  'platform.outbox.empty':
+    'Nothing is waiting. A write made while the connection is down appears here, with the reason it failed if the server refuses it.',
+  'platform.outbox.refused': 'refused: {reason}',
+  'platform.outbox.stale': 'older than a month',
+  'platform.outbox.state.pending': 'pending',
+  'platform.outbox.state.failed': 'failed',
+  'platform.caps.title':
+    'What this device does',
+  'platform.caps.preamble':
+    'Every line below is the answer of the rule the app runs on this device:',
+  'platform.caps.runningOn':
+    'running on',
+  'platform.caps.notifications':
+    'notifications',
+  'platform.caps.cardsDue':
+    'cards due',
+  'platform.caps.reread':
+    'Re-read',
+  'platform.caps.ask':
+    'Ask the rule',
+  'platform.caps.readOnly':
+    'read only',
+  'platform.caps.benchNote':
+    'The bench asks the rules; it saves nothing and sends nothing anywhere else.',
+  'platform.caps.bench.lock':
+    'Try the lock rules',
+  'platform.caps.field.idleMinutes':
+    'Idle minutes',
+  'platform.caps.field.idleFor':
+    'Idle for (min)',
+  'platform.caps.field.failedUnlocks':
+    'Failed unlocks',
+  'platform.caps.bench.secret':
+    'Check text for a secret',
+  'platform.caps.bench.navigation':
+    'Where a link opens',
+  'platform.caps.bench.time':
+    'Read a typed time',
+  'platform.caps.bench.date':
+    'Read an ambiguous date',
+  'platform.caps.field.first':
+    'First',
+  'platform.caps.field.second':
+    'Second',
+  'platform.caps.bench.print':
+    'Plan a PDF',
+  'platform.caps.field.pages':
+    'Page count',
+  'platform.caps.bench.notification':
+    'Would a notification post now?',
+  'platform.caps.field.postedThisHour':
+    'Posted this hour',
+  'platform.caps.bench.badge':
+    'Badge for a due count',
+  'platform.caps.field.dueCards':
+    'Due cards',
+  'platform.caps.bench.paste':
+    'Paste markup into a plain-text field',
+  'platform.caps.aria.markup':
+    'Markup to paste',
 }

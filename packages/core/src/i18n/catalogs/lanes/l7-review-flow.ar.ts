@@ -377,6 +377,25 @@ export const ar: Record<string, string> = {
   'l7.pretest.guess.aria': 'تخمينك قبل ما تختبر',
   'l7.leitner.boxes.aria': 'صناديق Leitner',
   'l7.pretest.retest.aria': 'إجابتك لما تعيد الاختبار',
+  'l7.review.leitner.title': 'مسار لايتنر المتدرج',
+  'l7.review.leitner.mastered': '{pct}% متقن',
+  'l7.review.leitner.totals':
+    '{cards, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} إجمالًا · {due, plural, zero {لا شيء مستحق للمراجعة} one {واحد مستحق للمراجعة} two {اثنان مستحقان للمراجعة} few {# مستحقة للمراجعة} many {# مستحقًا للمراجعة} other {# مستحق للمراجعة}} على {tiers, plural, zero {صفر مستوى حفظ} one {مستوى حفظ واحد} two {مستويين للحفظ} few {# مستويات حفظ} many {# مستوى حفظ} other {# مستوى حفظ}}',
+  'l7.review.leitner.dueNow':
+    '{count, plural, zero {لا شيء مستحق الآن} one {واحد مستحق الآن} two {اثنان مستحقان الآن} few {# مستحقة الآن} many {# مستحقًا الآن} other {# مستحق الآن}}',
+  'l7.review.leitner.allCaughtUp': 'لا شيء مستحق',
+  'l7.review.leitner.boxChip':
+    'صندوق {level}، {title}: {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}، كل {interval}',
+  'l7.review.leitner.dueSuffix':
+    '، {count, plural, zero {لا شيء مستحق} one {واحد مستحق} two {اثنان مستحقان} few {# مستحقة} many {# مستحقًا} other {# مستحق}}',
+  'l7.review.leitner.boxShort': 'ص{level}',
+  'l7.review.leitner.boxLevel': 'صندوق {level}',
+  'l7.review.leitner.cards':
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+  'l7.review.leitner.due':
+    '{count, plural, zero {لا شيء مستحق} one {واحد مستحق} two {اثنان مستحقان} few {# مستحقة} many {# مستحقًا} other {# مستحق}}',
+  'l7.review.leitner.caughtUp': 'لا مستحق',
+  'l7.review.leitner.retention': '{pct}% محتفظ به',
   'l7.pretest.done.summary':
     '{count, plural, zero {لم تشغّل أي بطاقة البروتوكول بنسبة {percent} من الالتزام الكامل.} one {شغّلت بطاقة واحدة البروتوكول بنسبة {percent} من الالتزام الكامل.} two {شغّلت بطاقتان البروتوكول بنسبة {percent} من الالتزام الكامل.} few {شغّلت # بطاقات البروتوكول بنسبة {percent} من الالتزام الكامل.} many {شغّلت # بطاقة البروتوكول بنسبة {percent} من الالتزام الكامل.} other {شغّلت # بطاقة البروتوكول بنسبة {percent} من الالتزام الكامل.}}',
 }

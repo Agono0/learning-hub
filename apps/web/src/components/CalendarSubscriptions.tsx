@@ -21,7 +21,7 @@ import { Badge, Button, EmptyState, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { SectionHeader } from '@/components/ui/section-header'
 import { apiSend } from '@/lib/transport'
-import { describeImportReport, type FeedImportReport } from '@learning-hub/core/time-prefs/feeds'
+import { type FeedImportReport, type UnsupportedFeedFeature } from '@learning-hub/core/time-prefs/feeds'
 import {
   addSubscription,
   loadFeedCache,
@@ -55,6 +55,22 @@ const DOT_CLASSES: Record<CalendarSubscription['color'], string> = {
 /** How many upcoming events the preview shows (calm, not a wall). */
 const PREVIEW_LIMIT = 5
 
+/** The feed kinds the form offers, and the key that names each one in the reader's language. */
+const KIND_KEYS: Record<CalendarSubscription['kind'], string> = {
+  ical: 'pln.page.subs.kind.ical',
+  caldav: 'pln.page.subs.kind.caldav',
+}
+
+/** How each unsupported ICS feature is named in the import sentence. */
+const FEATURE_KEYS: Record<UnsupportedFeedFeature, string> = {
+  attendee: 'pln.page.subs.feature.attendees',
+  attachment: 'pln.page.subs.feature.attachments',
+  alarm: 'pln.page.subs.feature.alarms',
+  recurrence: 'pln.page.subs.feature.repeats',
+  'free-busy': 'pln.page.subs.feature.freeBusy',
+  journal: 'pln.page.subs.feature.journal',
+}
+
 /**
  * The planner's calendar-import section. Self-contained: renders its own
  * `<section id="calendar-subscriptions">` so the planner page only mounts it.
@@ -68,7 +84,7 @@ export function CalendarSubscriptions(): React.ReactElement {
   const [kind, setKind] = useState<'ical' | 'caldav'>('ical')
   const [importing, setImporting] = useState<string | null>(null)
   const [lastResult, setLastResult] = useState<ImportResult | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ key: string; values?: Record<string, string> } | null>(null)
 
   // Hydration-safe loads (device.ts pattern): storage reads happen after
   // mount — subscriptions AND the feed cache — so server markup matches the
@@ -81,7 +97,7 @@ export function CalendarSubscriptions(): React.ReactElement {
   const add = () => {
     setError(null)
     if (name.trim().length === 0 || url.trim().length === 0) {
-      setError(t('m1.calendar.nameAndUrlRequired'))
+      setError({ key: 'm1.calendar.nameAndUrlRequired' })
       return
     }
     setSubs(addSubscription({ name, url, kind }))
@@ -108,7 +124,7 @@ export function CalendarSubscriptions(): React.ReactElement {
       setCache(loadFeedCache())
       setLastResult(result)
     } catch {
-      setError(`Could not reach the feed for “${sub.name}”. Check the URL and try again.`)
+      setError({ key: 'pln.page.subs.unreachable', values: { name: sub.name } })
     } finally {
       setImporting(null)
     }
@@ -123,20 +139,35 @@ export function CalendarSubscriptions(): React.ReactElement {
       : (cache.find((c) => subs.some((s) => s.id === c.subscriptionId))?.events ?? [])
   ).slice(0, PREVIEW_LIMIT)
 
+  /** The import sentence, assembled from keys so it reads in the reader's language. */
+  const describeReport = (report: FeedImportReport): string => {
+    const parts = [
+      t('pln.page.subs.report.imported', { events: report.events, todos: report.todos }),
+    ]
+    if (report.cancelled > 0) {
+      parts.push(t('pln.page.subs.report.cancelled', { count: report.cancelled }))
+    }
+    if (report.unsupported.length > 0) {
+      const list = report.unsupported
+        .map((entry) => `${t(FEATURE_KEYS[entry.feature])} (${entry.count})`)
+        .join(t('pln.page.subs.report.listSeparator'))
+      parts.push(t('pln.page.subs.report.unsupported', { list }))
+    }
+    if (report.truncated) parts.push(t('pln.page.subs.report.truncated'))
+    return parts.join(' ')
+  }
+
   return (
     <section id="calendar-subscriptions" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
-      <SectionHeader icon={CalendarClock} title="Calendar subscriptions" />
-      <p className="text-xs text-tertiary">
-        Show events from an iCal feed (Google / Outlook secret address) in your planner. Stored on
-        this device only.
-      </p>
+      <SectionHeader icon={CalendarClock} title={t('pln.page.subs.title')} />
+      <p className="text-xs text-tertiary">{t('pln.page.subs.hint')}</p>
 
       {subs.length === 0 ? (
         <EmptyState
           icon={<CalendarClock className="h-8 w-8" aria-hidden />}
-          title="No calendars yet"
+          title={t('pln.page.subs.emptyTitle')}
         >
-          Subscribe to your first feed below — its events appear here and in the planner.
+          {t('pln.page.subs.emptyBody')}
         </EmptyState>
       ) : (
         <div className="space-y-2">
@@ -154,10 +185,10 @@ export function CalendarSubscriptions(): React.ReactElement {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-strong">{sub.name}</p>
                   <p className="truncate text-xs text-tertiary">
-                    {sub.kind} ·{' '}
+                    {t(KIND_KEYS[sub.kind])} ·{' '}
                     {snapshot
-                      ? `${snapshot.events.length} events cached`
-                      : 'not imported yet — refresh'}
+                      ? t('pln.page.subs.cached', { count: snapshot.events.length })
+                      : t('pln.page.subs.notImported')}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -166,19 +197,19 @@ export function CalendarSubscriptions(): React.ReactElement {
                     onClick={() => void refresh(sub)}
                     loading={importing === sub.id}
                   >
-                    <RefreshCw className="h-4 w-4" aria-hidden /> Refresh
+                    <RefreshCw className="h-4 w-4" aria-hidden /> {t('pln.page.subs.refresh')}
                   </Button>
                   <Button
                     variant="ghost"
                     onClick={() => setSubs(removeSubscription(sub.id))}
-                    aria-label={`Remove ${sub.name}`}
+                    aria-label={t('pln.page.subs.remove', { name: sub.name })}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden />
                   </Button>
                   <Toggle
                     checked={sub.visible}
                     onChange={(next) => setSubs(updateSubscription(sub.id, { visible: next }))}
-                    label="Show"
+                    label={t('pln.page.subs.show')}
                     className="shrink-0"
                   />
                 </div>
@@ -190,13 +221,13 @@ export function CalendarSubscriptions(): React.ReactElement {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
         <TextField
-          label="Name"
-          placeholder="Course schedule"
+          label={t('pln.page.subs.nameLabel')}
+          placeholder={t('pln.page.subs.namePlaceholder')}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <TextField
-          label="Feed URL (https)"
+          label={t('pln.page.subs.urlLabel')}
           placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
@@ -209,27 +240,27 @@ export function CalendarSubscriptions(): React.ReactElement {
             onChange={(e) => setKind(e.target.value as 'ical' | 'caldav')}
             className="panel-inset h-11 px-2 text-sm"
           >
-            <option value="ical">iCal feed</option>
-            <option value="caldav">CalDAV</option>
+            <option value="ical">{t(KIND_KEYS.ical)}</option>
+            <option value="caldav">{t(KIND_KEYS.caldav)}</option>
           </select>
           <Button onClick={add}>
-            <Plus className="h-4 w-4" aria-hidden /> Subscribe
+            <Plus className="h-4 w-4" aria-hidden /> {t('pln.page.subs.subscribe')}
           </Button>
         </div>
       </div>
 
       {error ? (
         <p dir="auto" role="alert" className="text-sm text-secondary">
-          {error}
+          {t(error.key, error.values)}
         </p>
       ) : null}
 
       {preview.length > 0 ? (
         <div className="space-y-1 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
-          <p className="text-xs font-semibold text-secondary">Next events</p>
+          <p className="text-xs font-semibold text-secondary">{t('pln.page.subs.nextEvents')}</p>
           {lastResult?.report ? (
             <p className="text-xs text-tertiary" role="status">
-              {describeImportReport(lastResult.report)}
+              {describeReport(lastResult.report)}
             </p>
           ) : null}
 
@@ -241,7 +272,7 @@ export function CalendarSubscriptions(): React.ReactElement {
           ))}
           {lastResult && lastResult.counts.todos > 0 ? (
             <p className="pt-1 text-xs text-tertiary">
-              {lastResult.counts.todos} tasks (VTODO) also imported.
+              {t('pln.page.subs.todosImported', { count: lastResult.counts.todos })}
             </p>
           ) : null}
         </div>

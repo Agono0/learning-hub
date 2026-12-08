@@ -647,7 +647,6 @@
   "packages/core/src/i18n/catalogs/lanes/a8-vault-keys.ts:vaultkeys.recovery.closeAnyway|apps/web/tests/vault-keys-ui.test.ts": "vaultkeys.recovery.closeAnyway",
   "packages/core/src/i18n/catalogs/lanes/a8-vault-keys.ar.ts:vaultkeys.recovery.keyLabel|apps/web/tests/vault-keys-ui.test.ts": "vaultkeys.recovery.keyLabel",
   "packages/core/src/i18n/catalogs/lanes/a8-vault-keys.ts:vaultkeys.recovery.warning.title|apps/web/tests/vault-keys-ui.test.ts": "vaultkeys.recovery.warning.title",
-  "packages/core/src/i18n/catalogs/lanes/l2-pages-graph.ts:insights.health.none|apps/web/tests/vault-search.test.ts": "insights.health.none",
   "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts:l6.ink.select|apps/web/tests/vector-ink-pad.test.ts": "l6.ink.select",
   "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts:l6.ink.emptyPage|apps/web/tests/vector-ink-pad.test.ts": "l6.ink.emptyPage",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:diagnostics.verify.notVerified|apps/web/tests/verify-changed-view.test.tsx": "diagnostics.verify.notVerified",
