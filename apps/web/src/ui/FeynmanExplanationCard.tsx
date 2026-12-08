@@ -24,7 +24,7 @@ import { MetricText } from '@/ui/MetricText'
 export interface FeynmanExplanationCardProps {
   report: FeynmanDiagnosticReport
   onSelectProbe?: (probe: SocraticProbe) => void
-  onSaveGapCard?: (card: { front: string; back: string; tags: string[] }) => void
+  onSaveGapCard?: (card: { front: string; back: string; tags: string[] }) => void | Promise<void>
   className?: string
 }
 
@@ -241,8 +241,14 @@ export function FeynmanExplanationCard({
                 <button
                   type="button"
                   onClick={() => {
-                    onSaveGapCard?.({ front: card.front, back: card.back, tags: card.tags })
-                    setSavedCardIndex(i)
+                    // "Added!" is a claim about the person's deck, so it is only said once the save has
+                    // actually landed. A rejected save leaves the row as it was and the page says why.
+                    void Promise.resolve(
+                      onSaveGapCard?.({ front: card.front, back: card.back, tags: card.tags }),
+                    ).then(
+                      () => setSavedCardIndex(i),
+                      () => setSavedCardIndex((current) => (current === i ? null : current)),
+                    )
                   }}
                   className="inline-flex shrink-0 items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-medium text-ac-text transition-colors hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-900/60 h-6 [@media(pointer:coarse)]:min-h-11"
                 >
