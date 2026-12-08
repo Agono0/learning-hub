@@ -1,19 +1,22 @@
 /**
- * What a member session actually receives from every route in the databases directory (#5172).
+ * What a member session receives from every route in the databases directory (#5172, #7567).
  *
- * Batch 2 of the refusal sweep, and the answer here is different from the pages directory. Every
- * handler under `handlers/databases` resolves its workspace through `databaseScope`
- * (`apps/web/src/server/handlers/databases/route.ts:134`), which calls
- * `requirePrincipal(req, { capability })` - **without `allowMember`** - at `:135`, before it looks
- * at the workspace id or calls `requireWorkspaceMember` at `:138`. The member arm in
- * `requirePrincipal` (`apps/web/src/lib/auth.ts:163`) therefore refuses a member session with 403
- * `not_owner`, and the seat check is unreachable for them.
+ * Batch 2 of the refusal sweep. As first written, this file recorded that every handler under
+ * `handlers/databases` refused a member at the member arm: `databaseScope`
+ * (`apps/web/src/server/handlers/databases/route.ts`) called `requirePrincipal(req, { capability })`
+ * without `allowMember`, so a member session was refused 403 `not_owner` before the workspace id was
+ * even parsed, and `requireWorkspaceMember` - the call that asks whether the caller holds a seat in
+ * the named workspace - was unreachable for every member on all 16 routes.
  *
- * That is the finding this directory contributes to #5172, and the reason the assertion below is
- * `not_owner` rather than `wrong_workspace`: a route that admits no member cannot produce the seat
- * refusal, which the issue says is a finding rather than a reason to skip the case. Each case names
- * the line that refuses, so a route that starts admitting members (or stops refusing at all) fails
- * here instead of going quiet.
+ * #7567 flipped that: `databaseScope` and the bare `requirePrincipal(req)` calls in this directory
+ * now pass `allowMember: true`, so the capability and the seat decide instead of the member arm. The
+ * cases below are the three the issue names:
+ *
+ * - a member whose seat holds the route's capability, naming their own workspace, is no longer
+ *   refused as a member at all (what the handler then answers is its own business);
+ * - the same seat naming another workspace is refused 403 `wrong_workspace` by the seat check;
+ * - a seat that lacks the capability (an `editor` holds neither `row.read` nor `row.write`; `admin`
+ *   holds both) is refused 403 `capability_missing`, which is the refusal that names the real wall.
  *
  * Nothing here was run. The command that would: from `apps/web`,
  * `npx vitest run tests/databases-seat-refusals.test.ts`.
@@ -60,9 +63,9 @@ beforeAll(async () => {
 })
 
 /** A workspace the member holds a seat in, and the session that proves it. */
-function seatedMember() {
+function seatedMember(role: 'editor' | 'admin' = 'admin') {
   const home = store.createPageWorkspace('Databases seat home').id
-  addPageWorkspaceMember({ workspaceId: home, principalId: MEMBER, role: 'editor' })
+  addPageWorkspaceMember({ workspaceId: home, principalId: MEMBER, role })
   const token = issueMemberSession({ workspaceId: home, principalId: MEMBER }).token
   return { home, token }
 }
@@ -89,7 +92,7 @@ interface SeatCase {
   mod: string
   method: string
   path: string
-  /** Where the member is refused: the bare call, or `databaseScope` for the ones that use it. */
+  /** Where the member arm refused before #7567: the bare call, or `databaseScope` for the ones that use it. */
   guard: string
 }
 
@@ -112,21 +115,48 @@ const CASES: SeatCase[] = [
   { route: '/api/databases/import', mod: 'importTop', method: 'POST', path: 'databases/import', guard: 'requirePrincipal inside databaseScope, import/route.ts:31' },
 ]
 
-describe('a member session on a route that admits no member (#5172, databases)', () => {
+describe('a member session on a databases route (#5172, #7567)', () => {
   for (const c of CASES) {
-    it(`${c.route} answers 403 not_owner`, async () => {
-      const { home, token } = seatedMember()
+    it(`${c.route} no longer refuses the seat at the member arm`, async () => {
+      const { home, token } = seatedMember('admin')
       const handler = H[c.mod]?.[c.method]
       expect(typeof handler).toBe('function')
 
-      // The member names their own workspace: the refusal below is therefore the member arm, not a
-      // workspace mismatch, which is what this directory's finding is.
       const res = await handler!(memberReq(token, `${c.path}?workspaceId=${home}`, c.method), {
         params: Promise.resolve({ id: DB }),
       })
 
+      // An admin seat holds row.read and row.write, so the capability passes and the seat is the
+      // caller's own. Whatever the handler answers next (404 for a database that does not exist,
+      // 400 for an empty body) is its own; the old member-arm refusal must be gone.
+      expect(await codeOf(res)).not.toBe('not_owner')
+    })
+
+    it(`${c.route} refuses a seat that names another workspace`, async () => {
+      const { token } = seatedMember('admin')
+      const elsewhere = store.createPageWorkspace('Databases seat elsewhere').id
+      const handler = H[c.mod]?.[c.method]
+      expect(typeof handler).toBe('function')
+
+      const res = await handler!(memberReq(token, `${c.path}?workspaceId=${elsewhere}`, c.method), {
+        params: Promise.resolve({ id: DB }),
+      })
+
       expect(res.status).toBe(403)
-      expect(await codeOf(res)).toBe('not_owner')
+      expect(await codeOf(res)).toBe('wrong_workspace')
     })
   }
+
+  it('a seat without row.write is refused by the capability, not by the member arm', async () => {
+    const { home, token } = seatedMember('editor')
+    const handler = H.cells?.POST
+    expect(typeof handler).toBe('function')
+
+    const res = await handler!(memberReq(token, `databases/${DB}/cells?workspaceId=${home}`, 'POST'), {
+      params: Promise.resolve({ id: DB }),
+    })
+
+    expect(res.status).toBe(403)
+    expect(await codeOf(res)).toBe('capability_missing')
+  })
 })

@@ -27,7 +27,7 @@ const EXPORT_EXTENSIONS = { csv: 'csv', markdown: 'md', json: 'json' } as const
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   // Bulk egress is a different risk from reading one row: a key that may read rows is not
   // automatically allowed to take the whole database out as a file.
-  requirePrincipal(req, { capability: 'content.export' })
+  requirePrincipal(req, { capability: 'content.export', allowMember: true })
   const { id } = await ctx.params
   const params = new URL(req.url).searchParams
   params.delete('workspaceId')
