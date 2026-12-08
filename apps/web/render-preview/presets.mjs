@@ -3341,9 +3341,8 @@ export const PRESETS = {
       if (phase === 'wrap-up') {
         // The block's 25 minutes, then the break the engine starts on its own, then idle: the wrap-up
         // arrives when the block is over, which is after the break rather than at its last second.
-        await forward(26)
-        await forward(2)
-        await forward(2)
+        await forward(25)
+        await forward(5)
         await page.waitForSelector('section[aria-label="Session wrap-up"]', { timeout: 20000 })
       }
     },
