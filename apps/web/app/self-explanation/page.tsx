@@ -58,7 +58,17 @@ export default function SelfExplanationPage() {
         // filed. The route files them in their own deck, the way the dual coding studio does.
         onExportCards={async (cards) => {
           await apiSend('/api/self-explanation/cards', 'POST', {
-            cards: cards.map((c) => ({ id: c.id, front: c.front, back: c.back, tags: c.tags })),
+            // `depth` is the studio's own justification score for the step this card came from, and
+            // the route turns it into the delay before the retest comes due (#2245). Without it the
+            // export filed every card due now, so a learner who explained the derivation and one who
+            // skipped it got the same session.
+            cards: cards.map((c) => ({
+              id: c.id,
+              front: c.front,
+              back: c.back,
+              tags: c.tags,
+              depth: c.metadata.justificationDepthScore,
+            })),
           })
         }}
       />

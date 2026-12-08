@@ -25,6 +25,7 @@ const URL_PATH = '/api/self-explanation/cards'
 
 let route: typeof import('../src/server/handlers/self-explanation/cards/route')
 let decksTable: typeof import('@learning-hub/db/schema/01-content')['decks']
+let cardsTable: typeof import('@learning-hub/db/schema/01-content')['cards']
 let getDb: typeof import('@learning-hub/db')['getDb']
 let owner: TestOwner
 let key: RestrictedKey
@@ -44,6 +45,7 @@ const payload = {
 beforeAll(async () => {
   route = await import('../src/server/handlers/self-explanation/cards/route')
   decksTable = (await import('@learning-hub/db/schema/01-content')).decks
+  cardsTable = (await import('@learning-hub/db/schema/01-content')).cards
   getDb = (await import('@learning-hub/db')).getDb
   owner = await makeTestOwner({ origin: ORIGIN })
   key = mintRestrictedKey(owner, { scopes: ['deck:read'], origin: ORIGIN })
@@ -76,6 +78,37 @@ describe('POST /api/self-explanation/cards', () => {
     expect(second.status).toBe(201)
     // Same sourceKey, so the second export files nothing and says so rather than duplicating.
     expect(await second.json()).toMatchObject({ ok: true, created: 0, skipped: 1 })
+  })
+
+  it('sets the retest due from the depth the studio measured (#2245)', async () => {
+    const filed = await route.POST(
+      owner.request(URL_PATH, {
+        method: 'POST',
+        json: {
+          cards: [
+            { id: 'depth-high', front: 'Why?', back: 'The sum rule holds.', tags: [], depth: 90 },
+            { id: 'depth-low', front: 'Why?', back: 'The sum rule holds.', tags: [], depth: 10 },
+            { id: 'depth-none', front: 'Why?', back: 'The sum rule holds.', tags: [] },
+          ],
+        },
+      }),
+    )
+    expect(filed.status).toBe(201)
+
+    const rows = getDb().select().from(cardsTable).all()
+    const dueIn = (id: string) => {
+      const row = rows.find((r) => r.sourceKey === `selfexplanation:${id}`)
+      expect(row).toBeTruthy()
+      return Date.parse(row!.due) - Date.now()
+    }
+
+    // 85 and above is a day; under 30 is ten minutes. Both are the free-recall schedule, not a
+    // number this route invents.
+    expect(dueIn('depth-high')).toBeGreaterThan(23 * 60 * 60 * 1000)
+    expect(dueIn('depth-low')).toBeGreaterThan(8 * 60 * 1000)
+    expect(dueIn('depth-low')).toBeLessThanOrEqual(11 * 60 * 1000)
+    // No depth is the old behaviour: the card is due now, not silently a day out.
+    expect(dueIn('depth-none')).toBeLessThanOrEqual(60 * 1000)
   })
 
   it('refuses a key that does not hold content.edit', async () => {
