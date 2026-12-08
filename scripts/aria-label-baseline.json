@@ -245,11 +245,6 @@
     "text": "Productive Failure Phases"
   },
   {
-    "file": "apps/web/src/components/quotes/GoalQuotePins.tsx",
-    "rule": "template",
-    "text": "Unpin quote by"
-  },
-  {
     "file": "apps/web/src/components/retention-planner/RetentionCurve.tsx",
     "rule": "template",
     "text": "Modeled mean daily review minutes by retention.  . Budget   minutes."
