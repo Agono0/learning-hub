@@ -55,6 +55,7 @@ import {
   TextField,
 } from '@/ui'
 import { Tabs } from '@/ui/Tabs'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { GenerationMatrixHUD } from '@/ui/GenerationMatrixHUD'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
@@ -226,6 +227,15 @@ function MatchingGameSection() {
           <Skeleton className="h-12 w-4/5" />
         </div>
       )}
+      {/* The board is drawn from the game read. When that read failed the area below stayed empty,
+          and the only thing on screen was a deck picker that looked like it had worked. */}
+      {deckId !== null && game.isError && (
+        <LoadFailure
+          error={game.error}
+          what="failure.what.cards"
+          onRetry={() => void game.refetch()}
+        />
+      )}
       {deckId !== null && game.data?.pairs && (
         <MatchingBoard
           key={game.data.pairs.map((p) => p.cardId).join('-')}
@@ -260,7 +270,10 @@ export function GenerationLadderSection() {
   // calls createGenerationLadder, which writes nothing and charges nothing. So it is cached for the
   // life of the mount instead of being asked for again on a remount past the default staleTime or
   // on every reconnect - each of those is another POST for a value that cannot have changed.
-  const { data } = useQuery<{ ok?: boolean; ladder: GenerationLadder }>({
+  const { data, isError: ladderFailed, error: ladderError, refetch: refetchLadder } = useQuery<{
+    ok?: boolean
+    ladder: GenerationLadder
+  }>({
     queryKey: ['generation-ladder', concept, explanation, tier],
     staleTime: Infinity,
     refetchOnReconnect: false,
@@ -351,6 +364,15 @@ export function GenerationLadderSection() {
         </div>
       </Panel>
 
+      {/* The matrix is the answer to the ladder request. A failed request drew nothing at all,
+          so the panel below the concept picker was simply blank. */}
+      {ladderFailed ? (
+        <LoadFailure
+          error={ladderError}
+          what="failure.what.drillSource"
+          onRetry={() => void refetchLadder()}
+        />
+      ) : null}
       {data?.ladder && (
         <GenerationMatrixHUD
           ladder={data.ladder}

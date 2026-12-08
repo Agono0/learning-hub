@@ -985,9 +985,18 @@ export function useDashboardWidgets(): {
   widgets: WidgetDef[]
   order: string[]
   setOrder: (ids: string[]) => void
+  /** The plugin-contribution read, so the page can say it failed instead of showing fewer widgets. */
+  contribFailed: boolean
+  contribError: unknown
+  refetchContrib: () => void
 } {
   const [order, setOrderState] = React.useState<string[]>(DEFAULT_ORDER)
-  const { data: contrib } = useQuery<{
+  const {
+    data: contrib,
+    isError: contribFailed,
+    error: contribError,
+    refetch: refetchContrib,
+  } = useQuery<{
     dashboardWidgets: PluginWidgetDef[]
   }>({
     queryKey: ['plugin-contributions'],
@@ -1026,5 +1035,5 @@ export function useDashboardWidgets(): {
     }
   }
 
-  return { widgets: ordered, order: ordered.map((w) => w.id), setOrder }
+  return { widgets: ordered, order: ordered.map((w) => w.id), setOrder, contribFailed, contribError, refetchContrib }
 }

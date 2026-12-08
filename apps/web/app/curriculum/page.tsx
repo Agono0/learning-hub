@@ -162,7 +162,12 @@ export default function CurriculumPage() {
       ),
   })
   const examData = examQuery.data
-  const { data: sourcesData } = useQuery<{ sources: SourceRow[] }>({
+  const {
+    data: sourcesData,
+    isError: sourcesFailed,
+    error: sourcesError,
+    refetch: refetchSources,
+  } = useQuery<{ sources: SourceRow[] }>({
     queryKey: ['sources-for-course'],
     queryFn: () => apiGet<{ sources: SourceRow[] }>('/api/reading'),
   })
@@ -579,6 +584,15 @@ export default function CurriculumPage() {
             </>
           ) : (
             <>
+              {/* The source list is this select's options. A failed read drew it holding only
+                  "from source", so a person with PDFs read it as having none to build from. */}
+              {sourcesData === undefined && sourcesFailed ? (
+                <LocalizedLoadFailure
+                  error={sourcesError}
+                  what={tFail('failure.what.readingSource')}
+                  onRetry={() => void refetchSources()}
+                />
+              ) : null}
               <div className="grid gap-3 sm:grid-cols-3">
                 <input
                   className="input sm:col-span-2"
