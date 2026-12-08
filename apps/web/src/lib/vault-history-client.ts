@@ -25,6 +25,8 @@ import {
   type VersionLimitRefusal,
   type VersionRecord,
 } from '@learning-hub/core/private-vault/versions'
+import { outageKindFor } from './vault-outage'
+import type { OutageKind } from '@learning-hub/core/private-vault/errors'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { VaultHistoryMirror, MirroredItemHistory } from '@/lib/private-vault-controller'
 
@@ -110,6 +112,34 @@ async function soft<T>(call: () => Promise<T>): Promise<T | null> {
     return await call()
   } catch {
     return null
+  }
+}
+
+/** One item's version list, or the case that stopped it answering (ENC-433). */
+export type VaultHistoryOutcome = { view: VaultHistoryView } | { outage: OutageKind }
+
+/**
+ * The same read, keeping the difference `readVaultHistory` throws away.
+ *
+ * A screen that shows the device copy has to say why it is showing it, and "the server did not
+ * answer" is three different things to the person reading it: no connection, the service is down, or
+ * the server refused. This answers which, so the caller can paint the sentence written for it.
+ */
+export async function readVaultHistoryOutcome(input: {
+  vaultId: string
+  itemId: string
+  page?: number
+}): Promise<VaultHistoryOutcome> {
+  try {
+    return {
+      view: await apiGet<VaultHistoryView>('/api/vault/history', {
+        vaultId: input.vaultId,
+        itemId: input.itemId,
+        page: input.page,
+      }),
+    }
+  } catch (error) {
+    return { outage: outageKindFor(error) }
   }
 }
 

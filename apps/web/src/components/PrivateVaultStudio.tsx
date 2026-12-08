@@ -43,7 +43,7 @@ import {
 import { vaultEpochReporter } from '@/lib/vault-epoch-reporter'
 import {
   pinVaultHistoryVersion,
-  readVaultHistory,
+  readVaultHistoryOutcome,
   setVaultHistoryLimit,
   toVersionRecords,
   vaultHistoryMirror,
@@ -57,6 +57,7 @@ import '@/ui/lane-catalogs/subsets/src-components--vlt-epoch'
 import { VaultArchivePanel } from './VaultArchivePanel'
 import { VaultHistoryPanel } from './VaultHistoryPanel'
 import { type VersionRecord } from '@learning-hub/core/private-vault/versions'
+import { errorCopy, type OutageKind } from '@learning-hub/core/private-vault/errors'
 import { formatAppSize } from '@/lib/format'
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
@@ -681,6 +682,10 @@ function Editor({
   const [versions, setVersions] = useState<VersionRecord[]>([])
   /** The server's answer for this item, or null when it did not answer (offline, no seat). */
   const [serverHistory, setServerHistory] = useState<VaultHistoryView | null>(null)
+  /** Which of the three ENC-433 cases stopped the history read, or null when it answered. */
+  const [historyOutage, setHistoryOutage] = useState<OutageKind | null>(null)
+  /** The case the last save's upload failed on, so a save that never left the device says so. */
+  const [syncOutage, setSyncOutage] = useState<OutageKind | null>(null)
   /**
    * A refusal the server reported for the count in force (ENC-1079 rule 1). It carries the same two
    * edges the panel's own clamp names, so the panel draws one sentence whichever side refused.
@@ -745,9 +750,25 @@ function Editor({
         return
       }
       const vaultId = ctl.vaultId()
-      const view = vaultId ? await readVaultHistory({ vaultId, itemId }) : null
-      setServerHistory(view)
-      setVersions(view ? toVersionRecords(view) : ctl.versions(itemId))
+      if (!vaultId) {
+        setServerHistory(null)
+        setHistoryOutage(null)
+        setVersions(ctl.versions(itemId))
+        return
+      }
+      const outcome = await readVaultHistoryOutcome({ vaultId, itemId })
+      if ('outage' in outcome) {
+        // The device copy is still shown - the vault works offline - but the screen now says which
+        // of the three things happened, because "no connection" and "the server refused" ask the
+        // person for different next steps (ENC-433).
+        setHistoryOutage(outcome.outage)
+        setServerHistory(null)
+        setVersions(ctl.versions(itemId))
+        return
+      }
+      setHistoryOutage(null)
+      setServerHistory(outcome.view)
+      setVersions(toVersionRecords(outcome.view))
     },
     [ctl],
   )
@@ -849,6 +870,9 @@ function Editor({
       // the item unstamped, so the next unlock uploads it.
       void (async () => {
         await ctl.syncItemHistory(r.item.id)
+        // The save itself succeeded on this device. If the upload did not reach the server, the
+        // person is told which case it was rather than left with a save that looks synced.
+        setSyncOutage(ctl.lastSyncOutage())
         await readHistoryFor(r.item.id)
       })()
       return
@@ -949,6 +973,16 @@ function Editor({
         </div>
       )}
       {revealed && <VaultTotpCode body={body} />}
+      {historyOutage ? (
+        <p role="status" data-testid="pv-history-outage" className="text-sm text-[var(--danger-text)]">
+          {t(errorCopy(historyOutage).template)}
+        </p>
+      ) : null}
+      {syncOutage ? (
+        <p role="status" data-testid="pv-sync-outage" className="text-sm text-[var(--danger-text)]">
+          {t(errorCopy(syncOutage).template)}
+        </p>
+      ) : null}
       {id && serverHistory === null ? (
         // The two lists are never merged and never silently swapped: a person looking at the copy
         // this device holds is told so, because that copy can be behind the one the server keeps.
