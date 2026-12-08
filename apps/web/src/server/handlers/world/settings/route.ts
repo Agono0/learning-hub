@@ -8,7 +8,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { worldUserId } from '@/server/handlers/world/owner'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

@@ -70,7 +70,7 @@ import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireOwnerPrincipal } from '../access'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

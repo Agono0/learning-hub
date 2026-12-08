@@ -13,8 +13,9 @@ import { NOTE_MAX_LENGTH, normalizeNote } from '@learning-hub/core/cards/note'
 import { getCardNote, setCardNote } from '@learning-hub/db/repos/card-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardReachable } from '@/server/deck-scope'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],
@@ -42,16 +43,20 @@ function cardIdOf(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const cardId = cardIdOf((await ctx.params).id)
+  // The card id is in the address: the note belongs to a card in a workspace the caller can reach
+  // (#7089), and a card in another workspace answers the same 404 as a missing one.
+  requireCardReachable(principal, cardId)
   const row = getCardNote(cardId)
   if (!row) throw new ApiError(404, 'No such card', undefined, 'card_not_found')
   return Response.json({ ok: true, cardId, note: row.note, max: NOTE_MAX_LENGTH })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const cardId = cardIdOf((await ctx.params).id)
+  requireCardReachable(principal, cardId)
   const body = await readJson(req, noteSchema)
   const plan = normalizeNote(body.note)
   if (!plan.ok) {

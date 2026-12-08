@@ -23,7 +23,7 @@ import {
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.read', 'courses.staff'],

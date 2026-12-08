@@ -25,7 +25,11 @@ import { requireDeckInNamedWorkspace } from '@/server/deck-scope'
 import { examWorkspace } from '../../exam-profiles/_shared'
 import { drillRequestSchema } from '../../exam-profiles/schema'
 
-const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 /**
  * GET /api/exam-attempts/drill - where a one-tap "drill my weakest section" would start: the

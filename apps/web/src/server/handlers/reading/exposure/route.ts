@@ -35,7 +35,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 import { sourceFor } from '../guard'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

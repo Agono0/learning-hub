@@ -15,7 +15,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'sharing.invite' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.invite',
+} as const
 
 type IdContext = { params: Promise<{ id: string }> }
 

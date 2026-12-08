@@ -73,7 +73,7 @@ A board that inherits stale numbers is not trustworthy, so these are stated with
 | BUNDLE-2 | A route carries the catalog lanes it renders, not all 194 | L, and it splits into three PRs: (a) `ensureLanes` + the eager core + the lane gate, with no surface changed (no byte change, all gates green); (b) the reading surface's lane manifest and hook; (c) `/scene` and the remaining surfaces, then the two baseline entries deleted | The lane gate (step 4) must land before the split, or the split ships visible keys. BUNDLE-4 and BUNDLE-5 measure on the same instrument and should not be rebaselined in the same PR. |
 | BUNDLE-3 | Delete the 56 namespace exports in the core barrel that nothing outside core uses | M | — |
 | BUNDLE-4 | The shell imports the barrel for a symbol it never uses | S | — |
-| BUNDLE-5 | Get `zod` out of the five client routes that reach it | M | BUNDLE-1 (the number decides whether this is worth doing at all). |
+| BUNDLE-5 | Get `zod` out of the five client routes that reach it - done 2026-12-08 in #7391, see the area note (the five libs are clean; the ratchet it left behind was counting type-only clauses) | M | BUNDLE-1 (the number decides whether this is worth doing at all). |
 | READ-1 | The reading studio and the reader tools have no way in | S | READ-2 if the link labels are to be translated at the same time. |
 | READ-2 | The reading surface types its copy in English | M | — |
 | READ-3 | 651 of the reading spec's 1,139 rule ids appear in no source file | L overall, S-to-M per spec file | — |
@@ -190,6 +190,169 @@ A board that inherits stale numbers is not trustworthy, so these are stated with
 | CAP-35 | missing: an item does not say where it came from, and an export does not carry it (CAP-005, `provenance.ts`) | M, one PR | CAP-20 for the mail half. |
 | CAP-36 | gap: none of the four capture screens has ever been rendered (17.03, 17.07, 17.34, 17.65) | M, one PR | CAP-30 for the settings page's keys; the rest can be shot as they are and fixed in place. |
 
+### Capture: what traces, and what is still open
+
+Checked against `origin/main` at `67c2691b` (2026-12-08 08:15 EET), not against the counts in the
+2026-12-04 reports. Thirty-four of the thirty-six trace to the file that does the work and the test
+that tests it. Two are open, each saying what was looked for and what was found.
+
+Nothing here was measured by running a gate. Every line below is read from the tree: a file that
+exists, the symbol in it, and a test file whose test names assert that behaviour. The gates that
+measure this section are reported as read-not-run, not as green.
+
+- [x] CAP-1 - `apps/web/src/lib/capture-outbox-store.ts:161-271`: the held row carries `neededBytes`,
+  `availableBytes` and `freedBytes`, `guardCapture` runs before the write, the offline cache is
+  cleared once and the guard re-run, and `retryHeld` re-runs the write; `apps/web/public/sw.js`
+  answers the `lh-cache-bytes` message; `apps/web/app/capture/share/page.tsx` renders the held row
+  with both numbers, Copy and Retry (`heldNumbers`, line 264). Tests:
+  `apps/web/tests/capture-outbox-held.test.ts` (8), `apps/web/tests/dom/capture-share-held.test.tsx`.
+  The held-row picture the task also asks for is CAP-36's open item, not a second one.
+- [x] CAP-2 - `apps/web/src/lib/capture-outbox-store.ts`: `currentOutboxAccount()` reads the
+  principal (`local` only as the anonymous fallback), `drainOutbox` takes an account id and leaves
+  other accounts' rows, and sign-out removes `CAPTURE_SIGNOUT_KEYS` plus that account's rows,
+  naming the guest items. Test: `apps/web/tests/capture-outbox-account.test.ts` (7).
+- [x] CAP-3 - `apps/web/src/components/capture/CaptureQueuePanel.tsx` is rebuilt over
+  `localOutboxStore.list()` and `.held()`, with `consoleRow`, `retrySelection` (50 cap), `discard`
+  and `parkedReason` wired and the counts row from `queueCounts`. Tests:
+  `apps/web/tests/capture-queue-console-map.test.ts`, `apps/web/tests/dom/capture-queue-panel.test.tsx`.
+- [x] CAP-4 - `apps/web/src/lib/capture-outbox-idb.ts`: IndexedDB `outbox` and `share_handoff`
+  stores, oldest first on `queuedAt`, the legacy `lh.capture.outbox.v1` rows migrated on first read
+  and the key deleted, localStorage kept only as the no-IndexedDB fallback. Test:
+  `apps/web/tests/capture-outbox-idb.test.ts` (8).
+- [x] CAP-5 - the storage row on `/settings/capture` reads `assessQuota` (thresholds in
+  `packages/core/src/platform-storage/quota.ts`, not hardcoded in the component), warns above 80%,
+  links to the offline-cache clear and reports the freed bytes. Test:
+  `apps/web/tests/dom/capture-settings-storage.test.tsx` (5, including 79% and 81%).
+- [x] CAP-6 - `apps/web/app/capture/share/page.tsx:117-156` reconciles a drain that follows a gap
+  over an hour, sends an item whose destination is gone to the inbox and prints the four counts once.
+  Tests: `apps/web/tests/capture-reconcile.test.ts`, `apps/web/tests/dom/capture-share-reconcile.test.tsx`.
+- [x] CAP-7 - the item, the loss columns and the idempotency record commit together in
+  `apps/web/src/server/handlers/hud/capture/route.ts:230`, and the link route stores nothing and says
+  why in its header. The fault injection is
+  `apps/web/tests/capture-reliability-api.test.ts:193` (a trigger that aborts the record write leaves
+  zero items and no idempotency record).
+- [x] CAP-8 - option (a) was taken: `packages/db/src/migrations/629-capture-queue.ts`,
+  `apps/web/app/api/capture/queue/route.ts` and `.../queue/retry/route.ts`, with the retry moving an
+  item to the front. Tests: `apps/web/tests/capture-queue-retry-api.test.ts`,
+  `apps/web/tests/capture-queue-api.test.ts`.
+- [x] CAP-9 - `apps/web/public/manifest.webmanifest` declares the share target as POST,
+  `multipart/form-data`, with a `file` param and the MIME list; `apps/web/app/capture/share-target/route.ts`
+  stores the payload and redirects with a handoff id; the GET path still works; the shortcut points
+  at `/capture/share`. Test: `apps/web/tests/capture-share-target-route.test.ts` (7).
+- [x] CAP-10 - `apps/web/src/lib/share-handoff-idb.ts` moves the payload bodies into the same
+  IndexedDB database under `share_handoff`, keeps the index in localStorage as a pointer list and
+  enforces the 20 MB total with the refused count. Tests:
+  `apps/web/tests/capture-share-handoff.test.ts`, `apps/web/tests/dom/capture-share-handoff-drain.test.tsx`.
+- [x] CAP-11 - `apps/web/src/lib/share-attachment.ts:20,76` sends `waitingNotification` and the
+  failure line; `/inbox` is in `NOTIFICATION_ROUTES` in `apps/web/public/sw.js:37-50` and
+  `capture_waiting: '/inbox'` is in `packages/core/src/notification-center/gate.ts`. Test:
+  `apps/web/tests/sw-notification-capture.test.ts` (7, including "never carries the capture text").
+- [x] CAP-12 - `apps/web/src/lib/share-retry-schedule.ts` runs the 2 s, 8 s and 30 s budget, stores
+  `nextAttemptAt` on the row (read by `capture-outbox-store.ts:33`) and keeps the payload for
+  `SHARE_FAILED_KEEP_DAYS`. Test: `apps/web/tests/capture-outbox-retry-rules.test.ts`.
+- [x] CAP-13 - `/capture/share` has one `h1`, the panel titles demoted to `h2`, a polite live region
+  carrying the arriving count (`apps/web/app/capture/share/page.tsx:296`) and controls named as
+  actions. Test: `apps/web/tests/dom/capture-share-sheet-a11y.test.tsx`.
+- [x] CAP-14 - `apps/web/src/components/capture/CodeScanPanel.tsx` opens the rear camera with
+  `getUserMedia`, decodes with `BarcodeDetector`, renders `decodeQr`'s answer and `classifyScan`'s
+  warnings, saves through `scanToCapture` with `scanProvenance`, keeps manual entry, and says in one
+  line when the browser has no detector. Test: `apps/web/tests/dom/capture-scan-decode.test.tsx`.
+- [x] CAP-15 - `ScanExtrasPanel.tsx` (history with one clear button, secrets never kept, ISBN to a
+  note with no lookup fetched) and `QrCreatePanel.tsx` (on-device encode, size and level named).
+  Test: `apps/web/tests/dom/capture-scan-extras.test.tsx`.
+- [x] CAP-16 - `apps/web/src/components/capture/intake/CameraScanPanel.tsx` queues each page to the
+  outbox before sending (line 379), reports one batch line, and opens a live camera behind
+  `permissionPrompt`, with `framingGuide` as the overlay and the file-import fallback on denial
+  (lines 243-248). Test: `apps/web/tests/capture-scan-batch.test.ts`.
+- [x] CAP-17 - the Scanning section on `/settings/capture` uses `scan-defaults.ts` (`tryOrder`,
+  `handwritingDefault`, the locked keep-image switch, the pack size). Tests:
+  `apps/web/tests/dom/capture-settings-scan.test.tsx`, `apps/web/tests/dom/capture-camera-defaults.test.tsx`.
+- [x] CAP-18 - `apps/web/src/server/handlers/capture/mail/settings/route.ts:317-345`: `release-held`
+  creates the capture through `createQuickCaptureOnce` with `clientId: mail-release:<heldId>`,
+  records the message row with the capture id, marks the row released and answers with the id; a row
+  with no stored body is refused `409 body_missing` and left in place. Tests:
+  `apps/web/tests/capture-mail-settings-api.test.ts`, `apps/web/tests/dom/capture-mail-panel.test.tsx`.
+- [x] CAP-19 - `packages/core/src/capture/mail-live.ts` is the one helper both the receiver and the
+  settings GET read (`route.ts:197`), the panel says mail-in is off instead of offering an address to
+  copy (`CaptureMailPanel.tsx:289`), and `.env.example:32-38` documents the flag and the shared
+  secret. Test: `apps/web/tests/capture-mail-inbound-api.test.ts`.
+- [x] CAP-20 - `add-alias` accepts and stores `destinationId` and tags (route schema, lines 55-62),
+  the receiver files by `filing.destinationId` and names the deck
+  (`handlers/capture/mail/inbound/route.ts:340-342`), and the alias row shows both. Test:
+  `apps/web/tests/capture-mail-settings-api.test.ts` ("stores the destination and tags, and refuses a
+  deck that does not exist").
+- [x] CAP-21 - `allowListNotice` is called at the hold path with `recordNotified`
+  (`handlers/capture/mail/inbound/route.ts:325-331`) and the cadence is the digest; migration
+  `631-capture-mail-notified.ts` holds the per-address time. Test:
+  `packages/core/tests/capture-held-notice.test.ts`.
+- [x] CAP-22 - `CaptureMailPanel.tsx:313` renders `capture.mail.addressWarning` under the masked
+  address, `:321` renders a rotating address with its expiry, and a domain rule's count carries its
+  sender addresses (`ruleRow`, settings route lines 128-133). Test:
+  `apps/web/tests/dom/capture-mail-panel.test.tsx`.
+- [x] CAP-23 - `apps/web/src/lib/capture-consent-store.ts` holds the three prompts and the revoked
+  path; the microphone prompt sits before the first `getUserMedia` in `VoiceCapturePanel`, the camera
+  prompt before the scan view's, and a paste button is the only clipboard reader. Test:
+  `apps/web/tests/dom/capture-consent-prompts.test.tsx` (5).
+- [x] CAP-24 - `apps/web/src/lib/capture-notify.ts` decides with `shouldNotify`, one notice per
+  failed item (not per retry), the daily digest and the notification centre's quiet hours, and the
+  settings row carries `notificationsOff`'s consequence line. Test: `apps/web/tests/capture-notify.test.ts` (8).
+- [x] CAP-25 - the manifest moves `<all_urls>` to `optional_host_permissions`, keeps loopback, and
+  declares `options_page: options.html`; the options page runs `accessModes`, `allowList`,
+  `wideningConfirmation`, `shortcutEdit` and `versionState`. Test:
+  `apps/extension/tests/options-page.test.ts` (5).
+- [x] CAP-26 - the popup explains access before the browser prompt and requests one origin from that
+  click (`apps/extension/src/site-access.ts:144,233`), remembers a second denial for 30 days, and
+  shows the capability rows; `apps/extension/src/audit-doc.ts` generates
+  `docs/security/capture-capability-audit.md`. Test: `apps/extension/tests/capability-audit-doc.test.ts` (5).
+- [x] CAP-27 - migration `640-capture-private-context.ts`, `markPrivate` on the extension's capture
+  path, the sync refusal, the badge and the export switch. Tests:
+  `apps/extension/tests/private-capture.test.ts`, `apps/web/tests/capture-private-context-api.test.ts`,
+  `apps/web/tests/dom/capture-private-badge.test.tsx`.
+- [x] CAP-28 - the extension reads the app's catalogs (`packages/core/src/i18n/catalogs/lanes/a16-extension-screens.ts`
+  and `.ar.ts`, 92 keys each) with the browser locale and the account setting as the override. Test:
+  `apps/extension/tests/i18n-catalog.test.ts` (same keys both languages, every asked key resolves, no
+  key reads back as itself).
+- [ ] CAP-29 - the harness landed and the shots exist: `apps/extension/render/shoot-extension.mjs`,
+  and 16 images in `docs/assets/screenshots/extension/` (popup and blocked page, 390 and 1280, light
+  and dark, English and Arabic). The task's own closing condition was "any defect found filed as its
+  own task", and two defects are recorded in `docs/render-verdicts/capture.md` as found and not
+  fixed, with no issue of their own: the popup's "save page" card has an empty heading above its two
+  buttons, and at 390 the popup keeps its fixed width against one edge. The key family behind the
+  blank heading is #6910, which is open.
+- [x] CAP-30 - every row on `/settings/capture` has a catalog label and a consequence line, no key is
+  rendered as text, and the page reads in Arabic. Tests:
+  `apps/web/tests/dom/capture-settings-sections.test.tsx` ("renders no raw catalog key anywhere on the
+  screen"), `apps/web/tests/dom/capture-i18n-ar.test.tsx`.
+- [x] CAP-31 - `apps/web/src/components/capture/settings/DefaultsSection.tsx` (mounted at
+  `CaptureSettingsPanel.tsx:615`) sets a default per surface through `setDefault`, and
+  `CaptureClipStudio.tsx` takes a mode. Test: `apps/web/tests/dom/capture-settings-sections.test.tsx`
+  ("a surface default is stored for that surface only").
+- [x] CAP-32 - `apps/web/src/components/capture/settings/AudioSection.tsx:56-63` runs
+  `runRetentionPass` with the stored choice, and `audio-ledger.ts:168` keeps the monthly summary; the
+  total, the per-note size and a delete that keeps the transcript are on the same screen. Test:
+  `apps/web/tests/dom/capture-settings-sections.test.tsx`. The pass runs when the settings screen
+  opens with a choice set, not on a timer.
+- [x] CAP-33 - `handlers/capture/settings/export/route.ts` and `.../import/route.ts` with
+  `settings/TransferSection.tsx` (mounted at `CaptureSettingsPanel.tsx:627`). Test:
+  `apps/web/tests/capture-settings-transfer-api.test.ts` (7, including "never the address, an alias or
+  a sender" and "previews what would change and changes nothing").
+- [x] CAP-34 - `shared-device.ts` gates the capture surfaces and marks guest items, the kiosk flag is
+  the launch address (`?kiosk=1`, read by `apps/web/src/lib/capture-session.ts`), a guest is offered
+  no deck, and the sign-in screen states both rules. Tests:
+  `apps/web/tests/dom/capture-shared-device.test.tsx`, `apps/web/tests/dom/capture-kiosk-switch.test.tsx`.
+- [x] CAP-35 - migration `641-capture-provenance.ts` with `surface`, `source_app`, `sender_address`
+  and `captured_at`, written once on the share and mail paths, shown by
+  `apps/web/src/components/capture/ProvenanceRow.tsx` and carried in the export metadata. Tests:
+  `apps/web/tests/capture-provenance-api.test.ts` (4), `apps/web/tests/dom/capture-provenance-row.test.tsx`.
+- [ ] CAP-36 - three of the four screens were rendered and 24 images are kept in
+  `docs/assets/screenshots/capture/` (share with a waiting and two failed items, settings loaded, no
+  address, held mail and rotated, and the queue console; 390 and 1280, light and dark, English and
+  Arabic), and the preset in `apps/web/render-preview/presets.mjs` builds all 64 states. What is not
+  rendered, and the reason this box stays empty: `/ingest` (camera panel, scan-to-cards) was outside
+  the slice and has no shot; and on `/capture/share` a held item, a scan result and the offline state
+  need a click path or a service-worker state the harness does not drive, which is what
+  `docs/render-verdicts/capture.md` records under "Not rendered".
+
 ### Design, motion and render verification (23 tasks)
 
 | id | task | size | depends on |
@@ -289,4 +452,33 @@ Six things are not a lane's call. Each is stated with the two readings and what 
 - **No task here carries a date.** Sizes describe the PR, not a schedule.
 - **Section 5's own "what I could not verify" list stands** and is carried at the end of its comment: where a number there is an estimate, the task that depends on it says so.
 
+### What is done in this section, and what the record is worth
 
+The sixteen ticks below were kept in a comment on #2065 (the old body) while this file carried one. They
+are carried here after checking each one against the tree at `67c2691b5`, because a tick is what the next
+reader acts on and an unverifiable one is worse than an empty box. Where a tick did not trace, the task is
+open again and says what was looked for and what was found.
+
+Carried, with the evidence that carries them:
+
+- [x] SET-2 - `packages/core/src/state/` holds all seven modules (`apply`, `announce`, `depend`, `restore`, `revert`, `sync`, `wording`) and the settings components read them (`components/settings/SettingRowMeta.tsx`, `UnsavedChanges.tsx`, `SettingsStateShell.tsx`).
+- [x] SRCH-1 - `packages/core/src/search/` holds `attachment-text.ts`, `highlights.ts` and `ink.ts` beside the library search.
+- [x] PAGE-1 - `packages/core/src/blocks/clipboard.ts`, `paste.ts` and `autoformat/index.ts` all exist.
+- [x] PAGE-2 - `packages/core/src/pages/tree-selection.ts`, `bulk-plan.ts` and `change-count.ts` all exist.
+- [x] WS-2 - `packages/core/src/admin/backups.ts` and `duplicate-workspace.ts` exist beside the invitations, limits, offboarding and retention modules.
+- [x] LEARN-2 - `apps/web/app/curriculum/` carries the authoring route and its lanes.
+- [x] INK-1 - `packages/core/src/penhints/pressure.ts` and `hover.ts` exist.
+- [x] INK-2 - `packages/core/src/local-sync/` exists and `components/NearbyPanel.tsx` reads it.
+- [x] LIB-1 - `apps/web/app/share/plan/page.tsx` exists: a study plan can be shared and opened.
+- [x] DEF-1 - `components/exam-profiles/ExamSelfCheck.tsx` now uses `border-danger-strong`; the unbaselined `border-rose-500` the task named is gone.
+- [x] CONV-1 - `components/capture/ConversionReport.tsx` exists.
+- [x] MOTION-1 - the legacy names are gone from `apps/web/src/lib/motion.tsx`, and the file says so in its own header.
+
+Open again, because the tick did not trace:
+
+- [ ] PRINT-1 - never built. No `DeckPrintSheet` and no `deck-print` file exists anywhere in `apps` or `packages`, and `git log -S DeckPrintSheet` returns only the roadmap document that names it. The task's own premise was that the file does not exist; the tick said it had been built.
+- [ ] PLAT-1 - built and then removed. The guard landed at `4f2042c2f` (#1981), and `apps/web/src/proxy.ts` - the file the task says should import the core guard - was deleted in `6f4f102f5` (#2088), the section-6 PR that also carried this tick. So the rule may live somewhere else now, but the change the task names cannot have landed as written, and the file it named is gone.
+- [ ] DEF-2 - half-true, and the half that is wrong is the one the task named. `apps/web/app/print/page.tsx` exists, but `components/AppShell.tsx` still renders its nav with `print:hidden` (lines 307, 447, 701, 751), so the `navigation` landmark the task says `print-shots.spec.ts` finds is still in the DOM on `/print`. The screen exists; the defect is still there.
+- [ ] LIB-2 - not verified in this pass: the onboarding-a-shared-workspace flow the task describes was not found as a surface, and I would rather leave the box empty than carry a tick I did not check.
+
+The board now carries seventeen ticks in one place: these sixteen and C1.

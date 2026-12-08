@@ -26,7 +26,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { examDatesWorkspace } from '../../_workspace'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

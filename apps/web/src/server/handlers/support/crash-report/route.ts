@@ -19,7 +19,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { APP_VERSION } from '@/lib/updates'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const schema = z
   .object({

@@ -12,7 +12,7 @@ import { listIdeasToResurface } from '@learning-hub/db/repos/ideas'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const querySchema = z.object({
   limit: z.coerce.number().int().min(1).max(20).optional(),

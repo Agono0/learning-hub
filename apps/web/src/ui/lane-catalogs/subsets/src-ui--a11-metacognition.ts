@@ -11,6 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "a11-metacognition": {
     "a11.calibration.live.aria": "Calibration from your review log",
+    "a11.calibration.live.reload.aria": "Reload the calibration profile",
     "mtc.calib.bias.aligned": "Well calibrated",
     "mtc.calib.bias.label": "Introspection bias",
     "mtc.calib.bias.over": "Overconfident",

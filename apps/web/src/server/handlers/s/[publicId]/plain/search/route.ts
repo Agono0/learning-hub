@@ -27,7 +27,7 @@ import { publicSiteIdParam } from '../../../../sites/guard'
 import { allowSearch } from '../../../../../public-limits'
 import { clientHashOf } from '../../../../forms/guard'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 /** The most pages one search scans. A site past it gets the first pages and a line saying so. */
 const SEARCH_MAX_PAGES = 200

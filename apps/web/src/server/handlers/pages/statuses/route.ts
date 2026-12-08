@@ -17,7 +17,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../route'
 import { refusal } from '../_workflow'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.read', 'settings.workspace'],

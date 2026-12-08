@@ -1,9 +1,11 @@
 /**
- * Two surfaces built on `ReadGate`: the failed read says so, and the empty line waits for an answer.
+ * Two surfaces that draw a read's outcome: the failed read says so, and the empty line waits for an
+ * answer.
  *
  * `StudyLogPanel` and `MaxFocusAllowlistEditor` both wrote `data?.rows ?? []` and then drew their
  * "nothing yet" line for the empty array, so a failed read told the reader they had no sessions or
- * no presets. Both now go through `ReadGate`, where the failure branch comes first.
+ * no presets. Both now go through `ReadOutcome`, where the failure branch comes first (#6564 - they
+ * were the last two surfaces on the older `ReadGate`, which is gone).
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -33,7 +35,7 @@ beforeEach(() => {
 })
 afterEach(() => cleanup())
 
-describe('surfaces on ReadGate', () => {
+describe('surfaces on ReadOutcome', () => {
   it('StudyLogPanel says the sessions could not be loaded, not that there are none', async () => {
     mount(<StudyLogPanel />)
     const notice = await screen.findByTestId('localized-load-failure')

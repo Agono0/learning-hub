@@ -19,7 +19,7 @@ import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
 const checkSchema = z.object({
   /** The navigation target: a hostname or a full URL. */

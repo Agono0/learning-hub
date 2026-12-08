@@ -22,7 +22,11 @@ import { exportableBackup } from './export-filter'
 import { restoreKeepingAuth } from './keep-auth'
 import { SafetyRefusal, takeSafety } from './safety-store'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['backup.read', 'backup.restore'],
+} as const
 
 /** Restore body cap — a full backup envelope for this app stays well below this. */
 const MAX_BACKUP_BODY_BYTES = 64 * 1024 * 1024
@@ -38,6 +42,7 @@ export const BACKUP_DECRYPT_FAILED = 'backup_decrypt_failed'
 
 export const GET = withRoute(async (req: Request) => {
   requireSessionOnly(req, {
+    capability: 'backup.read',
     message: 'A key cannot export or restore the database. Use a signed-in session.',
   })
   const backup = exportableBackup()
@@ -58,6 +63,7 @@ export const GET = withRoute(async (req: Request) => {
 export function createBackupPost(maxBytes: number) {
   const handler = withRoute(async (req: Request) => {
     requireSessionOnly(req, {
+      capability: 'backup.restore',
       message: 'A key cannot export or restore the database. Use a signed-in session.',
     })
     const contentLength = Number(req.headers.get('content-length') ?? 0)

@@ -13,7 +13,9 @@ import { Button } from '@/ui/Button'
 import { apiGet, apiSend } from '@/lib/transport'
 import { usePendingWrites } from '@/lib/offline-writes'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { LoadFailure } from '@/ui/LoadFailure'
+import '@/ui/lane-catalogs/subsets/src-components--s39-settings-states'
 
 interface OutboxRow {
   id: string
@@ -52,6 +54,7 @@ function useOnline(): boolean {
 }
 
 export function PlatformOutboxSection() {
+  const { t } = useAppTranslator()
   const online = useOnline()
   // The reader's own numerals, sent on both reads: the server writes the drain lines with a
   // translator, and without this the mount read answered in Latin digits whatever the reader chose
@@ -116,9 +119,9 @@ export function PlatformOutboxSection() {
           size="sm"
           onClick={() => void sendNow()}
           disabled={sending || !view?.canDrain}
-          aria-label="Send the queued writes now"
+          aria-label={t('s39.offq.sendNow.aria')}
         >
-          {sending ? 'Sending…' : 'Send now'}
+          {sending ? t('s39.offq.sending') : t('s39.offq.sendNow')}
         </Button>
       </header>
 

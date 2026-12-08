@@ -19,7 +19,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const SUB_PROCESSORS_ARTIFACT = artifactPath(
   '..',

@@ -11,7 +11,7 @@ import { eq, isNull } from 'drizzle-orm'
 import { db } from '@learning-hub/db/client'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError } from '@/lib/api'
-import { requireSeat, type Principal } from '@/lib/auth'
+import { requireSeat, requireWorkspaceMember, type Principal } from '@/lib/auth'
 
 /**
  * The decks that belong to the caller's workspace, for a lookup by name or for "the first deck".
@@ -148,4 +148,40 @@ export function requireCardInNamedWorkspace(cardId: number, workspaceId: string)
     .get()
   if (!row || (row.workspaceId !== null && row.workspaceId !== workspaceId))
     throw new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
+}
+
+/**
+ * A card addressed by its own id in the path: the row's workspace has to be one the caller can
+ * reach, and the capability check cannot answer that (#7089).
+ *
+ * A capability says the caller may act in a workspace; the id in the address says nothing about
+ * which workspace the row is in. So the row is read first and the workspace it names is the scope of
+ * the rest of the request. A card in another workspace and a card that is not there answer the same
+ * 404, the way every id-addressed resource here does, so an id cannot be walked from one upward.
+ *
+ * A card that predates workspaces takes its workspace from its deck and carries `null` when the deck
+ * does: that is the install's own content, which every workspace on the install already has. The one
+ * caller that may not touch it is a key pinned to a tenant workspace, because the pin is the whole of
+ * a key's reach.
+ */
+export function requireCardReachable(principal: Principal, cardId: number): void {
+  const row = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(cards)
+    .innerJoin(decks, eq(cards.deckId, decks.id))
+    .where(eq(cards.id, cardId))
+    .get()
+  const missing = () =>
+    new ApiError(404, 'That card does not exist', undefined, 'card_not_found')
+  if (!row) throw missing()
+  if (row.workspaceId === null) {
+    if (principal.workspaceId !== null) throw missing()
+    return
+  }
+  if (principal.via === 'api_key' && principal.workspaceId !== row.workspaceId) throw missing()
+  try {
+    requireWorkspaceMember(principal, row.workspaceId)
+  } catch {
+    throw missing()
+  }
 }

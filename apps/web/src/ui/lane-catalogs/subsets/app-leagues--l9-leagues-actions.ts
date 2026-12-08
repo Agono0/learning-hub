@@ -10,10 +10,12 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l9-leagues-actions": {
+    "leagues.digest.newBadges": "New badges:",
     "leagues.points.amountMissing": "Enter reviews done or focus minutes.",
     "leagues.points.notCredited": "No points were added: {handle} is not in this league, or the amount was zero.",
     "leagues.points.wholeNumbers": "Enter whole numbers, zero or more.",
     "leagues.refresh.failed": "Saved. The lists could not be refreshed, reload to see the change.",
     "leagues.standings.empty": "Nobody has joined this division yet.",
+    "leagues.standings.players": "{count, plural, one {# player} other {# players}}",
   },
 })

@@ -22,7 +22,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireVaultHistoryScope, syncBodySchema } from '../_shared'
 
-const access = { public: false, scope: 'workspace-member', capability: 'vault.write' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'vault.write',
+} as const
 
 export const POST = withRoute(async (req: Request) => {
   // Identity first: an anonymous caller is refused before its request is read, so the

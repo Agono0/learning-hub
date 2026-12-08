@@ -13,7 +13,11 @@ import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db/repos/plan-copies'
 import { viewerHandle } from '@/server/share-viewer-handle'
 
-const access = { public: false, scope: 'workspace-member', capability: 'sharing.publish' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.publish',
+} as const
 
 const bodySchema = z.object({
   token: z.string().min(1).max(200),

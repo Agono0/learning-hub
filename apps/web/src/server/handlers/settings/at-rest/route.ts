@@ -23,7 +23,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionPrincipal } from '@/server/handlers/api-keys/_session'
 
-const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.read' } as const
 
 const noStore = { 'cache-control': 'no-store' }
 

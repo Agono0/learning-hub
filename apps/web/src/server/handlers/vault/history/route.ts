@@ -24,7 +24,11 @@ import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { itemQuerySchema, requireVaultHistoryScope } from './_shared'
 
-const access = { public: false, scope: 'workspace-member', capability: 'vault.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'vault.read',
+} as const
 
 export const GET = withRoute(async (req: Request) => {
   // Identity first: an anonymous caller is refused before its request is read, so the

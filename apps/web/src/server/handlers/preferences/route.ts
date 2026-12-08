@@ -25,7 +25,7 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor' } as const
 
 const noStore = { 'cache-control': 'no-store' }
 

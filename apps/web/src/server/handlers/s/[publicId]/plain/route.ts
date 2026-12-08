@@ -20,7 +20,7 @@ import { plainSiteHtml, type PlainNavItem } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { publicSiteIdParam } from '../../../sites/guard'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 /** The plain pages are documents, not data, and they are never cached. */
 const pageHeaders = (indexable: boolean) => ({

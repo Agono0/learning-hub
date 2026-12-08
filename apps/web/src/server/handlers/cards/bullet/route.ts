@@ -18,7 +18,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { inCallerWorkspace, requireDeckInWorkspace } from '@/server/deck-scope'
 
-const access = {
+export const access = {
   public: false,
   // The deck the card is written into is checked with requireDeckInWorkspace, a workspace gate.
   scope: 'workspace-member',

@@ -5,8 +5,9 @@
  * something was delivered? A sender that returns quietly on a failed send spends the one reminder the
  * person was promised, so the throw is the contract, not the message.
  *
- * Nothing here configures a provider, because there is none in the tree. The real transport answers
- * null on every host by design, which is why "no provider" is a case and not an accident.
+ * The provider is configuration, not a dependency: the adapter is built from `MAIL_API_URL`,
+ * `MAIL_API_KEY` and `MAIL_FROM` (`@learning-hub/core/node/mail-post`), so an install that sets
+ * none of them has no transport and "no provider" is a case rather than an accident.
  */
 import { describe, expect, it, vi } from 'vitest'
 import { createDeletionMailNotifier, realMailTransport } from '../src/server/deletion-mail'
@@ -22,13 +23,23 @@ const NOTICE = {
 
 describe('createDeletionMailNotifier', () => {
   it('throws when no provider is configured, so the reminder claim goes back', async () => {
-    const notifier = createDeletionMailNotifier({ env: {}, address: () => 'owner@example.test' })
+    const notifier = createDeletionMailNotifier({
+      transport: null,
+      address: () => 'owner@example.test',
+    })
     await expect(notifier(NOTICE)).rejects.toThrow(/mail is not configured/)
   })
 
-  it('has no provider to build, on any host, until an adapter is written', () => {
+  it('builds no adapter until the environment configures one, and one when it does', () => {
     expect(realMailTransport({})).toBeNull()
     expect(realMailTransport({ RESEND_API_KEY: 'x', POSTMARK_TOKEN: 'y' })).toBeNull()
+    expect(
+      realMailTransport({
+        MAIL_API_URL: 'https://mail.example.test/send',
+        MAIL_API_KEY: 'key',
+        MAIL_FROM: 'hub@example.test',
+      }),
+    ).not.toBeNull()
   })
 
   it('throws when there is no address, rather than sending to nobody', async () => {

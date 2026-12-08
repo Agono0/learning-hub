@@ -11,7 +11,7 @@ import { checkHostUrl, classifyIp } from '@learning-hub/core/share-channels/host
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.workspace' } as const
 
 /** Addresses chosen to cover every refusal class the fetch enforces, plus two public answers. */
 const SAMPLE_ADDRESSES = [

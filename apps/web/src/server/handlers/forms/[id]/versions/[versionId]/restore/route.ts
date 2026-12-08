@@ -10,7 +10,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { formScopeFor, notFound, segmentAfter } from '../../../../guard'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const bodySchema = z.object({ actorId: z.string().trim().min(1).max(200) })
 

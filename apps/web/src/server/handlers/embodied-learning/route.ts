@@ -22,7 +22,7 @@ import {
   validateFadingLadder,
 } from '@learning-hub/core/embodied-learning'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

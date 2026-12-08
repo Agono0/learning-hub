@@ -20,7 +20,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sameDeckWorkspace } from '@/server/deck-scope'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 // The deck row stores this id, never a display name: the list draws it through the catalog
 // so an Arabic reader sees an Arabic name and the row is not language.

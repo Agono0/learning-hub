@@ -13,7 +13,11 @@ import { effectiveDailyCap, uploadDayStart, type UploadRules } from '@learning-h
 import { withRoute } from '@/lib/api'
 import { formInScope, notFound } from '../../guard'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 export const GET = withRoute(async (req: Request) => {
   const form = formInScope(req, 'content.read')

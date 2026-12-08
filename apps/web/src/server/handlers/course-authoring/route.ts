@@ -105,7 +105,7 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = { public: false, scope: 'workspace-member' } as const
 
 const WORKSPACE_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
 

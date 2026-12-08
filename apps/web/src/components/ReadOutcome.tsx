@@ -27,6 +27,25 @@ type EmptyBranch<T> =
       isEmpty: (data: T) => boolean
     }
 
+/**
+ * The second resolved-but-empty branch: the answer has rows and this view's filter matched none.
+ *
+ * Separate from `empty` on purpose, and the reason both pairs exist here rather than in two
+ * components (#6564): "you have no saved searches yet" and "nothing matched this filter" are
+ * different sentences about the same successful read, and one slot would make every filtered view
+ * report an empty library. `ReadGate` carried this pair and `ReadOutcome` did not, which is the
+ * only capability the older gate had that this one lacked; it moves here so the tree keeps one
+ * guard instead of two that a reviewer has to know both of.
+ */
+type NoMatchBranch<T> =
+  | { noMatch?: undefined; isNoMatch?: undefined }
+  | {
+      /** What to draw when the read answered, has rows, and none of them match. */
+      noMatch: ReactNode
+      /** Whether this payload's rows all fall outside the view's filter. Required with `noMatch`. */
+      isNoMatch: (data: T) => boolean
+    }
+
 type ReadOutcomeProps<T> = {
   state: ReadResult<T>
   /** The thing that did not load, already translated ("your versions"). */
@@ -36,7 +55,8 @@ type ReadOutcomeProps<T> = {
   /** What to draw while the read is in flight. Omit for nothing. */
   loading?: ReactNode
   children: (data: T) => ReactNode
-} & EmptyBranch<T>
+} & EmptyBranch<T> &
+  NoMatchBranch<T>
 
 export function ReadOutcome<T>({
   state,
@@ -45,6 +65,8 @@ export function ReadOutcome<T>({
   loading,
   empty,
   isEmpty,
+  noMatch,
+  isNoMatch,
   children,
 }: ReadOutcomeProps<T>) {
   if (state.status === 'failed') {
@@ -52,5 +74,6 @@ export function ReadOutcome<T>({
   }
   if (state.status === 'loading') return <>{loading ?? null}</>
   if (empty !== undefined && isEmpty?.(state.data)) return <>{empty}</>
+  if (noMatch !== undefined && isNoMatch?.(state.data)) return <>{noMatch}</>
   return <>{children(state.data)}</>
 }

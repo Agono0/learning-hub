@@ -111,7 +111,11 @@ import {
 import { prepareUpdateNote } from '@learning-hub/core/share-channels/update-note'
 import { subscriberView } from '@learning-hub/core/share/card-reports'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /**
  * The db sync helpers take the DOM fetch shape (`string | URL | Request`);

@@ -17,7 +17,7 @@ import { getFormDraft } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound } from '../guard'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 /** The same bounds the save route accepts, so a token that saved can resume. */
 const bodySchema = z.object({

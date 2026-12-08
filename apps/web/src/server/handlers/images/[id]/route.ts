@@ -20,7 +20,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { getImageStore } from '@/server/storage'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req, { capability: 'content.read' })

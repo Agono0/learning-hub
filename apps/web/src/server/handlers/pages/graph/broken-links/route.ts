@@ -3,7 +3,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 import { brokenLinkReport } from '../_reports'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /** GET /api/pages/graph/broken-links?workspaceId=  pages whose links point at nothing. */
 export const GET = withRoute(async (req: Request) => {

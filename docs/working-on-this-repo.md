@@ -261,6 +261,24 @@ A handler that calls no gate the check knows is left alone and named on the last
 to derive from, and a declaration invented for it would state an access nobody proved. Declare it
 public with a reason in `scripts/access-exemptions.json`, or add the gate.
 
+### Routes that name no capability, and why
+
+Most handlers name the capability they need. The rest fall into three groups, and the third is the
+one to read before adding a gate to one of them.
+
+- **The caller is the only subject.** A route that reads or writes the caller's own row asks for no
+  capability: their profile, their preferences, their sessions, their API keys, their own learner
+  record and certificates, their reading position and bookmarks, their own social identity. The
+  verified actor is the bound, and a capability there would refuse a person their own data.
+- **A member-visible fact.** `workspace/region`, `me/handle-available` and `print/capability` answer
+  something every member may see, one boolean or one region at a time. A capability would refuse the
+  members who need the answer and bound nothing.
+- **Waiting on a model the catalog cannot express.** `course-authoring` and `curriculum/moderation`
+  keep `courses.staff`. A teacher is an editor, so the gate a teacher needs is a course-scoped seat
+  rather than a role grant, and granting `editor` instead would widen access to marks and holds in
+  exchange for nothing. That work is course assignment in capability resolution, it waits on the
+  curriculum programme, and it should not be re-litigated here as a route-level gate.
+
 ### The lane catalogs — one hand-written file per lane, the rest generated
 
 A new string is authored in exactly one place: its lane module,

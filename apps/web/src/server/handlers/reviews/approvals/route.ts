@@ -21,7 +21,11 @@ import {
   scopedPage,
 } from '../../pages/_collab'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 const querySchema = z
   .object({ workspaceId: z.string().optional(), pageId: z.string().min(1) })

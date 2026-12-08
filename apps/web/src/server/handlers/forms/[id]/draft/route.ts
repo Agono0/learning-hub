@@ -14,7 +14,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { formInScope, notFound } from '../../guard'
 import { errorJson, safeMessage } from '../../../errors'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.create' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.create',
+} as const
 
 // The token is optional: when a caller brings none the server issues one, so no
 // request has to name a draft it was not given (#3518). A caller that does bring

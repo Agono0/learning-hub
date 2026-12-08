@@ -22,7 +22,7 @@ import {
   type BackupIndexPage,
 } from '../../../backup-shared'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capability: 'settings.workspace',

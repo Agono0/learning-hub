@@ -13,7 +13,7 @@ import { getOwnerActorId, redeemPairing } from '@learning-hub/db/repos/owner-aut
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { isSameOriginWrite, sessionCookie } from '@/lib/auth'
 
-const access = { public: true, scope: 'public' } as const
+export const access = { public: true, scope: 'public' } as const
 
 const bodySchema = z.object({
   secret: z.string().trim().min(10).max(200),

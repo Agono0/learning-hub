@@ -83,7 +83,7 @@ import { constantTimeEqual } from '@learning-hub/core/crypto-sync'
 import { createInboundRateTracker, hashPathToken } from '@learning-hub/core/webhooks/inbound'
 import { ApiError, readBoundedBodyText, withRoute } from '@/lib/api'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 // The flag and the secret live in `@learning-hub/core/capture/mail-live`, the one place both this
 // route and the settings route read them; they stay exported here for the callers that know them.

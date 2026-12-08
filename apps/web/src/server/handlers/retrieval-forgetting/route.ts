@@ -19,7 +19,7 @@ import {
   saveRifAudit,
 } from '@learning-hub/db/repos/retrieval-forgetting'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

@@ -13,7 +13,7 @@ import * as syncHistorySearchRepo from '@learning-hub/db/repos/sync-history-sear
 import { ApiError, withRoute } from '@/lib/api'
 import { requireOwnerPrincipal } from '../../access'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   requireOwnerPrincipal(req, { capability: 'content.read' })

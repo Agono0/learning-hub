@@ -9,7 +9,7 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { guardSiteError } from './guard'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.create', 'content.read'],

@@ -20,7 +20,7 @@ import { auditRetentionDays } from '@learning-hub/db/repos/workspace-audit-trail
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

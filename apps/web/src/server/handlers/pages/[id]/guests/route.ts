@@ -29,7 +29,11 @@ import {
   type IdContext,
 } from '../../_collab'
 
-const access = { public: false, scope: 'workspace-member', capability: 'sharing.invite' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'sharing.invite',
+} as const
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // LH-AUTH: the guest list describes the page's access state, so it is gated at the capability

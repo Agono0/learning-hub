@@ -11,7 +11,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { newId, pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.comment' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.comment',
+} as const
 
 const bodySchema = z
   .object({

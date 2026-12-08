@@ -7,7 +7,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId } from '../databases/route'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['row.read', 'row.write'],
+} as const
 
 /** Workspace templates (DBS-075, DBS-081). */
 export const GET = withRoute(async (req: Request) => {

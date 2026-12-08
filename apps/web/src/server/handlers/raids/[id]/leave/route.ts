@@ -12,7 +12,11 @@ import { getPartyRaidWorkspace, leavePartyRaid } from '@learning-hub/db/repos/pa
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })

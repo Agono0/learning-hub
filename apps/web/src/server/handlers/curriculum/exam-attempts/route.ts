@@ -25,7 +25,7 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.read', 'exam.sit'],

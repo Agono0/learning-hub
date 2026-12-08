@@ -61,3 +61,62 @@ What I did: a DOM test, not a real render and not hardware.
 Not verified without hardware: real digitizer event rate, tilt, hover distance, palm rejection, the pen-button eraser, and pen input on `PdfReader.tsx` (not tested). The pen settings sheet's own test pad is covered by the existing `reading-pen-settings.test.tsx`.
 
 Observation, not a defect I can prove: on a freshly mounted pad with a `presets` list, the first stroke uses the pad's default width 3, not the first preset's width, because a preset's width applies only when the reader picks it. The test pins the current behaviour.
+
+## 4. What the sweep now covers, and which claims still have no picture
+
+The sweep was extended so a section 5 claim can be answered by one command instead of a guess. Two
+things changed in the instrument, and both are about what a shot is allowed to claim:
+
+- **A state is only shot when it was reached.** Every state file's `probe`, `expect.selector`,
+  `expect.text`, `focus` and `click` must hold after the page settles. A miss writes the row with
+  `reached: false`, prints `STATE NOT REACHED` with the selector and what it saw, and exits 1. The
+  old `expectText` was recorded and never enforced; it is enforced now.
+- **Every shot names the claim that asked for it.** `claims.json` maps each board task to its routes
+  and states; `--plan` prints the matrix and the one command per claim, and a baseline row written
+  through `--claim` carries `claim: "<id>"`.
+
+The states are `e-ink` (the third theme, never shot before), `reduced-motion` (with a probe that
+fails if a reveal left text at opacity 0), `arabic` (RTL at 360 and 1280), `empty`, `error`, `print`,
+`scroll`, the four reading-studio panels, and the ambient states that already existed
+(`list-failed`, `saved-missing`, `low-battery`, `small-screen`, `arabic-numerals`).
+
+**No new frames were taken in this change.** The box that wrote it does not run builds or suites, and
+the sweep needs `build-css-sweep.mjs` and esbuild before it can shoot; so every number below is what
+the one command will produce, and the committed column is what `baseline.json` holds today (68 rows,
+twelve reading and scene pages, default variants only, taken 2026-12-04).
+
+| claim | what it asks for | routes | states | shots | committed frames today |
+| --- | --- | --- | --- | --- | --- |
+| RV-1 | every route, 360 and 1280, both themes | 296 | 1 | 1184 | 68 |
+| RV-2 | the states a plain load cannot reach | 10 | 10 | 164 | 32 |
+| AMB-4 | the ambient screen's failure and edge states | 1 | 10 | 37 | 24 |
+| READ-6 | the reading routes, in the record | 11 | 4 | 154 | 44 |
+| DT-1 | the Complex Problem Solving studio in light | 1 | 1 | 4 | 0 |
+| DT-2 | the template renderer in light | 2 | 1 | 8 | 0 |
+| DT-3 | the three HUDs in light | 3 | 1 | 12 | 0 |
+| DT-4 | the template studio's panels in light | 1 | 1 | 4 | 0 |
+| DT-5 | the dashboard shell and planner in light | 2 | 1 | 8 | 0 |
+| DT-6 | the 18 learning-method pages in light | 18 | 1 | 72 | 0 |
+| DT-7 | focus, reading, analytics, settings in light | 6 | 1 | 24 | 4 |
+| DT-8 | the reading panels in light, per panel | 3 | 5 | 28 | 12 |
+| DT-9 | the single-use files in light | 4 | 1 | 16 | 24 |
+| MO-1 | the motion report's three buckets, on screen | 6 | 3 | 72 | 0 |
+| MO-2 | the four GSAP pages, reduced and scrolled | 6 | 3 | 72 | 0 |
+| RV-3 | the settings cluster | 31 | 1 | 124 | 0 |
+| RV-4 | the courses and reading clusters | 43 | 1 | 172 | 28 |
+| RV-5 | the exam, practice and public-share clusters | 26 | 2 | 106 | 0 |
+| RV-6 | the system, admin and diagnostics clusters | 40 | 1 | 160 | 0 |
+| RV-7 | the canvas, 3D and world cluster | 18 | 1 | 72 | 24 |
+| RV-8 | the learning-method long tail | 80 | 1 | 320 | 0 |
+
+Three limits a reader of a frame has to keep in mind:
+
+- **85 of the 296 pages are server components** and cannot be mounted by this harness at all. They
+  are recorded as `server-component`, never dropped, and no claim can be answered for them by this
+  sweep. `/p/[token]` is the one dynamic route that is a client page; the other five dynamic routes
+  are server files.
+- **The harness mounts the page, not the shell.** A frame is evidence about the page's own painting
+  and overflow, not about spacing inside `AppShell` (`docs/render-verification.md`).
+- **A page with no empty or refused surface fails its `empty`/`error` state** rather than passing.
+  That failure is the finding the board's "a failed read drawn as empty" tasks are about, not a
+  harness defect.

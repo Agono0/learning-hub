@@ -47,7 +47,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { classroomStaff } from '@/server/classroom'
 import { courseActor } from '@/server/curriculum-identity'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.read', 'courses.staff'],

@@ -1,0 +1,555 @@
+{
+  "board": "docs/roadmap/board.md",
+  "sections": "5 (design, motion and render verification), and section 1's AMB-4 and READ-6",
+  "claims": [
+    {
+      "id": "RV-1",
+      "title": "One sweep that covers every route, at 360 and 1280, in both themes",
+      "why": "240 of the routes had never been shot; the list was the ceiling.",
+      "routes": [
+        ""
+      ],
+      "states": [
+        "default"
+      ],
+      "note": "Every page.tsx in the tree. A page the harness cannot mount (a server component) is recorded as server-component, never dropped."
+    },
+    {
+      "id": "RV-2",
+      "title": "The states a plain load cannot reach: tabs, empty, error, e-ink, reduced motion, Arabic",
+      "why": "The sweep loaded a route and shot it; every state that needs a fixture, a media feature or a theme was unshot.",
+      "routes": [
+        "page.tsx",
+        "planner/page.tsx",
+        "focus/page.tsx",
+        "reading/page.tsx",
+        "reading/studio/page.tsx",
+        "scene/page.tsx",
+        "settings/page.tsx",
+        "tasks/page.tsx",
+        "courses/course/page.tsx",
+        "review/page.tsx"
+      ],
+      "states": [
+        "default",
+        "e-ink",
+        "reduced-motion",
+        "arabic",
+        "empty",
+        "error",
+        "studio-shelf",
+        "studio-words",
+        "studio-annotations",
+        "studio-layout"
+      ],
+      "note": "The ten routes that carry the most surfaces. A state whose probe does not match fails the run."
+    },
+    {
+      "id": "AMB-4",
+      "title": "The ambient screen's failure and edge states",
+      "why": "The specs exist and the states had no picture outside one box.",
+      "routes": [
+        "scene/page.tsx"
+      ],
+      "states": [
+        "default",
+        "error",
+        "list-failed",
+        "saved-missing",
+        "low-battery",
+        "small-screen",
+        "e-ink",
+        "reduced-motion",
+        "arabic",
+        "arabic-numerals"
+      ],
+      "note": "list-failed, saved-missing and low-battery are the ambient states the section names."
+    },
+    {
+      "id": "READ-6",
+      "title": "The reading routes in the record, in both themes",
+      "why": "No reading route was in any shot list and the sweep kept no record.",
+      "routes": [
+        "reading/"
+      ],
+      "states": [
+        "default",
+        "arabic",
+        "error",
+        "empty"
+      ],
+      "note": "Every /reading route, including the dynamic reader and the ink pad."
+    },
+    {
+      "id": "DT-1",
+      "title": "The Complex Problem Solving studio paints light",
+      "why": "25 unprefixed dark tokens in one file.",
+      "routes": [
+        "complex-problem-solving/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "DT-2",
+      "title": "The template renderer stops painting dark cards on light pages",
+      "why": "19 unprefixed dark tokens in the renderer every template goes through.",
+      "routes": [
+        "templates/learn/page.tsx",
+        "templates/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "DT-3",
+      "title": "The three HUDs answer to the theme",
+      "why": "27 unprefixed dark tokens across three fixed overlays.",
+      "routes": [
+        "model-inquiry/page.tsx",
+        "complex-problem-solving/page.tsx",
+        "sleep-tmr/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "DT-4",
+      "title": "The template studio's four panels paint light",
+      "why": "15 unprefixed dark tokens in the editor and its panels.",
+      "routes": [
+        "templates/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "DT-5",
+      "title": "The dashboard shell and the planner paint light",
+      "why": "17 unprefixed dark tokens across the two screens the user sees most.",
+      "routes": [
+        "page.tsx",
+        "planner/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "DT-6",
+      "title": "The learning-method routes paint light (18 pages)",
+      "why": "47 unprefixed dark tokens across 18 route files, none ever shot in light.",
+      "routes": [
+        "analogy/page.tsx",
+        "deliberate/page.tsx",
+        "equilibrium/page.tsx",
+        "flexibility/page.tsx",
+        "interactivity/page.tsx",
+        "motivation/page.tsx",
+        "scaffolding/page.tsx",
+        "skills/page.tsx",
+        "workload/page.tsx",
+        "weekly/page.tsx",
+        "online/page.tsx",
+        "mindmap/page.tsx",
+        "graph/page.tsx",
+        "games/page.tsx",
+        "decks/page.tsx",
+        "templates/learn/page.tsx",
+        "voice-tutor/page.tsx",
+        "world/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "DT-7",
+      "title": "The focus, reading, analytics and settings pages paint light",
+      "why": "16 unprefixed dark tokens; the only block a light shot had ever covered, and it shipped anyway.",
+      "routes": [
+        "focus/page.tsx",
+        "reading/page.tsx",
+        "analytics/page.tsx",
+        "courses/authoring/outlines/page.tsx",
+        "settings/performance/page.tsx",
+        "settings/storage/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "DT-8",
+      "title": "The reading panels paint light",
+      "why": "17 unprefixed dark tokens across the lists, multidoc and studio panels.",
+      "routes": [
+        "reading/studio/page.tsx",
+        "reading/lists/page.tsx",
+        "reading/split/page.tsx"
+      ],
+      "states": [
+        "default",
+        "studio-shelf",
+        "studio-words",
+        "studio-annotations",
+        "studio-layout"
+      ]
+    },
+    {
+      "id": "DT-9",
+      "title": "The nineteen single-use files paint light",
+      "why": "21 unprefixed dark tokens over 18 files; the tail that keeps the ratchet alive.",
+      "routes": [
+        "focus/page.tsx",
+        "scene/page.tsx",
+        "tasks/page.tsx",
+        "shared/page.tsx"
+      ],
+      "states": [
+        "default"
+      ],
+      "note": "The components without a route (dropdown-menu, CodeBlock, the course-authoring sheets) are shot through the harness next door."
+    },
+    {
+      "id": "MO-1",
+      "title": "The motion report's three buckets",
+      "why": "The report counts tags and cannot see an implementedIn; the shot is what says a surface actually moves.",
+      "routes": [
+        "ingest/page.tsx",
+        "pretest/page.tsx",
+        "palace-3d/page.tsx",
+        "canvas/page.tsx",
+        "games/page.tsx",
+        "palace/page.tsx"
+      ],
+      "states": [
+        "default",
+        "reduced-motion",
+        "scroll"
+      ]
+    },
+    {
+      "id": "MO-2",
+      "title": "The six ids that claim a render site they do not have",
+      "why": "Four pages reveal through useGsapReveal, gated on motionOK().",
+      "routes": [
+        "ingest/page.tsx",
+        "pretest/page.tsx",
+        "palace-3d/page.tsx",
+        "canvas/page.tsx",
+        "games/page.tsx",
+        "palace/page.tsx"
+      ],
+      "states": [
+        "default",
+        "reduced-motion",
+        "scroll"
+      ],
+      "note": "The reduced-motion shot must show content, not an empty container."
+    },
+    {
+      "id": "RV-3",
+      "title": "The settings cluster, shot and judged at 360 and 1280 in both themes",
+      "why": "Settings is where the theme switch, the motion switch and the storage controls live, and 30 of its routes had never been shot.",
+      "routes": [
+        "settings/about/page.tsx",
+        "settings/account/page.tsx",
+        "settings/admin/page.tsx",
+        "settings/billing/page.tsx",
+        "settings/browser/page.tsx",
+        "settings/capture/page.tsx",
+        "settings/compliance/page.tsx",
+        "settings/deletions/page.tsx",
+        "settings/developer/page.tsx",
+        "settings/device/page.tsx",
+        "settings/devices/page.tsx",
+        "settings/direction/page.tsx",
+        "settings/log-redaction/page.tsx",
+        "settings/performance/page.tsx",
+        "settings/platform-failures/page.tsx",
+        "settings/platform-intake/page.tsx",
+        "settings/platform-runtime/page.tsx",
+        "settings/policy/page.tsx",
+        "settings/privacy/page.tsx",
+        "settings/residency/page.tsx",
+        "settings/security/page.tsx",
+        "settings/shortcuts/page.tsx",
+        "settings/storage/page.tsx",
+        "settings/sub-processors/page.tsx",
+        "settings/support/page.tsx",
+        "settings/telemetry/page.tsx",
+        "settings/updates/page.tsx",
+        "settings/vault-erasure/page.tsx",
+        "settings/vault-metadata/page.tsx",
+        "settings/windows/page.tsx",
+        "settings/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "RV-4",
+      "title": "The courses and reading clusters",
+      "why": "44 routes over the two areas with the most user content; /reading/studio is the largest route in the bundle.",
+      "routes": [
+        "reading/studio/page.tsx",
+        "courses/course/page.tsx",
+        "course-authoring/page.tsx",
+        "course-authoring/hand-marks/page.tsx",
+        "courses/assignments/page.tsx",
+        "courses/authoring/import/page.tsx",
+        "courses/authoring/outlines/page.tsx",
+        "courses/bank/page.tsx",
+        "courses/banks/page.tsx",
+        "courses/catalogue/page.tsx",
+        "courses/certificate/page.tsx",
+        "courses/certificates/page.tsx",
+        "courses/course/progress/page.tsx",
+        "courses/course/syllabus/page.tsx",
+        "courses/dependencies/page.tsx",
+        "courses/exam/page.tsx",
+        "courses/gradebook/page.tsx",
+        "courses/lesson/page.tsx",
+        "courses/moderation/page.tsx",
+        "courses/new/page.tsx",
+        "courses/preview/page.tsx",
+        "templates/page.tsx",
+        "templates/learn/page.tsx",
+        "courses/shared/detail/page.tsx",
+        "bookmarks/page.tsx",
+        "collections/page.tsx",
+        "exports/page.tsx",
+        "notes/graph/page.tsx",
+        "notes/graph/history/page.tsx",
+        "notes/paths/page.tsx",
+        "notes/transfer/page.tsx",
+        "reading/page.tsx",
+        "reading/highlights/page.tsx",
+        "reading/lists/page.tsx",
+        "reading/split/page.tsx",
+        "resurface/page.tsx",
+        "review-ahead/page.tsx",
+        "search/page.tsx",
+        "search/result/page.tsx",
+        "sources/page.tsx",
+        "tags/page.tsx",
+        "reading/[id]/page.tsx",
+        "reading/book/[id]/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "RV-5",
+      "title": "The exam, practice and public-share clusters",
+      "why": "The routes with the worst failure mode: a timed sitting, a public page a stranger sees, a print layout.",
+      "routes": [
+        "exam-sim/page.tsx",
+        "exam-sim/dates/page.tsx",
+        "exam-sim/history/page.tsx",
+        "exam-sim/packs/page.tsx",
+        "exam-sim/profiles/page.tsx",
+        "exam-sim/sitting/page.tsx",
+        "exam-prep/page.tsx",
+        "exam-profiles/page.tsx",
+        "practice/page.tsx",
+        "practice-studio/page.tsx",
+        "pretest/page.tsx",
+        "readiness/page.tsx",
+        "triage/page.tsx",
+        "verify/page.tsx",
+        "study-session/page.tsx",
+        "study-session/timer/page.tsx",
+        "sessions/page.tsx",
+        "session-regions/page.tsx",
+        "print/page.tsx",
+        "p/page.tsx",
+        "p/[token]/page.tsx",
+        "share/[token]/page.tsx",
+        "invite/detail/page.tsx",
+        "f/page.tsx",
+        "access/page.tsx",
+        "permissions/page.tsx"
+      ],
+      "states": [
+        "default",
+        "print"
+      ]
+    },
+    {
+      "id": "RV-6",
+      "title": "The system, admin and diagnostics clusters",
+      "why": "41 routes no user story covers, which is why nobody looked; they are where a bug report comes from.",
+      "routes": [
+        "analytics/page.tsx",
+        "automations/page.tsx",
+        "backup/page.tsx",
+        "backup/legacy-scan/page.tsx",
+        "backup/safety/page.tsx",
+        "billing/page.tsx",
+        "design/page.tsx",
+        "design/layouts/page.tsx",
+        "dev/accessibility-controls/page.tsx",
+        "dev/accessibility-overlays/page.tsx",
+        "diagnostics/data-integrity/page.tsx",
+        "diagnostics/duplicates/page.tsx",
+        "diagnostics/note-card-links/page.tsx",
+        "diagnostics/outbound/page.tsx",
+        "diagnostics/platform-edges/page.tsx",
+        "diagnostics/platform-server/page.tsx",
+        "diagnostics/verify/page.tsx",
+        "file-quarantine/page.tsx",
+        "forms/page.tsx",
+        "ink/page.tsx",
+        "leagues/page.tsx",
+        "marketplace/page.tsx",
+        "nearby/page.tsx",
+        "notifications/page.tsx",
+        "pages/canvas/page.tsx",
+        "pages/designer/page.tsx",
+        "pages/print/page.tsx",
+        "shared/page.tsx",
+        "shared/detail/page.tsx",
+        "shared/join/page.tsx",
+        "sites/page.tsx",
+        "terms/page.tsx",
+        "themes/collections/page.tsx",
+        "themes/harness/page.tsx",
+        "vault-health/page.tsx",
+        "workspace-admin/page.tsx",
+        "workspace-audit/page.tsx",
+        "workspace-members/page.tsx",
+        "workspace-roles/page.tsx",
+        "community/raid/detail/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "RV-7",
+      "title": "The canvas, 3D and world cluster",
+      "why": "The routes most likely to be visually wrong and least likely to have been looked at; four reveal through GSAP.",
+      "routes": [
+        "arena-3d/page.tsx",
+        "canvas/page.tsx",
+        "constellation/page.tsx",
+        "graph/page.tsx",
+        "mindmap/page.tsx",
+        "palace/page.tsx",
+        "palace-3d/page.tsx",
+        "scene/page.tsx",
+        "spatial/page.tsx",
+        "representations/page.tsx",
+        "knowledge-space/page.tsx",
+        "embodied-learning/page.tsx",
+        "world/page.tsx",
+        "world/coins/page.tsx",
+        "curriculum/page.tsx",
+        "course-path/page.tsx",
+        "blueprints/page.tsx",
+        "ingest/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    {
+      "id": "RV-8",
+      "title": "The learning-method long tail",
+      "why": "80 method, inbox and task screens: the product's content and its least-verified surface.",
+      "routes": [
+        "analogy/page.tsx",
+        "anchored/page.tsx",
+        "apprenticeship/page.tsx",
+        "argumentation/page.tsx",
+        "audio-commute/page.tsx",
+        "capture/share/page.tsx",
+        "card-schedule/page.tsx",
+        "cards/page.tsx",
+        "categorization/page.tsx",
+        "causal/page.tsx",
+        "chunks/page.tsx",
+        "cognitive-load/page.tsx",
+        "collaborative/page.tsx",
+        "comments/page.tsx",
+        "complex-problem-solving/page.tsx",
+        "conceptual-change/page.tsx",
+        "consistency/page.tsx",
+        "context-variability/page.tsx",
+        "contrasting/page.tsx",
+        "curiosity/page.tsx",
+        "databases/page.tsx",
+        "debate/page.tsx",
+        "deliberate/page.tsx",
+        "difficulty/page.tsx",
+        "dual-coding/page.tsx",
+        "dual-process/page.tsx",
+        "elaborative-interrogation/page.tsx",
+        "epistemic/page.tsx",
+        "equilibrium/page.tsx",
+        "feedback-studio/page.tsx",
+        "feynman/page.tsx",
+        "flexibility/page.tsx",
+        "focus/goals/page.tsx",
+        "free-recall/page.tsx",
+        "generation/page.tsx",
+        "habits/page.tsx",
+        "ideas/page.tsx",
+        "implementation-intentions/page.tsx",
+        "inbox/page.tsx",
+        "inbox/automation/page.tsx",
+        "inbox/digest/page.tsx",
+        "inbox/organize/page.tsx",
+        "inbox/rules/page.tsx",
+        "inquiry/page.tsx",
+        "interactivity/page.tsx",
+        "interference/page.tsx",
+        "interleaving/page.tsx",
+        "journal/page.tsx",
+        "model-inquiry/page.tsx",
+        "motivation/page.tsx",
+        "online/page.tsx",
+        "pair/page.tsx",
+        "peer-instruction/page.tsx",
+        "physiology/page.tsx",
+        "productive-failure/page.tsx",
+        "prototype-exemplar/page.tsx",
+        "quotes/page.tsx",
+        "reciprocal-teaching/page.tsx",
+        "retention-planner/page.tsx",
+        "retrieval-forgetting/page.tsx",
+        "scaffolding/page.tsx",
+        "self-explanation/page.tsx",
+        "skills/page.tsx",
+        "sleep-tmr/page.tsx",
+        "srl/page.tsx",
+        "step-up/page.tsx",
+        "successive-relearning/page.tsx",
+        "system-dynamics/page.tsx",
+        "tasks/finish-day/page.tsx",
+        "tasks/projects/page.tsx",
+        "tasks/projects/detail/page.tsx",
+        "tasks/tags/page.tsx",
+        "tasks/tags/detail/page.tsx",
+        "threshold/page.tsx",
+        "tutor/page.tsx",
+        "voice-tutor/page.tsx",
+        "weakness/page.tsx",
+        "weekly/page.tsx",
+        "workload/page.tsx",
+        "zpd/page.tsx"
+      ],
+      "states": [
+        "default"
+      ]
+    }
+  ]
+}

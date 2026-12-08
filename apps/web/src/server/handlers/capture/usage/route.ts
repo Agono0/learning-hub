@@ -10,7 +10,7 @@ import { DEFAULT_CAPTURE_LIMITS, quotaStatus } from '@learning-hub/core/capture/
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'capture.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'capture.read' } as const
 
 const querySchema = z.object({ dayStart: z.string().datetime() })
 

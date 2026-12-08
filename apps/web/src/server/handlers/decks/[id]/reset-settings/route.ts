@@ -23,7 +23,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckRowInCallerWorkspace } from '@/server/deck-scope'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.create', 'content.read'],

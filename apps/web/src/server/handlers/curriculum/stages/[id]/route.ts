@@ -8,7 +8,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
 const checksSchema = z.object({ checked: z.array(z.boolean()).max(30) })
 

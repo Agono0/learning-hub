@@ -8,7 +8,7 @@ import { issueDevicePairing } from '@learning-hub/db/repos/owner-auth'
 import { withRoute } from '@/lib/api'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor' } as const
 
 export const POST = withRoute(async (req: Request) => {
   // The secret this mints binds a new device to the account, so it is a session and nothing else.

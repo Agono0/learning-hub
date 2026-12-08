@@ -8,7 +8,8 @@
  *
  * The server grades every input through `executeReview`, so an input must be sent exactly once. The
  * page therefore counts what it has already sent and only ever sends the tail; a finished round sends
- * the whole list in its single POST and marks the tail as sent, so a later flush has nothing to do.
+ * the tail too - the whole list when no flush has carried anything, which is the usual case -
+ * and marks it as sent, so a later flush has nothing to do.
  */
 
 export interface PartialRoundBody<T> {

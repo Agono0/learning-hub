@@ -11,7 +11,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit'],

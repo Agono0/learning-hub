@@ -10,7 +10,7 @@ import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { classroomStaff } from '@/server/classroom'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)

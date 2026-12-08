@@ -11,7 +11,7 @@ import { listWorkspaceGrants } from '@learning-hub/db/repos/workspace-grants'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'members.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'members.read' } as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 

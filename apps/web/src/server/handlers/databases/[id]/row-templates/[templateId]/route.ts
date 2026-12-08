@@ -7,7 +7,7 @@ import { getStoredDatabase } from '@learning-hub/db/repos/databases'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, cell } from '../../../route'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
 
 type RowTemplateContext = { params: Promise<{ id: string; templateId: string }> }
 

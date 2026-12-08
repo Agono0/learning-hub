@@ -15,7 +15,7 @@ import { usageByItem } from '@learning-hub/db/repos/community-copies'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

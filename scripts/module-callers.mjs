@@ -696,8 +696,12 @@ if (ratchet) {
     // to get a non-zero exit here, so every other caller - a sweep reading a baseline's recorded
     // command, a hook, a person - was told the gate was green while it named findings. Stale lines
     // are the one finding `--prune-baseline` exists to clear, so the code is taken after pruning:
-    // a line it just removed must not fail the run that removed it.
-    if (v.offenders.length || v.unexplained.length) process.exit(1)
+    // a line it just removed must not fail the run that removed it. A stale line left in place is
+    // the rot this gate exists to catch - a module that gained a reader while the baseline still
+    // claims it has none - so printing FAIL for it and exiting 0 made the one finding the gate is
+    // about the only one it approved (#7406).
+    const staleLeft = pruneBaseline ? [] : v.stale
+    if (v.offenders.length || v.unexplained.length || staleLeft.length) process.exit(1)
   } else if (strict) {
     process.exit(unreachable.length ? 1 : 0)
   }

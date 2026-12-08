@@ -390,6 +390,17 @@ export const ar: Record<string, string> = {
   'diagnostics.integrity.confirm.one':
     '{count, plural, zero {لا صفوف وجدها الفحص: {check}.} one {يصلح هذا صفًّا واحدًا وجده الفحص: {check}. لا يمكن التراجع.} two {يصلح هذا صفّين وجدهما الفحص: {check}. لا يمكن التراجع.} few {يصلح هذا # صفوف وجدها الفحص: {check}. لا يمكن التراجع.} many {يصلح هذا # صفًّا وجدها الفحص: {check}. لا يمكن التراجع.} other {يصلح هذا # صف وجدها الفحص: {check}. لا يمكن التراجع.}}',
   'diagnostics.integrity.confirm.action': 'أصلح',
+  // قاعدة REL-1004 الثالثة: سبب الإصلاح، يُطلب على الشاشة ويُسجَّل معه.
+  'diagnostics.integrity.repairReason.label': 'لماذا تصلح هذه الصفوف؟',
+  'diagnostics.integrity.repairReason.hint':
+    'يُحفظ مع الإصلاح، مع اسمك والأعداد قبل الإصلاح وبعده. عشرة أحرف على الأقل.',
+  'diagnostics.integrity.repairReason.tooShort': 'عشرة أحرف على الأقل.',
+  // الإيصال: سطر لكل نوع إصلاح، بلا صيغة جمع لأنه يسمّي النوع ولا يعدّه.
+  'diagnostics.integrity.record.line': '{kind} - قبل: {before}، بعد: {after}',
+  'diagnostics.integrity.recurrence': 'أنواع إصلاح عادت بعد الإصلاح: {count}',
+  'diagnostics.integrity.kind.orphan': 'صفوف يتيمة',
+  'diagnostics.integrity.kind.countMismatch': 'عدد لا يطابق',
+  'diagnostics.integrity.kind.duplicate': 'صفوف مكررة',
   'diagnostics.integrity.fix': 'أصلح',
   'diagnostics.integrity.fixing': 'جار الإصلاح',
   'diagnostics.integrity.fixAll': 'أصلح كل ما يمكن إصلاحه',

@@ -24,7 +24,7 @@ import {
   generateFSRSTranslationDeck,
 } from '@learning-hub/core/representation/representational-fluency-engine.schema'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const DECK_NAME = 'Representational Fluency'
 

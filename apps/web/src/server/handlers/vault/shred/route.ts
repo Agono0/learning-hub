@@ -33,7 +33,7 @@ import {
   type ShredRecordFields,
 } from '@/lib/vault-shred-proof'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['vault.read', 'vault.write'],

@@ -12,7 +12,7 @@ import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
 const postSchema = z.object({
   ids: z.array(z.number().int().positive()).min(1).max(500),

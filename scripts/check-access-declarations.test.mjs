@@ -14,12 +14,15 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 
 import {
+  carriedByRegistry,
   checkCoverage,
   checkFile,
   checkTree,
   declarationSlot,
   EXEMPT_REASONS,
+  isPublicPath,
   renderDeclaration,
+  routeOf,
   withDeclaration,
   writeDeclarations,
 } from './check-access-declarations.mjs'
@@ -329,7 +332,7 @@ test('declarationSlot leaves a file with no imports at the top', () => {
   assert.equal(declarationSlot(src), 0)
 })
 
-test('a declaration that is exported is named: nothing imports it, so the export is the finding', () => {
+test('a declaration that is exported and nothing carries is the finding', () => {
   const root = mkdtempSync(join(tmpdir(), 'access-export-'))
   mkdirSync(join(root, 'pages'), { recursive: true })
   writeFileSync(
@@ -338,7 +341,35 @@ test('a declaration that is exported is named: nothing imports it, so the export
   )
   const problems = checkTree(root)
   assert.equal(problems.length, 1, problems.join('\n'))
-  assert.match(problems[0], /exports its access declaration, and nothing imports it/)
+  assert.match(problems[0], /exports its access declaration, and nothing carries it/)
+})
+
+test('a declaration the registry carries is not a finding, and an export it does not carry still is', () => {
+  const registrySrc = [
+    "import * as pages from '../server/handlers/pages/route'",
+    "add('pages', pages)",
+  ].join('\n')
+  assert.equal(carriedByRegistry('apps/web/src/server/handlers/pages/route.ts', registrySrc), true)
+  // A read off the namespace is the same consumption, without going through the registrar.
+  assert.equal(
+    carriedByRegistry(
+      'apps/web/src/server/handlers/pages/route.ts',
+      "import * as pages from '../server/handlers/pages/route'\nconst a = pages.access",
+    ),
+    true,
+  )
+  // An import the registry never hands to the registrar is not a consumption.
+  assert.equal(
+    carriedByRegistry(
+      'apps/web/src/server/handlers/pages/route.ts',
+      "import * as pages from '../server/handlers/pages/route'",
+    ),
+    false,
+  )
+  // A module the route table does not import is the case the rule was written for.
+  assert.equal(carriedByRegistry('apps/web/src/server/handlers/orphan/route.ts', registrySrc), false)
+  // A file outside the handler tree has no route to carry it.
+  assert.equal(carriedByRegistry('scripts/thing.ts', registrySrc), false)
 })
 
 test('a resolver is not a gate: a possession route that calls one is public, not gated', () => {
@@ -364,4 +395,129 @@ test('a resolver is not a gate: a possession route that calls one is public, not
   const problems = checkTree(root, exemptions)
   assert.equal(problems.length, 1, problems.join('\n'))
   assert.match(problems[0], /declares public: false but calls no gate/)
+})
+
+test('a capability passed as a constant is declared as the id it names', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-constant-'))
+  mkdirSync(join(root, 'habits'), { recursive: true })
+  const file = join(root, 'habits', 'route.ts')
+  const gate = (capability) =>
+    `export const GET = withRoute(async (req) => {\n  const p = requirePrincipal(req, { capability: ${capability} })\n  return Response.json({ ok: p.actorId })\n})`
+
+  writeFileSync(
+    file,
+    handler("{ public: false, scope: 'actor', capability: 'habits.read' }", gate('ROUTE_CAPABILITIES.habitsRead')),
+  )
+  assert.deepEqual(checkTree(root), [])
+
+  // A route that asks for one capability and records another is the failure the constants were
+  // hidden behind: the gate was there, the declaration named nothing, and nothing could tell.
+  writeFileSync(
+    file,
+    handler("{ public: false, scope: 'actor', capability: 'habits.write' }", gate('ROUTE_CAPABILITIES.habitsRead')),
+  )
+  const problems = checkTree(root)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  assert.match(problems[0], /declares capability 'habits\.write' but no gate call/)
+})
+
+test('a capability passed through a file-local constant is declared as the id it names', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-local-'))
+  mkdirSync(join(root, 'devices', 'pairing'), { recursive: true })
+  const file = join(root, 'devices', 'pairing', 'route.ts')
+  const body = [
+    "const PAIR_CAPABILITY = 'devices.pair'",
+    'export const POST = withRoute(async (req) => {',
+    '  requirePrincipal(req, { capability: PAIR_CAPABILITY })',
+    '  return Response.json({})',
+    '})',
+  ].join('\n')
+
+  writeFileSync(file, handler("{ public: false, scope: 'actor', capability: 'devices.pair' }", body))
+  assert.deepEqual(checkTree(root), [])
+
+  writeFileSync(file, handler("{ public: false, scope: 'actor' }", body))
+  assert.match(checkTree(root)[0] ?? '', /leaves out 'devices\.pair'/)
+})
+
+test('a database handler declares the row capability its method asks for', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-database-'))
+  mkdirSync(join(root, 'databases', '[id]'), { recursive: true })
+  const file = join(root, 'databases', '[id]', 'route.ts')
+  const methods = (...names) =>
+    names
+      .map((m) => `export const ${m} = withRoute(async (req) => {\n  databaseScope(req)\n  return Response.json({})\n})`)
+      .join('\n')
+
+  writeFileSync(file, handler("{ public: false, scope: 'workspace-member', capability: 'row.read' }", methods('GET')))
+  assert.deepEqual(checkTree(root), [])
+
+  writeFileSync(
+    file,
+    handler("{ public: false, scope: 'workspace-member', capabilities: ['row.read', 'row.write'] }", methods('GET', 'POST')),
+  )
+  assert.deepEqual(checkTree(root), [])
+
+  // The method decides, so a POST that only reads needs a write key until the route says otherwise.
+  writeFileSync(file, handler("{ public: false, scope: 'workspace-member', capability: 'row.write' }", methods('POST')))
+  assert.deepEqual(checkTree(root), [])
+
+  // A call that names the capability is the route's own decision, and it wins over the method.
+  writeFileSync(
+    file,
+    handler(
+      "{ public: false, scope: 'workspace-member', capability: 'audit.read' }",
+      "export const GET = withRoute(async (req) => {\n  databaseScope(req, 'audit.read')\n  return Response.json({})\n})",
+    ),
+  )
+  assert.deepEqual(checkTree(root), [])
+})
+
+test('a path in PUBLIC_ROUTES cannot be declared as one a member reaches', () => {
+  const pages = 'apps/web/src/server/handlers/public/pages/[token]/route.ts'
+  assert.equal(routeOf(pages), 'public/pages/[token]')
+  assert.equal(isPublicPath('public/pages/[token]'), true)
+  assert.equal(isPublicPath('preferences'), false)
+  assert.equal(checkFile(pages, 'possession-credential'), null)
+  assert.equal(
+    checkFile('apps/web/src/server/handlers/f/[publicId]/submit/route.ts', 'possession-credential'),
+    null,
+  )
+})
+
+test('a constant named exactly CAPABILITY resolves, so a real gate is not read as absent', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-decl-'))
+  mkdirSync(join(root, 'intake'), { recursive: true })
+  writeFileSync(
+    join(root, 'intake', 'route.ts'),
+    handler(
+      "{ public: false, scope: 'actor', capability: 'platform.intake' }",
+      "import { requirePrincipal } from '@/lib/auth'\nconst CAPABILITY = 'platform.intake'\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: CAPABILITY })\n  return Response.json({})\n})",
+    ),
+  )
+
+  // The name pattern used to need a character before CAPABILITY, so this constant never resolved
+  // and the gate looked absent: the fix for that was to delete a capability the route enforces.
+  assert.deepEqual(checkTree(root), [])
+})
+
+test('a capability imported by a relative path resolves, not only an @/ import', () => {
+  const root = mkdtempSync(join(tmpdir(), 'access-decl-'))
+  mkdirSync(join(root, 'caps'), { recursive: true })
+  mkdirSync(join(root, 'intake'), { recursive: true })
+  writeFileSync(
+    join(root, 'caps', 'identity.ts'),
+    "export const PLATFORM_INTAKE_CAPABILITY = 'platform.intake'\n",
+  )
+  writeFileSync(
+    join(root, 'intake', 'route.ts'),
+    handler(
+      "{ public: false, scope: 'actor', capability: 'platform.intake' }",
+      "import { requirePrincipal } from '@/lib/auth'\nimport { PLATFORM_INTAKE_CAPABILITY } from '../caps/identity'\nexport const GET = withRoute(async (req: Request) => {\n  requirePrincipal(req, { capability: PLATFORM_INTAKE_CAPABILITY })\n  return Response.json({})\n})",
+    ),
+  )
+
+  // Only `@/` imports were followed, so a relative import read as an absent gate. Both shapes are
+  // ordinary in this tree, which is why they are pinned rather than left to the tree check.
+  assert.deepEqual(checkTree(root), [])
 })

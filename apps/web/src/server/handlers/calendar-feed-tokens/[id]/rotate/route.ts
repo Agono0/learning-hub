@@ -11,7 +11,7 @@ import { listFeedTokens, rotateFeedToken } from '@learning-hub/db/repos/calendar
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 type Context = { params: Promise<{ id: string }> }
 

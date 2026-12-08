@@ -16,7 +16,11 @@ import { routeId, type IdContext } from '../../../pages/_collab'
 import { mapProblem, pageScope } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 const bodySchema = z
   .object({

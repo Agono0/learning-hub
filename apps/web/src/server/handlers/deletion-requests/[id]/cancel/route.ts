@@ -10,7 +10,7 @@ import { cancelDeletionRequest } from '@learning-hub/db/repos/account-deletion'
 import { withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 export const POST = withRoute(
   async (req: Request, context: { params: Promise<{ id: string }> }) => {

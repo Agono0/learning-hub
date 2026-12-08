@@ -1,0 +1,5 @@
+{
+  "why": "RV-2 and RV-7: prefers-reduced-motion is the state that must show the final composed layout with no travel, and a reveal gated on motionOK() must not leave the content hidden.",
+  "motion": "reduce",
+  "probe": "motion-settled"
+}

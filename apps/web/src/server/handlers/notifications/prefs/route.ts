@@ -29,7 +29,7 @@ import { digestStatus, runDigest } from '@/server/digest-run'
 import { pageScope } from '../../pages/_collab'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.edit', 'content.read'],

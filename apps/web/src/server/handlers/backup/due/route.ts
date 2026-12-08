@@ -12,7 +12,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
 import { runDueBackups } from '../../../backup-due'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capability: 'settings.workspace',

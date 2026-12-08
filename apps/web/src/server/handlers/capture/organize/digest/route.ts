@@ -20,7 +20,7 @@ import {
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 

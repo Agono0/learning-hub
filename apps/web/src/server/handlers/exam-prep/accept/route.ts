@@ -26,7 +26,11 @@ import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { readJson, withRoute } from '@/lib/api'
 import { examInWorkspace } from '../_shared'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 const bodySchema = z.object({
   examId: z.number().int().positive(),

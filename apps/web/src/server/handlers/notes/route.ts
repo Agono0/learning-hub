@@ -9,7 +9,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 import { writeScope } from '@/server/write-scope'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.create', 'content.read'],

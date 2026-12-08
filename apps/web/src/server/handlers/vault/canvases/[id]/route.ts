@@ -12,7 +12,7 @@ import { withTransaction } from '@learning-hub/db/transaction'
 import type { LearningHubDB } from '@learning-hub/db/client'
 import { pageAction, pageScope } from '../../../pages/route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['content.delete', 'content.edit', 'content.read'],

@@ -19,7 +19,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
 
-const access = {
+export const access = {
   public: false,
   // The deck a write names is checked with requireDeckInWorkspace, which is a workspace gate.
   scope: 'workspace-member',

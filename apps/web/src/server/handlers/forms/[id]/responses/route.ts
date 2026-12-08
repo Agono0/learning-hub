@@ -9,7 +9,11 @@ import { countSubmissions, listSubmissions } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { formInScope, notFound } from '../../guard'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 const querySchema = z.object({
   status: z.enum(['new', 'read', 'archived']).optional(),

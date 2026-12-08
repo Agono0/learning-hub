@@ -258,8 +258,6 @@ export const LEGACY_EN: Record<string, string> = {
   'breathing.grounding.back': 'Back',
   'breathing.grounding.done': 'Done',
   'focus.summary.title': 'Before you start',
-  'focus.summary.start': 'Start session',
-  'focus.summary.starting': 'Starting…',
   'focus.summary.length': 'Length',
   'focus.summary.minutes': 'min',
   'focus.summary.scene': 'Scene',

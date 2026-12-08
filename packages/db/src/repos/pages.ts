@@ -301,6 +301,24 @@ function deletePageIdColumns(raw: Raw, keys: readonly string[]) {
 }
 
 /**
+ * Remove these pages for good: their ink, the page-id columns the foreign-key walk cannot reach, every
+ * row that points at them, and the page rows themselves, in chunks so a two-hundred page purge stays
+ * inside SQLite's parameter limit.
+ *
+ * Exported because a restore that honours a purge has to take a page back out again by the same route
+ * (#6092). A page deleted by a purge and a page dropped from a restored backup must not differ in
+ * what they leave behind, and the only way to guarantee that is one function.
+ */
+export function removePageRows(raw: Raw, ids: readonly string[]): void {
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = ids.slice(i, i + 200)
+    deletePageInk(raw, chunk)
+    deletePageIdColumns(raw, chunk)
+    deleteWithDependents(raw, 'workspace_pages', 'id', chunk)
+  }
+}
+
+/**
  * Permanently delete whole deletion operations from a workspace's trash (PGS-004 rule 3 and 5), with
  * every row that points at their pages, and the assets those pages were the only ones naming: a
  * vault file no other page or canvas needs is retired with them, and its bytes go once nothing live
@@ -323,24 +341,32 @@ export function purgeStoredPageOperations(
 ): string[] {
   const ops = new Set(operationIds)
   if (ops.size === 0) return []
-  const ids = [...pageMap(db, workspaceId).values()]
-    .filter((p) => p.deletedAt !== null && p.deletedRootId !== null && ops.has(p.deletedRootId))
-    .map((p) => p.id)
+  const going = [...pageMap(db, workspaceId).values()].filter(
+    (p) => p.deletedAt !== null && p.deletedRootId !== null && ops.has(p.deletedRootId),
+  )
+  const ids = going.map((p) => p.id)
   if (ids.length === 0) return []
   // Read the references before the rows go: which vault files these pages named, and whether any
   // other page or canvas in the workspace still needs them.
   const { fileIds } = filesOnlyPurgedPagesNamed(workspaceId, ids, db)
+  const purgedAt = new Date().toISOString()
   let hashes: string[] = []
   db.$client
     .transaction(() => {
-      for (let i = 0; i < ids.length; i += 200) {
-        const chunk = ids.slice(i, i + 200)
-        // The unreferenced page-id columns first: they hold no foreign key, so the walk below cannot
-        // reach them and a row left here would outlive the page (#3849).
-        deletePageInk(db.$client, chunk)
-        deletePageIdColumns(db.$client, chunk)
-        deleteWithDependents(db.$client, 'workspace_pages', 'id', chunk)
-      }
+      // The ledger that makes a purge survive a restore (#6092). It is written in the same
+      // transaction as the deletes, so the install either holds both the marker and the removed rows
+      // or neither, and the title goes in with it because the row that carries it is about to be
+      // gone - it is the only handle a restore under new ids can report a match on.
+      const mark = db.$client.prepare(
+        `INSERT INTO "page_purges" ("workspace_id", "page_id", "title", "operation_id", "purged_at")
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT ("workspace_id", "page_id") DO UPDATE SET
+           "title" = excluded."title",
+           "operation_id" = excluded."operation_id",
+           "purged_at" = excluded."purged_at"`,
+      )
+      for (const page of going) mark.run(workspaceId, page.id, page.title, page.deletedRootId, purgedAt)
+      removePageRows(db.$client, ids)
       hashes = retireFileRows(workspaceId, fileIds, db.$client)
     })
     .immediate()

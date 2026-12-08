@@ -28,7 +28,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examWorkspace } from './_shared'
 
-const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 /** GET /api/exam-profiles. */
 export const GET = withRoute(async (req: Request) => {

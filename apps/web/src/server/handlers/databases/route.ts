@@ -4,8 +4,13 @@ import { DatabaseError } from '@learning-hub/core/databases/index'
 import { PageError } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['row.read', 'row.write'],
+} as const
 
 export const entityId = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/)
 export const name = z.string().trim().min(1).max(4096)
@@ -98,6 +103,7 @@ export const cell = z.union([
   z.null(),
 ])
 export type DatabaseContext = { params: Promise<{ id: string }> }
+
 /** Reads need `row.read`; anything that can change a database needs `row.write`. */
 function databaseCapability(method: string): 'row.read' | 'row.write' {
   const m = method.toUpperCase()
@@ -120,10 +126,13 @@ function databaseCapability(method: string): 'row.read' | 'row.write' {
  * A POST that only reads (`query`, `export`, `chart`, `calendar`, `timeline`) therefore needs a key
  * that may write. That is the safe direction on purpose: the method is the one fact a call site
  * cannot forget, and a route that reads through a POST is given its own argument the day one is
- * needed.
+ * needed. `query`, `chart` and `timeline` take it: each passes the capability it needs, because a
+ * query that arrives as a POST is still a read, and the override lives at the call site rather than
+ * in this function so the other handlers keep the rule that is right for them. `export-audit` passes
+ * `audit.read`, because what it reads is the audit log and one id for one thing.
  */
-export function databaseScope(req: Request): string {
-  const principal = requirePrincipal(req, { capability: databaseCapability(req.method) })
+export function databaseScope(req: Request, capability?: CapabilityId): string {
+  const principal = requirePrincipal(req, { capability: capability ?? databaseCapability(req.method) })
   const parsed = entityId.safeParse(new URL(req.url).searchParams.get('workspaceId'))
   if (!parsed.success) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, parsed.data)

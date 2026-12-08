@@ -48,7 +48,11 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capabilities: ['content.edit', 'content.read'],
+} as const
 
 /** The deck a term's card lands in, so the reader finds every glossary card in one place. */
 const GLOSSARY_DECK = 'Glossary'
@@ -137,8 +141,7 @@ const bodySchema = z.discriminatedUnion('action', [
     .strict(),
 ])
 
-function workspaceOf(req: Request): string {
-  const principal = requirePrincipal(req)
+function workspaceFor(req: Request, principal: ReturnType<typeof requirePrincipal>): string {
   const url = new URL(req.url)
   const workspaceId = url.searchParams.get('workspaceId') ?? ''
   if (!WORKSPACE_ID.test(workspaceId)) throw new ApiError(400, 'A valid workspaceId is required')
@@ -146,8 +149,21 @@ function workspaceOf(req: Request): string {
   return workspaceId
 }
 
+/**
+ * Reading a glossary and writing to it are different acts, so the gate is split by the method that
+ * asks for it: `content.read` for the GET, `content.edit` for the POST. One gate for both would
+ * have to name the weaker of the two.
+ */
+function readScope(req: Request): string {
+  return workspaceFor(req, requirePrincipal(req, { capability: 'content.read' }))
+}
+
+function writeScope(req: Request): string {
+  return workspaceFor(req, requirePrincipal(req, { capability: 'content.edit' }))
+}
+
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = workspaceOf(req)
+  const workspaceId = readScope(req)
   const query = readQuery(req, querySchema)
   const filter = {
     text: query.text,
@@ -206,7 +222,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = workspaceOf(req)
+  const workspaceId = writeScope(req)
   const input = await readJson(req, bodySchema)
   const now = new Date().toISOString()
   switch (input.action) {

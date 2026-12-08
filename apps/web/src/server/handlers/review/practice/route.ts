@@ -28,19 +28,23 @@ import { previewGrades } from '@learning-hub/core/fsrs'
 import { practiceRun } from '@learning-hub/core/cards/practice'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireCardReachable } from '@/server/deck-scope'
 import { db } from '@/lib/db'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 export const GET = withRoute(async (req: Request) => {
   // The card and its deck are content, so the read needs `content.read` (the decks read uses the
   // same capability). An API key is bounded by its scopes; a session is unchanged.
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const raw = new URL(req.url).searchParams.get('cardId')
   if (raw === null || !/^[1-9]\d{0,14}$/.test(raw)) {
     return Response.json({ ok: false, code: 'bad-card-id' }, { status: 400 })
   }
   const cardId = Number(raw)
+  // The card id is in the query, so the capability says nothing about the row (#3130): a card in a
+  // workspace the caller cannot reach answers the same 404 as a card that is not there.
+  requireCardReachable(principal, cardId)
   const [row] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)
   if (!row) return Response.json({ ok: false, code: 'unknown-card' }, { status: 404 })
 

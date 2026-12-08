@@ -58,7 +58,8 @@ import { EmptyState, Skeleton } from '@/ui'
 import { motion, useAmbientPause, MotionSurface } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
-import { ReadGate } from '@/components/ReadGate'
+import { ReadOutcome } from '@/components/ReadOutcome'
+import { readResultOf } from '@/lib/read-state'
 import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { SectionHeader } from '@/components/ui/section-header'
 import { IconTile } from '@/components/ui/icon-tile'
@@ -75,13 +76,18 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
 import { BreathingBreak } from '@/components/focus/BreathingBreak'
 import { FocusClock } from '@/components/focus/FocusClock'
-import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
+import {
+  FocusLifecycle,
+  type FocusLifecycleStartHandle,
+  type LifecyclePhase,
+} from '@/components/focus/FocusLifecycle'
 import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
 import { createStartLatch, leakCounts } from '@/lib/timer-settle'
 import { holdPresentationWhile } from '@/lib/focus-presentation-guard'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
+import { MovedSessionNotice } from '@/components/focus/MovedSessionNotice'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -92,7 +98,6 @@ import {
   rememberNativeLockToken,
 } from '@/lib/focus-native-token'
 import { EmergencyDialerTile } from '@/components/EmergencyDialerTile'
-import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
 import { MaxFocusPrecheck } from '@/components/MaxFocusPrecheck'
 import { MaxFocusAllowlistEditor } from '@/components/MaxFocusAllowlistEditor'
 import { SiteBlockList } from '@/components/focus/SiteBlockList'
@@ -132,6 +137,14 @@ const WorldCanvas = dynamic(() => import('@/ui/WorldCanvas').then((m) => m.World
 // Loaded on its own chunk so the scene layers stay out of the Focus Time route's first-load bytes.
 const ImmersiveFocusScene = dynamic(
   () => import('@/components/focus/ImmersiveFocusScene').then((m) => m.ImmersiveFocusScene),
+  { ssr: false, loading: () => null },
+)
+// The exit gate is the only thing on this page that validates a schema in the browser: the device-held
+// PIN vault is read with zod through packages/core/src/focus-lock/pin.ts. It renders only once a Max
+// session is locked, so it rides its own chunk and keeps zod off this route's first load - the perf
+// gate charged /focus and /focus/max for it on 2026-12-08, which is what this split answers.
+const MaxFocusExitGate = dynamic(
+  () => import('@/components/MaxFocusExitGate').then((m) => m.MaxFocusExitGate),
   { ssr: false, loading: () => null },
 )
 
@@ -326,8 +339,9 @@ export function DistractionAppsPanel() {
           <Plus className="h-3.5 w-3.5" /> {t('focusRoute.distraction.add')}
         </Button>
       </div>
-      <ReadGate
-        query={list}
+      <ReadOutcome
+        state={readResultOf(list)}
+        onRetry={() => void list.refetch()}
         what={t('failure.what.distractions')}
         isEmpty={(answer) => answer.distractions.length === 0}
         empty={<p className="text-xs text-tertiary">{t('focusRoute.distraction.empty')}</p>}
@@ -354,7 +368,7 @@ export function DistractionAppsPanel() {
             ))}
           </ul>
         )}
-      </ReadGate>
+      </ReadOutcome>
     </div>
   )
 }
@@ -657,6 +671,13 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
     isPending: startPending,
   }
 
+  // F1: the page has one start control, the block card, and it presses the lifecycle's own begin so
+  // every session has its controller behind it (the record, the wrap-up and the block mark all live
+  // there). The card shows the pending state the lifecycle reports back, so a refused start does not
+  // leave a button saying "Starting" for ever.
+  const beginRef = useRef<FocusLifecycleStartHandle | null>(null)
+  const [beginPending, setBeginPending] = useState(false)
+
   // ── Max Focus Mutations ──
   const startMaxSessionMutation = useMutation({
     mutationFn: async () => {
@@ -948,13 +969,8 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
           endsAt={waitingBlockEndsAt}
           task={task}
           onTask={setTask}
-          onStart={() =>
-            startSession.mutate({
-              plannedMinutes: waitingBlockMinutes ?? minutes,
-              task: task.trim() || undefined,
-            })
-          }
-          starting={startSession.isPending}
+          onStart={() => beginRef.current?.begin()}
+          starting={beginPending}
           locale={locale}
           running={
             session === null
@@ -1013,6 +1029,9 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
         inRoom={room.inRoom}
         onLeaveRoom={() => writeRoom(leaveRoom())}
       />
+
+      {/* F22: the tab that was resumed says the session moved, once (AMB-2902 rule 5). */}
+      <MovedSessionNotice locale={locale ?? currentAppLocale()} />
 
       {/* The small entries a person reaches for before starting, or instead of it: the breathing
           break, the scene, the pacer (#3087) and the study room (#3045 sends it to /online). Four
@@ -1094,6 +1113,8 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               legacy /api/focus start too, and the legacy timer ending
               finishes the lifecycle (record + wrap-up). */}
               <FocusLifecycle
+                startHandle={beginRef}
+                onStartingChange={setBeginPending}
                 minutes={minutes}
                 task={task}
                 habitId={habitId}
@@ -1114,7 +1135,12 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   if (!result.ok) toast({ title: 'That break could not be added', tone: 'danger' })
                 }}
                 onPhaseChange={setLifecyclePhase}
-                onDraftChange={(draft) => setDraftMinutes(draft.plannedMinutes)}
+                onDraftChange={(draft) => {
+                  setDraftMinutes(draft.plannedMinutes)
+                  // One length (F2): the draft is what the start reads, so a length typed in the
+                  // summary is the length the card's chips show above it.
+                  setMinutes((m) => (m === draft.plannedMinutes ? m : draft.plannedMinutes))
+                }}
                 planChanged={planChanged}
                 planLoading={planQuery.isPending || (blockId !== null && blockQuery.isPending)}
                 block={startBlock}
@@ -1522,7 +1548,11 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   {/* Allowlist Preset Picker. The list is the read: with it failed, the select
                       used to render with no options, which reads as "you have no presets" rather
                       than as a read that did not land. */}
-                  <ReadGate query={allowlists} what={tShared('failure.what.allowlistPresets')}>
+                  <ReadOutcome
+                    state={readResultOf(allowlists)}
+                    onRetry={() => void allowlists.refetch()}
+                    what={tShared('failure.what.allowlistPresets')}
+                  >
                     {(answer) => (
                       <SelectField
                         label={tShared('focus.max.preset')}
@@ -1539,7 +1569,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                         ))}
                       </SelectField>
                     )}
-                  </ReadGate>
+                  </ReadOutcome>
 
 
                   {/* Extra Domains */}
@@ -1628,7 +1658,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   {/* The phone protocol checklist lives here: Max Focus is the mode where the
                       phone is the point, so the pre-commit card is where it is agreed to. A
                       standard start does not send it at all. */}
-                  <div className="rounded-lg border border-(--hub-border) p-3">
+                  <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3">
                     <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-strong">
                       <Phone className="h-3.5 w-3.5" />
                       {tShared('focPhone.protocol.title')}

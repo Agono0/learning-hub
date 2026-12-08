@@ -30,7 +30,7 @@ import type { OnlineThemeRow } from '@learning-hub/db/schema/57-offline-exam-pac
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

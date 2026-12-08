@@ -5,7 +5,11 @@ import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { requireRuleWorkspace } from '../../rule-guard'
 
-const access = { public: false, scope: 'workspace-member', capability: 'automation.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'automation.read',
+} as const
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

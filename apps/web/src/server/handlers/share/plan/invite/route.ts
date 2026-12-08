@@ -10,7 +10,7 @@ import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { createPlanInvite, revokePlanInvite } from '@learning-hub/db/repos/plan-shares'
 
-const access = { public: false, scope: 'actor', capability: 'sharing.publish' } as const
+export const access = { public: false, scope: 'actor', capability: 'sharing.publish' } as const
 
 const createSchema = z.object({
   shareId: z.string().min(1).max(120),

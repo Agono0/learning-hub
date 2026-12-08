@@ -29,7 +29,7 @@ import { courseActor } from '@/server/curriculum-identity'
  * `classroomStaff`, which proves a verified caller and reads `content.read`; the roster row, not a
  * workspace membership, is what decides who may extend a course.
  */
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({

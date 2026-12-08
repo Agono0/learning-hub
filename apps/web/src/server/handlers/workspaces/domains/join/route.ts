@@ -15,7 +15,7 @@ import { requireKeyHolds, requireOwnAddress, requirePrincipal } from '@/lib/auth
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 import { seatLimit } from '@/server/admin-console'
 
-const access = { public: false, scope: 'actor', capability: 'settings.domains' } as const
+export const access = { public: false, scope: 'actor', capability: 'settings.domains' } as const
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

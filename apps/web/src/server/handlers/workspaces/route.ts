@@ -18,7 +18,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { pageAction } from '../pages/route'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['members.read', 'settings.workspace'],

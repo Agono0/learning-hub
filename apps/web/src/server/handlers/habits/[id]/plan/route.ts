@@ -12,7 +12,11 @@ import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/ap
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['habits.read', 'habits.write'],
+} as const
 
 type Params = { params: Promise<{ id: string }> }
 

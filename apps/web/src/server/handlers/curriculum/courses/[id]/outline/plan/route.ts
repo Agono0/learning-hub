@@ -22,7 +22,7 @@ import { notFound, routeId, type IdContext } from '../../../../_shared'
 import { courseActor } from '@/server/curriculum-identity'
 import { courseRoleOf } from '@/server/classroom'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const querySchema = z.object({
   minutesPerWeek: z.coerce.number().int().min(0).max(10_000),

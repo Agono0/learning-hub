@@ -19,7 +19,7 @@ import { pageScope } from '../../pages/_collab'
 import { BACKUP_APP_VERSION, SCHEMA_VERSION, appDataDir } from '../../../backup-shared'
 import { collectEntries, runBackup, totalBytes } from '../../../backup-run'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capability: 'settings.workspace',

@@ -4,7 +4,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'
 import { historyAction, parseVersion } from '../route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 /** The name a downloaded diff arrives under: the page, the older version and the newer one. */
 export function diffDownloadName(pageId: string, from: number, to: number | null): string {

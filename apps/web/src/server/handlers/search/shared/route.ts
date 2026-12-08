@@ -24,7 +24,11 @@ import { TRASH_LABEL_KEY, parseScope } from '@learning-hub/core/search/scope'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 const MAX_QUERY = 400
 const MAX_LIMIT = 200

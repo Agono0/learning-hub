@@ -17,7 +17,7 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const WEEK_MS = 7 * 86_400_000
 

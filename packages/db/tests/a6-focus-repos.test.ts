@@ -116,53 +116,86 @@ describe('scene catalog repo (AMB-1203, AMB-1206)', () => {
     const b = createDefaultScene('scene-b', 'Beta')
     db.saveScene(a, { workspaceId: 'local' })
     db.saveScene(b, { workspaceId: 'local' })
-    const before = db.listScenes().map((row) => row.id)
+    const before = db.listScenes('local').map((row) => row.id)
     expect(before.indexOf('scene-a')).toBeLessThan(before.indexOf('scene-b'))
-    db.setSceneOrder(['scene-b', 'scene-a'])
+    db.setSceneOrder(['scene-b', 'scene-a'], 'local')
     const after = db
-      .listScenes()
+      .listScenes('local')
       .map((row) => row.id)
       .filter((id) => id.startsWith('scene-'))
     expect(after).toEqual(['scene-b', 'scene-a'])
   })
 
   it('moves one scene and returns the new order', () => {
-    const order = db.moveSceneTo('scene-a', 0)
+    const order = db.moveSceneTo('scene-a', 0, 'local')
     expect(order.indexOf('scene-a')).toBeLessThan(order.indexOf('scene-b'))
   })
 
   it('binds a scene to a part of the day and clears it', () => {
     db.setSceneSlot('morning', 'scene-a', 'local')
-    expect(db.listSceneSlots().morning).toBe('scene-a')
+    expect(db.listSceneSlots('local').morning).toBe('scene-a')
     db.setSceneSlot('morning', null, 'local')
-    expect(db.listSceneSlots().morning).toBeNull()
+    expect(db.listSceneSlots('local').morning).toBeNull()
   })
 
-  it('refuses a slot write from another workspace, and leaves the row where it was', () => {
-    // The conflict target is the slot name, which is the table's primary key and not the
-    // workspace: without the guard, a write in ws-b rewrites ws-a's binding and moves the row
-    // into ws-b (#6955).
+  it('gives each workspace its own slot row, so a write in one leaves the other alone', () => {
+    // Since 771 (#7052) the key is `(workspace_id, slot)`: a binding in ws-b is ws-b's own row and
+    // cannot reach ws-a's, which is what the guard used to have to refuse.
     db.setSceneSlot('evening', 'scene-a', 'ws-a')
-    expect(() => db.setSceneSlot('evening', 'scene-b', 'ws-b')).toThrow(/belongs to ws-a/)
-    expect(db.listSceneSlots().evening).toBe('scene-a')
+    db.setSceneSlot('evening', 'scene-b', 'ws-b')
+    expect(db.listSceneSlots('ws-a').evening).toBe('scene-a')
+    expect(db.listSceneSlots('ws-b').evening).toBe('scene-b')
   })
 
-  it('refuses a hidden-preference write from another workspace', () => {
+  it('hides a scene in one workspace without hiding it in another', () => {
     expect(db.setSceneHidden('scene-a', true, 'ws-a')).toBe(true)
-    expect(() => db.setSceneHidden('scene-a', false, 'ws-b')).toThrow(/belongs to ws-a/)
-    expect(db.listHiddenSceneIds()).toContain('scene-a')
+    expect(db.setSceneHidden('scene-a', false, 'ws-b')).toBe(true)
+    expect(db.listHiddenSceneIds('ws-a')).toContain('scene-a')
+    expect(db.listHiddenSceneIds('ws-b')).not.toContain('scene-a')
   })
 
-  it("refuses a save that would take another workspace's scene", () => {
+  it('saves the same id into two workspaces as two rows, neither touching the other', () => {
     const doc = createDefaultScene('scene-foreign', 'Foreign')
     expect(db.saveScene(doc, { workspaceId: 'ws-a' }).ok).toBe(true)
-    expect(() => db.saveScene(doc, { workspaceId: 'ws-b' })).toThrow(/belongs to ws-a/)
-    expect(db.getScene('scene-foreign')?.workspaceId).toBe('ws-a')
+    expect(db.saveScene(doc, { workspaceId: 'ws-b' }).ok).toBe(true)
+    expect(db.getScene('scene-foreign', 'ws-a')?.workspaceId).toBe('ws-a')
+    expect(db.getScene('scene-foreign', 'ws-b')?.workspaceId).toBe('ws-b')
+    // A save naming a workspace rewrites only that workspace's row.
+    expect(db.saveScene({ ...doc, name: 'Renamed' }, { workspaceId: 'ws-b' }).ok).toBe(true)
+    expect(db.getScene('scene-foreign', 'ws-a')?.name).toBe('Foreign')
+    expect(db.getScene('scene-foreign', 'ws-b')?.name).toBe('Renamed')
+  })
+
+  it('seeds the built-in scenes once per workspace', () => {
+    db.ensureBuiltinScenes('ws-seed-a')
+    db.ensureBuiltinScenes('ws-seed-b')
+    const a = db.listScenes('ws-seed-a').map((row) => row.id)
+    const b = db.listScenes('ws-seed-b').map((row) => row.id)
+    expect(a.length).toBeGreaterThan(0)
+    expect(a).toEqual(b)
+    // A second seed of the same workspace adds nothing.
+    db.ensureBuiltinScenes('ws-seed-a')
+    expect(db.listScenes('ws-seed-a')).toHaveLength(a.length)
+  })
+
+  it('throws rather than reading across workspaces when a call names none', () => {
+    // 771 made the key `(workspace_id, id)`, so a query without a workspace matches one row per
+    // workspace. The repo refuses instead of returning whichever row the planner reached first.
+    expect(() => db.listScenes(undefined as unknown as string)).toThrow(/a workspace is required/)
+    expect(() => db.getScene('scene-a', undefined as unknown as string)).toThrow(
+      /a workspace is required/,
+    )
+    expect(() => db.listHiddenSceneIds(undefined as unknown as string)).toThrow(
+      /a workspace is required/,
+    )
+    expect(() => db.listSceneSlots(undefined as unknown as string)).toThrow(
+      /a workspace is required/,
+    )
   })
 
   it('records when a scene was last opened', () => {
-    db.touchScene('scene-a', '2026-12-01T06:00:00.000Z')
-    const row = db.getScene('scene-a')
+    db.touchScene('scene-a', '2026-12-01T06:00:00.000Z', 'local')
+    const row = db.getScene('scene-a', 'local')
     expect(row?.lastUsedAt).toBe('2026-12-01T06:00:00.000Z')
   })
 })

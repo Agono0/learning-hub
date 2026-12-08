@@ -11,7 +11,7 @@ import { applyTemplateUpdate } from '@learning-hub/db/repos/template-builder'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const bodySchema = z.object({
   installId: z.string().min(1).max(120),

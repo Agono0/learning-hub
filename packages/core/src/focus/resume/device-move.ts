@@ -55,6 +55,18 @@ export function afterMove(): { firstDevice: 'stopped'; note: string; runningDevi
   }
 }
 
+/**
+ * Rule 5: where the device that lost the session records it, so the next time that tab is looked at
+ * it says only that the session moved, once. A move is completed by a transport that is not in the
+ * tree yet (F22's prerequisite); this key is what such a transport sets.
+ */
+export const MOVE_NOTICE_KEY = 'focus.session.moved.v1'
+
+/** Rule 5: the line the tab that was resumed reads, or null when nothing moved. */
+export function moveNotice(flag: string | null): string | null {
+  return flag === null ? null : afterMove().note
+}
+
 /** Rule 7: notes stay with the device that wrote them. */
 export function notesFollowSession(): false {
   return false

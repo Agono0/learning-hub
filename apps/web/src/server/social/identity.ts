@@ -12,6 +12,7 @@
 import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
 import type { Principal } from '@learning-hub/core/auth/index'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -28,8 +29,13 @@ export interface Caller {
 const ACTOR_FIELDS = ['alias', 'player1Alias'] as const
 
 /** The alias of the actor behind this request, or a refusal when the actor has no handle yet. */
-export async function callerOf(req: Request): Promise<Caller> {
-  const principal = await requirePrincipal(req)
+export async function callerOf(req: Request, capability?: CapabilityId): Promise<Caller> {
+  // `capability` is what the route needs to DO, and a staff surface passes it here so the call that
+  // binds the alias also refuses a caller without it. `allowMember` is passed with it because a
+  // seat is where a capability lives: without it `requirePrincipal` refuses every non-owner
+  // session before the capability is read, which would make the gate mean "the owner" on every
+  // social route.
+  const principal = await requirePrincipal(req, capability ? { capability, allowMember: true } : {})
   const identity = getOnlineIdentity()
   // One owner per install (identity lane): online_identity holds the owner's handle. A principal
   // that is not the owner, such as a key scoped to another actor, has no handle here.
@@ -46,8 +52,12 @@ export async function callerOf(req: Request): Promise<Caller> {
  * Checks the actor fields a body carries against the caller and writes the derived alias back, so
  * the rest of the route only ever sees the verified value.
  */
-export async function bindCaller<B extends object>(req: Request, body: B): Promise<Caller> {
-  const caller = await callerOf(req)
+export async function bindCaller<B extends object>(
+  req: Request,
+  body: B,
+  capability?: CapabilityId,
+): Promise<Caller> {
+  const caller = await callerOf(req, capability)
   const rec = body as Record<string, unknown>
   for (const key of ACTOR_FIELDS) {
     if (!(key in rec) || rec[key] === undefined) continue
@@ -60,8 +70,8 @@ export async function bindCaller<B extends object>(req: Request, body: B): Promi
 }
 
 /** For GET routes: the caller's alias, and a refusal when `?alias=` is present and not theirs. */
-export async function callerAlias(req: Request): Promise<string> {
-  const caller = await callerOf(req)
+export async function callerAlias(req: Request, capability?: CapabilityId): Promise<string> {
+  const caller = await callerOf(req, capability)
   const claimed = new URL(req.url).searchParams.get('alias')
   if (claimed !== null && claimed.trim() !== '' && claimed.trim() !== caller.alias) {
     throw new ApiError(403, 'not your handle', undefined, 'alias_mismatch')
@@ -76,8 +86,8 @@ export async function callerAlias(req: Request): Promise<string> {
  * the caller's. A body that is empty, not JSON or not an object is passed through as it came, so
  * the usual 400 answers are unchanged. The caller is resolved first, so no session is a 401.
  */
-export async function withSessionAlias(req: Request): Promise<Request> {
-  const caller = await callerOf(req)
+export async function withSessionAlias(req: Request, capability?: CapabilityId): Promise<Request> {
+  const caller = await callerOf(req, capability)
   const text = await req.text()
   let parsed: unknown
   try {

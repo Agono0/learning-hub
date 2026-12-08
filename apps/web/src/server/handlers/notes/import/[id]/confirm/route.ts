@@ -13,7 +13,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { writeScope } from '@/server/write-scope'
 
-const access = { public: false, scope: 'actor', capability: 'content.create' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.create' } as const
 
 const confirmSchema = z.object({
   fingerprint: z.string().min(1, 'fingerprint required'),

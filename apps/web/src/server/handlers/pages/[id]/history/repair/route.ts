@@ -5,7 +5,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'
 import { historyAction } from '../route'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 /** Internal: rebuild a page's history chain after a damaged read (HIS-024 rule 5). */
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {

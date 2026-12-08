@@ -6,7 +6,7 @@ import { deleteFocusAllowlist, updateFocusAllowlist } from '@learning-hub/db/rep
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'study.state' } as const
+export const access = { public: false, scope: 'actor', capability: 'study.state' } as const
 
 export const PUT = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req, { capability: 'study.state' })

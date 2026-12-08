@@ -7,7 +7,7 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireEndpointWorkspace } from '../_seat'
 import { l7Guard } from '../../l7-errors'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['webhooks.read', 'webhooks.write'],

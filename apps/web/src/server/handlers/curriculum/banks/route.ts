@@ -14,7 +14,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
+export const access = { public: false, scope: 'actor', capability: 'courses.staff' } as const
 
 const createSchema = z.object({
   title: z.string().trim().min(1).max(200),

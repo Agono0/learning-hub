@@ -17,7 +17,12 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { CheckCircle2, Headphones, Mic, Pause, Play, RotateCcw, Volume2 } from 'lucide-react'
 import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core/circadian'
 import { apiGet, apiSend } from '@/lib/transport'
-import { newRequestId, partialRoundBody, type PartialRoundBody } from '@/lib/commute-round'
+import {
+  newRequestId,
+  partialRoundBody,
+  unsavedInputs,
+  type PartialRoundBody,
+} from '@/lib/commute-round'
 import { AudioCommuteStudio } from '@/components/AudioCommuteStudio'
 import { Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
 import { AudioDigestCard } from '@/components/AudioDigestCard'
@@ -126,7 +131,9 @@ export default function AudioCommutePage() {
   const flushingRef = useRef(false)
   // The body a partial flush failed to deliver, kept so the retry resends it rather than building a
   // new one: the id belongs to the grades the body carries, not to the attempt to send them (#2953).
-  const pendingPartialRef = useRef<{ round: number; body: PartialRoundBody<GradedInput> } | null>(null)
+  const pendingPartialRef = useRef<{ round: number; body: PartialRoundBody<GradedInput> } | null>(
+    null,
+  )
   // Bumped by newRound so a flush that settles after its round was cleared knows it is orphaned (#2953).
   const roundRef = useRef(0)
   /** One POST per round: both engines end in `finishSession`, so a round cannot post twice. */
@@ -304,15 +311,29 @@ export default function AudioCommutePage() {
   /** Post the round once, whichever engine ended it. */
   const finishSession = useCallback(() => {
     if (postedRef.current) return
-    const graded = inputsRef.current
-    if (graded.length === 0) return
+    const all = inputsRef.current
+    if (all.length === 0) return
     postedRef.current = true
+    // Only the grades no POST has carried. A flush that landed while the tab was hidden already
+    // graded everything before `sentCountRef`, and this POST mints an id of its own, so the server's
+    // request-id claim cannot recognise those cards: sending them here grades them a second time
+    // (#2953). The tail is disjoint from the flush for the same reason it is disjoint in
+    // `flushPartial`, and the id discipline is unchanged - one id per body, kept until it lands.
+    const held = pendingPartialRef.current
+    const heldHere = held !== null && held.round === roundRef.current
+    const graded = unsavedInputs(all, sentCountRef.current)
+    if (graded.length === 0) {
+      // A hidden tab already saved the round. A flush that failed still owes its grades, so its held
+      // body goes once more, id included, rather than being dropped with the round it belonged to.
+      if (heldHere) void apiSend('/api/audio/circadian/commute', 'POST', held.body).catch(() => {})
+      return
+    }
     // The round POST holds the shared gate until it settles: `sentCountRef` only advances on
     // success, so without this a pagehide during the save flushes the same cards again (#2953).
     flushingRef.current = true
     saveSession.mutate(graded, {
       onSuccess: () => {
-        sentCountRef.current = graded.length
+        sentCountRef.current = all.length
         finishRequestIdRef.current = null
       },
       onError: () => {

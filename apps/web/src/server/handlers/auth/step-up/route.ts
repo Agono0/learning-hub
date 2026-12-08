@@ -20,7 +20,7 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOwner } from '@/server/session-claim'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor' } as const
 
 const actionSchema = z.enum(STEP_UP_ACTIONS)
 

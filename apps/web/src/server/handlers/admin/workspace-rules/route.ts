@@ -15,7 +15,7 @@ import { readJson, readQuery, withRoute, ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { loadWorkspaceRules } from '@/server/workspace-rules'
 
-const access = {
+export const access = {
   public: false,
   scope: 'workspace-member',
   capabilities: ['members.read', 'settings.workspace'],

@@ -16,14 +16,14 @@ import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from '../../../../reading/guard'
 import { searchDocument } from '@/server/page-text-layers'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor', capability: 'reading.read' } as const
 
 const noStore = { 'cache-control': 'no-store' }
 
 type Ctx = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { capability: 'reading.read', allowMember: true })
   const { id } = await ctx.params
   const documentId = Number(id)
   if (!Number.isInteger(documentId) || documentId <= 0)

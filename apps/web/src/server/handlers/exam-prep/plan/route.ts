@@ -28,7 +28,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 import { examInWorkspace } from '../_shared'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.delete', 'content.edit', 'content.read'],

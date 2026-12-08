@@ -22,7 +22,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = { public: false, scope: 'workspace-member' } as const
 
 const bodySchema = z
   .object({

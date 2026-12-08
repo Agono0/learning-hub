@@ -11,6 +11,7 @@ export const en: Record<string, string> = {
   'focPhone.draft.pacer': 'Breathing pacer',
   'focPhone.draft.taskPlaceholder': 'One task only (task-player mode): what will you finish?',
   'focPhone.summary.seconds': '{seconds} s',
+  'focPhone.moved.line': 'This session moved to another device.',
 
   'focPhone.protocol.title': 'Pre-session phone protocol',
   'focPhone.protocol.phone_away': 'Phone in another room (not just face-down)',

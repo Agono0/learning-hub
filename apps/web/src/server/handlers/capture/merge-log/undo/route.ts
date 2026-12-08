@@ -14,7 +14,7 @@ import * as captureIntakeRepo from '@learning-hub/db/repos/capture-intake'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
 const schema = z.object({ itemId: z.number().int().positive() })
 

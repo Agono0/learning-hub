@@ -12,7 +12,7 @@ import {
   type DatabaseContext,
 } from '../../route'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = { public: false, scope: 'workspace-member', capability: 'row.write' } as const
 
 const layout = z.enum([
   'table',

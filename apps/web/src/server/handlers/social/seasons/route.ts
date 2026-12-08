@@ -7,7 +7,7 @@ import { claimSeasonReward, getSeasonalProgress } from '@learning-hub/db/repos/g
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

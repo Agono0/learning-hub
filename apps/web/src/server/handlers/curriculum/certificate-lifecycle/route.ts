@@ -18,7 +18,7 @@ import {
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
-const access = { public: false, scope: 'actor', capability: 'content.read' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.read' } as const
 
 const courseId = z.number().int().positive()
 const learnerId = z.string().trim().min(1).max(200)

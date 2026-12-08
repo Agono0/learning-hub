@@ -1,0 +1,21 @@
+{
+  "why": "DT-8: the annotations panel, which the default studio shot hides.",
+  "focus": "[data-testid=\"annotations-panel\"]",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "viewports": [
+    [
+      1280,
+      900
+    ],
+    [
+      360,
+      800
+    ]
+  ],
+  "routes": [
+    "reading/studio/page.tsx"
+  ]
+}

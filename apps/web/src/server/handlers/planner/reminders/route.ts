@@ -27,12 +27,17 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'study.state',
+} as const
 
 const WORKSPACE_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
 
 function scope(req: Request): string {
-  const principal = requirePrincipal(req)
+  // A reminder is the learner's own study state, so the seat is not the whole gate (#6115).
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   const workspaceId = new URL(req.url).searchParams.get('workspaceId') ?? ''
   if (!WORKSPACE_ID.test(workspaceId)) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, workspaceId)

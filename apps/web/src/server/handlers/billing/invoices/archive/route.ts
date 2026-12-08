@@ -35,7 +35,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../../workspace'
 import { loadAllDocumentSources } from '../document-source'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['billing.view', 'content.export'],
+} as const
 
 const querySchema = z
   .object({
@@ -46,7 +50,10 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'billing.view', allowMember: true })
+  // Bulk egress is a different risk from reading one invoice: a member who may see the plan is not
+  // automatically entitled to take every invoice out as an archive.
+  requirePrincipal(req, { capability: 'content.export', allowMember: true })
   const query = readQuery(req, querySchema)
   const { workspaceId, role } = resolveBillingWorkspace(principal, query.workspaceId ?? null)
   if (!mayReadInvoiceList(role).allowed)

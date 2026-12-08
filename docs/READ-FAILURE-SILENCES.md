@@ -62,9 +62,9 @@ The last four rows were converted after this document landed, in their own pull 
 
 ## Already draws the failure
 
-- `apps/web/src/components/NotificationSnooze.tsx` `list`, in `SnoozedPanel` (severity: claim) - `ReadGate` with `what={t('failure.what.snoozes')}`, an empty state and a retry. The census row is stale: there is nothing here to convert.
-- `apps/web/app/focus/page.tsx`:284 `list` (severity: claim) - `ReadGate` at 329 with `what={t('failure.what.distractions')}`, an empty state and a retry.
-- `apps/web/src/components/journal/StudyLogPanel.tsx`:71 `sessionsQ` (severity: claim) - `ReadGate` at 202.
+- `apps/web/src/components/NotificationSnooze.tsx` `list`, in `SnoozedPanel` (severity: claim) - `ReadOutcome` over `readResultOf(list)` with `what={t('failure.what.snoozes')}`, an empty state and a retry. The census row is stale: there is nothing here to convert.
+- `apps/web/app/focus/page.tsx` `list` (severity: claim) - `ReadOutcome` over `readResultOf(list)` with `what={t('failure.what.distractions')}`, an empty state and a retry.
+- `apps/web/src/components/journal/StudyLogPanel.tsx`:71 `sessionsQ` (severity: claim) - `ReadOutcome` over `readResultOf(sessionsQ)`.
 - `apps/web/app/journal/page.tsx`:148 `reflections` (severity: claim) - `reflections.isError` draws `LocalizedLoadFailure` at 665.
 - `apps/web/src/components/search/LibrarySearch.tsx`:132 `owners` (severity: claim) - the empty line is gated on `owners.isSuccess && list.length === 0` at 155, so a failed read cannot reach it.
 - `apps/web/src/components/exam-profiles/ExamContentPanel.tsx`:121 `templatesQ` (severity: absent) - the empty line is gated on `templatesQ.data &&` at 410.

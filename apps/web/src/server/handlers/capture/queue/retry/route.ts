@@ -12,7 +12,7 @@ import * as captureQueueRepo from '@learning-hub/db/repos/capture-queue'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
+export const access = { public: false, scope: 'actor', capability: 'capture.organize' } as const
 
 const bodySchema = z.object({ id: z.string().min(1).max(64) })
 

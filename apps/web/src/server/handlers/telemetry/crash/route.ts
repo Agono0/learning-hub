@@ -24,7 +24,7 @@ import {
 import { withRoute } from '@/lib/api'
 import { clientAddress, clientKey } from '@/server/public-limits'
 
-const access = { public: true, scope: 'public' } as const
+export const access = { public: true, scope: 'public' } as const
 
 /** A crash payload is small. Anything larger is not one, and is dropped before it is parsed. */
 const MAX_BODY_BYTES = 64 * 1024

@@ -17,7 +17,11 @@ import { readQuery, withRoute } from '@/lib/api'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
-const access = { public: false, scope: 'workspace-member' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'members.read',
+} as const
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -30,7 +34,7 @@ export const GET = withRoute(async (req: Request) => {
      without an admin seat does not. The role check below used to sit under a gate that refused
      every member before it ran, which made the console's panel refuse the one reader it was
      written for. */
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { capability: 'members.read', allowMember: true })
   const q = readQuery(req, querySchema)
   requireWorkspaceMember(principal, q.workspaceId)
   // Whether the viewer may end sessions is decided here, from their own seat, and sent with the

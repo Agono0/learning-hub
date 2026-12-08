@@ -164,3 +164,9 @@ apps/web/render-preview/sweep/gen-live/
 apps/web/.frame-harness.cjs
 apps/web/.frame-nav-stub.tsx
 .page-frames/
+
+# ── Check-script fixtures that have to sit inside the repository ─────────────
+# scripts/check-surface-lanes.test.mjs builds its fixture tree at the repo root because the gate
+# asks git about the paths it walks, and a path outside the checkout is not in the repository. Each
+# case removes it in a finally, so this only covers the residue of a killed run.
+.surface-lanes-*

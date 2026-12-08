@@ -93,7 +93,7 @@ export function MetacognitiveCalibrationLivePanel({
             variant="ghost"
             onClick={onRefresh}
             disabled={state.kind === 'loading'}
-            aria-label="Reload the calibration profile"
+            aria-label={t('a11.calibration.live.reload.aria')}
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Reload</span>

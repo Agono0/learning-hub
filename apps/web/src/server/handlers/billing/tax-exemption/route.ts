@@ -24,7 +24,11 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['billing.manage', 'billing.view'],
+} as const
 
 const noStore = { 'cache-control': 'no-store' }
 const idPart = z.string().trim().min(1).max(200)
@@ -53,7 +57,7 @@ function view(workspaceId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'billing.view', allowMember: true })
   const query = readQuery(req, querySchema)
   const { workspaceId, role } = resolveBillingWorkspace(principal, query.workspaceId ?? null)
   if (role !== 'owner')
@@ -62,7 +66,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'billing.manage', allowMember: true })
   const body = await readJson(req, bodySchema)
   const { workspaceId, memberId, role } = resolveBillingWorkspace(
     principal,

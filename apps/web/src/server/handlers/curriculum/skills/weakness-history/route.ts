@@ -22,7 +22,7 @@ import { weaknessTrend } from '@learning-hub/core/weakness'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.read', 'study.state'],

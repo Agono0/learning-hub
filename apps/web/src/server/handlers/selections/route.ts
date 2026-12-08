@@ -12,7 +12,7 @@ import { createSavedSelection, listSavedSelections } from '@learning-hub/db/repo
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.edit', 'content.read'],

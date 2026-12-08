@@ -12,7 +12,7 @@ import { restoreCardVersion } from '@learning-hub/db/repos/card-versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const bodySchema = z.object({ versionId: z.number().int().positive() }).strict()
 

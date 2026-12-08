@@ -18,7 +18,7 @@ import { mayMatchWithMinor, TUTOR_CHECKS } from '@learning-hub/core/safeguarding
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
-const access = { public: false, scope: 'actor' } as const
+export const access = { public: false, scope: 'actor', capability: 'channel.moderate' } as const
 
 const alias = z.string().trim().min(1).max(60)
 
@@ -48,7 +48,7 @@ function newId(prefix: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const who = await callerAlias(req)
+  const who = await callerAlias(req, 'channel.moderate')
   const standing = tutorStandingOf(who, false)
   const now = Date.now()
   return Response.json({
@@ -61,7 +61,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(await withSessionAlias(req), bodySchema)
+  const body = await readJson(await withSessionAlias(req, 'channel.moderate'), bodySchema)
   await bindCaller(req, body)
   const now = Date.now()
 

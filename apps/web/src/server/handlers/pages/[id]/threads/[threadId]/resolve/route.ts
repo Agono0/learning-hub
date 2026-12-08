@@ -7,7 +7,11 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope } from '../../../../_collab'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.comment' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.comment',
+} as const
 
 type Context = { params: Promise<{ id: string; threadId: string }> }
 

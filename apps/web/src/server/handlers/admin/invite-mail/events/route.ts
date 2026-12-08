@@ -21,7 +21,7 @@ import {
 } from '@learning-hub/core/admin/invite-mail'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
-const access = { public: true, scope: 'possession' } as const
+export const access = { public: true, scope: 'possession' } as const
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),

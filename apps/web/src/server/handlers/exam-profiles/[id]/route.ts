@@ -15,7 +15,11 @@ import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { examProfileId, examWorkspace, type IdContext } from '../_shared'
 import { updateExamProfileSchema } from '../schema'
 
-const access = { public: false, scope: 'actor', capabilities: ['exam.read', 'exam.sit'] } as const
+export const access = {
+  public: false,
+  scope: 'actor',
+  capabilities: ['exam.read', 'exam.sit'],
+} as const
 
 /** GET /api/exam-profiles/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {

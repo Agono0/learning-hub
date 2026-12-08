@@ -15,7 +15,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
 import { requireDeckInReadingWorkspace } from '@/server/deck-scope'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.create', 'content.edit', 'content.read'],

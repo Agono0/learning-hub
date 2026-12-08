@@ -11,7 +11,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 import { refusal, type IdContext } from '../../_workflow'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.edit' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.edit',
+} as const
 
 const schema = z.object({ status: z.string().min(1).max(24) })
 const STATUS = { 'not-found': 404, 'unknown-status': 400, 'review-open': 409 } as const

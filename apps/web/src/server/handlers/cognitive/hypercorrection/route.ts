@@ -30,7 +30,7 @@ import {
   relearnPrioritySchema,
 } from '@learning-hub/core/metacognition/correction-crucible.schema'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['content.read', 'study.state'],

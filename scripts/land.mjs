@@ -1231,6 +1231,15 @@ export async function land({
     `Landed as \`${commit}\` on main, squashed from this pull request by \`scripts/land.mjs\`: one commit, one parent (\`${mainSha}\`), author and committer \`${OWNER_NAME} <${OWNER_EMAIL}>\`, no co-author trailer.`,
     '',
     landerLine,
+    // Six landing lanes and main moving every 30-60 seconds make a multi-attempt landing ordinary,
+    // and "this took two tries because main moved" is traffic a reader of the pull request should
+    // see rather than something only the lane's console has (#6622). The attempts array already
+    // holds the main each attempt was built on.
+    ...(landedOnAttempt > 1
+      ? [
+          `Landed on attempt ${landedOnAttempt} of ${attempts}: main moved between attempts (${attemptLog.map((a) => a.main).join(' -> ')}).`,
+        ]
+      : []),
     ...(reusedVerdict
       ? [
           `The \`land-ready\` verdict was taken on base \`${reusedVerdict.from.slice(0, 10)}\` and reused for this base: the ${reusedVerdict.moved} file(s) main gained since then touch nothing the check reads - no generated artefact, no ratchet baseline, no gate source, no manifest, and nothing this pull request edits. That is the licence for reusing it rather than re-gating; anything else would have forced a rebuild.`,

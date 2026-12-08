@@ -1575,14 +1575,24 @@ export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
  * store `@learning-hub/core/flags/evaluate` reads a snapshot from; migration 535 creates the table
  * on an existing database.
  */
-export const featureFlags = table('feature_flags', {
-  name: text('name').primaryKey(),
-  gates: text('gates').notNull().default(''),
-  ownerId: text('owner_id').notNull(),
-  createdAt: text('created_at').notNull(),
-  surfaces: text('surfaces').notNull().default(''),
-  rolloutPercent: integer('rollout_percent').notNull().default(0),
-})
+export const featureFlags = table(
+  'feature_flags',
+  {
+    name: text('name').notNull(),
+    /**
+     * The workspace whose flags these are (#6956). Required: a switch that has to apply install-wide
+     * is config, not a flag. The key is `(workspace_id, name)`, so two workspaces may each hold a
+     * flag of the same name and one workspace cannot hold two.
+     */
+    workspaceId: text('workspace_id').notNull(),
+    gates: text('gates').notNull().default(''),
+    ownerId: text('owner_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    surfaces: text('surfaces').notNull().default(''),
+    rolloutPercent: integer('rollout_percent').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.name] })],
+)
 
 /**
  * Reading order per page (migration 412, spec 18/07 RAX-003). One row per change: the current order is the

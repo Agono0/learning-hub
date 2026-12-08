@@ -131,3 +131,43 @@ export async function notifyQuietly(
   }
   return { sent, failed }
 }
+
+/** Which channel carried a notice. */
+export type DeletionChannel = 'push' | 'mail'
+
+export interface DeletionChannels {
+  /** A device's browser, over web-push. Omitted when the host has no VAPID pair. */
+  readonly push?: DeletionNotifier
+  /** The account's own address, over the host's provider adapter. */
+  readonly mail?: DeletionNotifier
+}
+
+/**
+ * One notifier over both channels, tried in one order: push first, mail second (#3808).
+ *
+ * Both hosts deliver the same two messages, so the order cannot live in one of them: a push that
+ * delivered spends the claim and mail is not tried, which is what keeps a person with a device from
+ * being mailed as well. When neither channel delivers, the throw names both reasons - that is the
+ * sentence the sweep logs, and it is also what releases the reminder claim for the next hour.
+ */
+export function createDeletionNotifier(
+  channels: DeletionChannels,
+): (notice: DeletionNotice) => Promise<{ readonly channel: DeletionChannel }> {
+  return async (notice) => {
+    const failures: string[] = []
+    for (const name of ['push', 'mail'] as const) {
+      const sender = channels[name]
+      if (!sender) {
+        failures.push(`${name}: this host has no ${name} sender`)
+        continue
+      }
+      try {
+        await sender(notice)
+        return { channel: name }
+      } catch (error) {
+        failures.push(`${name}: ${error instanceof Error ? error.message : String(error)}`)
+      }
+    }
+    throw new Error(`no channel delivered the deletion notice (${failures.join('; ')})`)
+  }
+}

@@ -18,7 +18,11 @@ import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { siteDocKinds } from '@/lib/site-search-params'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 
-const access = { public: false, scope: 'workspace-member', capability: 'content.read' } as const
+export const access = {
+  public: false,
+  scope: 'workspace-member',
+  capability: 'content.read',
+} as const
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)

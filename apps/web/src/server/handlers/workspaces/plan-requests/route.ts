@@ -15,7 +15,7 @@ import { memberAskNotice } from '@learning-hub/core/billing/plan-requests'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['billing.manage', 'billing.view'],

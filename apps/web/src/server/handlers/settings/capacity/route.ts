@@ -17,7 +17,7 @@ import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 
-const access = {
+export const access = {
   public: false,
   scope: 'actor',
   capabilities: ['settings.read', 'settings.write'],

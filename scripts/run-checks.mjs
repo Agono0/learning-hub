@@ -212,6 +212,12 @@ export const MEMBERS = [
   'check:direction',
   'check:upsert-scope',
   'check:upsert-scope:test',
+  // The same rule asked of the list routes: a route that passes a workspace or an actor to a
+  // repository function whose body never puts it in a predicate has a scope argument that is not a
+  // scope used, which is how one workspace's rows reach another's list. It shipped with its own
+  // cases and its baseline (#7089, `scripts/list-scope-baseline.json`, count 0) and was declared in
+  // package.json with no runner entry, so no build ran it and the guard below named it instead.
+  'check:list-scope',
   'check:migration-order',
   // The migration registry ids: 446 files, no id problem. Declared in package.json with no runner
   // entry, so a build never ran it either.

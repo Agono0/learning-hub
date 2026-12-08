@@ -6,7 +6,7 @@ import { recordReminderClick } from '@learning-hub/db/repos/reminders'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
+export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
 
 const clickReminderSchema = z.object({
   reminderLogId: z.number().int().positive().optional(),

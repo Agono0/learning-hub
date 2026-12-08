@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 624 CREATE TABLE, 688 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
+-- schema-ddl snapshot: 625 CREATE TABLE, 688 CREATE INDEX, 3 CREATE VIEW, 69 CREATE TRIGGER, 19 CREATE VIRTUAL TABLE
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -2221,12 +2221,14 @@ CREATE TABLE IF NOT EXISTS `external_link_checks` (
   PRIMARY KEY (`workspace_id`, `url`)
 );
 CREATE TABLE IF NOT EXISTS `feature_flags` (
-  `name` text PRIMARY KEY NOT NULL,
+  `name` text NOT NULL,
+  `workspace_id` text NOT NULL,
   `gates` text NOT NULL DEFAULT '',
   `owner_id` text NOT NULL,
   `created_at` text NOT NULL,
   `surfaces` text NOT NULL DEFAULT '',
-  `rollout_percent` integer NOT NULL DEFAULT 0
+  `rollout_percent` integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (`workspace_id`, `name`)
 );
 CREATE TABLE IF NOT EXISTS `feedback` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -4020,6 +4022,14 @@ CREATE TABLE IF NOT EXISTS `page_permission_settings` (
   `updated_at` integer NOT NULL,
   FOREIGN KEY (`page_id`) REFERENCES `workspace_pages`(`id`)
 );
+CREATE TABLE IF NOT EXISTS `page_purges` (
+  `workspace_id` text NOT NULL,
+  `page_id` text NOT NULL,
+  `title` text,
+  `operation_id` text,
+  `purged_at` text NOT NULL,
+  PRIMARY KEY (`workspace_id`, `page_id`)
+);
 CREATE TABLE IF NOT EXISTS `page_relation_edges` (
   `workspace_id` text NOT NULL,
   `source_id` text NOT NULL,
@@ -4999,20 +5009,22 @@ CREATE TABLE IF NOT EXISTS `saved_selections` (
   `updated_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `scene_prefs` (
-  `scene_id` text PRIMARY KEY NOT NULL,
-  `workspace_id` text,
+  `scene_id` text NOT NULL,
+  `workspace_id` text NOT NULL,
   `hidden` integer NOT NULL DEFAULT false,
-  `updated_at` text NOT NULL
+  `updated_at` text NOT NULL,
+  PRIMARY KEY (`workspace_id`, `scene_id`)
 );
 CREATE TABLE IF NOT EXISTS `scene_slots` (
-  `slot` text PRIMARY KEY NOT NULL,
-  `workspace_id` text,
+  `slot` text NOT NULL,
+  `workspace_id` text NOT NULL,
   `scene_id` text,
   `start_minute` integer NOT NULL DEFAULT 360,
-  `updated_at` text NOT NULL
+  `updated_at` text NOT NULL,
+  PRIMARY KEY (`workspace_id`, `slot`)
 );
 CREATE TABLE IF NOT EXISTS `scenes` (
-  `id` text PRIMARY KEY NOT NULL,
+  `id` text NOT NULL,
   `name` text NOT NULL,
   `document` text NOT NULL,
   `built_in` integer NOT NULL DEFAULT false,
@@ -5021,7 +5033,8 @@ CREATE TABLE IF NOT EXISTS `scenes` (
   `deleted_at` text,
   `workspace_id` text NOT NULL,
   `sort_order` integer NOT NULL DEFAULT 0,
-  `last_used_at` text
+  `last_used_at` text,
+  PRIMARY KEY (`workspace_id`, `id`)
 );
 CREATE TABLE IF NOT EXISTS `schema_migrations` (
   `id` integer PRIMARY KEY NOT NULL,
