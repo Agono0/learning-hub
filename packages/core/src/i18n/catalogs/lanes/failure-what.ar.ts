@@ -16,6 +16,7 @@ export const ar: Record<string, string> = {
   'failure.what.calibrationHistory': 'سجلّ المعايرة',
   'failure.what.examPacks': 'حزم اختباراتك',
   'failure.what.focusTime': 'وقت تركيزك',
+  'failure.what.maxFocusLock': 'قفل التركيز الأقصى',
   'failure.what.memoryPalaces': 'قصور ذاكرتك',
   'failure.what.studyPlan': 'خطة دراستك',
   'failure.what.workloadForecast': 'توقّع عبء عملك',
