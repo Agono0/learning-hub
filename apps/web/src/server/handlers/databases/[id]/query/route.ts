@@ -29,7 +29,7 @@ const schema = z
   .strict()
 /** Read-only POST keeps temporary local view filters out of shared persisted state. */
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params,
     input = await readJson(req, schema)
   return databaseAction(() =>

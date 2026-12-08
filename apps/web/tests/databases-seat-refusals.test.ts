@@ -1,19 +1,25 @@
 /**
- * What a member session actually receives from every route in the databases directory (#5172).
+ * What a member session actually receives from every route in the databases directory (#5172, #7567).
  *
- * Batch 2 of the refusal sweep, and the answer here is different from the pages directory. Every
- * handler under `handlers/databases` resolves its workspace through `databaseScope`
- * (`apps/web/src/server/handlers/databases/route.ts:134`), which calls
- * `requirePrincipal(req, { capability })` - **without `allowMember`** - at `:135`, before it looks
- * at the workspace id or calls `requireWorkspaceMember` at `:138`. The member arm in
- * `requirePrincipal` (`apps/web/src/lib/auth.ts:163`) therefore refuses a member session with 403
- * `not_owner`, and the seat check is unreachable for them.
+ * Batch 2 of the refusal sweep. Until #7567 the answer here was 403 `not_owner` on all sixteen
+ * routes: `databaseScope` (`apps/web/src/server/handlers/databases/route.ts`) called
+ * `requirePrincipal(req, { capability })` without `allowMember`, so the member arm refused every
+ * member session before the workspace id was parsed and `requireWorkspaceMember` never ran for one.
  *
- * That is the finding this directory contributes to #5172, and the reason the assertion below is
- * `not_owner` rather than `wrong_workspace`: a route that admits no member cannot produce the seat
- * refusal, which the issue says is a finding rather than a reason to skip the case. Each case names
- * the line that refuses, so a route that starts admitting members (or stops refusing at all) fails
- * here instead of going quiet.
+ * The ruling on #7567 is the other way round, and this file now holds the three answers it asks for:
+ *
+ *  - a member naming their own workspace reaches the handler on a read (`row.read`), whatever the
+ *    handler then answers for a database that does not exist - the point is that the guard let it
+ *    through, so the assertion is that the answer is not a 403,
+ *  - a member naming a workspace they hold no seat in is refused 403 `wrong_workspace` by
+ *    `requireWorkspaceMember`, which is the check that could not fire before,
+ *  - a member whose seat lacks the capability the route asks for is refused 403
+ *    `capability_missing` at the capability check - `row.write` on everything that changes a table,
+ *    `content.export` on the export, `audit.read` on the export audit.
+ *
+ * `row.read` itself is a grant this fix makes (`BUILTIN_ROLE_CAPABILITIES` in
+ * `packages/core/src/workspace/capabilities.ts`): the reading roles hold it the way they hold
+ * `content.read` and `reading.read`, and `row.write` stays with the roles that may change content.
  *
  * Nothing here was run. The command that would: from `apps/web`,
  * `npx vitest run tests/databases-seat-refusals.test.ts`.
@@ -84,49 +90,73 @@ const codeOf = async (res: Response): Promise<unknown> =>
 
 const DB = 'database-seat-probe-1'
 
+/** What the route asks for, and therefore what a member seat gets. */
+type Outcome = 'reaches-handler' | 'capability-missing'
+
 interface SeatCase {
   route: string
   mod: string
   method: string
   path: string
-  /** Where the member is refused: the bare call, or `databaseScope` for the ones that use it. */
-  guard: string
+  /** The capability the route checks, and where the check lives. */
+  asks: string
+  outcome: Outcome
 }
 
 const CASES: SeatCase[] = [
-  { route: '/api/databases/[id]/lock', mod: 'lock', method: 'GET', path: `databases/${DB}/lock`, guard: 'requirePrincipal, lock/route.ts:15' },
-  { route: '/api/databases/[id]/bulk', mod: 'bulk', method: 'GET', path: `databases/${DB}/bulk`, guard: 'requirePrincipal inside databaseScope, bulk/route.ts:45' },
-  { route: '/api/databases/[id]/calendar', mod: 'calendar', method: 'POST', path: `databases/${DB}/calendar`, guard: 'requirePrincipal, calendar/route.ts:29' },
-  { route: '/api/databases/[id]/properties/convert', mod: 'convert', method: 'POST', path: `databases/${DB}/properties/convert`, guard: 'requirePrincipal, properties/convert/route.ts:40' },
-  { route: '/api/databases/[id]/export', mod: 'export', method: 'GET', path: `databases/${DB}/export`, guard: 'requirePrincipal, export/route.ts:30' },
-  { route: '/api/databases/[id]/merge', mod: 'merge', method: 'POST', path: `databases/${DB}/merge`, guard: 'requirePrincipal, merge/route.ts:24' },
-  { route: '/api/databases/[id]/import', mod: 'importDb', method: 'POST', path: `databases/${DB}/import`, guard: 'requirePrincipal, import/route.ts:29' },
-  { route: '/api/databases/[id]/import/markdown', mod: 'importMarkdown', method: 'POST', path: `databases/${DB}/import/markdown`, guard: 'requirePrincipal, import/markdown/route.ts:44' },
-  { route: '/api/databases/[id]/import/rollback', mod: 'importRollback', method: 'GET', path: `databases/${DB}/import/rollback`, guard: 'requirePrincipal inside databaseScope, import/rollback/route.ts:25' },
-  { route: '/api/databases/[id]/import/mappings', mod: 'importMappings', method: 'GET', path: `databases/${DB}/import/mappings`, guard: 'requirePrincipal inside databaseScope, import/mappings/route.ts:40' },
-  { route: '/api/databases/[id]/timeline', mod: 'timeline', method: 'POST', path: `databases/${DB}/timeline`, guard: 'requirePrincipal, timeline/route.ts:32' },
-  { route: '/api/databases/[id]/cells', mod: 'cells', method: 'POST', path: `databases/${DB}/cells`, guard: 'requirePrincipal, cells/route.ts:57' },
-  { route: '/api/databases/[id]/relations', mod: 'relations', method: 'GET', path: `databases/${DB}/relations`, guard: 'requirePrincipal inside databaseScope, relations/route.ts:31' },
-  { route: '/api/databases/[id]/export-audit', mod: 'exportAudit', method: 'GET', path: `databases/${DB}/export-audit`, guard: 'requirePrincipal inside databaseScope, export-audit/route.ts:20' },
-  { route: '/api/databases/[id]/chart', mod: 'chart', method: 'POST', path: `databases/${DB}/chart`, guard: 'requirePrincipal, chart/route.ts:30' },
-  { route: '/api/databases/import', mod: 'importTop', method: 'POST', path: 'databases/import', guard: 'requirePrincipal inside databaseScope, import/route.ts:31' },
+  // Reads: `row.read`, which the reading roles now hold.
+  { route: '/api/databases/[id]/lock', mod: 'lock', method: 'GET', path: `databases/${DB}/lock`, asks: 'row.read (databaseScope)', outcome: 'reaches-handler' },
+  { route: '/api/databases/[id]/bulk', mod: 'bulk', method: 'GET', path: `databases/${DB}/bulk`, asks: 'row.read (databaseScope)', outcome: 'reaches-handler' },
+  { route: '/api/databases/[id]/import/rollback', mod: 'importRollback', method: 'GET', path: `databases/${DB}/import/rollback`, asks: 'row.read (databaseScope)', outcome: 'reaches-handler' },
+  { route: '/api/databases/[id]/import/mappings', mod: 'importMappings', method: 'GET', path: `databases/${DB}/import/mappings`, asks: 'row.read (databaseScope)', outcome: 'reaches-handler' },
+  { route: '/api/databases/[id]/relations', mod: 'relations', method: 'GET', path: `databases/${DB}/relations`, asks: 'row.read (databaseScope)', outcome: 'reaches-handler' },
+  { route: '/api/databases/[id]/timeline', mod: 'timeline', method: 'POST', path: `databases/${DB}/timeline`, asks: 'row.read (databaseScope override)', outcome: 'reaches-handler' },
+  { route: '/api/databases/[id]/chart', mod: 'chart', method: 'POST', path: `databases/${DB}/chart`, asks: 'row.read (databaseScope override)', outcome: 'reaches-handler' },
+  // Writes: `row.write`, which no reading role holds.
+  { route: '/api/databases/[id]/calendar', mod: 'calendar', method: 'POST', path: `databases/${DB}/calendar`, asks: 'row.write (databaseScope)', outcome: 'capability-missing' },
+  { route: '/api/databases/[id]/properties/convert', mod: 'convert', method: 'POST', path: `databases/${DB}/properties/convert`, asks: 'row.write (databaseScope)', outcome: 'capability-missing' },
+  { route: '/api/databases/[id]/merge', mod: 'merge', method: 'POST', path: `databases/${DB}/merge`, asks: 'row.write (databaseScope)', outcome: 'capability-missing' },
+  { route: '/api/databases/[id]/import', mod: 'importDb', method: 'POST', path: `databases/${DB}/import`, asks: 'row.write (databaseScope)', outcome: 'capability-missing' },
+  { route: '/api/databases/[id]/import/markdown', mod: 'importMarkdown', method: 'POST', path: `databases/${DB}/import/markdown`, asks: 'row.write (databaseScope)', outcome: 'capability-missing' },
+  { route: '/api/databases/[id]/cells', mod: 'cells', method: 'POST', path: `databases/${DB}/cells`, asks: 'row.write (databaseScope)', outcome: 'capability-missing' },
+  { route: '/api/databases/import', mod: 'importTop', method: 'POST', path: 'databases/import', asks: 'row.write (databaseScope)', outcome: 'capability-missing' },
+  // Reads that ask for a capability of their own.
+  { route: '/api/databases/[id]/export', mod: 'export', method: 'GET', path: `databases/${DB}/export`, asks: 'content.export (export/route.ts:30)', outcome: 'capability-missing' },
+  { route: '/api/databases/[id]/export-audit', mod: 'exportAudit', method: 'GET', path: `databases/${DB}/export-audit`, asks: 'audit.read (databaseScope override)', outcome: 'capability-missing' },
 ]
 
-describe('a member session on a route that admits no member (#5172, databases)', () => {
+describe('a member session on the databases routes (#5172, #7567)', () => {
   for (const c of CASES) {
-    it(`${c.route} answers 403 not_owner`, async () => {
+    it(`${c.route} ${c.outcome === 'reaches-handler' ? 'reaches the handler' : 'is refused at the capability check'} (${c.asks})`, async () => {
       const { home, token } = seatedMember()
       const handler = H[c.mod]?.[c.method]
       expect(typeof handler).toBe('function')
 
-      // The member names their own workspace: the refusal below is therefore the member arm, not a
-      // workspace mismatch, which is what this directory's finding is.
       const res = await handler!(memberReq(token, `${c.path}?workspaceId=${home}`, c.method), {
         params: Promise.resolve({ id: DB }),
       })
 
-      expect(res.status).toBe(403)
-      expect(await codeOf(res)).toBe('not_owner')
+      if (c.outcome === 'reaches-handler') {
+        // The database does not exist in this workspace, so the handler answers 404 or an empty
+        // list. Either is the handler's own answer; the assertion is that the guard admitted the
+        // member instead of refusing at the member arm.
+        expect(res.status, `${c.route} still refuses a member: ${await res.clone().text()}`).not.toBe(403)
+        expect(await codeOf(res)).not.toBe('not_owner')
+      } else {
+        expect(res.status).toBe(403)
+        expect(await codeOf(res)).toBe('capability_missing')
+      }
     })
   }
+
+  it('refuses a member who names a workspace they hold no seat in, by the seat check', async () => {
+    const { token } = seatedMember()
+    const other = store.createPageWorkspace('Databases seat elsewhere').id
+    const handler = H.relations!.GET
+    const res = await handler(memberReq(token, `databases/${DB}/relations?workspaceId=${other}`, 'GET'), {
+      params: Promise.resolve({ id: DB }),
+    })
+    expect(res.status).toBe(403)
+    expect(await codeOf(res)).toBe('wrong_workspace')
+  })
 })

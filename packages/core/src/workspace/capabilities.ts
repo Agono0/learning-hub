@@ -552,8 +552,17 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     // and nothing else. The grant keeps member sessions where they were; a key still needs
     // `ai:invoke` in its own scopes, because key scopes are intersected with the seat.
     'ai:invoke',
+    // `row.read` is granted to the same three roles that hold `content.read`, for the reason
+    // `reading.read` is: it mirrors the family's read capability rather than deciding who should be
+    // able to read a table. The databases routes admit a member session and decide by the member's
+    // seat in the named workspace (`databaseScope` in handlers/databases/route.ts, #7567), so this
+    // grant is the reach itself: without it a member who may open a shared database is refused at
+    // the capability check the seat check was meant to reach. `row.write` is deliberately NOT here:
+    // writing a table stays with the roles that may change the workspace's content, and a member
+    // who may only read is refused at the same check.
+    'row.read',
   ),
-  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read'),
+  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read', 'row.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
   // it mirrors the family's read capability rather than deciding who should be able to read a
   // book. The reader family admits a member session and decides by the member's seat in the
@@ -573,7 +582,7 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
   //     capability can only be held safely by a role allowed to touch everyone's records. It sits
   //     with admin and the owner until those routes can say whose record they are; the follow-up is
   //     the missing column, not a wider grant.
-  viewer: caps('content.read', 'reading.read', 'vault.read'),
+  viewer: caps('content.read', 'reading.read', 'vault.read', 'row.read'),
 }
 
 /** Role names ordered widest to narrowest; the narrowing walk for rule 4. */

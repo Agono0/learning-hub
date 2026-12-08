@@ -11,7 +11,7 @@ export const access = { public: false, scope: 'workspace-member', capability: 'r
 
 type Context = { params: Promise<{ id: string; rowId: string }> }
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id, rowId } = await ctx.params
   const input = await readJson(
     req,
