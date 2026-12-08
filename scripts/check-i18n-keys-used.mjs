@@ -39,6 +39,10 @@ import {
   inlineDefinesKeyForEverySite,
   surfaceCoversEverySite,
 } from './lib/i18n-inline-catalog.mjs'
+import {
+  CATALOG_PROPERTY as PROPERTY,
+  SURFACE_CATALOG,
+} from './lib/i18n-surface-catalog.mjs'
 
 const ROOTS = ['apps', 'packages']
 /**
@@ -89,14 +93,10 @@ const FIXTURE_FILES = new Set(['apps/web/tests/rtl/i18n-isolation-boundaries.tes
 const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALL = /\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g
 const CALL_DQ = /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g
-/** A surface's own catalog: a `*-copy.ts`, a `*-strings.ts`, a `strings.ts`, or a layered view. */
-const SURFACE_CATALOG =
-  /(?:^|[-.])copy\.(?:ts|tsx)$|(?:^|[-.])strings\.(?:ts|tsx)$|^strings\.(?:ts|tsx)$/
 /** A module specifier in an import: relative, or the web app's `@/` alias for `apps/web/src`. */
 const IMPORT_FROM = /\bfrom\s+'((?:\.{1,2}\/|@\/)[^']+)'/g
 /** An import of a surface catalog: the module is named `copy` / `strings`, alone or as a suffix. */
 const SURFACE_IMPORT = /(?:^|[/-])(?:copy|strings)$/
-const PROPERTY = /^\s*(?:'([^'\\]+)'|"([^"\\]+)"|([A-Za-z_$][\w$]*))\s*:/gm
 
 const args = new Set(process.argv.slice(2))
 const max = Number((process.argv.find((a) => a.startsWith('--max=')) || '--max=50').split('=')[1])
