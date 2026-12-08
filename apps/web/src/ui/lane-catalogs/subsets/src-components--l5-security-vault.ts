@@ -192,7 +192,7 @@ registerLaneCatalogs({
     "privatevault.search.locked": "The vault is locked. Unlock it to search.",
     "privatevault.search.match.content": "inside",
     "privatevault.search.match.title": "title",
-    "privatevault.search.nothing": "Nothing found.",
+    "privatevault.search.nothing": "Nothing found in the vault.",
     "privatevault.search.placeholder": "Search the vault",
     "privatevault.settings.background": "Lock after leaving the app for",
     "privatevault.settings.change": "Change passphrase",

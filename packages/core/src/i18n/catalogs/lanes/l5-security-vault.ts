@@ -659,5 +659,5 @@ export const en: Record<string, string> = {
   'privatevault.search.inside': 'Also search inside items (this session only)',
   'privatevault.search.match.title': 'title',
   'privatevault.search.match.content': 'inside',
-  'privatevault.search.nothing': 'Nothing found.',
+  'privatevault.search.nothing': 'Nothing found in the vault.',
 }

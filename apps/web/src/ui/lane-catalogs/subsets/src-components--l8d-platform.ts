@@ -77,7 +77,7 @@ registerLaneCatalogs({
     "platform.links.share.kind.url": "url",
     "platform.links.share.limits": "Limits: {list}",
     "platform.links.share.listSeparator": ", ",
-    "platform.links.share.nothing": "nothing",
+    "platform.links.share.nothing": "none",
     "platform.links.share.refused": "Refused: {reason}.",
     "platform.links.share.refusedLimit": "Refused: {reason} (limit {limit} bytes).",
     "platform.links.share.sample": "Sample payload (what the capture flow would keep)",

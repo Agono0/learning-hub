@@ -344,6 +344,6 @@ export const en: Record<string, string> = {
   'platform.links.share.kept': 'Kept: {list}',
   'platform.links.share.dropped': 'Dropped before sending: {list}',
   'platform.links.share.limits': 'Limits: {list}',
-  'platform.links.share.nothing': 'nothing',
+  'platform.links.share.nothing': 'none',
   'platform.links.share.listSeparator': ', ',
 }
