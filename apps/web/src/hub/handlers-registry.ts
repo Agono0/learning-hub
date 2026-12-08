@@ -1,4 +1,5 @@
 import * as databaseTemplates from '../server/handlers/database-templates/route'
+import * as printCapability from '../server/handlers/print/capability/route'
 import * as databaseTemplateId from '../server/handlers/database-templates/[templateId]/route'
 import * as rowTemplates from '../server/handlers/databases/[id]/row-templates/route'
 import * as rowTemplateId from '../server/handlers/databases/[id]/row-templates/[templateId]/route'
@@ -1220,6 +1221,7 @@ add('palace', palace)
 add('palace/[id]', palaceId)
 add('physio', physio)
 add('physio/priming', physioPriming)
+add('print/capability', printCapability)
 add('quests', quests)
 add('quotes', quotes)
 add('quotes/[id]', quotesId)
