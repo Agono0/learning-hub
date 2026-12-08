@@ -21,7 +21,7 @@ import { drillMark, pickWeakestSection } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
-import { requireDeckInNamedWorkspace } from '@/server/deck-scope'
+import { inCallerWorkspace, requireDeckInNamedWorkspace } from '@/server/deck-scope'
 import { examWorkspace } from '../../exam-profiles/_shared'
 import { drillRequestSchema } from '../../exam-profiles/schema'
 
@@ -82,9 +82,13 @@ export const POST = withRoute(async (req: Request) => {
     if (recorded.length > 0) deckIds = recorded
   }
   if (deckIds.length === 0) {
+    // The offer list is the caller's own decks (#8233). The decks that are actually drilled are
+    // checked below; an offer the check would refuse is another workspace's deck name shown to a
+    // member who cannot use it.
     const rows = await db
       .select({ id: decks.id, name: decks.name })
       .from(decks)
+      .where(inCallerWorkspace(decks.workspaceId, workspaceId))
       .orderBy(asc(decks.name))
     throw new ApiError(
       400,
