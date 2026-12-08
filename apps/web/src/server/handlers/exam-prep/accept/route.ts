@@ -23,6 +23,7 @@ import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
 import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { writeScope } from '@/server/write-scope'
 import { readJson, withRoute } from '@/lib/api'
 
 export const access = {
@@ -60,7 +61,7 @@ export const POST = withRoute(async (req: Request) => {
     maxReviewsPerCard: body.maxReviewsPerCard,
     restWeekdays: body.rest,
     deckIds: body.deckIds,
-  })
+  }, { scope: writeScope(principal) })
   if (!run.ok) return fail(run.status, { error: run.error })
 
   const accepted = getPlanAcceptance(body.examId)

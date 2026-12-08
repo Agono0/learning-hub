@@ -2,7 +2,7 @@
  * Exam readiness repository: read-only projections the readiness forecast
  * needs. No writes. The forecast itself is pure and lives in core.
  */
-import { asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, inArray } from 'drizzle-orm'
 import { buildReadinessReport, parseExamDate } from '@learning-hub/core/readiness/report'
 import {
   planBudget,
@@ -13,6 +13,7 @@ import {
 import { type ReadinessReport, type ReviewPlan } from '@learning-hub/core/readiness/model'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, examDates, skills } from '../schema'
+import { sameWorkspace, type ContentScope } from './content-scope'
 
 /** The columns of `cards` the forecast reads, shaped like core's ReadinessCard. */
 export interface ReadinessCardRow {
@@ -86,6 +87,8 @@ export function getReadinessExam(id: number, db: LearningHubDB = getDb()): Readi
 export function loadReadinessInputs(
   scope: ReadinessScope = {},
   db: LearningHubDB = getDb(),
+  /** The workspace whose cards to read (#7089). Omit to read every workspace, which is what a caller with no principal means. */
+  contentScope?: ContentScope,
 ): ReadinessInputs {
   const base = db
     .select({
@@ -105,11 +108,13 @@ export function loadReadinessInputs(
     })
     .from(cards)
   const ids = scope.deckIds ? [...new Set(scope.deckIds)] : null
-  const rows = ids
-    ? ids.length === 0
-      ? []
-      : base.where(inArray(cards.deckId, ids)).all()
-    : base.all()
+  // A forecast built from another workspace's cards is wrong in both directions: it credits the
+  // caller with reviews they never did and hides the ones they did (#7089).
+  const where = and(
+    contentScope ? sameWorkspace(cards.workspaceId, contentScope.workspaceId) : undefined,
+    ids ? inArray(cards.deckId, ids) : undefined,
+  )
+  const rows = ids && ids.length === 0 ? [] : base.where(where).all()
   const deckNames = new Map<number, string>()
   for (const d of db.select({ id: decks.id, name: decks.name }).from(decks).all()) {
     deckNames.set(d.id, d.name)

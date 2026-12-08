@@ -13,6 +13,7 @@ import { savePlanVersion } from '@learning-hub/db/repos/prep-plan-versions'
 import { getReadinessExam } from '@learning-hub/db/repos/readiness'
 import { saveExamPlan } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { readJson, withRoute } from '@/lib/api'
 
 export const access = { public: false, scope: 'actor', capability: 'content.edit' } as const
@@ -35,7 +36,7 @@ function inputsHash(inputs: Record<string, number>): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const exam = getReadinessExam(body.examId)
   if (!exam) return fail(404, { error: 'exam not found' })
@@ -46,7 +47,7 @@ export const POST = withRoute(async (req: Request) => {
     perDay: body.perDay ?? 30,
     minGain: 0.01,
     maxReviewsPerCard: 3,
-  })
+  }, { scope: writeScope(principal) })
   if (!run.ok) return fail(run.status, { error: run.error })
 
   const inputs = {

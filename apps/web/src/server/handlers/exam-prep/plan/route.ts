@@ -25,6 +25,7 @@ import {
   saveExamPlan,
 } from '@learning-hub/db/repos/saved-exam-plans'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 import { readJson, withRoute } from '@/lib/api'
 
 export const access = {
@@ -77,7 +78,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const exam = getReadinessExam(body.examId)
   if (!exam) return fail(404, { error: 'exam not found' })
@@ -90,7 +91,7 @@ export const POST = withRoute(async (req: Request) => {
     maxReviewsPerCard: body.maxReviewsPerCard,
     restWeekdays: body.rest,
     deckIds: body.deckIds,
-  })
+  }, { scope: writeScope(principal) })
   if (!run.ok) return fail(run.status, { error: run.error })
 
   // The inputs drift is measured on, stored with the plan so a later read can compare them

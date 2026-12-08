@@ -12,6 +12,7 @@ import { type PrepPlan } from '@learning-hub/core/exam-prep/model'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, revlog } from '../schema'
 import { getReadinessExam, loadReadinessInputs } from './readiness'
+import type { ContentScope } from './content-scope'
 
 export interface ExamPrepQuery {
   examId?: number
@@ -87,7 +88,7 @@ function clip(s: string): string {
 
 export async function runExamPrep(
   q: ExamPrepQuery,
-  opts: { db?: LearningHubDB; now?: Date } = {},
+  opts: { db?: LearningHubDB; now?: Date; scope?: ContentScope } = {},
 ): Promise<ExamPrepResult> {
   const db = opts.db ?? getDb()
   let target: { title: string; date: string }
@@ -107,7 +108,7 @@ export async function runExamPrep(
       : { ok: false, status: 400, error: 'date must be YYYY-MM-DD or an ISO timestamp' }
   }
   const now = opts.now ?? new Date()
-  const inputs = loadReadinessInputs({ deckIds: q.deckIds }, db)
+  const inputs = loadReadinessInputs({ deckIds: q.deckIds }, db, opts.scope)
   const shared = {
     perDay: q.perDay,
     minGain: q.minGain,
