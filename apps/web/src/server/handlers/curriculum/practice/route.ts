@@ -12,14 +12,15 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { gradeExercise } from '@learning-hub/core/practice'
-import { lessonIdForCard, recordLessonAttempt } from '@learning-hub/db/repos/learning'
+import { courseIdForCard, lessonIdForCard, recordLessonAttempt } from '@learning-hub/db/repos/learning'
 import { executeReview } from '@learning-hub/db/review-service'
 import { cards } from '@learning-hub/db/schema/01-content'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { restoreAnswer } from '@/server/exam-public'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
+import { courseRoleForWrite } from '@/server/classroom'
 import { notFound } from '../_shared'
-import { requirePrincipal } from '@/lib/auth'
 import { requireCardInWorkspace } from '@/server/deck-scope'
 
 const practiceSchema = z.object({
@@ -31,8 +32,13 @@ const practiceSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'study.state' })
-  const { actorId } = principal
+  // A learner's own review is a session's, not a key's: `requireSessionOnly` refuses a key before the
+  // body is read. The capability that used to sit here, `study.state`, is held by no member role, so
+  // it was never a door for a learner; with it gone the card's course is the whole authorization.
+  // The role comes from the course - a roster row, an active enrolment, or the install owner - and
+  // never from a capability, so a staff-capability holder who is not on the card's course is refused
+  // here like anyone else.
+  const principal = requireSessionOnly(req, { allowMember: true })
   const body = await readJson(req, practiceSchema)
   // The exercise is graded on a card the caller names: a card in another workspace is refused here
   // rather than read, so the answer to it cannot leak another workspace's prompt (#2421).
@@ -40,6 +46,12 @@ export const POST = withRoute(async (req: Request) => {
   const card = db.select().from(cards).where(eq(cards.id, body.cardId)).get()
   const exercise = card?.content.exercise
   if (!card || !exercise) return notFound('exercise card')
+
+  // Answering a course's card is course work: the card's course decides whether the caller is on
+  // it. A card that belongs to no course is a plain deck card, the caller's own review, and is left
+  // to the deck's own scope.
+  const courseId = courseIdForCard(card.id)
+  if (courseId !== null) courseRoleForWrite({ principal, actorId: principal.actorId }, courseId)
 
   const result = gradeExercise(exercise, restoreAnswer(exercise, body.answer))
 
@@ -63,7 +75,7 @@ export const POST = withRoute(async (req: Request) => {
     timeMs: body.timeMs,
   })
   const lessonId = lessonIdForCard(card.id)
-  if (lessonId !== null) recordLessonAttempt(lessonId, result.correct, actorId)
+  if (lessonId !== null) recordLessonAttempt(lessonId, result.correct, principal.actorId)
 
   return Response.json({
     result,
