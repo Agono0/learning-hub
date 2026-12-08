@@ -83,7 +83,8 @@ env:
     b3ae763aa7d3085bca8f826632f3a8affea65aa1 2026-12-08 window: merged by its own lane before rule 13 reached it
     55b0af1332546e9b0f5115e3073a02d2ec6d4e63 2026-12-08 window: merged by its own lane before rule 13 reached it
     5b644f572045da1b967945cb9dc434539d021565 2026-12-08 error: a jq -n quoting bug truncated the merge payload to zero bytes, so the API fell back to a merge commit with a generated title
-    54f3bada0d838c638392eddb6dcf231a1555a437 2026-12-08 violation: ends with a Co-authored-by trailer, which the owner banned on 2026-12-01 - never credit a placeholder co-author again, whatever name follows it. The rule is in the tree twice (commitlint `no-co-authored-by` at `commitlint.config.mjs:20`, and the trailer check in `scripts/check-commit-identity.mjs`), and neither caught it: a squash message composed through the merge API never meets the local commit-msg hook, and the two workflows that run the identity check are disabled. The door refuses this shape in FOREIGN_TRAILERS; the lane merged itself and did not pass through the door.
+    54f3bada0d838c638392eddb6dcf231a1555a437 2026-12-08 violation: carries `Co-authored-by: Agono0 <agono0@users.noreply.github.com>`, which the owner banned on 2026-12-01 (never credit a placeholder co-author again, whatever name follows it). Cause: GitHub wrote the squash message because `PUT /pulls/<n>/merge` was sent without a `commit_message`, and its default appends a co-author naming the branch author identity. Nothing in the tree emits it - the ban lives in `commitlint.config.mjs:20` and `scripts/land.mjs` (`CO_AUTHOR` :115, strip :154, refusal :249), and an API squash runs none of them. The refusal added below is the second enforcement point.
+    84dff7e726f0c6ab5438456a06584cdf4f289d94 2026-12-08 violation: the same trailer and the same cause as 54f3bada0 - a default API squash message, in a different lane, twenty minutes later. Two commits in one window is what moved this from a person's slip to a mechanism.
 
 jobs:
   stamp:
@@ -124,8 +125,8 @@ jobs:
             fi
             exempt="${exempt} ${e}"
           done <<< "${EXEMPT_UNSTAMPED}"
-          if [ "${exempt_entries}" != "24" ]; then
-            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_entries} entries; the recorded count is 24 and the list is closed"
+          if [ "${exempt_entries}" != "25" ]; then
+            echo "::error::EXEMPT_UNSTAMPED holds ${exempt_entries} entries; the recorded count is 25 and the list is closed"
             fail=1
           fi
           unstamped=""
@@ -140,6 +141,15 @@ jobs:
             landed_side=$(printf '%s\n' "$body" | sed -n 's/^Landed-Side: *//p' | tail -1)
             landed_pr=$(printf '%s\n' "$body" | sed -n 's/^Landed-PR: *#\{0,1\}\([0-9][0-9]*\).*/\1/p' | tail -1)
             landed_head=$(printf '%s\n' "$body" | sed -n 's/^Landed-Head: *\([0-9a-f]\{40\}\).*/\1/p' | tail -1)
+            # A foreign trailer is a claim the door cannot verify, and the owner banned co-authors outright on
+            # 2026-12-01. `scripts/land.mjs` refuses these before a landing exists; this is the second point, for
+            # the landings that never pass through the door. Twelve commits on main carry one, all from default
+            # API squash messages, so this is the check that would have caught them on the push itself.
+            foreign=$(printf '%s\n' "$body" | grep -inE '^[ \t]*(co-authored-by|signed-off-by|reviewed-by|acked-by|tested-by|change-id)[ \t]*:' | head -3 || true)
+            if [ -n "${foreign}" ]; then
+              echo "::error::$sha ($subject) carries a trailer the door does not write: $(printf '%s' "${foreign}" | tr '\n' ' ')"
+              fail=1
+            fi
             missing=""
             [ -n "$landed_by" ] || missing="$missing Landed-By"
             [ -n "$landed_side" ] || missing="$missing Landed-Side"
