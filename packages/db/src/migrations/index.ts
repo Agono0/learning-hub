@@ -515,6 +515,7 @@ import { personalActivityOwnerMigration } from './808-personal-activity-owner'
 import { focusPairingsMigration } from './809-focus-pairings'
 import { focusSessionMovesMigration } from './812-focus-session-moves'
 import { xpEventsOwnerMigration } from './813-xp-events-owner'
+import { streaksLearnerMigration } from './814-streaks-learner'
 import { courseProjectStageProgressMigration } from './811-course-project-stage-progress'
 import { taskTimeLogsWorkspaceMigration } from './784-task-time-logs-workspace'
 import { prototypeSessionActorMigration } from './781-prototype-session-actor'
@@ -1462,6 +1463,12 @@ export const MIGRATIONS: readonly Migration[] = [
   // written before the column is the install's own, and guessing from `meta` would put one person's
   // points on another's profile. Recorded in docs/migrations/reserved.md.
   xpEventsOwnerMigration,
+
+  // 814: a streak belongs to a person (#8276's sibling). One nullable `learner_id` on the single-row
+  // `streaks` table and a unique index over the seats, so one member's review day stops advancing
+  // another member's current count and spending their freezes. No backfill: the one existing row is a
+  // blend and nothing on it says whose day advanced it. Recorded in docs/migrations/reserved.md.
+  streaksLearnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

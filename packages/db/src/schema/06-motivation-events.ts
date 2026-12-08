@@ -56,9 +56,15 @@ export const quests = table(
   (t) => [uniqueIndex('quests_date_idx').on(t.date)],
 )
 
-/** Single-row streak state: current/best days, freezes and the weekend amulet. */
+/**
+ * Streak state: current/best days, freezes and the weekend amulet.
+ *
+ * #8276's sibling (814): one row per seat. `learner_id` NULL is the install's own row, the single row
+ * this table held before the column, and never a wildcard.
+ */
 export const streaks = table('streaks', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  learnerId: text('learner_id'),
   current: integer('current').notNull().default(0),
   best: integer('best').notNull().default(0),
   lastActiveDate: text('last_active_date'), // YYYY-MM-DD
@@ -67,4 +73,10 @@ export const streaks = table('streaks', {
   updatedAt: text('updated_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
-})
+}, (t) => [
+  // One row per seat. The install's own half gets no index on purpose: a unique index over a nullable
+  // column constrains no NULLs, and this table has no non-null discriminator to split on.
+  uniqueIndex('streaks_learner_uq')
+    .on(t.learnerId)
+    .where(sql`"learner_id" IS NOT NULL`),
+])
