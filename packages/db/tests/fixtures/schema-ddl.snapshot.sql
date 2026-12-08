@@ -1888,6 +1888,7 @@ CREATE TABLE IF NOT EXISTS `embeddings` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `kind` text NOT NULL,
   `ref_id` integer NOT NULL,
+  `workspace_id` text,
   `dim` integer NOT NULL,
   `vector` text NOT NULL,
   `model` text NOT NULL DEFAULT 'all-MiniLM-L6-v2',
@@ -7170,6 +7171,7 @@ CREATE INDEX IF NOT EXISTS `ei_attempts_created_idx` ON `ei_attempts` (`created_
 CREATE INDEX IF NOT EXISTS `ei_facts_archived_idx` ON `ei_facts` (`archived_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `embeddings_kind_ref_idx` ON `embeddings` (`kind`, `ref_id`);
 CREATE INDEX IF NOT EXISTS `embeddings_kind_model_idx` ON `embeddings` (`kind`, `model`);
+CREATE INDEX IF NOT EXISTS `embeddings_workspace_kind_idx` ON `embeddings` (`workspace_id`, `kind`);
 CREATE INDEX IF NOT EXISTS `enforcement_target_idx` ON `enforcement_actions` (`guild_id`, `target`, `kind`);
 CREATE INDEX IF NOT EXISTS `enforcement_appeal_idx` ON `enforcement_actions` (`guild_id`, `appeal_state`);
 CREATE UNIQUE INDEX IF NOT EXISTS `enrollments_course_user_idx` ON `enrollments` (`course_id`, `user_id`);

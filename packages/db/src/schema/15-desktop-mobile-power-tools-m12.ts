@@ -251,6 +251,12 @@ export const cardEmbeddings = table(
  * every knowledge surface — notes, cards, lessons, highlights, journal, ideas…
  * Vectors are produced on-device (MiniLM via transformers.js) and never leave
  * the machine; the table is a cache, safe to rebuild at any time.
+ *
+ * `workspace_id` is the workspace of the row the vector points at, read from that row when the
+ * vector is written (migration 819, #8462). Without it a `refId` from another workspace was stored
+ * and answered like any other, because a number carries no workspace and nothing on the row could
+ * say whose it was. Nullable: the install's own rows carry null, and so does every vector written
+ * before the column existed until the migration fills it from the source row.
  */
 export const embeddings = table(
   'embeddings',
@@ -258,6 +264,7 @@ export const embeddings = table(
     id: integer('id').primaryKey({ autoIncrement: true }),
     kind: text('kind').notNull(),
     refId: integer('ref_id').notNull(),
+    workspaceId: text('workspace_id'),
     dim: integer('dim').notNull(),
     vector: text('vector', { mode: 'json' }).$type<number[]>().notNull(),
     model: text('model').notNull().default('all-MiniLM-L6-v2'),
@@ -268,5 +275,6 @@ export const embeddings = table(
   (t) => [
     uniqueIndex('embeddings_kind_ref_idx').on(t.kind, t.refId),
     index('embeddings_kind_model_idx').on(t.kind, t.model),
+    index('embeddings_workspace_kind_idx').on(t.workspaceId, t.kind),
   ],
 )
