@@ -67,6 +67,41 @@ beforeAll(async () => {
   owner = await makeTestOwner({ origin: ORIGIN })
 })
 
+/**
+ * A dry run the confirm step can write, with one note in its payload.
+ *
+ * `POST /api/notes/import/:id/confirm` writes the payload the dry run stored, so the job here is
+ * `dry_run` with a fingerprint the request repeats, which is the state the route expects.
+ */
+function dryRunJob(requestedBy: string): { jobId: number; fingerprint: string } {
+  const db = getDb()
+  const iso = new Date().toISOString()
+  const fingerprint = `fp-dry-${requestedBy}-${Math.random().toString(36).slice(2)}`
+  const jobId = db
+    .insert(importJobs)
+    .values({
+      source: 'markdown',
+      status: 'dry_run',
+      fingerprint,
+      requestedBy,
+      payload: {
+        notes: [
+          {
+            sourceKey: `dry-${fingerprint}.md`,
+            title: `Dry ${fingerprint}`,
+            content: 'body',
+          },
+        ],
+      },
+      createdAt: iso,
+    })
+    .returning()
+    .all()[0]!.id
+  return { jobId, fingerprint }
+}
+
+const noteCount = () => getDb().select({ id: notes.id }).from(notes).all().length
+
 describe('GET /api/notes/import/:id', () => {
   it('answers 404 for a job another actor asked for', async () => {
     const { jobId } = jobWithNote('actor-somebody-else')
@@ -121,5 +156,41 @@ describe('POST /api/notes/import/:id/rollback', () => {
     expect(res.status).toBe(200)
     expect(noteExists(noteId)).toBe(false)
     expect(jobStatus(jobId)).toBe('rolled_back')
+  })
+})
+
+describe('POST /api/notes/import/:id/confirm', () => {
+  it('writes nothing when the job is another actor’s (#7757)', async () => {
+    // The confirm route wrote the payload the job carried, and it selected the job by id alone, so
+    // any caller holding `content.create` wrote another actor's dry run into their own workspace.
+    const { jobId, fingerprint } = dryRunJob('actor-somebody-else')
+    const before = noteCount()
+    const H = await import('@/server/handlers/notes/import/[id]/confirm/route')
+    const res = await H.POST(
+      owner.request(`/api/notes/import/${jobId}/confirm`, {
+        method: 'POST',
+        json: { fingerprint },
+      }),
+      segment(jobId),
+    )
+    expect(res.status).toBe(404)
+    // The rows, not the status: a refusal that wrote the notes would be the hole wearing a 404.
+    expect(noteCount()).toBe(before)
+    expect(jobStatus(jobId)).toBe('dry_run')
+  })
+
+  it('writes the notes when the job is the caller’s own', async () => {
+    const { jobId, fingerprint } = dryRunJob(owner.actorId)
+    const before = noteCount()
+    const H = await import('@/server/handlers/notes/import/[id]/confirm/route')
+    const res = await H.POST(
+      owner.request(`/api/notes/import/${jobId}/confirm`, {
+        method: 'POST',
+        json: { fingerprint },
+      }),
+      segment(jobId),
+    )
+    expect(res.status).toBe(200)
+    expect(noteCount()).toBe(before + 1)
   })
 })
