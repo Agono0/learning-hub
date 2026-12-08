@@ -238,6 +238,7 @@ export const POST = withRoute(async (req: Request) => {
   )
 
   // Multi-row transactional write complying with Rule #6
+  let originalSuspended = false
   withTransaction((tx) => {
     // The card's workspace is its deck's, read in the same transaction as the write (#2421).
     const deck = tx
@@ -273,7 +274,19 @@ export const POST = withRoute(async (req: Request) => {
     // Only when the split actually replaced it: every candidate can be a duplicate, and
     // suspending on an empty `fresh` removes the card and puts nothing in its place.
     if (body.originalCardId && fresh.length > 0) {
-      tx.update(cards).set({ suspended: true }).where(eq(cards.id, body.originalCardId)).run()
+      // The suspend carries the caller's workspace too. A deck id in the body skips the deck check
+      // above, so the card itself is the only thing that says whose row this is (#2421).
+      const suspended = tx
+        .update(cards)
+        .set({ suspended: true })
+        .where(
+          and(
+            eq(cards.id, body.originalCardId),
+            inCallerWorkspace(cards.workspaceId, principal.workspaceId),
+          ),
+        )
+        .run()
+      originalSuspended = (suspended?.changes ?? 0) > 0
     }
   })
 
@@ -283,7 +296,7 @@ export const POST = withRoute(async (req: Request) => {
     // Named back to the caller so a second apply is visible, not silent.
     skippedDuplicateCount: duplicates.length,
     // What happened, not what was asked: the original is only suspended when something fresh was
-    // inserted in its place (see the transaction above).
-    originalSuspended: !!body.originalCardId && fresh.length > 0,
+    // inserted in its place, and the update only touches a card in the caller's workspace.
+    originalSuspended,
   })
 })
