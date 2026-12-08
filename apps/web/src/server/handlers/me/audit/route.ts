@@ -17,7 +17,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   requireKeyHolds(principal, 'content.read')
   const q = readQuery(req, querySchema)
   // The self view asks about the caller's own seat. A named member is not read, so naming one
