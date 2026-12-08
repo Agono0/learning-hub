@@ -1315,6 +1315,7 @@ registerLaneCatalogs({
     "s4m.threshold.42": "TSI:",
     "s4m.threshold.43": "Troublesome Nature: {name}",
     "s4m.threshold.competencies": "{count} Competencies",
+    "s4m.threshold.note.gateway.value": "{value}x applied to the downstream conceptual cluster.",
     "s4m.threshold.oscillation.drifting": "Drifting",
     "s4m.threshold.oscillation.settled": "Settled",
     "s4m.threshold.oscillation.turbulent": "Turbulent",

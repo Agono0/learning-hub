@@ -12,6 +12,7 @@ import { buildCurriculumPrompt, buildImproveCurriculumPrompt } from '@learning-h
 import { exportCurriculum } from '@learning-hub/db/repos/curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { classroomStaff } from '@/server/classroom'
 
 const requestSchema = z.object({
   topic: z.string().trim().min(2, 'Tell us what you want to learn.').max(300),
@@ -26,7 +27,11 @@ const requestSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // This one reads no rows at all: the prompt is built from the query parameters through a template
+  // builder in core that touches no database and writes nothing, so there is nothing to scope. The
+  // door is opened for a member because a member authoring a course needs the tool, and the comment
+  // says so rather than leaving the next reader to wonder which rows it reads.
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const query = Object.fromEntries(
     [...new URL(req.url).searchParams.entries()].filter(([, v]) => v.trim() !== ''),
   )
@@ -47,8 +52,17 @@ const improveSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // Identity first, so an anonymous caller gets a refusal rather than a 400 about the shape of
+  // the body; the member door is open here and the course decides on the next line.
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const body = await readJson(req, improveSchema)
+  // Who may improve a course is that course's teaching roster, through `classroomStaff`:
+  // the same predicate every course-scoped staff route already uses, so there is one answer to
+  // "who teaches this course" rather than a second one written here. The route asked
+  // `content.read` with no member door before this, so a member session was refused as an
+  // owner-only route before the capability was read (#5163). `post` is the authoring power: a
+  // co-teacher holds it and an assistant does not.
+  await classroomStaff(req, body.courseId, 'post')
   const course = exportCurriculum(body.courseId)
   if (!course) return Response.json({ error: 'course not found' }, { status: 404 })
   return Response.json({

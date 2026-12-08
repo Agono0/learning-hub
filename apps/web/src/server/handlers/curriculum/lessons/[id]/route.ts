@@ -24,14 +24,21 @@ import { awardXp } from '@learning-hub/db/repos/xp'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
-import { requirePrincipal } from '@/lib/auth'
+import { courseActor } from '@/server/curriculum-identity'
+import { courseRoleForWrite, courseRoleOf } from '@/server/classroom'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { keyedRandom, publicExercise } from '@/server/exam-public'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req, { capability: 'content.read' })
+  // `courseActor` is the member door (#5163): without `allowMember` a member session is refused as
+  // an owner-only route before `content.read` is ever read.
+  const actor = await courseActor(req, 'content.read')
   const id = await routeId(ctx)
-  const view = id ? getLessonView(id, actorId) : null
+  const view = getLessonView(id, actor.actorId)
   if (!view) return notFound('lesson')
+  // A lesson is its course's content, and `content.read` is not course-scoped: the course decides
+  // whether the caller is on it, as one of its teachers or an enrolled learner.
+  courseRoleOf(actor, view.course.id)
   // The stored exercise carries its key; the learner's browser gets the question only. Grading
   // reads the stored card in /api/curriculum/practice.
   const key = examShuffleKey()
@@ -40,7 +47,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
       ...e,
       exercise: publicExercise(
         e.exercise,
-        await keyedRandom(key, `lesson:${actorId}:${e.cardId}`),
+        await keyedRandom(key, `lesson:${actor.actorId}:${e.cardId}`),
         'lesson',
       ),
     })),
@@ -56,25 +63,33 @@ const actionSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req, { capability: 'study.state' })
+  // A learner's own study record is a session's, not a key's: `requireSessionOnly` refuses a key
+  // outright, before the body is read. The capability that used to sit here, `study.state`, is held
+  // by no member role, so it was never a door for a learner. With it gone the course's own role is
+  // the whole authorisation, which is why the check below has to be right rather than merely present.
+  // That role comes from the course - a roster row, an active enrolment, or the install owner - and
+  // never from a capability, so a staff-capability holder who is not on this course is refused here
+  // like anyone else.
+  const principal = requireSessionOnly(req, { allowMember: true })
   const id = await routeId(ctx)
-  const view = id ? getLessonView(id, actorId) : null
+  const view = id ? getLessonView(id, principal.actorId) : null
   if (!id || !view) return notFound('lesson')
+  courseRoleForWrite({ principal, actorId: principal.actorId }, view.course.id)
   const body = await readJson(req, actionSchema)
 
   if (body.action === 'start' || body.action === 'time') {
-    startLesson(id, actorId)
+    startLesson(id, principal.actorId)
     return Response.json({ ok: true })
   }
   if (body.action === 'reflect') {
-    saveLessonReflections(id, actorId, body.reflections ?? [])
+    saveLessonReflections(id, principal.actorId, body.reflections ?? [])
     return Response.json({ ok: true, status: 'saved' })
   }
   if (body.action === 'reopen') {
-    reopenLesson(id, actorId)
+    reopenLesson(id, principal.actorId)
     return Response.json({ ok: true, status: 'in_progress' })
   }
-  const firstTime = completeLesson(id, actorId, { reflections: body.reflections })
+  const firstTime = completeLesson(id, principal.actorId, { reflections: body.reflections })
   if (firstTime) {
     // Rule 7: XP via the canonical awardXp path (repos/xp.ts). Keyed per lesson, so a lesson
     // reopened and completed again is still one award.

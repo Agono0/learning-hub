@@ -193,6 +193,26 @@ test('a bare line of JSX text is read, a line of code is not', () => {
   assert.deepEqual(literalsOnLine('  const value = compute(input)'), [])
 })
 
+test('a JSX text line whose next child is an expression is still copy', () => {
+  // The shape three studio lines had before they were keyed: a sentence with a `Label: words` head,
+  // followed by an interpolated value rather than a closing tag. Reading only the tag shape below
+  // left this line silent while the same sentence before `</span>` was read.
+  const src = [
+    'export function Micro({ value }: { value: number }) {',
+    '  return (',
+    '    <span>',
+    '      Micro: Stochastic independent components \u00b7 Macro: Statistical steady-state pattern',
+    '      {value}',
+    '    </span>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/components/Micro.tsx', src, null).map((f) => f.text),
+    ['Micro: Stochastic independent components \u00b7 Macro: Statistical steady-state pattern'],
+  )
+})
+
 test('a call expression and a dependency array are code, not copy', () => {
   // The four lines scripts/source-literals-allow.json carried until these two shapes were read as
   // constructs. Each was allowed with a written reason; none of them needs one now.
@@ -541,16 +561,7 @@ const SILENT_COPY = [
   ['apps/web/app/habits/page.tsx', 'Delete habit'],
   ['apps/web/app/leagues/page.tsx', 'Advanced: raw deck id or prompt lines'],
   ['apps/web/app/leagues/page.tsx', 'Advanced: paste raw answer lines'],
-  [
-    'apps/web/src/components/AdaptiveExamStudio.tsx',
-    'Tip: Click the cross icon to strike through distractors you have ruled out.',
-  ],
-  ['apps/web/src/components/AdaptiveExamStudio.tsx', 'Criterion: 2 Consecutive Correct Recalls'],
   ['apps/web/src/components/ElementInteractivityStudio.tsx', 'Overload: NO'],
-  [
-    'apps/web/src/components/OntologicalShiftStudio.tsx',
-    'Micro: Stochastic independent components · Macro: Statistical steady-state pattern',
-  ],
   ['apps/web/src/components/pages/LinksPanel.tsx', 'Links could not be loaded.'],
   ['apps/web/src/components/pages/LinksPanel.tsx', 'Create page'],
   ['apps/web/src/components/tasks/SimpleCounters.tsx', 'Counters could not be loaded — try again.'],

@@ -18,7 +18,8 @@ import {
   paceLine,
 } from '@learning-hub/core/coverage-pace/index'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { courseActor } from '@/server/curriculum-identity'
+import { courseRoleOf } from '@/server/classroom'
 
 const querySchema = z.object({
   courseId: z.coerce.number().int().positive(),
@@ -28,7 +29,9 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // `courseActor` is the member door (#5163); the capability it asks for is not course-scoped, so
+  // the course named in the query decides the rest below.
+  const actor = await courseActor(req, 'content.read')
   const url = new URL(req.url)
   const parsed = querySchema.safeParse(Object.fromEntries(url.searchParams))
   if (!parsed.success) {
@@ -38,6 +41,9 @@ export const GET = withRoute(async (req: Request) => {
     )
   }
   const { courseId, today, capacity, rest } = parsed.data
+  // A pace is computed over one course's lessons, and `content.read` says nothing about which
+  // course: the course decides whether the caller is on it.
+  courseRoleOf(actor, courseId)
 
   const exams = await db.select().from(examDates).where(eq(examDates.courseId, courseId))
   const exam = nearestExamForCourse(

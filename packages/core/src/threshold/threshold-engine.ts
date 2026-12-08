@@ -115,7 +115,20 @@ export interface ThresholdDiagnosticResult {
   oscillationStability: number // 0 to 100% (100 = settled)
   diagnosedTroublesomeKnowledge: TroublesomeKnowledgeType
   prescribedRemediation: string
+  prescribedRemediationKey: string
   canCrossPortal: boolean
+}
+
+/** One line of bridge reasoning as data: a label key, plus the value the panel renders. */
+export type ThresholdReasoningValue =
+  | { kind: 'phase'; phaseKey: string; phase: LiminalPhase; fluencyScore: number }
+  | { kind: 'multiplier'; multiplier: number }
+  | { kind: 'unlocks'; count: number; conceptKeys: string[] }
+  | { kind: 'text' }
+
+export interface ThresholdReasoningRow {
+  labelKey: string
+  value?: ThresholdReasoningValue
 }
 
 export interface ThresholdCurriculumBridge {
@@ -125,7 +138,7 @@ export interface ThresholdCurriculumBridge {
   gatewayMultiplier: number
   modulatedMastery: number
   unlockedConceptsCount: number
-  reasoningNotes: string[]
+  reasoningRows: ThresholdReasoningRow[]
 }
 
 // ── Standard Benchmark Threshold Concepts ────────────────────────────
@@ -502,13 +515,16 @@ export function evaluateLiminalTrajectory(
 
   let prescribedRemediation =
     'Study prerequisite foundation concepts before tackling the threshold gateway.'
+  let prescribedRemediationKey = 's4m.threshold.remediation.preLiminal'
 
   if (phase === 'POST_LIMINAL_TRANSFORMED') {
     prescribedRemediation =
       'Threshold portal successfully traversed. Cognitive integration is irreversible and robust against boundary perturbations.'
+    prescribedRemediationKey = 's4m.threshold.remediation.postLiminal'
   } else if (phase === 'LIMINAL_OSCILLATING') {
     prescribedRemediation =
       'Learner is in the Liminal Space experiencing mimicry or oscillation. Deconstruct surface formulas and engage in boundary refutation exercises.'
+    prescribedRemediationKey = 's4m.threshold.remediation.oscillating'
   }
 
   return {
@@ -519,6 +535,7 @@ export function evaluateLiminalTrajectory(
     oscillationStability,
     diagnosedTroublesomeKnowledge: concept.troublesomeType,
     prescribedRemediation,
+    prescribedRemediationKey,
     canCrossPortal,
   }
 }
@@ -551,16 +568,32 @@ export function bridgeThresholdToCurriculum(
       Math.min(1.0, originalMastery * gatewayMultiplier * (0.8 + normalizedFluency * 0.2)) * 100,
     ) / 100
 
-  const reasoningNotes: string[] = [
-    `Liminal Phase: ${phase} (Fluency: ${fluencyScore}%)`,
-    `Threshold Gateway Multiplier: ${gatewayMultiplier}x applied to downstream conceptual cluster.`,
-    `Unlocks ${unlockedCount} high-order competencies: [${concept.unlockedDownstreamConcepts.join(', ')}].`,
+  const phaseKeyByPhase: Record<LiminalPhase, string> = {
+    PRE_LIMINAL: 's4m.threshold.phase.PRE_LIMINAL',
+    LIMINAL_OSCILLATING: 's4m.threshold.phase.LIMINAL_OSCILLATING',
+    POST_LIMINAL_TRANSFORMED: 's4m.threshold.phase.POST_LIMINAL_TRANSFORMED',
+  }
+
+  const reasoningRows: ThresholdReasoningRow[] = [
+    {
+      labelKey: 's4m.threshold.note.phase',
+      value: { kind: 'phase', phaseKey: phaseKeyByPhase[phase], phase, fluencyScore },
+    },
+    {
+      labelKey: 's4m.threshold.note.gateway',
+      value: { kind: 'multiplier', multiplier: gatewayMultiplier },
+    },
+    {
+      labelKey: 's4m.threshold.note.unlocks',
+      value: { kind: 'unlocks', count: unlockedCount, conceptKeys: concept.downstreamKeys },
+    },
   ]
 
   if (phase === 'POST_LIMINAL_TRANSFORMED') {
-    reasoningNotes.push(
-      'Permanent irreversible transformation: Troublesome knowledge internalized without mimicry.',
-    )
+    reasoningRows.push({
+      labelKey: 's4m.threshold.note.transformation',
+      value: { kind: 'text' },
+    })
   }
 
   return {
@@ -570,7 +603,7 @@ export function bridgeThresholdToCurriculum(
     gatewayMultiplier,
     modulatedMastery,
     unlockedConceptsCount: unlockedCount,
-    reasoningNotes,
+    reasoningRows,
   }
 }
 

@@ -70,6 +70,9 @@ export const ar: Record<string, string> = {
   'l9.shared.enrolFailed': 'لم تبدأ الدورة',
   'l9.shared.enrolFailedBody':
     'لم يتغير شيء، فيمكنك المحاولة مرة أخرى. إن لم تكن مسجلًا للدخول فسجّل أولًا.',
+  'l9.shared.requested': 'طلبك وصل',
+  'l9.shared.requestedBody':
+    'هذه الدورة تقبل التسجيل بموافقة، فطلبك عند فريق الدورة. لا تكون مسجلًا حتى يقبلوه.',
 
   'l9.harness.run': 'شغّل الفحوص',
   'l9.harness.counts':
