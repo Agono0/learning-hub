@@ -19,7 +19,6 @@ import {
   TextField,
   useToast,
 } from '@/ui'
-import { HABIT_DELETE_BODY, habitDeleteResult } from '@/lib/habit-delete-copy'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -174,7 +173,9 @@ export default function HabitsPage() {
     mutationFn: (habitId: number) =>
       apiSend<{ ok: boolean; archived: boolean }>(`/api/habits/${habitId}`, 'DELETE'),
     onSuccess: (res) => {
-      toast({ title: habitDeleteResult(res) })
+      toast({
+        title: habitsT.t(res.archived ? 'habits.delete.archived' : 'habits.delete.deleted'),
+      })
       void qc.invalidateQueries({ queryKey: ['habits'] })
     },
   })
@@ -468,11 +469,11 @@ export default function HabitsPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this habit?</AlertDialogTitle>
-            <AlertDialogDescription>{HABIT_DELETE_BODY}</AlertDialogDescription>
+            <AlertDialogTitle>{habitsT.t('habits.delete.title')}</AlertDialogTitle>
+            <AlertDialogDescription>{habitsT.t('habits.delete.body')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep habit</AlertDialogCancel>
+            <AlertDialogCancel>{habitsT.t('habits.delete.keep')}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -480,7 +481,7 @@ export default function HabitsPage() {
                 setConfirmDeleteId(null)
               }}
             >
-              Delete habit
+              {habitsT.t('habits.delete.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
