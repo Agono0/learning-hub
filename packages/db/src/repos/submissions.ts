@@ -106,6 +106,27 @@ export function courseOfSubmission(
   return row ?? null
 }
 
+/**
+ * The learner a submission belongs to, or null when there is no such submission.
+ *
+ * `courseOfSubmission` answers which course's roster a route has to ask; this answers whose work it
+ * is, which is the question a route asks when the caller is the learner rather than a teacher
+ * (#7803). A missing submission answers null for the same reason the sibling read does: the caller
+ * turns it into the refusal a missing row already gets.
+ */
+export function learnerOfSubmission(
+  submissionId: number,
+  database?: LearningHubDB,
+): string | null {
+  const db = database ?? getDb()
+  const row = db
+    .select({ userId: submissions.userId })
+    .from(submissions)
+    .where(eq(submissions.id, submissionId))
+    .all()[0]
+  return row?.userId ?? null
+}
+
 export function latePolicyOf(courseId: number, database?: LearningHubDB): LatePolicy {
   const db = database ?? getDb()
   const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]

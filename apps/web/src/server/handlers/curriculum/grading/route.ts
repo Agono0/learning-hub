@@ -11,13 +11,11 @@
  * which neither of them holds. A key is still held to `courses.staff` by that same helper, so a key
  * minted for another surface cannot act as its owner here (#2816).
  *
- * `request` and `read` are the learner's own two actions, and they keep the staff gate they had because
- * the ownership check they need does not exist yet: `requestRegrade` and `markFeedbackRead` both take a
- * submission and no learner, and no exported read answers a submission id with its learner. So a
- * learner cannot be told apart from a stranger on these two. Whoever writes that read - submission id
- * in, learner out - is the one who can move them onto `roleFor`, and the test at the bottom of
- * `apps/web/tests/grading-roster-gate.test.ts` fails with that sentence in it so the gap cannot close
- * silently.
+ * `request` and `read` are the learner's own two actions, and they are checked against the learner the
+ * submission belongs to: `learnerOfSubmission` answers a submission id with its learner, so the person
+ * the mark is about asks for the regrade and marks the feedback read, and everybody else is refused.
+ * They asked the install-wide `courses.staff` capability before this, which refused the learner the
+ * action exists for and admitted any staff member to any learner's request state (#7803).
  */
 import { z } from 'zod'
 import {
@@ -41,7 +39,7 @@ import {
   requestRegrade,
   saveFeedback,
 } from '@learning-hub/db/repos/grading'
-import { courseOfSubmission } from '@learning-hub/db/repos/submissions'
+import { courseOfSubmission, learnerOfSubmission } from '@learning-hub/db/repos/submissions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { classroomStaff } from '@/server/classroom'
@@ -141,10 +139,21 @@ export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
   if (body.action === 'request' || body.action === 'read') {
-    // Unchanged, and deliberately so: see the note at the top of this file. These two are the
-    // learner's own actions and no screen calls them, and moving them needs an ownership check this
-    // route cannot make without a lookup that answers a submission with its learner.
-    requirePrincipal(req, { capability: 'courses.staff' })
+    // #7803: the learner's own two actions, checked against the submission's learner. They asked the
+    // install-wide `courses.staff` capability, which refused the learner the action exists for and
+    // admitted any staff member to any learner's request state. The lookup the note above said was
+    // missing is `learnerOfSubmission`, added with this change.
+    const actor = await courseActor(req, 'content.read')
+    const learnerId = learnerOfSubmission(body.submissionId)
+    if (learnerId === null) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+    if (learnerId !== actor.actorId) {
+      throw new ApiError(
+        403,
+        'Only the learner this work belongs to may do that',
+        undefined,
+        'not_your_submission',
+      )
+    }
   } else {
     // Every other action is teacher work on one course: the export names the course, and the rest name
     // a submission, which resolves to its course first. An assistant drafts and nothing more; a
