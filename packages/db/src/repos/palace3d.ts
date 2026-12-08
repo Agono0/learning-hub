@@ -1,7 +1,8 @@
 /**
  * Learning HUB — 3D Spatial Memory Palace DB Repository.
  */
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
+import { inReadScope, type ContentScope } from './content-scope'
 import type { SpatialLocus } from '@learning-hub/core/spatial/types'
 import { getDb, type LearningHubDB } from '../client'
 import { palace3dScenes, palaceItems, palaces } from '../schema'
@@ -60,9 +61,20 @@ export function getPalace3dScene(
 export function getPalaceForScene(
   palaceId: number,
   database?: LearningHubDB,
+  scope?: ContentScope,
 ): typeof palaces.$inferSelect | undefined {
   const db = database ?? getDb()
-  return db.select().from(palaces).where(eq(palaces.id, palaceId)).get()
+  // A palace id from a request says nothing about the row (#7089): with a scope, another named
+  // workspace's palace answers the same undefined as an id that names nothing.
+  return db
+    .select()
+    .from(palaces)
+    .where(
+      scope
+        ? and(eq(palaces.id, palaceId), inReadScope(palaces.workspaceId, scope.workspaceId))
+        : eq(palaces.id, palaceId),
+    )
+    .get()
 }
 
 /**
