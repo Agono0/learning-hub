@@ -106,7 +106,7 @@ jobs:
         run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
 
       - name: Download the build
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v7
         with:
           name: route-smoke-build
 
@@ -154,7 +154,7 @@ jobs:
         run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
 
       - name: Download the build
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v7
         with:
           name: route-smoke-build
 
@@ -199,7 +199,7 @@ jobs:
           node-version: 24
 
       - name: Download every shard's verdicts
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v7
         with:
           pattern: route-smoke-verdicts-*
           path: ${{ github.workspace }}/verdicts
